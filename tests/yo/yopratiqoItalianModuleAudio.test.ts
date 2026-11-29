@@ -32,6 +32,7 @@ class FakeAudio extends dom.window.EventTarget {
   playbackRate = 1;
   preservesPitch = false;
   currentTime = 0;
+  ended = false;
   playCalls = 0;
   pauseCalls = 0;
   loadCalls = 0;
@@ -66,7 +67,7 @@ test("no recording is constructed or downloaded until a learner clicks Listen", 
   assert.equal(audioCalls[0].playCalls, 1);
   assert.equal(audioCalls[0].preload, "none");
   assert.equal(audioCalls[0].playbackRate, 1);
-  assert.ok(view.getByText("AI voice"));
+  assert.equal(view.queryByText("AI voice"), null);
 });
 
 test("listening is counted only when sound begins and only once across buffering", () => {
@@ -176,6 +177,22 @@ test("a browser media pause returns the control to Listen", () => {
   assert.ok(view.getByRole("button", { name: `Listen : ${FIRST}` }));
 });
 
+test("natural completion preserves the native pause then ended sequence", () => {
+  const view = render(node());
+  fireEvent.click(view.getByRole("button", { name: `Listen : ${FIRST}` }));
+  const audio = audioCalls[0];
+  act(() => audio.emit("playing"));
+  audio.currentTime = 2.5;
+  audio.ended = true;
+  act(() => audio.emit("pause"));
+  assert.equal(audio.src, audio.initialSrc, "natural pause must not unload before ended");
+  assert.equal(audio.loadCalls, 0);
+  act(() => audio.emit("ended"));
+  assert.equal(audio.src, "");
+  assert.equal(audio.loadCalls, 1);
+  assert.ok(view.getByRole("button", { name: `Listen : ${FIRST}` }));
+});
+
 test("a missing or invalid MP3 gives feedback and a new click retries the actual recording", () => {
   let listened = 0;
   const view = render(node(FIRST, { onListen: () => { listened += 1; } }));
@@ -260,10 +277,10 @@ test("a stalled request times out, releases playback and offers retry", () => {
 });
 
 for (const [locale, play, attribution] of [["fr", "Écouter", "Voix IA"], ["en", "Listen", "AI voice"], ["es", "Escuchar", "Voz IA"]] as const) {
-  test(`${locale}: recorded voice disclosure and controls are localized and do not activate their parent card`, () => {
+  test(`${locale}: controls stay localized without a repeated voice badge and do not activate their parent card`, () => {
     let parentClicks = 0;
     const view = render(React.createElement("div", { onClick: () => { parentClicks += 1; } }, node(FIRST, { locale: locale as YoLocale })));
-    assert.ok(view.getByText(attribution));
+    assert.equal(view.queryByText(attribution), null);
     fireEvent.click(view.getByRole("button", { name: `${play} : ${FIRST}` }));
     assert.equal(parentClicks, 0);
   });

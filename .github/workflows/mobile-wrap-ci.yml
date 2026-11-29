@@ -51,6 +51,15 @@ jobs:
 
   expo:
     runs-on: ubuntu-latest
+    env:
+      EXPO_NO_DOTENV: "1"
+      EXPO_NO_TELEMETRY: "1"
+      EAS_BUILD_PROFILE: preview
+      EXPO_PUBLIC_NATIVE_MODE: isolated
+      EXPO_PUBLIC_WEB_ORIGIN: https://mobile-review.invalid
+      EXPO_PUBLIC_SUPABASE_URL: disabled-in-isolated-preview
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: disabled-in-isolated-preview
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: disabled-in-isolated-preview
     defaults:
       run:
         working-directory: apps/mobile
@@ -70,3 +79,7 @@ jobs:
         run: npx expo-doctor
       - name: Mobile TypeScript
         run: npx tsc --noEmit
+      - name: Export both native bundles locally (no EAS build or upload)
+        run: npx --no-install expo export --platform android --platform ios --output-dir .expo/review-417 --max-workers 2
+      - name: Verify the exported review destinations
+        run: node scripts/verify-review-export.mjs

@@ -64,5 +64,7 @@ export default async function YoEspagnolRepubliqueDominicaineIntroPage({
   const resolvedSearchParams = await searchParams;
   const locale = getYoLocale(resolvedSearchParams.lang);
 
-  return <DominicanRepublicIntroContent locale={locale} />;
+  return <>
+    <DominicanRepublicIntroContent locale={locale} />
+  </>;
 }

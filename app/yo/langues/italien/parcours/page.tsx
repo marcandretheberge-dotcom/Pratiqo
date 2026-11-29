@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { ItalianCourseDashboard } from "@/components/yo/italian/course/ItalianCourseDashboard";
-import { italianCourseCatalog, courseSources } from "@/lib/yo/italian/course/courseData";
+import { ItalianLearningEntry } from "@/components/yo/personalized/ItalianLearningEntry";
+import { personalizedItalianUnits, personalizedItalianCatalog, personalizedItalianLegacyUnits, moduleBank, moduleVisuals, placementChecks } from "@/lib/yo/personalized/courseData";
+import { italianInterestAllUnits } from "@/lib/yo/italian/interests/unitOne";
+import { italianInterestAudioPaths } from "@/lib/yo/audio/italianInterestPublished";
+import { courseAudioPaths } from "@/lib/yo/italian/course/courseAudio.server";
+import { unitSpeech, activitySpeech } from "@/lib/yo/italian/course/courseSpeech";
 import { getYoLocale } from "@/lib/yo/localize";
-type Query={lang?:string|string[]};
-export async function generateMetadata({searchParams}:{searchParams:Promise<Query>}):Promise<Metadata>{
- const locale=getYoLocale((await searchParams).lang);
- return {title:{fr:"Italien 1 · La vie en italien · YoPratiqo",en:"Italian 1 · Life in Italian · YoPratiqo",es:"Italiano 1 · La vida en italiano · YoPratiqo"}[locale],description:{fr:"Un cours progressif d’italien débutant : douze unités, jeux, lectures, bilans et projets avec Yoppo.",en:"A progressive beginner Italian course: twelve units, games, readings, checkpoints and projects with Yoppo.",es:"Un curso progresivo de italiano inicial: doce unidades, juegos, lecturas, balances y proyectos con Yoppo."}[locale],robots:{index:false,follow:false}};
-}
-export default async function ItalianCoursePage({searchParams}:{searchParams:Promise<Query>}){return <ItalianCourseDashboard locale={getYoLocale((await searchParams).lang)} catalog={italianCourseCatalog} sources={courseSources}/>;}
+import { FLORENCE_DISCOVERY_PHRASES } from "@/lib/yo/italian/travel/journey";
+export const metadata:Metadata={title:"Italiano · Ton parcours avec Yoppo · YoPratiqo",robots:{index:false,follow:false}};
+export default async function ItalianCoursePage({searchParams}:{searchParams:Promise<{lang?:string|string[];today?:string|string[]}>}){const [query, unit] = [await searchParams, personalizedItalianUnits[0]];const todayEnabled=(process.env.VERCEL_ENV==="preview"||process.env.NODE_ENV==="development")&&query.today==="preview";return <ItalianLearningEntry entryHome todayEnabled={todayEnabled} locale={getYoLocale(query.lang)} unit={unit} interestUnits={italianInterestAllUnits} legacyUnits={personalizedItalianLegacyUnits} travelFlorence={personalizedItalianUnits[5]} catalog={personalizedItalianCatalog} audioPaths={{...courseAudioPaths([...unitSpeech(unit),...italianInterestAllUnits.flatMap(unitSpeech),...personalizedItalianLegacyUnits.flatMap(unitSpeech),...moduleBank(unit).map(word=>word.it),...FLORENCE_DISCOVERY_PHRASES]),...italianInterestAudioPaths()}} wordBank={moduleBank(unit)} visualWords={moduleVisuals(unit)} checks={placementChecks} placementAudio={courseAudioPaths(placementChecks.flatMap(c=>activitySpeech(c.activity)))}/>;}

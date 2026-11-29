@@ -28,6 +28,7 @@ import {
 import { getMobileSupabase } from "./src/supabase";
 import { deepLinkTarget, oauthCode, parseBridgeMessage, validIsolatedConfig } from "./src/policy";
 import { nativeAppStateScript } from "./src/lifecycle";
+import { nativeSessionScript } from "./src/sessionHandoff";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -40,15 +41,6 @@ const NAV_ITEMS = [
   { label: "Café", glyph: "☕", path: "/cafe" },
   { label: "Compte", glyph: "●", path: "/connexion" },
 ] as const;
-
-function sessionScript(session: Session, intent?: "learner" | "teacher" | null): string {
-  const detail = JSON.stringify({
-    accessToken: session.access_token,
-    refreshToken: session.refresh_token,
-    intent: intent ?? null,
-  });
-  return `window.dispatchEvent(new CustomEvent("pratiqo:native-auth-session",{detail:${detail}}));true;`;
-}
 
 function injectedBootstrap(): string {
   const platform = Platform.OS === "ios" ? "ios" : "android";
@@ -85,8 +77,10 @@ function NativeShell() {
 
   const injectSession = useCallback(
     (session: Session, intent?: "learner" | "teacher" | null) => {
-      if (!isPratiqoWebUrl(currentPage.current)) return;
-      webViewRef.current?.injectJavaScript(sessionScript(session, intent));
+      if (!WEB_ORIGIN || !isPratiqoWebUrl(currentPage.current)) return;
+      webViewRef.current?.injectJavaScript(nativeSessionScript(WEB_ORIGIN, {
+        accessToken: session.access_token, refreshToken: session.refresh_token, intent: intent ?? null,
+      }));
     },
     [],
   );

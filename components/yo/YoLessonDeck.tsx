@@ -49,15 +49,15 @@
  *     on each navigation so every screen feels like a fresh
  *     page; respects `prefers-reduced-motion`.
  *
- * The deck never persists anything by itself. Save-progress
- * persistence stays fully owned by `<YoMarkModuleCompletedButton>`
- * mounted inside the final screen's content.
+ * Assessed/server progress stays owned by the existing completion
+ * button. Free introductions can opt into a local navigation bookmark;
+ * it never records a completed module or quiz response.
  *
  * Privacy / safety profile
  * ------------------------
- *   • Client component, but state-only-in-memory. No API calls,
- *     no persistence, no payment library, no Supabase write, no
- *     quiz storage, no AI summary, no analytics.
+ *   • Navigation never submits answers or writes assessed progress.
+ *     Optional speaking practice is isolated in its own consent-gated
+ *     client component; payment and completion remain outside the deck.
  */
 
 import {
@@ -72,6 +72,9 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import Link from "next/link";
+import { DeckYoppoCoach } from "./companion/DeckYoppoCoach";
+import { useExplorationJourney, type IntroJourneyId } from "./journey/useExplorationJourney";
+import { ExplorationJourneyMap } from "./journey/ExplorationJourneyMap";
 import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -91,6 +94,13 @@ import {
   DECK_STAGE_CLASSES,
 } from "@/lib/yo/lessonDeckVisualContract";
 import type { YoLocale } from "@/lib/yo/types";
+import type { SpeechLanguage, SpeechScenarioId } from "@/lib/yo/speech/catalog";
+import { YoSpeechPractice } from "./speech/YoSpeechPractice";
+import { MissionFilm } from "./travel/MissionFilm";
+import { useMissionCinema } from "./travel/useMissionCinema";
+import { useTravelCinema } from "./travel/useTravelCinema";
+import { TravelFilm } from "./travel/TravelFilm";
+import type { TravelPlace } from "@/lib/yo/travelCinema";
 
 export type YoLessonDeckProps = {
   locale: YoLocale;
@@ -107,6 +117,12 @@ export type YoLessonDeckProps = {
    * and for future deep-linking.
    */
   initialIndex?: number;
+  /** Free introductions only. Saves navigation bookmarks, never assessed progress. */
+  explorationJourney?: IntroJourneyId;
+  /** Optional oral roleplay, separate from this deck's assessed completion. */
+  speechPractice?: { language: SpeechLanguage; scenarioId: SpeechScenarioId };
+  /** Coordinate the arrival before the first mission film. */
+  travelDestination?: TravelPlace;
   /**
    * Opt-in tap-zone navigation. When enabled, a clean tap on
    * the left ~30 % of the stage area is treated as Back and a
@@ -221,6 +237,9 @@ export function YoLessonDeck({
   toggleHref,
   screens,
   initialIndex = 0,
+  explorationJourney,
+  speechPractice,
+  travelDestination,
   enableTapNavigation = false,
   allowScreenScroll = true,
   variant = "standard",
@@ -235,7 +254,23 @@ export function YoLessonDeck({
     return initialIndex;
   }, [initialIndex, total]);
 
-  const [currentIndex, setCurrentIndex] = useState(safeInitial);
+  const screenIds = useMemo(() => screens.map(screen => screen.id), [screens]);
+  const exploration = useExplorationJourney(explorationJourney, screenIds, safeInitial);
+  const { leg, depart, finish: finishTravel } = useTravelCinema();
+  const [arrived, setArrived] = useState(false);
+  const country = travelDestination?.country, city = travelDestination?.city;
+  useEffect(() => {
+    if (country && city) depart({ country, city }, () => setArrived(true));
+  }, [country, city, depart]);
+  const cinemaScope = `deck:${toggleHref.split("?")[0]}`;
+  const { scene, present, finish: finishMission } = useMissionCinema(cinemaScope, { active: Boolean(speechPractice) && exploration.ready && (!travelDestination || arrived) && !leg });
+  const hasSpeechPractice = Boolean(speechPractice);
+  useEffect(() => {
+    if (!hasSpeechPractice || !exploration.ready || total === 0) return;
+    present({ id: `${cinemaScope}:start`, kind: "mission-start", title: moduleLabel });
+  }, [hasSpeechPractice, exploration.ready, total, cinemaScope, moduleLabel, present]);
+  const currentIndex = exploration.index;
+  const setCurrentIndex = exploration.move;
   const [referenceStepGate, setReferenceStepGate] =
     useState<YoLessonDeckStepGateState>(DEFAULT_STEP_GATE);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -251,13 +286,13 @@ export function YoLessonDeck({
 
   const goPrev = useCallback(() => {
     setCurrentIndex((i) => Math.max(0, i - 1));
-  }, []);
+  }, [setCurrentIndex]);
   const goNext = useCallback(() => {
     if (variant === "reference" && referenceStepGate.enabled && !referenceStepGate.canAdvance) {
       return;
     }
     setCurrentIndex((i) => Math.min(total - 1, i + 1));
-  }, [referenceStepGate.canAdvance, referenceStepGate.enabled, total, variant]);
+  }, [referenceStepGate.canAdvance, referenceStepGate.enabled, total, variant, setCurrentIndex]);
 
   useEffect(() => {
     setReferenceStepGate(DEFAULT_STEP_GATE);
@@ -272,6 +307,7 @@ export function YoLessonDeck({
   // working.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if (event.defaultPrevented || document.querySelector('dialog[open], [role="dialog"][data-state="open"]')) return;
       // Don't hijack typing in form fields (none today, but
       // kept as a guard so future per-screen inputs stay safe).
       const target = event.target as HTMLElement | null;
@@ -281,7 +317,7 @@ export function YoLessonDeck({
           tag === "input" ||
           tag === "textarea" ||
           tag === "select" ||
-          target.isContentEditable
+          target.isContentEditable || target.closest("[data-yoppo-controls]")
         ) {
           return;
         }
@@ -303,6 +339,8 @@ export function YoLessonDeck({
   // document) so the deck stays viewport-locked. Respects
   // `prefers-reduced-motion`.
   useEffect(() => {
+    window.dispatchEvent(new Event("yo-audio-stop"));
+    window.dispatchEvent(new Event("yo-speech-cancel"));
     const node = activeScreenRef.current;
     if (!node) return;
     const prefersReducedMotion =
@@ -482,8 +520,10 @@ export function YoLessonDeck({
             <YoLessonDeckStepGateContext.Provider value={referenceStepGateContext}>
               <ReferenceLessonScreen screen={activeScreen} />
             </YoLessonDeckStepGateContext.Provider>
+            {speechPractice && !scene && !leg && ["mission", "dialogue", "culture", "summary", "completion"].includes(activeScreen.kind) && <div data-no-deck-swipe data-no-deck-tap><YoSpeechPractice key={activeScreen.id} {...speechPractice} locale={locale}/></div>}
           </main>
 
+          <DeckYoppoCoach locale={locale} screen={activeScreen} />
           <footer
             data-no-deck-swipe="true"
             data-no-deck-tap="true"
@@ -511,6 +551,8 @@ export function YoLessonDeck({
               </button>
             </div>
           </footer>
+          {scene && <MissionFilm scene={scene} locale={locale} onContinue={finishMission}/>}
+          {leg && <TravelFilm leg={leg} locale={locale} onArrival={finishTravel}/>}
         </div>
       </div>
     );
@@ -558,6 +600,7 @@ export function YoLessonDeck({
         <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#13A085]">
           {labels.progressAnnouncement(currentIndex + 1, total)}
         </span>
+        {explorationJourney ? <ExplorationJourneyMap journeyId={explorationJourney} locale={locale} screens={screens} index={currentIndex} visited={exploration.visited} ready={exploration.ready} stored={exploration.stored} move={setCurrentIndex} /> : null}
         <div
           aria-hidden
           className="flex flex-1 items-center gap-1.5 overflow-x-auto"
@@ -624,11 +667,13 @@ export function YoLessonDeck({
                 locale={locale}
                 viewportLocked={!allowScreenScroll}
               />
+              {isActive && speechPractice && !scene && !leg && ["mission", "dialogue", "culture", "summary", "completion"].includes(screen.kind) && <div data-no-deck-swipe data-no-deck-tap><YoSpeechPractice key={screen.id} {...speechPractice} locale={locale}/></div>}
             </div>
           );
         })}
       </div>
 
+      <DeckYoppoCoach locale={locale} screen={screens[currentIndex]} />
       <YoLessonDeckNav
         locale={locale}
         currentIndex={currentIndex}
@@ -636,6 +681,8 @@ export function YoLessonDeck({
         onPrev={goPrev}
         onNext={goNext}
       />
+      {scene && <MissionFilm scene={scene} locale={locale} onContinue={finishMission}/>}
+      {leg && <TravelFilm leg={leg} locale={locale} onArrival={finishTravel}/>}
     </div>
   );
 }
@@ -680,3 +727,4 @@ function ReferenceLessonScreen({
 }
 
 export default YoLessonDeck;
+

@@ -15,6 +15,7 @@ const AUTHENTICATED_PREFIXES = [
   "/account",
   "/admin",
   "/api",
+  "/auth",
   "/booking",
   "/checkout",
   "/dashboard",
@@ -28,6 +29,7 @@ const AUTHENTICATED_PREFIXES = [
   "/teacher",
   "/upgrade",
   "/yo/checkout",
+  "/yo/mon-parcours",
 ];
 
 const STATIC_PREFIXES = [
@@ -62,7 +64,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("pratiqo-static-") && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });

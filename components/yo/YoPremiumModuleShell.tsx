@@ -64,7 +64,9 @@ import { YoBreadcrumb } from "@/components/yo/YoBreadcrumb";
 import { YoLegalDisclaimer } from "@/components/yo/YoLegalDisclaimer";
 import { YoFrenchAudioButton } from "@/components/yo/YoFrenchAudioButton";
 import { YoLocaleSwitcher } from "@/components/yo/YoLocaleSwitcher";
+import { DeckYoppoCoach } from "@/components/yo/companion/DeckYoppoCoach";
 import type { FrQuebecModuleLesson } from "@/lib/yo/frQuebecWorkplaceSurvivalModule";
+import { YoLessonPractice } from "./learning/YoLessonPractice";
 
 /**
  * Lesson 1 audio context — passed to every `YoFrenchAudioButton`
@@ -1064,6 +1066,7 @@ function LessonOnePreview({
             {t(PREVIEW_BROWSE_TEACHERS_CTA, locale)}
           </Link>
         </section>
+        <YoLessonPractice id={`fr-quebec-workplace:${lesson.id}`} language="fr" locale={locale} scenarioId="workplace" title={lessonTitle} detail={objective}/>
       </div>
     </section>
   );
@@ -1081,7 +1084,8 @@ function LessonOnePreview({
  *
  * Important invariants (mirrors LessonOnePreview):
  *   - No `"use client"`. Pure server render.
- *   - No form / input / audio playback / recording. The flashcards
+ *   - Lesson content stays server-rendered; optional oral practice opens
+ *     in a separate consent-gated client component. The flashcards
  *     show front + back side-by-side because we don't have client JS
  *     to "flip" the card; learners self-check by reading.
  *   - The teacher CTA links to /trouver-un-prof (the real, free way
@@ -1847,6 +1851,7 @@ function LessonTwoPreview({
             {nextTeaser}
           </p>
         </section>
+        <YoLessonPractice id={`fr-quebec-workplace:${lesson.id}`} language="fr" locale={locale} scenarioId="workplace" title={lessonTitle} detail={beforeYouStart}/>
       </div>
     </section>
   );
@@ -2290,6 +2295,7 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
           <YoLegalDisclaimer locale={locale} />
         </section>
       </main>
+      <DeckYoppoCoach locale={locale} dock="reserved" screen={{ kind: "dialogue", title: t(lstr(props.titleFr, props.titleEn, props.titleEs), locale), helperText: t(lstr("Au travail, repère d’abord l’action demandée : mettre, prendre, apporter. Rejoue ensuite la consigne avec tu puis vous. Une demande comme « Pouvez-vous répéter ? » permet de continuer l’échange.", "At work, first identify the requested action: mettre, prendre, apporter. Then say the instruction with tu and with vous. A request such as ‘Pouvez-vous répéter ?’ keeps the exchange going.", "En el trabajo, identifica primero la acción: mettre, prendre, apporter. Repite la instrucción con tu y con vous. Una petición como « Pouvez-vous répéter ? » permite continuar el intercambio."), locale) }} />
     </div>
   );
 }

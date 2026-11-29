@@ -1,11 +1,16 @@
 "use client";
+import { AdventureProgress } from "../journey/AdventureProgress";
 
 import Link from "next/link";
+import type { JourneyUnit } from "@/lib/yo/learningJourney";
+import { japaneseJourney, canEnterFoundationStep } from "@/lib/yo/foundationJourney";
+import { CourseJourneyGate } from "../journey/CourseJourney";
+import { FoundationJourneyAdvance } from "../journey/FoundationJourneyAdvance";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, BookmarkPlus, CheckCircle2, Compass, GraduationCap, RotateCcw } from "lucide-react";
 import type { YoLocale } from "@/lib/yo/types";
 import type { JapaneseActivity, JapaneseChoiceActivity, JapaneseCourseSource, JapaneseCourseUnit, JapaneseLocalized } from "@/lib/yo/japaneseCourseTypes";
-import { JAPANESE_COURSE_PATH, japaneseUnitProgress, recordJapaneseResult } from "@/lib/yo/japaneseCourseProgress";
+import { JAPANESE_COURSE_PATH, japanesePublicUnitSlug, japaneseUnitProgress, recordJapaneseResult } from "@/lib/yo/japaneseCourseProgress";
 import { buildYoLocaleHref, htmlLangFor } from "@/lib/yo/localize";
 import { JapaneseCourseHeader } from "./JapaneseCourseHeader";
 import { JapaneseYoppoCoach } from "./JapaneseYoppoCoach";
@@ -14,6 +19,15 @@ import { JapaneseActivityPanel, initialJapaneseActivityState, type JapaneseActiv
 import { JapaneseDialoguePanel, JapaneseKanaLab, JapaneseVocabularyLab, JapaneseWritingLab } from "./JapaneseStudyPanels";
 import { JapanesePhraseView } from "./JapanesePhraseView";
 import { useJapaneseCourseProgress } from "./useJapaneseCourseProgress";
+import { useJapaneseActivityDrafts } from "./useJapaneseActivityDrafts";
+import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
+import { MissionFilm } from "../travel/MissionFilm";
+import { useMissionCinema } from "../travel/useMissionCinema";
+import { YoSpeechPractice } from "../speech/YoSpeechPractice";
+import { courseSpeechScenario } from "@/lib/yo/shared/speechLanguage";
+import { recordReviewAttempt } from "@/lib/yo/review/store";
+import { exerciseDraftRevision } from "@/lib/yo/foundations/typedDraft";
+import { useRankingAttempt } from "@/lib/yo/rankings/attemptClient";
 
 const L = (fr: string, en: string, es: string): JapaneseLocalized => ({ fr, en, es });
 const C = {
@@ -40,6 +54,8 @@ const C = {
   audio: L("Audio de pratique : voix générée par IA. La transcription reste accessible.", "Practice audio uses an AI-generated voice. Transcripts remain accessible.", "Audio de práctica con voz generada por IA. La transcripción sigue accesible."),
   local: L("Progression conservée sur cet appareil.", "Progress is saved on this device.", "El progreso se guarda en este dispositivo."),
   noStorage: L("La sauvegarde locale est indisponible. Tu peux poursuivre cette séance.", "Local saving is unavailable. You can continue this session.", "El guardado local no está disponible. Puedes continuar esta sesión."),
+  contentChanged: L("Le contenu de cette activité a changé. Recharge la page pour reprendre.", "This activity has changed. Reload the page to continue.", "Esta actividad ha cambiado. Recarga la página para continuar."),
+  reload: L("Recharger la page", "Reload the page", "Recargar la página"),
   complete: L("Les exercices du module sont terminés.", "You have completed this module’s exercises.", "Has completado los ejercicios del módulo."),
   pending: L("Reviens aux exercices restants pour terminer ton bilan.", "Return to the remaining exercises to finish your review.", "Vuelve a los ejercicios pendientes para completar el balance."),
   self: L("Mon autoévaluation", "My self-assessment", "Mi autoevaluación"),
@@ -80,13 +96,21 @@ function buildStages(unit: JapaneseCourseUnit, final: boolean): Stage[] {
   return stages;
 }
 
-export function JapaneseCoursePlayer({ unit, locale, sources, completionAction, final = false }: {
-  unit: JapaneseCourseUnit; locale: YoLocale; sources: JapaneseCourseSource[]; completionAction?: ReactNode; final?: boolean;
+export function JapaneseCoursePlayer({ unit, locale, sources, journeyUnits, finalIds, completionAction, final = false }: {
+  unit: JapaneseCourseUnit; locale: YoLocale; sources: JapaneseCourseSource[]; journeyUnits: JourneyUnit[]; finalIds: string[]; completionAction?: ReactNode; final?: boolean;
 }) {
+  const submitRankingAttempt = useRankingAttempt();
   const { progress, update, ready, storageAvailable } = useJapaneseCourseProgress();
+  const journey = japaneseJourney(journeyUnits, progress);
+  const finalSlug = final ? unit.slug : "bilan-fondations";
+  const finalStarted = progress.lastUnit === finalSlug || Boolean(progress.lastSteps[finalSlug]) || finalIds.some(id => Boolean(progress.results[id]));
+  const allowed = canEnterFoundationStep(journey, final ? "bilan" : unit.slug, finalStarted);
+  const finalOpen = canEnterFoundationStep(journey, "bilan", finalStarted);
+  const href = (id?: string) => buildYoLocaleHref(JAPANESE_COURSE_PATH + (id ? "/" + japanesePublicUnitSlug(id) : ""), locale);
   const stages = useMemo(() => buildStages(unit, final), [unit, final]);
+  const activities = useMemo(() => stages.flatMap(item => item.activity ? [item.activity] : []), [stages]);
+  const drafts = useJapaneseActivityDrafts(unit.id, activities);
   const [index, setIndex] = useState(0);
-  const [activityStates, setActivityStates] = useState<Record<string, JapaneseActivityState>>({});
   const [showRomaji, setShowRomaji] = useState(false);
   const [selfChecks, setSelfChecks] = useState<Record<number, boolean>>({});
   const [notes, setNotes] = useState("");
@@ -96,21 +120,27 @@ export function JapaneseCoursePlayer({ unit, locale, sources, completionAction, 
   const pane = useRef<HTMLDivElement>(null);
   const stage = stages[index] ?? stages[0];
   const currentActivity = stage.activity;
-  const currentState = currentActivity ? activityStates[currentActivity.id] ?? initialJapaneseActivityState(currentActivity) : undefined;
+  const currentState = currentActivity ? drafts.states[currentActivity.id] ?? initialJapaneseActivityState(currentActivity) : undefined;
+  const currentToken = currentActivity ? drafts.tokens[currentActivity.id] : "";
   const counts = japaneseUnitProgress(unit, progress);
   const reviewStages = stages.filter((item) => item.activity && progress.results[item.id]?.needsReview);
   const uncompleted = stages.filter((item) => item.activity && !progress.results[item.id]?.passed);
+  const { scene, present, finish: finishMission } = useMissionCinema("ja:foundations", { active: ready && allowed });
+  useEffect(() => {
+    if (!ready || !allowed) return;
+    present({ id: `${unit.id}:start`, kind: "mission-start", title: unit.title[locale], detail: unit.setting[locale] });
+  }, [ready, allowed, unit, locale, present]);
 
   useEffect(() => {
-    if (!ready || resumeLoaded.current) return;
+    if (!ready || !allowed || resumeLoaded.current) return;
     resumeLoaded.current = true;
     const saved = stages.findIndex((item) => item.id === progress.lastSteps[unit.slug]);
     if (saved >= 0) setIndex(saved);
-  }, [ready, progress.lastSteps, stages, unit.slug]);
+  }, [ready, allowed, progress.lastSteps, stages, unit.slug]);
   useEffect(() => {
-    if (!ready || !resumeLoaded.current) return;
+    if (!ready || !allowed || !resumeLoaded.current) return;
     update((current) => current.lastUnit === unit.slug && current.lastSteps[unit.slug] === stage.id ? current : { ...current, lastUnit: unit.slug, lastSteps: { ...current.lastSteps, [unit.slug]: stage.id } });
-  }, [ready, stage.id, unit.slug, update]);
+  }, [ready, allowed, stage.id, unit.slug, update]);
   useEffect(() => {
     if (!focusRequested.current) return;
     focusRequested.current = false;
@@ -119,16 +149,29 @@ export function JapaneseCoursePlayer({ unit, locale, sources, completionAction, 
   }, [index]);
   function go(next: number) {
     if (next < 0 || next >= stages.length || next === index) return;
-    window.dispatchEvent(new Event("yo-japanese-audio-stop"));
+    stopLessonAudio();
     focusRequested.current = true;
     setIndex(next);
   }
   function changeActivity(next: JapaneseActivityState) {
-    if (!currentActivity) return;
-    setActivityStates((current) => ({ ...current, [currentActivity.id]: next }));
+    if (!currentActivity || !currentState) return;
+    drafts.store.edit(currentActivity.id, currentToken, currentState, next);
   }
-  function result(correct: boolean, assisted: boolean) {
-    if (currentActivity) update((current) => recordJapaneseResult(current, currentActivity.id, correct, assisted));
+  function checkActivity(rendered: JapaneseActivityState, visibleHelp: boolean) {
+    if (!currentActivity) return null;
+    const checked = drafts.store.check(currentActivity.id, currentToken, rendered, visibleHelp);
+    if (!checked) return null;
+    const accepted = update(current => recordJapaneseResult(current, currentActivity.id, checked.correct, checked.assisted), drafts.store.getSnapshot().epoch);
+    if (!accepted) { drafts.store.refresh(); return null; }
+    if (!final) recordReviewAttempt({ language: "ja", itemId: `course:${unit.id}:${stage.kind === "roleplay" ? "roleplay" : "practice"}:${currentActivity.id}`,
+      attemptId: "ja-draft-" + exerciseDraftRevision(currentToken), correct: checked.correct, assisted: checked.assisted });
+    if (!final && checked.correct) submitRankingAttempt({ language: "ja", itemId: `course:${unit.id}:${stage.kind === "roleplay" ? "roleplay" : "practice"}:${currentActivity.id}`, answer: rendered.answer });
+    return checked;
+  }
+  function restartActivity() {
+    if (!currentActivity) return;
+    stopLessonAudio();
+    if (drafts.store.restart(currentActivity.id, currentToken)) setShowRomaji(false);
   }
   function bookmark() {
     if (!currentActivity) return;
@@ -142,7 +185,7 @@ export function JapaneseCoursePlayer({ unit, locale, sources, completionAction, 
     }
     if (!currentActivity || !currentState) return;
     if (action === "retry") {
-      changeActivity(initialJapaneseActivityState(currentActivity, currentState.revision + 1));
+      restartActivity();
       heading.current?.focus();
     } else changeActivity({ ...currentState, assisted: currentState.checked ? currentState.assisted : true, showHint: action === "hint" ? true : currentState.showHint });
   }
@@ -178,7 +221,6 @@ export function JapaneseCoursePlayer({ unit, locale, sources, completionAction, 
   const feedbackChoice = currentActivity && "choices" in currentActivity && currentState && typeof currentState.answer === "string" ? currentActivity.choices.find((item) => item.id === currentState.answer) : undefined;
   const coachMessage = currentState?.checked ? (feedbackChoice?.feedback ?? currentActivity!.explanation) : currentActivity?.prompt ?? studyCoach.message;
   const coachExample = currentActivity?.kind === "build" ? currentActivity.phrase : currentActivity && "stimulus" in currentActivity && typeof currentActivity.stimulus === "object" ? currentActivity.stimulus : currentActivity ? undefined : studyCoach.example;
-  const nextPath = final ? JAPANESE_COURSE_PATH : unit.number < 8 ? JAPANESE_COURSE_PATH + "/module-" + (unit.number + 1) : JAPANESE_COURSE_PATH + "/bilan";
   const studyPanels: Array<{ id: string; content: ReactNode }> = final ? [] : [
     { id: "dialogue", content: <JapaneseDialoguePanel unit={unit} locale={locale} showRomaji={showRomaji} /> },
     { id: "vocabulary", content: <JapaneseVocabularyLab unit={unit} locale={locale} showRomaji={showRomaji} /> },
@@ -187,8 +229,9 @@ export function JapaneseCoursePlayer({ unit, locale, sources, completionAction, 
     { id: "writing", content: <JapaneseWritingLab unit={unit} locale={locale} showRomaji={showRomaji} /> },
   ];
 
+  if (!ready || !drafts.ready || !allowed) return <CourseJourneyGate locale={locale} ready={ready && drafts.ready} href={href()} />;
   return <div lang={htmlLangFor(locale)} className="flex h-[100dvh] flex-col overflow-hidden bg-[#f7f5ef] text-slate-800" data-japanese-course-player={unit.id}>
-    <JapaneseCourseHeader locale={locale} pathname={JAPANESE_COURSE_PATH + "/" + unit.slug} backHref={JAPANESE_COURSE_PATH} title={(final ? C.final[locale] : "日本語 · " + String(unit.number).padStart(2, "0"))} />
+    <JapaneseCourseHeader locale={locale} pathname={JAPANESE_COURSE_PATH + "/" + japanesePublicUnitSlug(unit.slug)} backHref={JAPANESE_COURSE_PATH} title={(final ? C.final[locale] : "日本語 · " + String(unit.number).padStart(2, "0"))} />
     <div className="flex min-h-0 flex-1">
       <aside className="hidden w-56 shrink-0 flex-col border-r border-slate-200 bg-white/60 xl:flex">
         <div className="border-b border-slate-200 p-5"><p className="text-xs font-semibold uppercase tracking-widest text-indigo-600">日本語 · {C.foundations[locale]}</p><h2 className="mt-2 text-lg font-semibold">{unit.title[locale]}</h2><p className="mt-2 text-xs text-slate-500">{counts.passed}/{counts.total} · {C.practices[locale]}</p></div>
@@ -206,7 +249,9 @@ export function JapaneseCoursePlayer({ unit, locale, sources, completionAction, 
         </div>
         <div ref={pane} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-8 sm:py-7" data-japanese-stage-pane>
           <div className="mx-auto max-w-3xl pb-24 sm:pb-20">
+            <AdventureProgress journey={journey} world="japanese" locale={locale} ready={ready} finalPassed={finalIds.length > 0 && finalIds.every(id => progress.results[id]?.passed && progress.results[id]?.independent)} cinematic />
             <div className="mb-5"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-500">{final ? C.final[locale] : C.module[locale] + " " + String(unit.number).padStart(2, "0")} · {unit.title[locale]}</p><h1 ref={heading} tabIndex={-1} className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 outline-none sm:text-3xl">{stage.title[locale]}</h1></div>
+            {drafts.contentChanged ? <div role="alert" className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><p>{C.contentChanged[locale]}</p><button type="button" className="mt-2 min-h-11 font-semibold underline" onClick={() => window.location.reload()}>{C.reload[locale]}</button></div> : null}
             {stage.kind === "mission" ? <div className="space-y-5">
               <div className="relative overflow-hidden rounded-3xl bg-[#25285b] p-6 text-white sm:p-8"><div className="pointer-events-none absolute -right-5 -top-8 h-44 w-44 rounded-full border-[28px] border-white/5" aria-hidden /><Compass size={26} className="mb-6 text-[#f2b2a2]" aria-hidden /><p className="max-w-xl text-xl leading-relaxed">{unit.subtitle[locale]}</p><p className="mt-4 text-sm leading-relaxed text-indigo-100">{unit.setting[locale]}</p></div>
               <div className="grid gap-3 sm:grid-cols-2">{unit.goals.map((goal, i) => <div key={i} className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-relaxed"><span className="font-semibold text-indigo-500">0{i + 1}</span>{goal[locale]}</div>)}</div>
@@ -217,7 +262,7 @@ export function JapaneseCoursePlayer({ unit, locale, sources, completionAction, 
             {stage.kind === "grammar" ? <div className="space-y-5">{unit.grammar.map((point, i) => <article key={point.id} className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6"><p className="text-xs font-bold uppercase tracking-widest text-indigo-500">0{i + 1}</p><h2 className="mt-2 text-xl font-semibold">{point.title[locale]}</h2><p className="my-4 text-sm leading-relaxed text-slate-600">{point.explanation[locale]}</p><div className="border-t border-slate-100 pt-4"><JapanesePhraseView phrase={point.example} locale={locale} showRomaji={showRomaji} /></div></article>)}</div> : null}
             {currentActivity && currentState ? <div>
               {stage.kind === "roleplay" ? <p className="mb-5 rounded-2xl bg-indigo-50 p-4 text-sm leading-relaxed text-indigo-900">{unit.roleplay.context[locale]}</p> : null}
-              <JapaneseActivityPanel key={currentActivity.id} activity={currentActivity} locale={locale} state={currentState} onChange={changeActivity} onResult={result} showRomaji={showRomaji} />
+              <JapaneseActivityPanel key={currentActivity.id} activity={currentActivity} locale={locale} state={currentState} onChange={changeActivity} onCheck={checkActivity} onRestart={restartActivity} showRomaji={showRomaji} />
               <button type="button" onClick={bookmark} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-full px-2 text-xs font-medium text-slate-600 underline underline-offset-4"><BookmarkPlus size={14} aria-hidden />{C.saved[locale]}{progress.results[currentActivity.id]?.needsReview ? " ✓" : ""}</button>
             </div> : null}
             {stage.kind === "culture" ? <div className="space-y-5">
@@ -232,9 +277,11 @@ export function JapaneseCoursePlayer({ unit, locale, sources, completionAction, 
               {reviewStages.length ? <button onClick={() => coachAction("review")} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-indigo-300 bg-indigo-50 px-5 text-sm font-semibold text-indigo-900"><RotateCcw size={15} aria-hidden />{C.reviewAction[locale]}</button> : null}
               {!final ? <fieldset className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5"><legend className="px-2 font-semibold">{C.self[locale]}</legend>{unit.canDos.map((item, i) => <label key={i} className="flex items-start gap-3 text-sm leading-relaxed"><input type="checkbox" className="mt-1 size-4 accent-indigo-700" checked={!!selfChecks[i]} onChange={(event) => setSelfChecks((current) => ({ ...current, [i]: event.target.checked }))} />{item[locale]}</label>)}<p className="text-xs text-slate-500">{C.selfNote[locale]}</p></fieldset> : null}
               {counts.complete && completionAction ? <div className="rounded-2xl border border-slate-200 bg-white p-5">{completionAction}</div> : null}
-              <div className="flex flex-wrap gap-3"><Link href={buildYoLocaleHref(nextPath, locale)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-700 px-5 text-sm font-semibold text-white">{final ? C.path[locale] : unit.number === 8 ? C.final[locale] : C.nextModule[locale]}<ArrowRight size={16} aria-hidden /></Link><Link href={"/trouver-un-prof?q=japonais" + (locale === "fr" ? "" : "&lang=" + locale)} className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-5 text-sm font-semibold">{C.teacher[locale]}</Link></div>
+              {final ? <Link href={href()} className="inline-flex min-h-11 items-center gap-2 text-indigo-800 underline">{C.path[locale]}</Link> : <FoundationJourneyAdvance journey={journey} unitId={unit.slug} locale={locale} href={(id) => href(id === "bilan" ? "bilan-fondations" : id)} finalOpen={finalOpen} />}
+              <Link href={"/trouver-un-prof?q=japonais" + (locale === "fr" ? "" : "&lang=" + locale)} className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-5 text-sm font-semibold">{C.teacher[locale]}</Link>
               <p className="text-xs leading-relaxed text-slate-500">{C.academic[locale]}</p>
             </div> : null}
+            {!currentActivity && !final && !scene && <div className="mt-6"><YoSpeechPractice key={unit.id} language="ja" locale={locale} scenarioId={courseSpeechScenario("ja", unit.number)}/></div>}
           </div>
         </div>
       </div>
@@ -245,11 +292,12 @@ export function JapaneseCoursePlayer({ unit, locale, sources, completionAction, 
     </div>
     <footer className="z-30 shrink-0 border-t border-slate-200 bg-[#fbf8f1] px-4 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-3 sm:px-8">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3"><button type="button" aria-label={C.previous[locale]} onClick={() => go(index - 1)} disabled={index === 0} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold disabled:opacity-30"><ArrowLeft size={16} aria-hidden /><span className="hidden sm:inline">{C.previous[locale]}</span></button>
-        <div className="min-w-0 flex-1 px-2 text-center"><p className="text-[11px] text-slate-500">{index + 1}/{stages.length} · {counts.passed}/{counts.total} {C.practices[locale].toLowerCase()}</p><div className="mx-auto mt-1.5 h-1 max-w-48 overflow-hidden rounded-full bg-slate-200" aria-hidden><div className="h-full rounded-full bg-indigo-600 transition-[width] motion-reduce:transition-none" style={{ width: ((index + 1) / stages.length * 100) + "%" }} /></div><p className="mt-1 hidden text-[9px] text-slate-400 sm:block">{storageAvailable ? C.local[locale] : C.noStorage[locale]}</p></div>
+        <div className="min-w-0 flex-1 px-2 text-center"><p className="text-[11px] text-slate-500">{index + 1}/{stages.length} · {counts.passed}/{counts.total} {C.practices[locale].toLowerCase()}</p><div className="mx-auto mt-1.5 h-1 max-w-48 overflow-hidden rounded-full bg-slate-200" aria-hidden><div className="h-full rounded-full bg-indigo-600 transition-[width] motion-reduce:transition-none" style={{ width: ((index + 1) / stages.length * 100) + "%" }} /></div><p className="mt-1 hidden text-[9px] text-slate-400 sm:block">{storageAvailable && !drafts.storageError ? C.local[locale] : C.noStorage[locale]}</p></div>
         {index < stages.length - 1 ? <button type="button" onClick={() => go(index + 1)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-700 px-5 text-sm font-semibold text-white">{C.next[locale]}<ArrowRight size={16} aria-hidden /></button> : <Link href={buildYoLocaleHref(JAPANESE_COURSE_PATH, locale)} className="inline-flex min-h-11 items-center rounded-full bg-indigo-700 px-5 text-sm font-semibold text-white">{C.path[locale]}</Link>}
       </div>
-      {!storageAvailable ? <p role="status" className="mt-1 text-center text-xs text-amber-900">{C.noStorage[locale]}</p> : null}
+      {!storageAvailable || drafts.storageError ? <p role="status" className="mt-1 text-center text-xs text-amber-900">{C.noStorage[locale]}</p> : null}
     </footer>
-    <JapaneseYoppoCoach locale={locale} contextId={unit.id + ":" + stage.id + ":" + (currentState?.revision ?? 0)} message={coachMessage} hint={currentActivity?.hint ?? studyCoach.hint} explanation={currentActivity?.explanation ?? studyCoach.explanation} example={coachExample} visualState={stage.kind === "summary" && counts.complete ? final ? "badge_unlocked" : "level_up" : currentState?.checked ? currentState.correct ? "celebrating" : "confused" : stage.kind === "mission" ? "map" : "idle"} onAction={coachAction} canRetry={!!currentState?.checked} reviewCount={reviewStages.length} />
+    <JapaneseYoppoCoach locale={locale} contextId={unit.id + ":" + stage.id + ":" + (currentState?.revision ?? 0)} message={coachMessage} hint={currentActivity?.hint ?? studyCoach.hint} explanation={currentActivity?.explanation ?? studyCoach.explanation} example={coachExample} visualState={stage.kind === "summary" && counts.complete && counts.independent === counts.total ? final ? "badge_unlocked" : "level_up" : currentState?.checked ? currentState.correct ? "celebrating" : "confused" : stage.kind === "mission" ? "map" : "idle"} onAction={coachAction} canRetry={!!currentState?.checked} reviewCount={reviewStages.length} />
+    {scene && <MissionFilm scene={scene} locale={locale} onContinue={finishMission}/>}
   </div>;
 }

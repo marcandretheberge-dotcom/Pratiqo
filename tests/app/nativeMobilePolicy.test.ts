@@ -7,8 +7,24 @@ import {
   oauthCode, validIsolatedConfig,
 } from "../../apps/mobile/src/policy";
 import { nativeAppStateScript } from "../../apps/mobile/src/lifecycle";
+import { nativeSessionScript } from "../../apps/mobile/src/sessionHandoff";
 
 const origin = "https://isolated.example.test";
+test("session handoff delivers to the expected origin only, including after navigation", () => {
+  const detail = { accessToken: "fixture-a", refreshToken: "fixture-r", intent: null };
+  const script = nativeSessionScript(origin, detail);
+  for (const current of [origin, "https://other.invalid", "null"]) {
+    const events: string[] = [];
+    runInNewContext(script, {
+      window: { location: { origin: current }, dispatchEvent: (event: { type: string; init: { detail: unknown } }) => {
+        assert.equal(JSON.stringify(event.init.detail), JSON.stringify(detail));
+        events.push(event.type);
+      } },
+      CustomEvent: class { constructor(public type: string, public init: { detail: unknown }) {} },
+    });
+    assert.deepEqual(events, current === origin ? ["pratiqo:native-auth-session"] : []);
+  }
+});
 test("explicit isolated origin, no production default or ambiguous mode", () => {
   for (const value of [undefined, "http://localhost:55441", "https://www.pratiqo.ca", "https://pratiqo.ca", origin + "/path", origin + "?x=1", "https://user:pass@example.test"]) {
     assert.equal(resolveOrigin(value, "isolated"), null);

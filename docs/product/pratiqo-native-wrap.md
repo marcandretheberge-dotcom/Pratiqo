@@ -1,7 +1,48 @@
 # Pratiqo native wrap — Expo / EAS
 
-Status: consolidated implementation branch, private isolated iPhone QA only.
+Status: consolidated implementation branch, private isolated mobile QA only.
 Not merged, not submitted to stores, and not approved for production-native auth/payments.
+
+## Release review: 2026-11-29
+
+- Integrated the wrapper with web main `740ba144`. Native OAuth preserves the
+  requested product destination, and the token handoff checks the document
+  origin again when its callback executes.
+- Expo SDK 58 dependency compatibility, Expo Doctor (20/20), mobile TypeScript,
+  web authentication and wrapper contract tests passed locally. Both Android
+  and iOS exported Hermes bundles from the same source. CI exports use a
+  reserved, unreachable review hostname and disabled client credentials. These
+  bundles are not signed binaries, installation links or device test results.
+- All eight offline scenario packs built; the scenario suite passed 16/16.
+  The six self-contained field missions passed the local browser verifier
+  (download, offline audio, reload and next-day transfer). This was Chromium,
+  not WKWebView or Android System WebView.
+- The shell still starts at a network destination and requires fresh gateway
+  attestation before opening an isolated web session. There is no native list
+  of downloaded missions at cold start. Do not advertise offline app relaunch
+  or bypass attestation to make an offline test pass.
+- The mobile dependency audit reports three moderate entries on the same
+  Expo fingerprint/minimatch chain; no high or critical finding. The suggested
+  automatic change downgrades the Expo SDK and was not applied.
+
+### Acceptance on physical devices
+
+Use new signed test builds from the same revision and a working private review
+origin, not the expired tunnel or a build pointing at the CI hostname. On an
+iPhone and an Android phone:
+
+1. Open the synthetic learner session, exercise cancellation and resume, and
+   check that no production destinations or payment routes are opened.
+2. Download a field mission (e.g. `/practice/field/en-counter/index.html`),
+   confirm the download, advance a step and play a recording.
+3. In airplane mode, resume the lesson and replay the recording. Fully quit
+   and relaunch while still offline. Verify the saved step can be reached from
+   the shell; a network error screen is **not** a pass.
+4. Reconnect and check the same saved progress, Back navigation and interrupted
+   audio on both devices. Record the build IDs, phone OS versions and outcomes.
+
+Only then advance to the store checklist below; browser or Expo Go results
+cannot substitute for these checks.
 
 ## Architecture
 

@@ -1,3 +1,5 @@
+import { productForPath, productReturnPath } from "@/lib/auth/productReturn";
+import { clearProductAttempt, rememberProductAttempt } from "@/lib/auth/productOAuthAttempt";
 import { getSupabaseClient } from "./supabase";
 import { buildOAuthCallbackUrl, resolveOAuthRedirectOrigin } from "@/lib/auth/oauthCallback";
 import { markOAuthReturnPending, clearOAuthReturnPending, notifyOAuthReturnChanged } from "@/lib/auth/oauthReturnHandoff";
@@ -37,8 +39,14 @@ async function loginWithOAuthProvider(
   redirectPath = "/dashboard",
   options?: OAuthLoginOptions,
 ) {
-  setPendingIntentCookiesForAuth(redirectPath, options?.intent, options?.role);
-  markOAuthReturnPending(options?.intent ?? null);
+  const target = productReturnPath(redirectPath);
+  if (target) {
+    clearOAuthReturnPending();
+  } else {
+    clearProductAttempt();
+    setPendingIntentCookiesForAuth(redirectPath, options?.intent, options?.role);
+    markOAuthReturnPending(options?.intent ?? null);
+  }
 
   if (
     postPratiqoNativeMessage({
@@ -54,12 +62,22 @@ async function loginWithOAuthProvider(
   const supabase = getSupabaseClient();
   const origin = resolveOAuthRedirectOrigin();
   const callbackIntent = options?.intentQuery ?? options?.intent;
-  const redirectTo = buildOAuthCallbackUrl(origin, {
+  let redirectTo = buildOAuthCallbackUrl(origin, {
     intent: callbackIntent,
     role: options?.role ?? (options?.intent === "teacher" ? "teacher" : undefined),
     next: redirectPath,
     ref: options?.referralCode,
   });
+
+  if (target) {
+    const attempt = rememberProductAttempt(target, options?.referralCode);
+    if (attempt) {
+      const params = new URLSearchParams({ product: productForPath(target), attempt });
+      redirectTo = origin + "/auth/callback?" + params;
+    } else {
+      redirectTo = buildOAuthCallbackUrl(origin, { next: target, ref: options?.referralCode });
+    }
+  }
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
@@ -96,6 +114,7 @@ export async function loginWithApple(
 }
 
 export async function logout(options?: { redirectTo?: string }) {
+  clearProductAttempt();
   clearPendingOnboardingIntentCookie();
   clearPendingTeacherOnboardingCookie();
   clearOAuthReturnPending();
