@@ -9,7 +9,7 @@
 !/apps/mobile/App.tsx
 !/apps/mobile/OfflineApp.tsx
 !/apps/mobile/index.js
-!/apps/mobile/metro.config.js
+!/apps/mobile/metro.config.mjs
 !/apps/mobile/app.config.ts
 !/apps/mobile/eas.json
 !/apps/mobile/tsconfig.json
