@@ -1,11 +1,21 @@
 import type { ExpoConfig, ConfigContext } from "expo/config";
 
 const configure = ({ config }: ConfigContext): ExpoConfig => {
-  if (process.env.EAS_BUILD_PROFILE === "offline-review" &&
-      (process.env.EXPO_PUBLIC_OFFLINE_REVIEW !== "1" || process.env.EXPO_PUBLIC_WEB_ORIGIN !== "https://mobile-review.invalid")) {
-    throw new Error("Offline review requires the isolated local library.");
+  if (process.env.EAS_BUILD_PROFILE === "offline-review") {
+    // EAS can read the manifest before public build variables are populated.
+    // This profile's Metro entry has no online client. Reject contradictory
+    // values even during that early read; none are needed to initialize it.
+    const expected = {
+      EXPO_PUBLIC_OFFLINE_REVIEW: "1", EXPO_PUBLIC_WEB_ORIGIN: "https://mobile-review.invalid",
+      EXPO_PUBLIC_NATIVE_MODE: "isolated", EXPO_PUBLIC_SUPABASE_URL: "disabled-in-isolated-preview",
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "disabled-in-isolated-preview",
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: "disabled-in-isolated-preview",
+    };
+    for (const [name, value] of Object.entries(expected)) {
+      if (process.env[name] && process.env[name] !== value) throw new Error("Unexpected offline build setting: " + name);
+    }
   }
-  if (process.env.EAS_BUILD_PROFILE === "preview" || process.env.EAS_BUILD_PROFILE === "offline-review") {
+  if (process.env.EAS_BUILD_PROFILE === "preview") {
     const origin = new URL(process.env.EXPO_PUBLIC_WEB_ORIGIN ?? "");
     if (process.env.EXPO_PUBLIC_NATIVE_MODE !== "isolated" ||
       origin.protocol !== "https:" || origin.username || origin.password || origin.pathname !== "/" ||

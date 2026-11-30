@@ -23,6 +23,7 @@
     },
     "offline-review": {
       "extends": "preview",
+      "environment": "development",
       "env": {
         "EXPO_PUBLIC_NATIVE_MODE": "isolated",
         "EXPO_PUBLIC_WEB_ORIGIN": "https://mobile-review.invalid",

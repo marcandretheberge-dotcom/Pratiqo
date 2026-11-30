@@ -86,3 +86,9 @@ jobs:
         run: npx --no-install expo export --platform android --platform ios --output-dir .expo/review-417 --max-workers 2
       - name: Verify the exported review destinations
         run: node scripts/verify-review-export.mjs
+      - name: Export the independent device-only tester
+        env:
+          EAS_BUILD_PROFILE: offline-review
+          EXPO_PUBLIC_OFFLINE_REVIEW: "1"
+        run: npx --no-install expo export --platform android --platform ios --output-dir .expo/offline-only --max-workers 2 --clear
+      - run: node scripts/verify-offline-export.mjs

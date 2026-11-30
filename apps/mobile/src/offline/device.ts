@@ -6,7 +6,8 @@ import { installPack, mediaUrl, type Pack, type Media } from "./library";
 import { missionDocument } from "./document";
 
 export const reviewOnly=process.env.EXPO_PUBLIC_OFFLINE_REVIEW==="1";
-const ns=reviewOnly?"pratiqo-offline-device-review-v1":"pratiqo-offline-v1";
+let ns=process.env.EXPO_PUBLIC_NATIVE_MODE==="isolated"?"pratiqo-offline-device-review-v1":"pratiqo-offline-v1";
+export function selectReviewStorage(){ns="pratiqo-offline-device-review-v1";}
 const root=()=>new Directory(Paths.document,ns);
 const file=(f:Media)=>new File(root(),f.sha);
 const receipt=(p:Pack)=>ns+":installed:"+p.id;

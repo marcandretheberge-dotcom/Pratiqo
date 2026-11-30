@@ -3,11 +3,27 @@ import { test } from "node:test";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { installPack, mediaUrl, packs, readProgressMessage, type Media } from "../../apps/mobile/src/offline/library";
+import { createRequire } from "node:module";
 
 const hash=async(b:Uint8Array)=>createHash("sha256").update(b).digest("hex");
+test("early worker config may have no web environment; explicit backend credentials are always refused",()=>{
+  const keys=["EAS_BUILD_PROFILE","EXPO_PUBLIC_OFFLINE_REVIEW","EXPO_PUBLIC_WEB_ORIGIN","EXPO_PUBLIC_NATIVE_MODE","EXPO_PUBLIC_SUPABASE_URL","EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY","EXPO_PUBLIC_SUPABASE_ANON_KEY"];
+  const before=keys.map(k=>process.env[k]);
+  // The web-only CI install intentionally has no Expo type dependencies.
+  const configure=createRequire(import.meta.url)("../../apps/mobile/app.config.ts").default;
+  const read=()=>configure({config:{}});
+  try{
+    for(const k of keys)delete process.env[k];
+    process.env.EAS_BUILD_PROFILE="offline-review";
+    assert.equal(read().ios?.bundleIdentifier,"ca.pratiqo.app");
+    for(const k of keys.slice(1)){process.env[k]="not-an-isolated-setting";assert.throws(read);delete process.env[k];}
+    process.env.EAS_BUILD_PROFILE="preview";assert.throws(read);
+  }finally{keys.forEach((k,i)=>{if(before[i]===undefined)delete process.env[k];else process.env[k]=before[i];});}
+});
 test("internal airplane-mode build can only start in the device library",()=>{
   const eas=JSON.parse(readFileSync("apps/mobile/eas.json","utf8")),profile=eas.build["offline-review"];
   assert.equal(profile.extends,"preview");
+  assert.equal(profile.environment,"development");
   assert.equal(eas.build.preview.distribution,"internal");
   assert.equal(profile.env.EXPO_PUBLIC_WEB_ORIGIN,"https://mobile-review.invalid");
   assert.equal(profile.env.EXPO_PUBLIC_OFFLINE_REVIEW,"1");

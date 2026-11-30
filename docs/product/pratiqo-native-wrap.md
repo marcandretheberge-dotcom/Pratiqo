@@ -5,8 +5,10 @@ Not merged, not submitted to stores, and not approved for production-native auth
 
 ## Internal airplane-mode preview
 
-The `offline-review` EAS profile opens directly into a new, device-only
-mission library. No accounts, database, tunnel, production website, payments,
+The `offline-review` EAS profile uses the free development environment rather
+than inheriting the shared Preview web settings. Metro signs an independent
+device-only entry: the online shell and its auth bridge are not bundled.
+It opens directly into a new mission library. No accounts, database, tunnel, production website, payments,
 or messages are available. The first download reads only fixed media paths
 from a pinned Git commit; the signed app carries the actual lesson players.
 Files are checked against the catalog's SHA-256 before the receipt is written.
