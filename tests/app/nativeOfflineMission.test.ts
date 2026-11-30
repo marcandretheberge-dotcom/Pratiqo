@@ -14,7 +14,7 @@ test("early worker config may have no web environment; explicit backend credenti
   const read=()=>configure({config:{}});
   try{
     for(const k of keys)delete process.env[k];
-    for(const profile of ["offline-review","italian-review"]){
+    for(const profile of ["offline-review","italian-review","courses-review"]){
       process.env.EAS_BUILD_PROFILE=profile;
       assert.equal(read().ios?.bundleIdentifier,"ca.pratiqo.app");
       for(const k of keys.slice(1)){process.env[k]="not-an-isolated-setting";assert.throws(read);delete process.env[k];}
@@ -26,6 +26,7 @@ test("internal airplane-mode build can only start in the device library",()=>{
   const eas=JSON.parse(readFileSync("apps/mobile/eas.json","utf8")),profile=eas.build["offline-review"];
   assert.equal(profile.extends,"preview");
   assert.deepEqual(eas.build["italian-review"],{extends:"offline-review",distribution:"internal"});
+  assert.deepEqual(eas.build["courses-review"],{extends:"italian-review",distribution:"internal"});
   assert.equal(profile.environment,"development");
   assert.equal(eas.build.preview.distribution,"internal");
   assert.equal(profile.env.EXPO_PUBLIC_WEB_ORIGIN,"https://mobile-review.invalid");

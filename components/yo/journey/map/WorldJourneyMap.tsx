@@ -41,8 +41,10 @@ export function WorldJourneyMap({ model, locale, ready = true, active = true, hr
     bookmark.current = initial;
     setView(initial);
     const persist = () => { try { if (bookmark.current) sessionStorage.setItem(key, JSON.stringify(bookmark.current)); } catch { /* Cosmetic only. */ } };
+    const onBackground = () => { if (document.hidden) persist(); };
     window.addEventListener("pagehide", persist);
-    return () => { persist(); window.removeEventListener("pagehide", persist); };
+    document.addEventListener("visibilitychange", onBackground);
+    return () => { persist(); window.removeEventListener("pagehide", persist); document.removeEventListener("visibilitychange", onBackground); };
   }, [key, legacyKey, ready]);
 
   if (!ready || !view) return <section className="yo-shared-map-loading" aria-busy="true"><style>{worldMapStyles}</style><p role="status">{c.loading}</p></section>;
@@ -73,6 +75,10 @@ export function WorldJourneyMap({ model, locale, ready = true, active = true, hr
   }
   function savePosition(position: number) {
     bookmark.current = { revision, destinationId: selected?.id, chapter, position };
+    // Persist arrival before the OS can terminate the app; do not write every frame.
+    if (position === selectedIndex) {
+      try { sessionStorage.setItem(key, JSON.stringify(bookmark.current)); } catch { /* Browsing remains available. */ }
+    }
   }
 
   return <section data-shared-world-map={model.id} data-canonical-guide={model.guideId} data-yoppo-position={model.guideId} data-selected-destination={selected?.id} aria-label={c.map} className="yo-shared-world-map">

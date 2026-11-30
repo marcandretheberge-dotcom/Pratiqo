@@ -38,6 +38,10 @@
       "extends": "offline-review",
       "distribution": "internal"
     },
+    "courses-review": {
+      "extends": "italian-review",
+      "distribution": "internal"
+    },
     "production": {
       "environment": "production",
       "env": { "EXPO_PUBLIC_NATIVE_MODE": "production" },

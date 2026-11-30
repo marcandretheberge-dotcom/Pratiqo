@@ -1,7 +1,7 @@
 import type { ExpoConfig, ConfigContext } from "expo/config";
 
 const configure = ({ config }: ConfigContext): ExpoConfig => {
-  if (process.env.EAS_BUILD_PROFILE === "offline-review" || process.env.EAS_BUILD_PROFILE === "italian-review") {
+  if (["offline-review","italian-review","courses-review"].includes(process.env.EAS_BUILD_PROFILE??"")) {
     // EAS can read the manifest before public build variables are populated.
     // This profile's Metro entry has no online client. Reject contradictory
     // values even during that early read; none are needed to initialize it.

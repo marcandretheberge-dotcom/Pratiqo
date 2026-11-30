@@ -3,7 +3,8 @@ import { MissionLibrary } from "./src/offline/MissionLibrary";
 import { selectReviewStorage } from "./src/offline/device";
 import {useCallback,useEffect,useState} from "react";
 import {ActivityIndicator} from "react-native";
-import {italian,isReady} from "./src/offline/italian/storage";
+import {courses,isReady} from "./src/offline/italian/storage";
+import {courseId,type CoursePack} from "./src/offline/italian/catalog";
 import {CourseScreen} from "./src/offline/italian/CourseScreen";
 import {lastMission,rememberMission} from "./src/offline/device";
 
@@ -11,9 +12,11 @@ import {lastMission,rememberMission} from "./src/offline/device";
 selectReviewStorage();
 export default function OfflineApp() {
   const [screen,setScreen]=useState<"loading"|"course"|"library">("loading");
-  useEffect(()=>{let alive=true;(async()=>{const open=italian&&await lastMission()==="italian-course"&&await isReady(italian);
-    if(alive)setScreen(open?"course":"library");})().catch(()=>{if(alive)setScreen("library");});return()=>{alive=false;};},[]);
+  const [selected,setSelected]=useState<CoursePack|null>(null);
+  useEffect(()=>{let alive=true;(async()=>{const last=await lastMission(),p=courses.find(x=>courseId(x)===last);
+    const open=p&&await isReady(p);
+    if(alive){setSelected(open?p:null);setScreen(open?"course":"library");}})().catch(()=>{if(alive)setScreen("library");});return()=>{alive=false;};},[]);
   const exit=useCallback(()=>{void rememberMission(null).then(()=>setScreen("library"));},[]);
-  return <SafeAreaProvider>{screen==="loading"?<ActivityIndicator/>:screen==="course"&&italian?<CourseScreen pack={italian} onExit={exit}/>:
-    <MissionLibrary italianCourse={italian} onOpenItalian={async()=>{await rememberMission("italian-course");setScreen("course");}}/>}</SafeAreaProvider>;
+  return <SafeAreaProvider>{screen==="loading"?<ActivityIndicator/>:screen==="course"&&selected?<CourseScreen key={courseId(selected)} pack={selected} onExit={exit}/>:
+    <MissionLibrary courses={courses} onOpenCourse={async p=>{await rememberMission(courseId(p));setSelected(p);setScreen("course");}}/>}</SafeAreaProvider>;
 }

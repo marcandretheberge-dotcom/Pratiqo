@@ -4,14 +4,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { packs, readProgressMessage, type Pack } from "./library";
 import { downloadMission, installed, lastMission, openMission, rememberMission, saveProgress } from "./device";
-import type {CoursePack} from "./italian/catalog";
-import {installItalian,isReady} from "./italian/storage";
+import {courseId,courseTitle,type CoursePack} from "./italian/catalog";
+import {installCourse,isReady} from "./italian/storage";
 
 const origin="https://offline.invalid/";
 const language:Record<string,string>={"it-bologna":"Italiano","es-hotel":"Español","en-counter":"English","fr-work":"Français","de-tandem":"Deutsch","pt-cafe":"Português","zh-teahouse":"中文","ja-workshop":"日本語"};
-export function MissionLibrary({onExit,requested,italianCourse,onOpenItalian}:{onExit?:()=>void;requested?:string;italianCourse?:CoursePack|null;onOpenItalian?:()=>Promise<void>}){
-  const [courseReady,setCourseReady]=useState(false);
-  useEffect(()=>{let alive=true;if(italianCourse)void isReady(italianCourse).then(v=>{if(alive)setCourseReady(v);}).catch(()=>{});return()=>{alive=false;};},[italianCourse]);
+export function MissionLibrary({onExit,requested,courses,onOpenCourse}:{onExit?:()=>void;requested?:string;courses?:CoursePack[];onOpenCourse?:(p:CoursePack)=>Promise<void>}){
+  const [courseReady,setCourseReady]=useState<string[]>([]);
+  useEffect(()=>{let alive=true;void Promise.all((courses??[]).map(async p=>await isReady(p).catch(()=>false)?courseId(p):"")).then(ids=>{if(alive)setCourseReady(ids.filter(Boolean));});return()=>{alive=false;};},[courses]);
   const [saved,setSaved]=useState<string[]>([]),[busy,setBusy]=useState(""),[done,setDone]=useState(0);
   const [current,setCurrent]=useState<{pack:Pack;html:string}|null>(null),[error,setError]=useState("");
   const [confirmed,setConfirmed]=useState(false);
@@ -84,15 +84,16 @@ export function MissionLibrary({onExit,requested,italianCourse,onOpenItalian}:{o
     </>:<ScrollView contentContainerStyle={s.list}>
       {onExit?back:null}
       <Text style={s.brand}>YoPratiqo</Text>
-      <Text accessibilityRole="header" style={s.title}>Mes missions hors ligne</Text>
-      {italianCourse&&onOpenItalian?<Pressable accessibilityRole="button" disabled={!!busy} style={s.row} onPress={async()=>{
+      {!!courses?.length&&<Text accessibilityRole="header" style={s.title}>Mes cours hors ligne</Text>}
+      {courses?.map(p=>onOpenCourse?<Pressable key={courseId(p)} accessibilityRole="button" disabled={!!busy} style={s.row} onPress={async()=>{
         if(active.current)return;
-        active.current=true;setBusy("italian-course");setDone(0);setError("");
-        try{if(!await isReady(italianCourse))await installItalian(italianCourse,setDone);setCourseReady(true);await onOpenItalian();}
-        catch{setCourseReady(false);setError("Téléchargement incomplet. Reconnecte-toi et reprends : les fichiers vérifiés sont conservés.");}
+        active.current=true;setBusy(courseId(p));setDone(0);setError("");
+        try{if(!await isReady(p))await installCourse(p,setDone);await onOpenCourse(p);}
+        catch{setCourseReady(ids=>ids.filter(id=>id!==courseId(p)));setError("Téléchargement incomplet. Reconnecte-toi et reprends : les fichiers vérifiés sont conservés.");}
         finally{active.current=false;if(mounted.current)setBusy("");}
-      }}><View style={s.details}><Text style={s.meta}>Italiano · {italianCourse.units} unités · {italianCourse.lessons} leçons</Text><Text style={s.name}>Mon voyage en Italie</Text>
-        <Text style={s.link}>{busy==="italian-course"?Math.floor(done/italianCourse.files.length*100)+" %":courseReady?"Reprendre le cours hors ligne":"Télécharger le cours"}</Text></View></Pressable>:null}
+      }}><View style={s.details}><Text style={s.name}>{courseTitle(p)}</Text><Text style={s.meta}>{p.units} unités{p.lessons?" · "+p.lessons+" leçons":""} · {Math.ceil(p.files.reduce((sum,f)=>sum+f.bytes,0)/1000000)} Mo</Text>
+        <Text style={s.link}>{busy===courseId(p)?Math.floor(done/p.files.length*100)+" %":courseReady.includes(courseId(p))?"Reprendre le cours hors ligne":"Télécharger le cours"}</Text></View></Pressable>:null)}
+      <Text accessibilityRole="header" style={s.title}>Mes missions hors ligne</Text>
       {packs.map(p=><Pressable key={p.id} accessibilityRole="button" disabled={!!busy}
         accessibilityLabel={p.title+", "+(saved.includes(p.id)?"Reprendre":"Télécharger")}
         onPress={()=>void select(p)} style={s.row}>

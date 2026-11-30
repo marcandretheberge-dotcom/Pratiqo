@@ -62,7 +62,8 @@ test('three or more real maps on each main course; short introductions do not in
  for(const units of [germanCatalog.units,portugueseCatalog.units,japaneseJourneyUnits,mandarinJourneyUnits]){
   const dests=units.map(u=>({...model.destinations[0],id:u.id}));
   const groups=mapChapters({...model,destinations:dests});
-  assert.deepEqual(groups.map(g=>g.length),[3,3,2]);assert.deepEqual(groups.flat(),dests);
+  assert.deepEqual(groups.map(g=>g.length),[4,4,4]);assert.deepEqual(groups.flat(),dests);
+  assert.deepEqual(mapChapters({...model,destinations:dests.slice(0,8)}).map(g=>g.length),[3,3,2]);
  }
  for(const c of introCourses){
   const state=freshIntro(c), m=introStageMap(c,state,adventureWorld(c.slug)),groups=mapChapters(m),steps=courseSteps(c);
@@ -77,7 +78,8 @@ test('three or more real maps on each main course; short introductions do not in
  }
 });
 test('regrouped legacy bookmark restores the same destination, not the old page number',()=>{
- const m=journeyMap(buildCourseJourney(germanCatalog,emptyCourseProgress()),'german','test');
+ const full=journeyMap(buildCourseJourney(germanCatalog,emptyCourseProgress()),'german','test');
+ const m={...full,destinations:full.destinations.slice(0,8)}; // original eight-unit map being regrouped
  m.destinations.forEach(d=>d.accessible=true);
  const saved={revision:mapProgressRevision(m),destinationId:m.destinations[3].id,chapter:0,position:3};
  const restored=parseMapBookmark(JSON.stringify(saved),m,true);

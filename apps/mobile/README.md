@@ -93,3 +93,12 @@ silently reloading and losing form input. Background/resume does not navigate.
 OS termination still requires the existing server-saved project to be reloaded.
 Physical device keyboard, gestures, safe areas and persistence require an
 actual iPhone test. See `docs/product/pratiqo-native-wrap.md` for current evidence.
+
+## Internal offline library
+
+The `courses-review` profile extends the isolated Italian build. Choose one
+course over Wi-Fi; its map, 12 units, assessments and published recordings are
+then available on that device. The eight short practice missions remain
+separate. Install over the previous internal app to retain Italian progress;
+uninstalling clears device data. There is no cross-device or account sync.
+See [build and airplane-mode checks](../../tools/course-device/README.md).

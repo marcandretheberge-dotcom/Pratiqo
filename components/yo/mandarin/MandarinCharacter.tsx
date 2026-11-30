@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react";
 import type { YoLocale } from "@/lib/yo/types";
 import { L } from "@/lib/yo/mandarin/types";
 import { control } from "./MandarinExercise";
+import {loadCharacter} from "./loadCharacter";
 
 /** Manual steps respect reduced motion; observing and recalling never awards handwriting mastery. */
 export function MandarinCharacter({
@@ -20,10 +21,7 @@ export function MandarinCharacter({
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    fetch(
-      `/yo/mandarin-strokes/${character.codePointAt(0)!.toString(16)}.json`,
-      { signal: controller.signal },
-    )
+    loadCharacter(character,controller.signal)
       .then(async (response) => {
         if (!response.ok) throw Error("stroke-data");
         const data = (await response.json()) as { strokes?: unknown };
