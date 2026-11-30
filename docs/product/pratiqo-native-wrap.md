@@ -3,7 +3,43 @@
 Status: consolidated implementation branch, private isolated mobile QA only.
 Not merged, not submitted to stores, and not approved for production-native auth/payments.
 
-## Release review: 2026-11-29
+## Internal airplane-mode preview
+
+The `offline-review` EAS profile opens directly into a new, device-only
+mission library. No accounts, database, tunnel, production website, payments,
+or messages are available. The first download reads only fixed media paths
+from a pinned Git commit; the signed app carries the actual lesson players.
+Files are checked against the catalog's SHA-256 before the receipt is written.
+A failed download can reuse intact files. Reopening verifies local copies
+without asking the network. Progress and preferences are saved on this device
+in a review-only namespace, not in a learner profile.
+
+The eight free standalone missions are supported, not every web course.
+The online wrapper also provides a library entry before gateway verification;
+entering the online app still requires its original checks. Browser-only
+service-worker caches are not imported into native app storage.
+
+On each physical phone:
+
+1. Install the internal build, open **Mes missions hors ligne** and choose a
+   mission on Wi-Fi. Allow the download to finish.
+2. Answer a step. Wait for **Progression enregistrée**. Enable airplane mode
+   (Wi-Fi off too), fully close the app, then reopen it from its icon.
+3. Confirm the **next** step appears, play its recording, return to the
+   library and reopen it again. Reconnect and confirm progress is unchanged.
+4. Interrupt a new download; it must not appear ready. Reconnect to finish.
+
+Uninstalling the app removes its offline data. Store submission and native
+account/payment acceptance are separate. Chromium process restarts do not
+substitute for physical iOS/Android results.
+
+To regenerate signed player inputs: build the web scenarios, then run
+`node --import tsx apps/mobile/scripts/build-offline-player.mjs <catalog.pin>`.
+The two existing Bologna recordings are retained in the immutable media set.
+Run `npm run test:mobile-wrap` and
+`node --import tsx apps/mobile/scripts/verify-offline-browser.ts`.
+
+## Earlier release review: 2026-11-29 (before offline library)
 
 - Integrated the wrapper with web main `740ba144`. Native OAuth preserves the
   requested product destination, and the token handoff checks the document

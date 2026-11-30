@@ -21,6 +21,18 @@
       },
       "node": "22.13.0"
     },
+    "offline-review": {
+      "extends": "preview",
+      "env": {
+        "EXPO_PUBLIC_NATIVE_MODE": "isolated",
+        "EXPO_PUBLIC_WEB_ORIGIN": "https://mobile-review.invalid",
+        "EXPO_PUBLIC_OFFLINE_REVIEW": "1",
+        "EXPO_NO_DOTENV": "1",
+        "EXPO_PUBLIC_SUPABASE_URL": "disabled-in-isolated-preview",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "disabled-in-isolated-preview",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "disabled-in-isolated-preview"
+      }
+    },
     "production": {
       "environment": "production",
       "env": { "EXPO_PUBLIC_NATIVE_MODE": "production" },

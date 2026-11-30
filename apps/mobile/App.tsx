@@ -29,6 +29,9 @@ import { getMobileSupabase } from "./src/supabase";
 import { deepLinkTarget, oauthCode, parseBridgeMessage, validIsolatedConfig } from "./src/policy";
 import { nativeAppStateScript } from "./src/lifecycle";
 import { nativeSessionScript } from "./src/sessionHandoff";
+import { MissionLibrary } from "./src/offline/MissionLibrary";
+import { lastLibrary, rememberLibrary, reviewOnly } from "./src/offline/device";
+import { packs } from "./src/offline/library";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -60,7 +63,7 @@ function injectedBootstrap(): string {
   `;
 }
 
-function NativeShell() {
+function NativeShell({onLibrary}:{onLibrary:(id?:string)=>void}) {
   const webViewRef = useRef<WebView<WebViewProps>>(null);
   const [uri, setUri] = useState(webUrl("/"));
   const [canGoBack, setCanGoBack] = useState(false);
@@ -177,13 +180,18 @@ function NativeShell() {
     (request: { url: string; isTopFrame?: boolean }) => {
       const nextUrl = request.url;
       const policy = navigation(nextUrl);
+      if (policy === "internal" && request.isTopFrame !== false) {
+        const path = new URL(nextUrl).pathname.replace(/\/(index\.html)?$/, "");
+        const pack = packs.find(p=>path==="/practice/"+p.entry);
+        if(pack){onLibrary(pack.id);return false;}
+      }
       if (policy === "internal") return true;
       if (request.isTopFrame === false) return false;
       if (policy === "external" || policy === "contact") openExternal(nextUrl);
       else Alert.alert("Indisponible dans cette bêta", "Ce parcours n’est pas disponible dans cet essai.");
       return false;
     },
-    [openExternal],
+    [openExternal,onLibrary],
   );
 
   const navigate = useCallback((path: string) => {
@@ -289,6 +297,9 @@ function NativeShell() {
           </View>
         ) : null}
         <View style={styles.tabBar}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Missions hors ligne" onPress={()=>onLibrary()} style={styles.tab}>
+            <Text style={styles.tabGlyph}>↓</Text><Text style={styles.tabText}>Missions</Text>
+          </Pressable>
           {NAV_ITEMS.map((item) => {
             const selected =
               item.path === "/"
@@ -315,6 +326,16 @@ function NativeShell() {
 }
 
 export default function App() {
+  const [library,setLibrary]=useState<boolean|null>(reviewOnly?true:null);
+  const [requested,setRequested]=useState<string>();
+  useEffect(()=>{if(!reviewOnly)void lastLibrary().then(v=>setLibrary(v==="library"),()=>setLibrary(false));},[]);
+  const show=useCallback((id?:string)=>{setRequested(id);setLibrary(true);void rememberLibrary(true).catch(()=>{});},[]);
+  return <SafeAreaProvider>{library===null?<ActivityIndicator/>:library?
+    <MissionLibrary requested={requested} onExit={reviewOnly?undefined:()=>{setLibrary(false);void rememberLibrary(false).catch(()=>{});}}/>:
+    <OnlineEntry onLibrary={show}/>}</SafeAreaProvider>;
+}
+
+function OnlineEntry({onLibrary}:{onLibrary:(id?:string)=>void}) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -337,12 +358,13 @@ export default function App() {
     return () => { mounted = false; clearTimeout(timer); controller.abort(); };
   }, [attempt]);
   return (
-    <SafeAreaProvider>
-      {ready ? <NativeShell /> : <SafeAreaView style={styles.gate}>
+    <>
+      {ready ? <NativeShell onLibrary={onLibrary}/> : <SafeAreaView style={styles.gate}>
+        <Pressable accessibilityRole="button" style={styles.retryButton} onPress={()=>onLibrary()}><Text style={styles.retryText}>Mes missions hors ligne</Text></Pressable>
         <Text style={styles.errorTitle}>{failed ? "Le prototype isolé n’est pas disponible." : "Vérification du prototype…"}</Text>
         {failed ? <Pressable accessibilityRole="button" style={styles.retryButton} onPress={() => { setFailed(false); setAttempt(v => v + 1); }}><Text style={styles.retryText}>Réessayer</Text></Pressable> : <ActivityIndicator />}
       </SafeAreaView>}
-    </SafeAreaProvider>
+    </>
   );
 }
 

@@ -1,7 +1,11 @@
 import type { ExpoConfig, ConfigContext } from "expo/config";
 
 const configure = ({ config }: ConfigContext): ExpoConfig => {
-  if (process.env.EAS_BUILD_PROFILE === "preview") {
+  if (process.env.EAS_BUILD_PROFILE === "offline-review" &&
+      (process.env.EXPO_PUBLIC_OFFLINE_REVIEW !== "1" || process.env.EXPO_PUBLIC_WEB_ORIGIN !== "https://mobile-review.invalid")) {
+    throw new Error("Offline review requires the isolated local library.");
+  }
+  if (process.env.EAS_BUILD_PROFILE === "preview" || process.env.EAS_BUILD_PROFILE === "offline-review") {
     const origin = new URL(process.env.EXPO_PUBLIC_WEB_ORIGIN ?? "");
     if (process.env.EXPO_PUBLIC_NATIVE_MODE !== "isolated" ||
       origin.protocol !== "https:" || origin.username || origin.password || origin.pathname !== "/" ||

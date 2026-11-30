@@ -48,6 +48,9 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm run test:mobile-wrap
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Close and reopen each mission offline
+        run: node --import tsx apps/mobile/scripts/verify-offline-browser.ts
 
   expo:
     runs-on: ubuntu-latest
