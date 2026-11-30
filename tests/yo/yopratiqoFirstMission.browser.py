@@ -143,6 +143,12 @@ def italian_exercise(page, activity):
 
 
 def italian(page):
+    authored = json.loads((CATALOGUE.parent / "first-italian-mission.json").read_text(encoding="utf-8"))
+    words = authored["vocabulary"]
+    assert authored["steps"][0]["stage"] == "words" and len(words) >= 2
+    def saved(key):
+        return page.evaluate("key => JSON.parse(localStorage.getItem(key))", authored[key])
+
     path = "/yo/langues/italien/parcours"
     welcome(page, path)
     expect(page.locator("[data-guided-italian]")).to_be_visible()
@@ -158,35 +164,32 @@ def italian(page):
     close_cinema(page, '[data-mission-film="mission-start"]', "Continue")
     progress = page.get_by_role("progressbar", name="Mission 1", exact=True)
     expect(progress).to_be_visible()
-    expect(page.get_by_role("heading", name="Expressions before the mission", exact=True)).to_be_visible()
-    button(page, "Next expression").click()
-    expect(page.get_by_text("Expression 2 / 6", exact=True)).to_be_visible()
-    heading = page.locator(".yo-mission-body h1").inner_text()
+    heading = page.locator(".yo-mission-body h1")
+    expect(heading).to_have_text(authored["title"])
+    pin = saved("selectionKey")["pinned"][0]
+    assert pin["lessonId"] == authored["lessonId"], pin
+    study = page.locator("[data-vocabulary-study]")
+    expect(study.get_by_text(words[0], exact=True)).to_be_visible()
+    button(study, "Next expression").click()
+    def expect_word(index):
+        expect(study.get_by_text(f"Expression {index + 1} / {len(words)}", exact=True)).to_be_visible()
+        expect(study.get_by_text(words[index], exact=True)).to_be_visible()
+    expect_word(1)
     counter = progress.get_attribute("aria-valuenow")
     button(page, "Leave and save my place").click()
     page.reload(wait_until="domcontentloaded")
     expect(travel).to_be_visible(timeout=30000)
     travel.click()
     expect(progress).to_have_attribute("aria-valuenow", counter)
-    expect(page.locator(".yo-mission-body h1")).to_have_text(heading)
-    expect(page.get_by_text("Expression 2 / 6", exact=True)).to_be_visible()
+    expect(heading).to_have_text(authored["title"])
+    assert saved("selectionKey")["pinned"][0] == pin
+    expect_word(1)
     expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
 
-    while button(page, "Next expression").is_visible():
-        button(page, "Next expression").click()
-    button(page, "Let’s practise").click()
-    ready = page.locator("[data-visual-ready]")
-    for _ in range(3):
-        recall = page.locator("[data-vocabulary-recall]")
-        target = recall.get_attribute("data-vocabulary-recall")
-        button(recall, "Read instead of listen").click()
-        page.wait_for_timeout(320)
-        recall.locator(f'[data-answer-id="{target}"]').press("Enter")
-        expect(recall.get_by_text("Well done!", exact=True)).to_be_visible()
-        button(recall, "Continue").click()
-    button(ready, "Enter the mission").click()
-
-    authored = json.loads((CATALOGUE.parent / "first-italian-mission.json").read_text())
+    for index in range(2, len(words)):
+        button(study, "Next expression").click()
+        expect_word(index)
+    button(study, "Continue").click()
     for step in authored["steps"][1:]:
         if step.get("activity"):
             italian_exercise(page, step["activity"])
@@ -195,10 +198,16 @@ def italian(page):
     close_cinema(page, '[data-mission-film="mission-success"]', "Continue")
     close_cinema(page, '[data-mission-film="mission-start"]', "Continue")
     expect(page.get_by_role("progressbar", name="Mission 2", exact=True)).to_be_visible()
+    expect(heading).to_have_text(authored["nextTitle"])
+    evidence = saved("progressKey")
+    assert all(evidence["activities"][s["activity"]["id"]]["completed"] for s in authored["steps"] if s.get("activity"))
+    assert not evidence["assessments"], "Completing a lesson is not passing the unit assessment"
     button(page, "Leave and save my place").click()
     page.reload(wait_until="domcontentloaded")
     travel.click()
     expect(page.get_by_role("progressbar", name="Mission 2", exact=True)).to_be_visible()
+    expect(heading).to_have_text(authored["nextTitle"])
+    assert saved("progressKey")["activities"] == evidence["activities"]
     expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
 
 
@@ -228,7 +237,7 @@ def verify(browser, engine, item, width):
 
 
 if __name__ == "__main__":
-    items = json.loads(CATALOGUE.read_text())
+    items = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     selected = set(os.environ.get("YO_FIRST_MISSION_LANGUAGES", "").split(",")) - {""}
     assert len(items) == 7
     with sync_playwright() as playwright:

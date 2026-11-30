@@ -1,7 +1,10 @@
 /** Review the real routes in a backend-free shell; never duplicate the player implementation. */
 import { mkdir, writeFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
-import { personalizedItalianUnits, moduleVisuals } from "../lib/yo/personalized/courseData";
+import { moduleVisuals } from "../lib/yo/personalized/courseData";
+import { italianInterestUnits } from "../lib/yo/italian/interests/unitOne";
+import { ITALIAN_INTEREST_SELECTION_KEY } from "../lib/yo/italian/interests/selection";
+import { GUIDED_PROGRESS_KEY } from "../lib/yo/personalized/profile";
 import { guidedSteps } from "../lib/yo/italian/course/guidedItalian";
 import { guidedMissionOrder } from "../lib/yo/italian/course/guidedMissionOrder";
 import { introCourses } from "../lib/yo/shared/course";
@@ -62,9 +65,14 @@ async function main() {
   {language:"de",slug:"allemand",progressKey:GERMAN_PROGRESS_KEY,units:germanCourseUnits,final:germanExtendedFinal,legacyFinal:germanFinal},
   {language:"pt-BR",slug:"portugais-bresil",progressKey:PORTUGUESE_PROGRESS_KEY,units:portugueseCourseUnits,final:portugueseExtendedFinal,legacyFinal:portugueseFinal},
  ]));
- const italianUnit = personalizedItalianUnits[0];
+ // The blank onboarding scenario explicitly chooses Art, not a returning learner's legacy unit.
+ const italianUnit = italianInterestUnits.art;
+ const [lesson, nextLesson] = italianUnit.lessons;
  const italianSteps = guidedSteps(italianUnit, Object.keys(moduleVisuals(italianUnit)));
  await writeFile(join(out,"first-italian-mission.json"), JSON.stringify({
+   lessonId: lesson.id, title: lesson.title.en, nextTitle: nextLesson.title.en,
+   vocabulary: lesson.vocabulary.map(word => word.it),
+   selectionKey: ITALIAN_INTEREST_SELECTION_KEY, progressKey: GUIDED_PROGRESS_KEY,
    steps: guidedMissionOrder(italianSteps).map(index => italianSteps[index]).filter(step => step.lesson === 0),
  }));
  await writeFile(join(out,"courses.json"),JSON.stringify(introCourses.map(course=>({course,steps:courseSteps(course)}))));
