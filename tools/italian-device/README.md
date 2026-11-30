@@ -21,10 +21,11 @@ social rankings and the Cafe are not offline activities.
 3. Run `node --import tsx tools/italian-device/test.ts`. The browser test opens real files
    with networking disabled. A fixture produced by the course's own scoring function
    represents a returning learner; it does not seed the app distributed to testers.
-4. Export both native platforms with the existing isolated `offline-review` profile,
-   then run `node apps/mobile/scripts/verify-offline-export.mjs`. The prepared data
+4. Export both native platforms with the isolated `italian-review` profile,
+   then run `node apps/mobile/scripts/verify-offline-export.mjs --italian`. The prepared data
    under `apps/mobile/src/offline/italian/prepared` is local signing input and is
-   deliberately not committed. Missing preparation fails the review build.
+   deliberately not committed. Missing preparation fails the Italian build. The
+   ordinary `offline-review` profile still independently tests all eight public missions.
 
 The app retrieves illustrations and repository-backed media from the immutable public
 Git revision only when installing the course. The other recordings and the signed

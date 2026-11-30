@@ -34,6 +34,10 @@
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "disabled-in-isolated-preview"
       }
     },
+    "italian-review": {
+      "extends": "offline-review",
+      "distribution": "internal"
+    },
     "production": {
       "environment": "production",
       "env": { "EXPO_PUBLIC_NATIVE_MODE": "production" },

@@ -4,13 +4,14 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const config = metro.getDefaultConfig(dir);
-if (process.env.EAS_BUILD_PROFILE === "offline-review") {
+if (process.env.EAS_BUILD_PROFILE === "offline-review" || process.env.EAS_BUILD_PROFILE === "italian-review") {
   const previous = config.resolver.resolveRequest;
   const course = path.join(dir, "src/offline/italian/prepared/index.js");
-  if (!fs.existsSync(course)) throw new Error("Prepare the Italian course with tools/italian-device/build.ts before signing the offline review.");
+  const withItalian = process.env.EAS_BUILD_PROFILE === "italian-review";
+  if (withItalian && !fs.existsSync(course)) throw new Error("Prepare the Italian course with tools/italian-device/build.ts before signing the Italian review.");
   if (!config.resolver.assetExts.includes("db")) config.resolver.assetExts.push("db");
   config.resolver.resolveRequest = (context, name, platform) => {
-    if (name === "./catalog" && path.resolve(context.originModulePath) === path.join(dir, "src/offline/italian/storage.ts")) {
+    if (withItalian && name === "./catalog" && path.resolve(context.originModulePath) === path.join(dir, "src/offline/italian/storage.ts")) {
       return {type:"sourceFile",filePath:course};
     }
     if (name === "./App" && path.resolve(context.originModulePath) === path.join(dir, "index.js")) {
