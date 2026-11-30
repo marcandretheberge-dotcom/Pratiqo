@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
+import {
+  TeacherConnectSaveError,
+  classifyConnectError,
+  classifyTeacherSaveError,
+  connectErrorResponseBody,
+  type ClassifiedConnectError,
+} from "@/lib/payments/connectErrors";
 import { logError } from "@/lib/log";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import {
@@ -107,9 +113,17 @@ export async function GET(req: Request) {
 
     return NextResponse.json(status);
   } catch (e) {
-    console.error("[stripe/connect][GET]", e);
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Stripe Connect status error" }, { status: 500 });
+    return respondWithConnectError("[stripe/connect][GET]", classifyConnectError(e));
   }
+}
+
+/**
+ * Log the classified error (type / code / requestId reach Sentry as extra data)
+ * and return only the safe message + stable code to the browser.
+ */
+function respondWithConnectError(label: string, classified: ClassifiedConnectError) {
+  logError(`${label} ${classified.code}`, classified.log);
+  return NextResponse.json(connectErrorResponseBody(classified), { status: classified.status });
 }
 
 export async function POST(req: Request) {
@@ -167,7 +181,7 @@ export async function POST(req: Request) {
 
       // Create teacher row if missing, otherwise update connect id
       if (!existingTeacher) {
-        await admin.from("teachers").insert({
+        const { error: insertErr } = await admin.from("teachers").insert({
           id: teacherId,
           user_id: user.id,
           name: teacherName,
@@ -184,8 +198,27 @@ export async function POST(req: Request) {
           levels: [],
           ...connectStatusFromStripeAccount(account),
         });
+        if (insertErr) {
+          // The Stripe account now exists but Pratiqo has no record of it.
+          // Stop here (no onboarding link) and log the account id so it can be
+          // reconciled; the account also carries pratiqo_user_id metadata.
+          throw new TeacherConnectSaveError("teacher insert failed after Stripe account creation", {
+            stripeAccountId,
+            teacherId,
+            dbCode: insertErr.code ?? null,
+            dbMessage: insertErr.message,
+          });
+        }
       } else {
-        await syncTeacherConnectStatus(admin, account, { teacherId, userId: user.id });
+        try {
+          await syncTeacherConnectStatus(admin, account, { teacherId, userId: user.id });
+        } catch (syncErr) {
+          throw new TeacherConnectSaveError("teacher Connect sync failed after Stripe account creation", {
+            stripeAccountId,
+            teacherId,
+            dbMessage: syncErr instanceof Error ? syncErr.message : String(syncErr),
+          });
+        }
       }
     } else {
       const account = await stripe.accounts.retrieve(stripeAccountId);
@@ -201,36 +234,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ url: accountLink.url, stripe_account_id: stripeAccountId, connect_status: connectStatus });
   } catch (e: unknown) {
-    if (e instanceof Stripe.errors.StripeInvalidRequestError) {
-      logError("[stripe/connect][POST] StripeInvalidRequestError", {
-        type: e.type,
-        statusCode: e.statusCode ?? null,
-        requestId: e.requestId ?? null,
-        message: e.message,
-      });
-      const msg = e.message.toLowerCase();
-      const connectNotEnabled =
-        msg.includes("signed up for connect") ||
-        msg.includes("dashboard.stripe.com/connect") ||
-        /create new accounts.*connect/i.test(e.message);
-      if (connectNotEnabled) {
-        return NextResponse.json(
-          {
-            error:
-              "Stripe Connect is not enabled for this platform account. Enable Connect in Stripe Dashboard, then try again.",
-          },
-          { status: 502 },
-        );
-      }
-      return NextResponse.json({ error: "Stripe Connect request could not be completed." }, { status: 400 });
-    }
-
-    const message = e instanceof Error ? e.message : "Stripe Connect error";
-    logError("[stripe/connect][POST] unexpected error", {
-      message,
-      name: e instanceof Error ? e.name : typeof e,
-    });
-    return NextResponse.json({ error: message }, { status: 500 });
+    const classified =
+      e instanceof TeacherConnectSaveError ? classifyTeacherSaveError(e) : classifyConnectError(e);
+    return respondWithConnectError("[stripe/connect][POST]", classified);
   }
 }
 

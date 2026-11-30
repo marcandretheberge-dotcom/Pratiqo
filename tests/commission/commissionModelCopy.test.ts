@@ -291,10 +291,15 @@ test("commission model branch may update canonical commission files but not rest
     // tests/payments/paymentTrustLaunchHardening.test.ts.
     "app/api/stripe/checkout/route.ts",
     "app/api/stripe/webhook/route.ts",
+    // Connect onboarding error handling only (no payment math, IDs or fees).
+    // Defended by tests/payments/stripeConnectErrors.test.ts.
+    "app/api/stripe/connect/route.ts",
   ]);
 
   const approvedPaymentHelperExceptions = new Set<string>([
     "lib/payments/connect.ts",
+    // Pure Connect error classifier. Defended by tests/payments/stripeConnectErrors.test.ts.
+    "lib/payments/connectErrors.ts",
   ]);
 
   const approvedStudentConsentMigrationExceptions = new Set<string>([
