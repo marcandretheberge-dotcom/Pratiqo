@@ -210,6 +210,10 @@ const allowedPaymentTrustHardeningFiles = new Set<string>([
   "app/api/stripe/checkout/route.ts",
   "app/api/stripe/webhook/route.ts",
   "lib/payments/connect.ts",
+  // Connect onboarding error handling only (no payment math, IDs or fees).
+  // Defended by tests/payments/stripeConnectErrors.test.ts.
+  "app/api/stripe/connect/route.ts",
+  "lib/payments/connectErrors.ts",
 ]);
 
 const allowedTeacherSeoPublicationWorkflowFiles = new Set<string>([

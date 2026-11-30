@@ -467,12 +467,16 @@ test("forbidden files: PR does not touch Stripe checkout/webhook, Supabase/RLS/m
     // Payment-trust launch hardening (connect onboarding metadata only).
     // Defended by tests/payments/paymentTrustLaunchHardening.test.ts.
     "app/api/stripe/checkout/route.ts",
+    // Connect onboarding error handling only. Defended by tests/payments/stripeConnectErrors.test.ts.
+    "app/api/stripe/connect/route.ts",
   ]);
 
   const approvedPaymentHelperExceptions = new Set([
     // Payment-trust launch hardening (Connect account metadata only).
     // Defended by tests/payments/paymentTrustLaunchHardening.test.ts.
     "lib/payments/connect.ts",
+    // Pure Connect error classifier. Defended by tests/payments/stripeConnectErrors.test.ts.
+    "lib/payments/connectErrors.ts",
   ]);
 
   const violations: string[] = [];
