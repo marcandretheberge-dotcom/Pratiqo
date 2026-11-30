@@ -51,7 +51,7 @@ const MESSAGES: Record<ConnectErrorCode, string> = {
   stripe_unavailable: "Stripe ne répond pas pour le moment. Réessaie dans quelques minutes.",
   stripe_request_rejected: "Stripe Connect request could not be completed.",
   teacher_save_failed:
-    "Ton compte de paiement n'a pas pu être enregistré. Réessaie ou contacte le soutien Pratiqo.",
+    "Ton profil de professeur n'a pas pu être préparé pour les paiements. Réessaie plus tard ou contacte le soutien Pratiqo.",
   unexpected: "Une erreur inattendue est survenue. Réessaie dans quelques minutes.",
 };
 
