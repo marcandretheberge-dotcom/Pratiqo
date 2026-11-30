@@ -100,31 +100,21 @@ test("route uses the classifier and never returns e.message", () => {
 // Regression: one teacher accumulated 7 connected accounts, which contributed
 // to the platform account being closed for risk. These invariants keep
 // account creation one-per-teacher.
-test("POST cannot create duplicate connected accounts", () => {
+test("POST routes account creation through the durable provisioning module", () => {
   const route = readFileSync(join(process.cwd(), "app/api/stripe/connect/route.ts"), "utf8").replace(/\r\n/g, "\n");
   const post = route.slice(route.indexOf("export async function POST"));
-  const createIdx = post.indexOf("stripe.accounts.create(");
-  assert.ok(createIdx > 0, "accounts.create must be in POST");
+  // Behavior (concurrency, Supabase failures, 24h key pruning, email change)
+  // is covered by tests/payments/connectAccountProvisioning.test.ts.
+  assert.doesNotMatch(route, /stripe\.accounts\.create\(/, "route must not create accounts directly");
+  const provisionIdx = post.indexOf("provisionConnectAccount(");
+  assert.ok(provisionIdx > 0, "POST must use provisionConnectAccount");
 
-  // Per-IP throttle runs before any Stripe call.
+  // Throttle, lookup-error stop and teacher row creation all precede provisioning.
   const rlIdx = post.indexOf('rateLimitByIp(req, "stripe-connect-post"');
-  assert.ok(rlIdx >= 0 && rlIdx < createIdx, "rate limit must precede accounts.create");
-
-  // Teacher lookup errors stop the request before Stripe.
+  assert.ok(rlIdx >= 0 && rlIdx < provisionIdx, "rate limit must precede provisioning");
   const lookupErrIdx = post.indexOf("if (teacherRes.error)");
-  assert.ok(lookupErrIdx >= 0 && lookupErrIdx < createIdx, "lookup error must be checked before accounts.create");
-
-  // The teacher row is created before Stripe, never after.
+  assert.ok(lookupErrIdx >= 0 && lookupErrIdx < provisionIdx, "lookup error must be checked before provisioning");
   const insertIdx = post.indexOf("insertTeacherRowForConnect(admin, user)");
-  assert.ok(insertIdx >= 0 && insertIdx < createIdx, "teacher row must exist before accounts.create");
-  assert.doesNotMatch(post.slice(createIdx), /from\("teachers"\)\s*\.insert\(/);
-
-  // Stable idempotency key per user.
-  assert.match(post, /idempotencyKey: `pratiqo-connect-account-v1-\$\{user\.id\}`/);
-  // No editable fields in the idempotent params.
-  assert.doesNotMatch(post.slice(createIdx, post.indexOf("idempotencyKey")), /business_profile|teacherName/);
-
-  // Account id saved with compare-and-set, and the save helper is used.
-  assert.match(post, /saveNewConnectAccountId\(admin, teacherId, account\)/);
-  assert.match(route, /\.is\("stripe_account_id", null\)/);
+  assert.ok(insertIdx >= 0 && insertIdx < provisionIdx, "teacher row must exist before provisioning");
+  assert.match(post, /createSupabaseConnectAttemptStore\(admin\)/);
 });

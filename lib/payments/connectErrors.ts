@@ -21,6 +21,12 @@
 
 import Stripe from "stripe";
 
+import {
+  ConnectAttemptConflictError,
+  ConnectAttemptUnreconciledError,
+} from "@/lib/payments/connectAccountProvisioning";
+import { ConnectStoreError } from "@/lib/payments/connectProvisioningAdapters";
+
 export type ConnectErrorCode =
   | "connect_not_enabled"
   | "platform_restricted"
@@ -29,6 +35,8 @@ export type ConnectErrorCode =
   | "stripe_unavailable"
   | "stripe_request_rejected"
   | "teacher_save_failed"
+  | "connect_attempt_in_progress"
+  | "connect_attempt_needs_review"
   | "unexpected";
 
 export type ClassifiedConnectError = {
@@ -52,6 +60,10 @@ const MESSAGES: Record<ConnectErrorCode, string> = {
   stripe_request_rejected: "Stripe Connect request could not be completed.",
   teacher_save_failed:
     "Ton profil de professeur n'a pas pu être préparé pour les paiements. Réessaie plus tard ou contacte le soutien Pratiqo.",
+  connect_attempt_in_progress:
+    "La création de ton compte de paiement est déjà en cours. Réessaie dans une minute.",
+  connect_attempt_needs_review:
+    "Nous devons vérifier ta configuration de paiement avant de continuer. Notre équipe a été avertie; réessaie plus tard.",
   unexpected: "Une erreur inattendue est survenue. Réessaie dans quelques minutes.",
 };
 
@@ -90,7 +102,21 @@ function make(code: ConnectErrorCode, status: number, log: Record<string, unknow
 }
 
 export function classifyConnectError(e: unknown): ClassifiedConnectError {
+  if (e instanceof ConnectStoreError) {
+    return make("teacher_save_failed", 500, { name: e.name, message: e.message, ...e.details });
+  }
+  if (e instanceof ConnectAttemptConflictError) {
+    return make("connect_attempt_in_progress", 409, { name: e.name, message: e.message, ...e.details });
+  }
+  if (e instanceof ConnectAttemptUnreconciledError) {
+    // Never create a new account while an old attempt's outcome is unknown.
+    return make("connect_attempt_needs_review", 409, { name: e.name, message: e.message, ...e.details });
+  }
   if (e instanceof Stripe.errors.StripeError) {
+    if (e instanceof Stripe.errors.StripeIdempotencyError) {
+      // Same key still in flight (parallel tab) or reused with other params.
+      return make("connect_attempt_in_progress", 409, stripeLogFields(e, "StripeIdempotencyError"));
+    }
     if (e instanceof Stripe.errors.StripePermissionError) {
       // Platform account restricted / under review, or key lacks permission.
       return make("platform_restricted", 503, stripeLogFields(e, "StripePermissionError"));

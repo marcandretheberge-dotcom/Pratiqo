@@ -339,6 +339,10 @@ test("forbidden files: branch does not touch Stripe checkout/webhook, Supabase/R
     "supabase/migrations/125_teacher_discovery_first_visibility.sql",
     "supabase/migrations/126_restore_list_public_teachers.sql",
     "supabase/migrations/127_teacher_marketplace_discovery_opt_out.sql",
+    // PR #504: YoPratiqo server-only writes (tests/security/yopratiqoServerOnlyWrites.test.ts)
+    // and the Stripe Connect attempt ledger (tests/payments/connectAccountProvisioning.test.ts).
+    "supabase/migrations/20261130120000_yopratiqo_server_only_writes.sql",
+    "supabase/migrations/20261130130000_stripe_connect_account_attempts.sql",
   ]);
 
   assert.deepEqual(
@@ -370,12 +374,20 @@ test("forbidden files: branch does not touch Stripe checkout/webhook, Supabase/R
     // Payment-trust launch hardening (connect onboarding metadata only).
     // Defended by tests/payments/paymentTrustLaunchHardening.test.ts.
     "app/api/stripe/checkout/route.ts",
+    // PR #504: Connect onboarding error handling + one account per teacher.
+    // Defended by tests/payments/stripeConnectErrors.test.ts and
+    // tests/payments/connectAccountProvisioning.test.ts.
+    "app/api/stripe/connect/route.ts",
   ]);
 
   const approvedPaymentHelperExceptions = new Set([
     // Payment-trust launch hardening (Connect account metadata only).
     // Defended by tests/payments/paymentTrustLaunchHardening.test.ts.
     "lib/payments/connect.ts",
+    // PR #504: Connect error classifier + durable account provisioning.
+    "lib/payments/connectErrors.ts",
+    "lib/payments/connectAccountProvisioning.ts",
+    "lib/payments/connectProvisioningAdapters.ts",
   ]);
 
   const violations: string[] = [];

@@ -218,6 +218,10 @@ const allowedPaymentTrustHardeningFiles = new Set<string>([
   // Defended by tests/payments/stripeConnectErrors.test.ts.
   "app/api/stripe/connect/route.ts",
   "lib/payments/connectErrors.ts",
+  // Durable Connect account provisioning (one account per teacher). Defended by
+  // tests/payments/connectAccountProvisioning.test.ts.
+  "lib/payments/connectAccountProvisioning.ts",
+  "lib/payments/connectProvisioningAdapters.ts",
 ]);
 
 const allowedTeacherSeoPublicationWorkflowFiles = new Set<string>([
@@ -811,6 +815,17 @@ test("branch did not touch restricted systems", () => {
       assert.match(migration, /v_slot_date::date/);
       assert.match(migration, /Unexpected fulfillment function/);
       assert.doesNotMatch(migration, /GRANT|DISABLE ROW LEVEL SECURITY|CREATE POLICY|price_cents|stripe/i);
+      continue;
+    }
+    // Stripe Connect attempt ledger: new service-role-only table, no policies,
+    // no client grants, no payment math. Defended by
+    // tests/payments/connectAccountProvisioning.test.ts.
+    if (file === "supabase/migrations/20261130130000_stripe_connect_account_attempts.sql") {
+      const migration = read(file);
+      assert.match(migration, /ALTER TABLE public\.stripe_connect_account_attempts ENABLE ROW LEVEL SECURITY/);
+      assert.match(migration, /REVOKE ALL ON public\.stripe_connect_account_attempts FROM PUBLIC, anon, authenticated/);
+      assert.match(migration, /GRANT SELECT, INSERT, UPDATE ON public\.stripe_connect_account_attempts TO service_role/);
+      assert.doesNotMatch(migration, /CREATE POLICY|SECURITY DEFINER|DISABLE ROW LEVEL SECURITY|GRANT[^;]*TO (?:anon|authenticated)|price_cents|(?:ALTER TABLE|UPDATE|DELETE FROM|INSERT INTO) public\.(?:bookings|booking_payments|teachers|profiles)\b/i);
       continue;
     }
     // YoPratiqo audit: server-only writes on YoPratiqo tables.

@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import type Stripe from "stripe";
+import { randomUUID } from "node:crypto";
 import { stripe } from "@/lib/stripe";
+import { provisionConnectAccount } from "@/lib/payments/connectAccountProvisioning";
+import {
+  createStripeConnectPort,
+  createSupabaseConnectAttemptStore,
+} from "@/lib/payments/connectProvisioningAdapters";
 import { rateLimitByIp, rateLimitGuardResponse } from "@/lib/rateLimit";
 import {
   TeacherConnectSaveError,
@@ -12,11 +17,7 @@ import {
 } from "@/lib/payments/connectErrors";
 import { logError } from "@/lib/log";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import {
-  connectStatusFromStripeAccount,
-  summarizeConnectStatus,
-  syncTeacherConnectStatus,
-} from "@/lib/payments/connect";
+import { syncTeacherConnectStatus } from "@/lib/payments/connect";
 import { SITE_URL } from "@/lib/seo/site";
 import {
   isPayoutMarketSupported,
@@ -178,57 +179,6 @@ async function insertTeacherRowForConnect(admin: AdminClient, user: AuthUser): P
 }
 
 /**
- * Save a freshly created connected account id ONLY if the teacher has none
- * yet (compare-and-set). Returns the id the teacher should use. If another
- * request already saved a different account, that one wins and the new one
- * is logged as an orphan for cleanup.
- */
-async function saveNewConnectAccountId(
-  admin: AdminClient,
-  teacherId: string,
-  account: Stripe.Account,
-): Promise<string> {
-  const { data: claimed, error } = await admin
-    .from("teachers")
-    .update(connectStatusFromStripeAccount(account))
-    .eq("id", teacherId)
-    .is("stripe_account_id", null)
-    .select("id");
-
-  if (error) {
-    throw new TeacherConnectSaveError("saving Stripe account id failed", {
-      stripeAccountId: account.id,
-      teacherId,
-      dbCode: error.code ?? null,
-      dbMessage: error.message,
-    });
-  }
-  if (claimed && claimed.length > 0) return account.id;
-
-  const { data: current, error: rereadErr } = await admin
-    .from("teachers")
-    .select("stripe_account_id")
-    .eq("id", teacherId)
-    .maybeSingle();
-  const savedId = (current as { stripe_account_id?: string | null } | null)?.stripe_account_id?.trim() || null;
-  if (rereadErr || !savedId) {
-    throw new TeacherConnectSaveError("Stripe account id could not be saved", {
-      stripeAccountId: account.id,
-      teacherId,
-      dbMessage: rereadErr?.message ?? "teacher row missing or not updated",
-    });
-  }
-  if (savedId !== account.id) {
-    logError("[stripe/connect][POST] orphan connected account (teacher already had one)", {
-      orphanStripeAccountId: account.id,
-      keptStripeAccountId: savedId,
-      teacherId,
-    });
-  }
-  return savedId;
-}
-
-/**
  * Log the classified error (type / code / requestId reach Sentry as extra data)
  * and return only the safe message + stable code to the browser.
  */
@@ -290,38 +240,25 @@ export async function POST(req: Request) {
 
     const teacherId = teacher.id;
     let stripeAccountId = teacher.stripe_account_id?.trim() || null;
-    let connectStatus = null;
 
     if (!stripeAccountId) {
-      // Idempotency key: retries / double clicks / parallel tabs for the same
-      // user within 24h return the SAME account instead of a new one. Keep the
-      // params stable per user (Stripe rejects a reused key with different
-      // params), so no editable fields like the display name here.
-      const account = await stripe.accounts.create(
+      // Durable attempt record + frozen idempotency key/params + recovery and
+      // Stripe reconciliation. See lib/payments/connectAccountProvisioning.ts.
+      const provisioned = await provisionConnectAccount(
         {
-          type: "express",
-          country: "CA",
-          email: user.email ?? undefined,
-          metadata: {
-            pratiqo_user_id: user.id,
-            pratiqo_teacher_id: teacherId,
-          },
+          store: createSupabaseConnectAttemptStore(admin),
+          stripe: createStripeConnectPort(stripe),
+          now: () => new Date(),
+          newId: () => randomUUID(),
+          onOrphan: (details) => logError("[stripe/connect][POST] orphan connected account", details),
         },
-        { idempotencyKey: `pratiqo-connect-account-v1-${user.id}` },
+        { userId: user.id, teacherId, email: user.email ?? null },
       );
-
-      stripeAccountId = await saveNewConnectAccountId(admin, teacherId, account);
-      connectStatus =
-        stripeAccountId === account.id
-          ? summarizeConnectStatus(connectStatusFromStripeAccount(account))
-          : await syncTeacherConnectStatus(admin, await stripe.accounts.retrieve(stripeAccountId), {
-              teacherId,
-              userId: user.id,
-            });
-    } else {
-      const account = await stripe.accounts.retrieve(stripeAccountId);
-      connectStatus = await syncTeacherConnectStatus(admin, account, { teacherId, userId: user.id });
+      stripeAccountId = provisioned.accountId;
     }
+
+    const account = await stripe.accounts.retrieve(stripeAccountId);
+    const connectStatus = await syncTeacherConnectStatus(admin, account, { teacherId, userId: user.id });
 
     const accountLink = await stripe.accountLinks.create({
       account: stripeAccountId,
@@ -334,6 +271,8 @@ export async function POST(req: Request) {
   } catch (e: unknown) {
     const classified =
       e instanceof TeacherConnectSaveError ? classifyTeacherSaveError(e) : classifyConnectError(e);
+    // classifyConnectError also maps provisioning errors (store failure,
+    // concurrent attempt, unreconciled attempt) to safe codes.
     return respondWithConnectError("[stripe/connect][POST]", classified);
   }
 }
