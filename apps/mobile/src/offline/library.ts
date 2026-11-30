@@ -7,16 +7,17 @@ export const mediaUrl = (f: Media) =>
   "https://raw.githubusercontent.com/marcandretheberge-dotcom/Pratiqo/" +
   catalog.pin + "/" + f.path.split("/").map(encodeURIComponent).join("/");
 
-export interface DownloadStore {
-  valid(f: Media): Promise<boolean>;
-  commitFile(f: Media, bytes: Uint8Array): Promise<void>;
-  mark(pack: Pack): Promise<void>;
+type IntegrityFile = {bytes:number;sha:string};
+export interface DownloadStore<F extends IntegrityFile=Media, P=Pack> {
+  valid(f: F): Promise<boolean>;
+  commitFile(f: F, bytes: Uint8Array): Promise<void>;
+  mark(pack: P): Promise<void>;
 }
 
 // Write the receipt last. After interruption, valid files can be reused, but
 // a partial download must never appear as a completed mission.
-export async function installPack(pack: Pack, store: DownloadStore,
-  download: (f: Media) => Promise<Uint8Array>, hash: (b: Uint8Array) => Promise<string>,
+export async function installPack<F extends IntegrityFile, P extends {files:F[]}>(pack: P & {files:F[]}, store: DownloadStore<F,P>,
+  download: (f: F) => Promise<Uint8Array>, hash: (b: Uint8Array) => Promise<string>,
   progress: (done: number) => void) {
   let done = 0;
   for (const f of pack.files) {

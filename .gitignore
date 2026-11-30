@@ -104,3 +104,5 @@ artifacts/cafe-people/
 # Local Supabase CLI state and retired prototype archive
 /supabase/.temp/
 /pratiqo.zip
+apps/mobile/src/offline/italian/prepared/
+/build/italian-offline/

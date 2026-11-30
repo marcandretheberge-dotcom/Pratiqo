@@ -4,10 +4,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { packs, readProgressMessage, type Pack } from "./library";
 import { downloadMission, installed, lastMission, openMission, rememberMission, saveProgress } from "./device";
+import type {CoursePack} from "./italian/catalog";
+import {installItalian,isReady} from "./italian/storage";
 
 const origin="https://offline.invalid/";
 const language:Record<string,string>={"it-bologna":"Italiano","es-hotel":"Español","en-counter":"English","fr-work":"Français","de-tandem":"Deutsch","pt-cafe":"Português","zh-teahouse":"中文","ja-workshop":"日本語"};
-export function MissionLibrary({onExit,requested}:{onExit?:()=>void;requested?:string}){
+export function MissionLibrary({onExit,requested,italianCourse,onOpenItalian}:{onExit?:()=>void;requested?:string;italianCourse?:CoursePack|null;onOpenItalian?:()=>Promise<void>}){
+  const [courseReady,setCourseReady]=useState(false);
+  useEffect(()=>{let alive=true;if(italianCourse)void isReady(italianCourse).then(v=>{if(alive)setCourseReady(v);}).catch(()=>{});return()=>{alive=false;};},[italianCourse]);
   const [saved,setSaved]=useState<string[]>([]),[busy,setBusy]=useState(""),[done,setDone]=useState(0);
   const [current,setCurrent]=useState<{pack:Pack;html:string}|null>(null),[error,setError]=useState("");
   const [confirmed,setConfirmed]=useState(false);
@@ -81,6 +85,14 @@ export function MissionLibrary({onExit,requested}:{onExit?:()=>void;requested?:s
       {onExit?back:null}
       <Text style={s.brand}>YoPratiqo</Text>
       <Text accessibilityRole="header" style={s.title}>Mes missions hors ligne</Text>
+      {italianCourse&&onOpenItalian?<Pressable accessibilityRole="button" disabled={!!busy} style={s.row} onPress={async()=>{
+        if(active.current)return;
+        active.current=true;setBusy("italian-course");setDone(0);setError("");
+        try{if(!await isReady(italianCourse))await installItalian(italianCourse,setDone);setCourseReady(true);await onOpenItalian();}
+        catch{setCourseReady(false);setError("Téléchargement incomplet. Reconnecte-toi et reprends : les fichiers vérifiés sont conservés.");}
+        finally{active.current=false;if(mounted.current)setBusy("");}
+      }}><View style={s.details}><Text style={s.meta}>Italiano · {italianCourse.units} unités · {italianCourse.lessons} leçons</Text><Text style={s.name}>Mon voyage en Italie</Text>
+        <Text style={s.link}>{busy==="italian-course"?Math.floor(done/italianCourse.files.length*100)+" %":courseReady?"Reprendre le cours hors ligne":"Télécharger le cours"}</Text></View></Pressable>:null}
       {packs.map(p=><Pressable key={p.id} accessibilityRole="button" disabled={!!busy}
         accessibilityLabel={p.title+", "+(saved.includes(p.id)?"Reprendre":"Télécharger")}
         onPress={()=>void select(p)} style={s.row}>
