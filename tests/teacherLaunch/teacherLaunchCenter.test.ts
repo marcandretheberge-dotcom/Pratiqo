@@ -405,6 +405,11 @@ test("forbidden files: PR does not touch Stripe checkout/webhook, Supabase/RLS/m
     "supabase/migrations/131_learner_funnel_measurement.sql",
     "supabase/migrations/132_shared_teacher_slot_claims.sql",
     "supabase/migrations/133_package_fulfillment_slot_date_cast.sql",
+    // YoPratiqo audit: server-only writes. Defended by tests/security/yopratiqoServerOnlyWrites.test.ts.
+    "supabase/migrations/20261130120000_yopratiqo_server_only_writes.sql",
+    // Stripe Connect attempt ledger (service-role only). Defended by
+    // tests/payments/connectAccountProvisioning.test.ts + rlsCoverage.
+    "supabase/migrations/20261130130000_stripe_connect_account_attempts.sql",
     "supabase/migrations/071_student_search_visibility_photo.sql",
     "supabase/migrations/072_teacher_default_lesson_duration.sql",
     "supabase/migrations/073_student_saved_location.sql",
@@ -467,12 +472,20 @@ test("forbidden files: PR does not touch Stripe checkout/webhook, Supabase/RLS/m
     // Payment-trust launch hardening (connect onboarding metadata only).
     // Defended by tests/payments/paymentTrustLaunchHardening.test.ts.
     "app/api/stripe/checkout/route.ts",
+    // Connect onboarding error handling only. Defended by tests/payments/stripeConnectErrors.test.ts.
+    "app/api/stripe/connect/route.ts",
   ]);
 
   const approvedPaymentHelperExceptions = new Set([
     // Payment-trust launch hardening (Connect account metadata only).
     // Defended by tests/payments/paymentTrustLaunchHardening.test.ts.
     "lib/payments/connect.ts",
+    // Pure Connect error classifier. Defended by tests/payments/stripeConnectErrors.test.ts.
+    "lib/payments/connectErrors.ts",
+    // Durable Connect account provisioning (one account per teacher). Defended by
+    // tests/payments/connectAccountProvisioning.test.ts.
+    "lib/payments/connectAccountProvisioning.ts",
+    "lib/payments/connectProvisioningAdapters.ts",
   ]);
 
   const violations: string[] = [];
