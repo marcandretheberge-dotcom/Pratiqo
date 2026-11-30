@@ -22,7 +22,12 @@ async function launch(){
   page.on("request",r=>{if(/^https?:/.test(r.url()))failures.push("Network: "+r.url());});
   page.on("requestfailed",r=>{if(r.url().startsWith("file:")&&r.failure()?.errorText.includes("FILE_NOT_FOUND"))failures.push("Missing "+r.url().split("/site/").at(-1));});
   await page.exposeFunction("receive",(raw:string)=>{const m=JSON.parse(raw);if(m.type==="store"){if(m.value===null)delete state[m.key];else state[m.key]=m.value;}if(m.type==="routeError")failures.push("Route error");});
-  await page.addInitScript({content:"window.ReactNativeWebView={postMessage: s=>window.receive(s)}"});
+  await page.addInitScript({content:`window.ReactNativeWebView={postMessage: s=>window.receive(s)};
+    window.Audio=new Proxy(window.Audio,{construct(Target,args){
+      const audio=Reflect.construct(Target,args);
+      audio.addEventListener("timeupdate",()=>{if(audio.currentTime>0)document.documentElement.dataset.testHeard=audio.currentSrc;});
+      return audio;
+    }});`});
   try {
     await page.goto(file,{waitUntil:"commit",timeout:30000});
     await page.waitForFunction(()=>typeof window.startItalianCourse==="function",undefined,{timeout:30000});
@@ -63,6 +68,8 @@ async function test(){
     await second.page.getByRole("button",{name:"Expression suivante"}).click();
     await second.page.locator(".yo-expression-count").filter({hasText:"Expression 2"}).waitFor();
     expression=await second.page.locator(".yo-expression-text").innerText();
+    await second.page.locator("[data-vocabulary-study]").getByRole("button",{name:/^Écouter/}).click();
+    await second.page.waitForFunction(()=>document.documentElement.dataset.testHeard?.startsWith("file:"));
     const audio=await second.page.evaluate(async()=>{const a=new Audio("./media/yo/it/italian-course-a1/v1/italian-standard/sentence/18-4ec9599fc203.mp3");return new Promise<number>((res,rej)=>{a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>rej(Error("Offline audio decode"));a.load();});});
     assert.ok(audio>0);console.log("Second unit and recorded audio from disk:",audio,"seconds");
   } finally {await second.browser.close();}
