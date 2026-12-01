@@ -1,5 +1,7 @@
 # YoPratiqo visual polish
 
+The [art direction and Bologna reference](yopratiqo-direction-artistique.md) cover the travel atlas, approved Yoppo poses, typography, film loading and the offline station mission.
+
 ## Direction · November 27, 2026
 
 The founder supplied the current Parma final-challenge entry and result alongside

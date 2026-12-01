@@ -7,6 +7,9 @@ import { isCafeCommunityEnabled, isCafePeopleEnabled } from "@/lib/cafe/communit
 import { isCafeRoomProviderEnabled } from "@/lib/cafe/roomFeatureFlag";
 import { cafeHeroMedia } from "@/lib/cafe/heroMedia";
 
+// Render the entrance and its return link for this request, including before hydration.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Café des langues",
   description: "Rencontrez des personnes, partagez vos langues et commencez par le chat au Café des langues.",

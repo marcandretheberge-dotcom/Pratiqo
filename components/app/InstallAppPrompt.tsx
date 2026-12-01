@@ -19,6 +19,7 @@ const SENSITIVE_PREFIXES = [
   "/auth",
   "/app",
   "/booking",
+  "/cafe",
   "/checkout",
   "/connexion",
   "/dashboard",

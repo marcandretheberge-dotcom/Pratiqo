@@ -8,9 +8,10 @@
 .yo-film-caption p { margin: 0 0 2px; color: #c1d9ce; font-size: .79rem; }
 .yo-film-caption h2 { margin: 0; color: #fffaf0; font-size: clamp(1.15rem, 4.6vw, 1.6rem); font-weight: 680; line-height: 1.2; outline: none; }
 .yo-film-caption h2 span[aria-hidden] { color: #a7c3b5; }
-.yo-film-controls { display: flex; flex-shrink: 0; gap: 6px; }
+.yo-film-controls { display: flex; flex-wrap: wrap; gap: 6px; }
 .yo-film-control, .yo-film-continue { min-width: 44px; min-height: 44px; display: grid; flex-shrink: 0; place-items: center; border: 1px solid #89a59a; border-radius: 100px; color: white; }
 .yo-film-continue { padding: 0 12px; }
+.yo-film-play { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; }
 .yo-film button:focus-visible { outline: 3px solid #ffd38d; outline-offset: -3px; }
 .yo-film-error { margin: 0; padding: 0 17px 13px; font-size: .9rem; color: #dbe6de; }
 .yo-film-subtitles { position: absolute; inset-inline: 12px; bottom: 10px; width: fit-content; max-width: calc(100% - 24px); margin: 0 auto; padding: 7px 11px; border-radius: 8px; background: rgb(9 24 29 / 88%); color: #fffaf0; text-align: center; font-size: clamp(.85rem, 2.8vw, 1rem); line-height: 1.45; pointer-events: none; }

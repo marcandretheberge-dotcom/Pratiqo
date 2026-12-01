@@ -66,11 +66,28 @@ function AmbientCafeVideo({ src, locale, overlay }: { src: string; locale: CafeL
   const [shown, setShown] = useState(false);
   const [failed, setFailed] = useState(false);
   const [inView, setInView] = useState(true);
+  const [readyForLoop, setReadyForLoop] = useState(false);
+  useEffect(() => {
+    let cancel = () => {};
+    function afterLoad() {
+      if (typeof window.requestIdleCallback === "function") {
+        const id = window.requestIdleCallback(() => setReadyForLoop(true));
+        cancel = () => window.cancelIdleCallback(id);
+      } else {
+        const id = window.requestAnimationFrame(() => setReadyForLoop(true));
+        cancel = () => window.cancelAnimationFrame(id);
+      }
+    }
+    if (document.readyState === "complete") afterLoad();
+    else window.addEventListener("load", afterLoad, { once: true });
+    return () => { window.removeEventListener("load", afterLoad); cancel(); };
+  }, []);
+
   const environment = useSyncExternalStore(subscribeMediaEnvironment, mediaEnvironment, serverMediaEnvironment);
   const restricted = Boolean(environment & (REDUCED_MOTION | SAVE_DATA));
   // Only an eligible playback attempt attaches src. This also defers a queued Play while hidden.
   const sourceAllowed = !failed && (!restricted || intent === "play");
-  const shouldPlay = sourceAllowed && inView && !(environment & HIDDEN) && intent !== "pause";
+  const shouldPlay = sourceAllowed && inView && !(environment & HIDDEN) && (intent === "play" || (intent === "auto" && readyForLoop));
   useLayoutEffect(() => { wantsPlayback.current = shouldPlay; }, [shouldPlay]);
 
   const syncInvitations = useCallback((time: number) => {

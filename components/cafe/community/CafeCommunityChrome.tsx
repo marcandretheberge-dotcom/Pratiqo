@@ -38,6 +38,6 @@ export function CafeEntranceScreen({ locale, heroVideoSrc = null, onEnter, enter
     <CafeHeroMedia locale={locale} videoSrc={heroVideoSrc} className={styles.entranceFilm} />
     <CafePraktikosAnimation locale={locale} />
     <h1 id="cafe-entrance-title" className={styles.entranceTitle}>Café des langues</h1>
-    {enterHref ? <a className={styles.primary} href={enterHref}>{label}</a> : <button className={styles.primary} type="button" onClick={onEnter}>{label}</button>}
+    {enterHref ? <a className={styles.primary} href={enterHref}>{label}</a> : <button className={styles.primary} type="button" disabled={!onEnter} onClick={onEnter}>{label}</button>}
   </section>;
 }

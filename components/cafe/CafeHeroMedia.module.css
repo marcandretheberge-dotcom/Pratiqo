@@ -14,7 +14,7 @@
   border-radius: inherit;
   background:
     linear-gradient(180deg, rgba(17, 13, 11, .12), rgba(17, 13, 11, .5)),
-    url("/images/yo/mandarin/cafe.webp") center 46% / cover no-repeat;
+    url("/videos/cafe-world-journey-poster.webp") center 46% / cover no-repeat;
 }
 .video, .shade {
   position: absolute;

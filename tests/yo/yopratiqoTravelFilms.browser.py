@@ -46,13 +46,9 @@ def verify(browser, engine):
         departure = film(page, "flight")
         expect(departure.get_by_role("heading")).to_have_text("Bologna")
         assert location(page) is None
-        page.wait_for_function("""() => {
-          const film = document.querySelector('[data-travel-film]');
-          return film?.querySelector('video')?.currentTime > 0.18
-            || film?.querySelector('[role="status"]')?.textContent.includes('Touche Lecture');
-        }""", timeout=15000)
-        if departure.locator("video").evaluate("v=>v.paused"):
-            departure.get_by_role("button", name="Lire le film").click()
+        assert departure.locator("video").get_attribute("src") is None
+        expect(departure.locator("video")).to_have_attribute("preload", "none")
+        departure.get_by_role("button", name="Lire le film").click()
         page.wait_for_function("document.querySelector('[data-travel-film] video')?.currentTime > 0.18", timeout=15000)
         assert departure.locator("video").evaluate("v=>!v.muted")
         departure.get_by_role("button", name="Couper le son du film").click()
@@ -79,7 +75,8 @@ def verify(browser, engine):
         page.locator("[data-travel-continue]").click()
         rail = film(page, "train")
         expect(rail.get_by_role("heading")).to_contain_text("Parma")
-        expect(rail.locator("video")).to_have_attribute("src", "/companion/travel/films/rail.mp4")
+        assert rail.locator("video").get_attribute("src") is None
+        expect(rail.locator("video")).to_have_attribute("poster", "/companion/travel/films/rail.webp")
         assert rail.locator("video").evaluate("v=>v.paused")
         rail.get_by_role("button", name="Passer").click()
         page.wait_for_url("**/parcours/u02?**")
@@ -101,7 +98,8 @@ def verify(browser, engine):
         seed(page, {"yo.shared-intro.v1.en": shared_profile("en"), key: {"country": "CA", "city": "Montréal"}})
         page.goto(base + "/yo/langues/anglais/demarrer?lang=fr")
         canada = film(page, "train")
-        expect(canada.locator("video")).to_have_attribute("src", "/companion/travel/films/rail-canada.mp4")
+        assert canada.locator("video").get_attribute("src") is None
+        expect(canada.locator("video")).to_have_attribute("poster", "/companion/travel/films/rail-canada.webp")
         canada.get_by_role("button", name="Passer").click()
         assert location(page) == {"country": "CA", "city": "Toronto"}
         page.evaluate("(d)=>localStorage.setItem('yo.shared-intro.v1.ja',JSON.stringify(d))", shared_profile("ja"))

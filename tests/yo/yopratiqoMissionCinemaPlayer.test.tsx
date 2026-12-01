@@ -46,7 +46,7 @@ const tests: Array<[string, () => Promise<void>]> = [];
 tests.push(["reduced motion, readable captions and immediate skip never require playback", async () => {
   let exits = 0;
   const view = render(<CinemaPlayer {...base} id="reduced" onFinish={() => exits++}/>); await flush();
-  assert.equal(plays, 0); assert.equal(video().preload, "none"); assert.equal(video().muted, false);
+  assert.equal(plays, 0); assert.equal(video().getAttribute("src"), null); assert.equal(video().preload, "none"); assert.equal(video().muted, false);
   assert.equal(view.getByRole("button", { name: "Descriptive captions" }).getAttribute("aria-pressed"), "true");
   fireEvent.click(view.getByRole("button", { name: "Descriptive captions" }));
   assert.ok(document.querySelector("[data-cinema-caption]")?.classList.contains("sr-only"));
@@ -65,17 +65,22 @@ tests.push(["offline and still-only scenes expose a direct continuation without 
   assert.equal(video().getAttribute("src"), null); assert.equal(view.queryByRole("button", { name: "Play film" }), null);
   fireEvent.click(view.getByRole("button", { name: "Continue" })); assert.equal(exits, 2);
 }]);
-tests.push(["autoplay denial and media errors leave both skip and continue usable", async () => {
+tests.push(["the poster remains until Play, and a rejected play request or media error allows continuation", async () => {
   reduced = false; rejectPlay = true; let exits = 0;
   const view = render(<CinemaPlayer {...base} id="blocked" onFinish={() => exits++}/>); await flush();
-  assert.equal(plays, 1); assert.match(view.getByRole("status").textContent ?? "", /Tap Play/);
+  assert.equal(plays, 0); assert.equal(video().getAttribute("src"), null); assert.equal(video().poster.endsWith(film.poster), true);
+  fireEvent.click(view.getByRole("button", { name: "Play film" })); await flush();
+  assert.equal(video().getAttribute("src"), film.src); assert.equal(plays, 1); assert.match(view.getByRole("status").textContent ?? "", /Tap Play/);
   fireEvent.error(video()); assert.match(view.getByRole("status").textContent ?? "", /unavailable/);
   fireEvent.click(view.getByRole("button", { name: "Continue" })); assert.equal(exits, 1);
 }]);
 tests.push(["interrupted film resumes its cursor; completed or skipped films clear it", async () => {
   let view = render(<CinemaPlayer {...base} id="resume" onFinish={() => {}}/>); await flush();
+  fireEvent.click(view.getByRole("button", { name: "Play film" })); await flush();
   video().currentTime = 2.5; fireEvent.timeUpdate(video()); view.unmount();
   view = render(<CinemaPlayer {...base} id="resume" onFinish={() => {}}/>); await flush();
+  assert.equal(video().getAttribute("src"), null);
+  fireEvent.click(view.getByRole("button", { name: "Play film" })); await flush();
   Object.defineProperty(video(), "duration", { configurable: true, value: 7.5 }); fireEvent.loadedMetadata(video());
   assert.equal(video().currentTime, 2.5);
   fireEvent.click(view.getByRole("button", { name: "Skip" }));
@@ -83,7 +88,9 @@ tests.push(["interrupted film resumes its cursor; completed or skipped films cle
 }]);
 tests.push(["visibility pause does not resume sound automatically when returning", async () => {
   reduced = false;
-  render(<CinemaPlayer {...base} id="visibility" onFinish={() => {}}/>); await flush();
+  const view = render(<CinemaPlayer {...base} id="visibility" onFinish={() => {}}/>); await flush();
+  assert.equal(plays, 0);
+  fireEvent.click(view.getByRole("button", { name: "Play film" })); await flush();
   assert.equal(plays, 1); assert.equal(video().paused, false);
   hidden = true; fireEvent(document, new Event("visibilitychange")); assert.equal(video().paused, true);
   hidden = false; fireEvent(document, new Event("visibilitychange")); await flush(); assert.equal(plays, 1);
@@ -99,6 +106,8 @@ tests.push(["a stalled network reaches a fallback without ever disabling continu
   }) as typeof window.setTimeout;
   try {
     const view = render(<CinemaPlayer {...base} id="stall" onFinish={() => {}}/>); await flush();
+    assert.equal(watchdog, undefined);
+    fireEvent.click(view.getByRole("button", { name: "Play film" })); await flush();
     assert.ok(watchdog); act(() => watchdog?.());
     assert.match(view.getByRole("status").textContent ?? "", /taking a while/);
     assert.equal(view.getByRole("button", { name: "Continue" }).hasAttribute("disabled"), false);

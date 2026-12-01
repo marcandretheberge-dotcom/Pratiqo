@@ -3,17 +3,37 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs/promises";
 import {createHash} from "node:crypto";
+import sharp from "sharp";
 const src=fileURLToPath(new URL(".",import.meta.url)),root=path.resolve(src,"../..");
 const out=path.resolve(root,"public/practice/it/bologna");
 const require=createRequire(import.meta.url),{build}=require("esbuild");
 await fs.mkdir(out,{recursive:true});
 await build({entryPoints:[path.join(src,"TrainPreview.tsx")],outfile:path.join(out,"app.js"),bundle:true,minify:true,jsx:"automatic",target:"safari16",
-  nodePaths:[path.dirname(path.dirname(require.resolve("react/package.json")))],external:["./inter.woff2"],define:{"process.env.NODE_ENV":'"production"'}});
-const assets={"bologna.webp":"images/yo/italian/culture/bologna-porticoes.webp","map.png":"companion/travel/companion-travel-map.png","happy.png":"companion/travel/companion-travel-celebrating.png","idle.png":"companion/travel/companion-travel-idle.png","icon.png":"icon-192.png","inter.woff2":"fonts/inter.woff2"};
-for(const [name,file] of Object.entries(assets))await fs.copyFile(path.join(root,"public",file),path.join(out,name));
+  nodePaths:[path.dirname(path.dirname(require.resolve("react/package.json")))],external:["./inter.woff2", "./newsreader.woff2"],define:{"process.env.NODE_ENV":'"production"'}});
+const assets = {
+  "bologna.webp": "images/yo/italian/culture/bologna-porticoes.webp",
+  "icon.png": "icon-192.png",
+  "inter.woff2": "fonts/inter.woff2",
+  "newsreader.woff2": "fonts/yo/newsreader-latin-wght-normal.woff2",
+  "newsreader-OFL.txt": "fonts/yo/newsreader-OFL.txt",
+};
+for (const [name, source] of Object.entries(assets)) {
+  await fs.copyFile(path.join(root, "public", source), path.join(out, name));
+}
+
+const poses = [
+  { name: "map", pose: "map", width: 400 },
+  { name: "happy", pose: "celebrating", width: 400 },
+  { name: "idle", pose: "idle", width: 112 },
+];
+for (const { name, pose, width } of poses) {
+  const source = path.join(root, "public/companion/travel", `companion-travel-${pose}.png`);
+  await sharp(source).resize({ width, withoutEnlargement: true }).webp({ quality: 84 }).toFile(path.join(out, `${name}.webp`));
+  await fs.rm(path.join(out, `${name}.png`), { force: true });
+}
 await fs.copyFile(path.join(src,"index.html"),path.join(out,"index.html"));
 await fs.writeFile(path.join(out,"manifest.webmanifest"),JSON.stringify({id:"./index.html",scope:"./",start_url:"./index.html",name:"YoPratiqo · Italy by train",short_name:"Italy by train",display:"standalone",theme_color:"#175c48",background_color:"#ffffff",icons:[{src:"./icon.png",sizes:"192x192",type:"image/png"}]}));
-const files=["index.html","app.js","app.css","manifest.webmanifest",...Object.keys(assets)];
+const files=["index.html","app.js","app.css","manifest.webmanifest",...Object.keys(assets), ...poses.map(({ name }) => `${name}.webp`)];
 const hash=createHash("sha256");let size=0;
 for(const f of files){const bytes=await fs.readFile(path.join(out,f));hash.update(f).update(bytes);size+=bytes.length;}
 const worker=await fs.readFile(path.join(src,"sw.js"),"utf8");
