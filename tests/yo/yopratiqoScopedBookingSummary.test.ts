@@ -139,7 +139,7 @@ async function checkDatabase() {
       CREATE TABLE public.bookings(id uuid PRIMARY KEY, student_id uuid, teacher_id text, status text);
       GRANT USAGE ON SCHEMA auth TO authenticated; GRANT SELECT ON public.teachers, public.bookings TO authenticated;
     `);
-    for (const file of ["077_booking_yopratiqo_learning_summaries.sql", "078_yopratiqo_progress_snapshots.sql", "20261130120000_yopratiqo_server_only_writes.sql", "20261201043115_yopratiqo_booking_scoped_summaries.sql"]) {
+    for (const file of ["077_booking_yopratiqo_learning_summaries.sql", "078_yopratiqo_progress_snapshots.sql", "20261130120000_yopratiqo_server_only_writes.sql", "20261201044408_yopratiqo_booking_scoped_summaries.sql"]) {
       await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
     }
     await db.query("INSERT INTO auth.users VALUES ($1),($2),($3)", [learner, teacher, otherTeacher]);
@@ -167,6 +167,9 @@ async function checkDatabase() {
 }
 
 async function main() {
+  const dashboard = await readFile("components/StudentDashboard.tsx", "utf8");
+  assert.match(dashboard, /<BookingSummarySharing\b[^>]*bookingId=\{nextLesson\.bookingId\}/, "The next appointment must offer consent controls");
+  assert.match(dashboard, /<BookingSummarySharing\b[^>]*bookingId=\{b\.bookingId\}/, "Each later appointment must offer its own consent controls");
   await checkRoutes();
   await checkDatabase();
   console.log("Booking summary passed for two languages, completion evidence, existing consent, withdrawal and PostgreSQL row visibility.");

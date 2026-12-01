@@ -526,6 +526,13 @@ export function StudentDashboard() {
               >
                 {t("viewCancellationPolicy")}
               </Link>
+              <div className="rounded-xl bg-white px-4 py-2 text-slate-800">
+                <BookingSummarySharing
+                  key={nextLesson.bookingId}
+                  bookingId={nextLesson.bookingId}
+                  locale={locale}
+                />
+              </div>
               {canStudentCancelBooking(nextLesson.status) ? (
                 <button
                   type="button"
