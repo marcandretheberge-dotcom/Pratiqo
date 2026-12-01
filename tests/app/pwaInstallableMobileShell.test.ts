@@ -76,6 +76,7 @@ assert.match(prompt, /display-mode: standalone/);
 assert.match(prompt, /max-width: 767px/);
 assert.match(prompt, /isCrawler/);
 assert.match(prompt, /isSensitivePath/);
+assert.match(prompt, /pathname === "\/yo"/);
 assert.match(prompt, /env\(safe-area-inset-bottom/);
 assert.match(prompt, /return null/);
 assert.match(prompt, /href="\/app"/);

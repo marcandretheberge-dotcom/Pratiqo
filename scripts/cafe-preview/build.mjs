@@ -17,7 +17,7 @@ const approvedVideoHash = "c057899c53239fd0baf806bf605877b1ec82ecef3dac73840976f
 
 const assets = [
   "videos/cafe-world-journey.mp4",
-  "images/yo/mandarin/cafe.webp",
+  "videos/cafe-world-journey-poster.webp",
   "fonts/inter.woff2",
 ];
 const film = await readFile(path.join(repo, "public", assets[0]));
@@ -38,7 +38,7 @@ const result = await build({
   define: { "process.env.NODE_ENV": '"production"' },
   alias: { "next/link": path.join(sourceDir, "link.tsx") },
   loader: { ".module.css": "local-css" },
-  external: ["/images/*", "/fonts/*"],
+  external: ["/images/*", "/fonts/*", "/videos/*"],
   logLevel: "warning",
 });
 
