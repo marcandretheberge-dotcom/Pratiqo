@@ -42,10 +42,7 @@ import { getSupabaseClient } from "@/lib/supabase";
 import { MissionFilm } from "./travel/MissionFilm";
 import { useMissionCinema } from "./travel/useMissionCinema";
 import type { YoLocale } from "@/lib/yo/types";
-import type {
-  ProgressState,
-  ScoreBand,
-} from "@/lib/yopratiqo/progressSnapshotPersistence";
+import type { ProgressState } from "@/lib/yopratiqo/progressSnapshotPersistence";
 
 type SafePayload = {
   course_id: string;
@@ -54,9 +51,7 @@ type SafePayload = {
   discipline: string;
   level_label?: string;
   progress_state?: ProgressState;
-  skill_tags?: string[];
-  difficulty_tags?: string[];
-  score_band?: ScoreBand;
+  difficulty_tags?: ["not_enough_signal"];
   companion_stage?: string;
 };
 

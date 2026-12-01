@@ -31,6 +31,8 @@
  *     `lib/yopratiqo/teacherBridgeBookingPersistence.ts`.
  */
 
+import { learningLanguages, type YoLearningLanguage } from "@/lib/yo/config/languages";
+import { bridgeCourseIds } from "./bookingBridgeLanguage";
 import {
   FORBIDDEN_TEACHER_BRIDGE_FIELDS,
 } from "@/lib/yopratiqo/teacherBridgeSummary";
@@ -126,31 +128,11 @@ export type ParseProgressSnapshotResult =
   | { ok: true; value: ParsedProgressSnapshotPayload }
   | { ok: false; reason: string };
 
-const ALLOWED_SKILL_TAGS: readonly LearningSkillTag[] = [
-  "greetings",
-  "pronunciation",
-  "listening",
-  "vocabulary",
-  "grammar",
-  "culture",
-  "conversation",
-  "teacher_practice",
-];
-const ALLOWED_DIFFICULTY_TAGS: readonly LearningDifficultyTag[] = [
-  "needs_speaking_practice",
-  "needs_listening_repetition",
-  "needs_pronunciation_support",
-  "needs_vocabulary_review",
-  "needs_cultural_context",
-  "not_enough_signal",
-];
-
 const MAX_ID_LENGTH = 96;
 const MAX_TITLE_LENGTH = 160;
 const MAX_DISCIPLINE_LENGTH = 64;
 const MAX_LEVEL_LENGTH = 32;
 const MAX_COMPANION_STAGE_LENGTH = 64;
-const MAX_TAGS = 12;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -169,22 +151,6 @@ function asEnumString<T extends string>(
 ): T | null {
   if (typeof value !== "string") return null;
   return (allowed as readonly string[]).includes(value) ? (value as T) : null;
-}
-
-function asTagArray<T extends string>(
-  value: unknown,
-  allowed: readonly T[],
-): T[] {
-  if (!Array.isArray(value)) return [];
-  const allowedSet = new Set<string>(allowed);
-  const out = new Set<T>();
-  for (const item of value) {
-    if (typeof item !== "string") continue;
-    if (!allowedSet.has(item)) continue;
-    out.add(item as T);
-    if (out.size >= MAX_TAGS) break;
-  }
-  return Array.from(out);
 }
 
 /**
@@ -232,7 +198,6 @@ export function parseProgressSnapshotPayload(
   const progressState =
     asEnumString(filtered.progress_state, PROGRESS_STATES) ?? "started";
   const levelLabel = asString(filtered.level_label, MAX_LEVEL_LENGTH);
-  const scoreBand = asEnumString(filtered.score_band, SCORE_BANDS);
   const companionStage = asString(
     filtered.companion_stage,
     MAX_COMPANION_STAGE_LENGTH,
@@ -247,12 +212,10 @@ export function parseProgressSnapshotPayload(
       discipline,
       levelLabel,
       progressState,
-      skillTags: asTagArray(filtered.skill_tags, ALLOWED_SKILL_TAGS),
-      difficultyTags: asTagArray(
-        filtered.difficulty_tags,
-        ALLOWED_DIFFICULTY_TAGS,
-      ),
-      scoreBand,
+      // A learner marking an activity does not establish assessed proficiency.
+      skillTags: [],
+      difficultyTags: ["not_enough_signal"],
+      scoreBand: null,
       companionStage,
     },
   };
@@ -286,84 +249,26 @@ export function buildSnapshotInsert(
   };
 }
 
-/**
- * Project the authenticated user's own progress snapshots into the
- * `BookingBridgeSummaryJson` shape that the booking bridge stores on
- * `booking_yopratiqo_learning_summaries.summary`.
- *
- * Rules:
- *   • Only `progress_state === 'completed'` modules count as completed,
- *     so the teacher never sees in-progress drafts.
- *   • All strengths / difficulty tags are deduped via the safe builder.
- *   • The deterministic `suggestedTeacherFocus` is derived from the
- *     difficulty tags — no AI, no free text.
- *   • `lastActivityDate` is the max `last_activity_at` across snapshots.
- *   • The companion stage comes from whichever snapshot has the most
- *     recent activity, which keeps the projection deterministic.
- *
- * Returns `null` if the student has no snapshots at all (the bridge
- * route then persists `summary = null`, matching the "no progress yet"
- * contract).
- */
+/** Lifecycle snapshots record activity. Even older scored-looking rows are self-reports. */
 export function summarizeSnapshotsForBridge(
-  rows: ProgressSnapshotRow[],
-  fallback: { courseTitle?: string; currentLevel?: string } = {},
+  rows: readonly Pick<ProgressSnapshotRow, "last_activity_at" | "module_title" | "progress_state" | "course_id">[],
+  language: YoLearningLanguage,
 ): BookingBridgeSummaryJson | null {
-  if (!Array.isArray(rows) || rows.length === 0) return null;
+  const courses = bridgeCourseIds[language];
+  const completed = rows
+    .filter(row => courses.includes(row.course_id) && row.progress_state === "completed")
+    .sort((a, b) => b.last_activity_at.localeCompare(a.last_activity_at));
+  if (!completed.length) return null;
 
-  // Pick the dominant discipline + course title from the most-recent row.
-  const byActivity = [...rows].sort(
-    (a, b) =>
-      new Date(b.last_activity_at).getTime() -
-      new Date(a.last_activity_at).getTime(),
-  );
-  const newest = byActivity[0];
-
-  const completed = byActivity
-    .filter((r) => r.progress_state === "completed")
-    .map((r) => r.module_title);
-
-  const strengths: LearningSkillTag[] = [];
-  const difficultyTags: LearningDifficultyTag[] = [];
-  for (const r of rows) {
-    for (const t of r.skill_tags) strengths.push(t);
-    for (const t of r.difficulty_tags) difficultyTags.push(t);
-  }
-
-  // Deterministic teacher-focus strings from difficulty tags.
-  const focusByTag: Record<LearningDifficultyTag, string> = {
-    needs_speaking_practice: "Speaking warm-up before the lesson core",
-    needs_listening_repetition:
-      "Listening repetition with slowed-then-natural pace",
-    needs_pronunciation_support: "Targeted pronunciation drills",
-    needs_vocabulary_review: "Vocabulary review of the last completed module",
-    needs_cultural_context: "Cultural context for the next conversation",
-    not_enough_signal: "Open conversation to gauge current level",
-  };
-  const suggestedTeacherFocus = Array.from(new Set(difficultyTags)).map(
-    (t) => focusByTag[t],
-  );
-
-  const summary = buildSafeBookingSummary({
-    product: "YoPratiqo",
-    discipline: newest.discipline,
-    courseTitle: fallback.courseTitle ?? newest.discipline,
-    completedModules: completed,
-    currentLevel: newest.level_label ?? fallback.currentLevel ?? "A1",
-    strengths,
-    difficultyTags,
-    suggestedTeacherFocus,
-    lastActivityDate: newest.last_activity_at,
-    companion: newest.companion_stage
-      ? {
-          companionId: "companion-yo",
-          companionName: "Yo",
-          stageName: newest.companion_stage,
-          stageIndex: 0,
-          progressPercent: completed.length > 0 ? Math.min(100, completed.length * 20) : 0,
-        }
-      : null,
+  return buildSafeBookingSummary({
+    discipline: language,
+    courseTitle: learningLanguages[language].name.fr,
+    completedModules: completed.map(row => row.module_title),
+    currentLevel: null,
+    strengths: [],
+    difficultyTags: ["not_enough_signal"],
+    suggestedTeacherFocus: [],
+    lastActivityDate: completed[0].last_activity_at,
+    companion: null,
   });
-
-  return summary;
 }

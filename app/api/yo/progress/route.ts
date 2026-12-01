@@ -1,3 +1,5 @@
+import { learningLanguageId } from "@/lib/yo/config/languages";
+import { loadBookingProgressSummary, modulePreviewRevision } from "@/lib/yopratiqo/bookingBridgeProgress";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -124,6 +126,18 @@ export async function GET(req: Request): Promise<Response> {
   }
 
   const admin = getSupabaseAdmin();
+  const requestedLanguage = new URL(req.url).searchParams.get("bridgeLanguage");
+  if (requestedLanguage !== null) {
+    const language = learningLanguageId(requestedLanguage);
+    if (!language) return NextResponse.json({ error: "Unknown course language" }, { status: 400 });
+    try {
+      const summary = await loadBookingProgressSummary(admin, auth.user.id, language);
+      const modules = summary?.completedModules ?? [];
+      return NextResponse.json({ modules, revision: modulePreviewRevision(language, modules) }, { headers: { "Cache-Control": "private, no-store" } });
+    } catch {
+      return NextResponse.json({ error: "Progress lookup failed" }, { status: 503 });
+    }
+  }
   const { data, error: selectErr } = await admin
     .from("yopratiqo_progress_snapshots")
     .select("*")

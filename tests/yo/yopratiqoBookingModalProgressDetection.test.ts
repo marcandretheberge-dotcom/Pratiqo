@@ -2,12 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 
-import {
-  fetchAuthenticatedProgressSnapshots,
-  learnerHasYoPratiqoProgressForBridge,
-} from "@/lib/yopratiqo/fetchAuthenticatedProgressSnapshots";
-import { DOMINICAN_RD_COURSE_ID } from "@/lib/yo/dominicanRepublicProgressPayloads";
-import type { ProgressSnapshotRow } from "@/lib/yopratiqo/progressSnapshotPersistence";
+import { bookingBridgeLanguage } from "@/lib/yopratiqo/bookingBridgeLanguage";
 
 function ok(name: string): void {
   console.log(`ok - ${name}`);
@@ -24,50 +19,12 @@ assert.ok(existsSync(path.join(root, bookingModalPath)));
 
 const bookingModal = read(bookingModalPath);
 
-function snapshot(moduleId: string, courseId = DOMINICAN_RD_COURSE_ID): ProgressSnapshotRow {
-  return {
-    id: `fixture-${moduleId}`,
-    user_id: "fixture-user",
-    course_id: courseId,
-    module_id: moduleId,
-    module_title: "Module",
-    discipline: "Languages",
-    level_label: "A1",
-    progress_state: "completed" as const,
-    last_activity_at: "2026-01-01T00:00:00.000Z",
-    completed_at: "2026-01-01T00:00:00.000Z",
-    skill_tags: [],
-    difficulty_tags: [],
-    score_band: null,
-    companion_stage: null,
-    summary_version: "1",
-    created_at: "2026-01-01T00:00:00.000Z",
-    updated_at: "2026-01-01T00:00:00.000Z",
-  };
-}
-
-// Case 1 — progress exists → true
-{
-  const rows = [snapshot("module-2")];
-  assert.equal(learnerHasYoPratiqoProgressForBridge(rows), true);
-  ok("1) one valid snapshot → hasYoPratiqoProgress true");
-}
-
-// Case 2 — no progress → false
-{
-  assert.equal(learnerHasYoPratiqoProgressForBridge([]), false);
-  assert.equal(learnerHasYoPratiqoProgressForBridge(null), false);
-  ok("2) empty/null snapshots → hasYoPratiqoProgress false");
-}
-
-// Case 3 — any YoPratiqo course snapshot counts (not DR-only)
-{
-  const rows = [
-    snapshot("module-1", "yopratiqo:fr:quebec"),
-  ];
-  assert.equal(learnerHasYoPratiqoProgressForBridge(rows), true);
-  ok("3) non-DR YoPratiqo snapshot still counts (bridge-wide semantics)");
-}
+const spanish = { relationship: "self", context_type: "language", target_language: "Espagnol" };
+assert.equal(bookingBridgeLanguage(null, spanish, "Langues"), "es");
+assert.equal(bookingBridgeLanguage(null, spanish, "Mathématiques"), null);
+assert.equal(bookingBridgeLanguage({ discipline: "Japonais" }, spanish), "ja");
+assert.equal(bookingBridgeLanguage({ discipline: "Japonais" }, { ...spanish, relationship: "child" }), null);
+assert.equal(bookingBridgeLanguage(null, null, "Langues"), null);
 
 // Case 4 — hardcoded false removed
 assert.doesNotMatch(
@@ -82,20 +39,16 @@ assert.match(
 );
 assert.match(
   bookingModal,
-  /fetchAuthenticatedProgressSnapshots/,
-  "BookingModal must reuse fetchAuthenticatedProgressSnapshots",
+  /fetchBookingModulePreview/,
+  "BookingModal must reuse fetchBookingModulePreview",
 );
-assert.match(
-  bookingModal,
-  /learnerHasYoPratiqoProgressForBridge/,
-  "BookingModal must use bridge progress availability helper",
-);
+assert.match(bookingModal, /bridgePreview\?\.scope === bookingScope/);
 ok("4) hardcoded hasYoPratiqoProgress={false} removed");
 
 // Case 5 — consent remains user-controlled
 assert.match(
   bookingModal,
-  /useState\(false\);\s*\n\s*const \[hasYoPratiqoProgress/,
+  /\[yoBridgeConsent, setYoBridgeConsent\] = useState\(false\)/,
   "yoBridgeConsent must still default to false independently of progress",
 );
 assert.doesNotMatch(
@@ -128,8 +81,4 @@ assert.doesNotMatch(
 );
 ok("6) server remains authoritative; client sends consent only");
 
-// Case 3b — fetch helper failure contract (returns null, no throw)
-assert.equal(typeof fetchAuthenticatedProgressSnapshots, "function");
-ok("3b) fetch helper is exported for optional enrichment (failures return null)");
-
-console.log("\nAll BookingModal YoPratiqo progress detection tests passed.");
+console.log("Booking progress detection passed.");

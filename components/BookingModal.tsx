@@ -65,11 +65,8 @@ import {
 import { isPublicTeacherIdentityVerified } from "@/lib/teachers/badges";
 import { YoBookingTeacherBridgeConsent } from "@/components/yo/YoBookingTeacherBridgeConsent";
 import type { YoLocale } from "@/lib/yo/types";
-import {
-  fetchAuthenticatedProgressSnapshots,
-  learnerHasYoPratiqoProgressForBridge,
-} from "@/lib/yopratiqo/fetchAuthenticatedProgressSnapshots";
-import { deriveStudentCompanionState } from "@/lib/yopratiqo/studentCompanionState";
+import { fetchBookingModulePreview } from "@/lib/yopratiqo/fetchAuthenticatedProgressSnapshots";
+import { bookingBridgeLanguage } from "@/lib/yopratiqo/bookingBridgeLanguage";
 import { BookingOfferPicker } from "@/components/teacher/BookingOfferPicker";
 import { BookingOfferSelectionSummary } from "@/components/teacher/BookingOfferSelectionSummary";
 import {
@@ -95,6 +92,7 @@ type LearnerContextType = "academic" | "language" | "music" | "general";
 type BookingLearnerProfile = {
   id: string;
   display_name: string;
+  relationship: string;
   context_type: LearnerContextType | null;
   grade_level: string | null;
   academic_program: string | null;
@@ -240,9 +238,7 @@ export function BookingModal({
   // default. Toggling the box does NOT share anything; the server builds the
   // privacy-safe summary after the booking row exists when consent is granted.
   const [yoBridgeConsent, setYoBridgeConsent] = useState(false);
-  const [hasYoPratiqoProgress, setHasYoPratiqoProgress] = useState(false);
-  const [yoBridgeCompletedModulesCount, setYoBridgeCompletedModulesCount] = useState(0);
-  const [yoBridgeCurrentLevelLabel, setYoBridgeCurrentLevelLabel] = useState<string | null>(null);
+  const [bridgePreview, setBridgePreview] = useState<{ scope: string; modules: string[]; revision: string } | null>(null);
   const [learnerProfiles, setLearnerProfiles] = useState<BookingLearnerProfile[]>([]);
   const [selectedLearnerId, setSelectedLearnerId] = useState<string>("");
   const [loadingLearners, setLoadingLearners] = useState(false);
@@ -600,7 +596,7 @@ export function BookingModal({
       });
     void supabase
       .from("learner_profiles")
-      .select("id, display_name, context_type, school_level, grade_level, academic_program, academic_program_label, academic_program_unsure, target_language, current_level, instrument, practice_frequency, exam_date, learning_goals, subject_struggles, explanation_preference, notes_for_teacher, is_default")
+      .select("id, display_name, relationship, context_type, school_level, grade_level, academic_program, academic_program_label, academic_program_unsure, target_language, current_level, instrument, practice_frequency, exam_date, learning_goals, subject_struggles, explanation_preference, notes_for_teacher, is_default")
       .eq("owner_user_id", user.id)
       .is("archived_at", null)
       .order("is_default", { ascending: false })
@@ -636,7 +632,7 @@ export function BookingModal({
           school_level: "adult",
           is_default: makeDefault,
         })
-        .select("id, display_name, context_type, school_level, grade_level, academic_program, academic_program_label, academic_program_unsure, target_language, current_level, instrument, practice_frequency, exam_date, learning_goals, subject_struggles, explanation_preference, notes_for_teacher, is_default")
+        .select("id, display_name, relationship, context_type, school_level, grade_level, academic_program, academic_program_label, academic_program_unsure, target_language, current_level, instrument, practice_frequency, exam_date, learning_goals, subject_struggles, explanation_preference, notes_for_teacher, is_default")
         .single();
       if (error) throw error;
       const row = data as BookingLearnerProfile;
@@ -689,7 +685,7 @@ export function BookingModal({
       .update(payload)
       .eq("id", selectedLearnerId)
       .eq("owner_user_id", user.id)
-      .select("id, display_name, context_type, school_level, grade_level, academic_program, academic_program_label, academic_program_unsure, target_language, current_level, instrument, practice_frequency, exam_date, learning_goals, subject_struggles, explanation_preference, notes_for_teacher, is_default")
+      .select("id, display_name, relationship, context_type, school_level, grade_level, academic_program, academic_program_label, academic_program_unsure, target_language, current_level, instrument, practice_frequency, exam_date, learning_goals, subject_struggles, explanation_preference, notes_for_teacher, is_default")
       .single();
     if (error) throw error;
     const updated = data as BookingLearnerProfile;
@@ -747,34 +743,27 @@ export function BookingModal({
     });
   }, [step, user]);
 
+  const bridgeOffer = selectedPackageEntitlement ?? (offerSelectionEnabled ? selectedOffer : null);
+  const bridgeLanguage = bookingBridgeLanguage(
+    bridgeOffer ? { discipline: bridgeOffer.disciplineId, specialty: bridgeOffer.specialite } : null,
+    selectedLearner ? { ...selectedLearner, context_type: contextDraft.context_type, target_language: contextDraft.target_language } : null,
+    teacher.discipline,
+    teacher.disciplineDisplay?.map(row => ({ discipline: row.disciplineId, specialty: row.specialite })),
+  );
+  const bookingScope = JSON.stringify([user?.id, teacher.id, selectedLearnerId, bridgeOffer?.id, selectedDate, selectedSlot, bridgeLanguage]);
+  const bridgeModules = bridgePreview?.scope === bookingScope ? bridgePreview.modules : [];
+  const hasYoPratiqoProgress = bridgeModules.length > 0;
+
   useEffect(() => {
-    let cancelled = false;
-    setHasYoPratiqoProgress(false);
-    setYoBridgeCompletedModulesCount(0);
-    setYoBridgeCurrentLevelLabel(null);
     setYoBridgeConsent(false);
-
-    if (!user) return;
-
-    void (async () => {
-      const snapshots = await fetchAuthenticatedProgressSnapshots();
-      if (cancelled) return;
-      if (snapshots === null) {
-        if (process.env.NODE_ENV === "development") {
-          console.warn("[BookingModal] YoPratiqo progress lookup unavailable; sharing UI stays hidden.");
-        }
-        return;
-      }
-      const derived = deriveStudentCompanionState(snapshots);
-      setHasYoPratiqoProgress(learnerHasYoPratiqoProgressForBridge(snapshots));
-      setYoBridgeCompletedModulesCount(derived.completedModulesCount);
-      setYoBridgeCurrentLevelLabel(derived.currentLevelLabel);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id]);
+    setBridgePreview(null);
+    if (step !== "confirm" || !user?.id || !bridgeLanguage) return;
+    const controller = new AbortController();
+    void fetchBookingModulePreview(bridgeLanguage, controller.signal).then(preview => {
+      if (preview && !controller.signal.aborted) setBridgePreview({ scope: bookingScope, ...preview });
+    }).catch(() => { /* Sharing is optional when the preview is unavailable. */ });
+    return () => controller.abort();
+  }, [user?.id, bridgeLanguage, bookingScope, step]);
 
   const calendarCells = useMemo(() => {
     const availableFrom = normalizeAvailableFromDate(teacher.availableFromDate);
@@ -1025,13 +1014,13 @@ export function BookingModal({
         }
 
         try {
-          await fetch(`/api/bookings/${redeemPayload.booking.id}/yopratiqo-bridge`, {
+          if (yoBridgeConsent && hasYoPratiqoProgress) await fetch(`/api/bookings/${redeemPayload.booking.id}/yopratiqo-bridge`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${accessToken}`,
             },
-            body: JSON.stringify({ consent_granted: yoBridgeConsent }),
+            body: JSON.stringify({ consent_granted: yoBridgeConsent, language: bridgeLanguage, revision: bridgePreview?.revision }),
           });
         } catch {
           // Bridge consent is not on the critical path.
@@ -1146,7 +1135,7 @@ export function BookingModal({
       // The server validates auth + ownership, reads the student's own
       // snapshots, and builds the privacy-safe summary when consent is granted.
       try {
-        await fetch(`/api/bookings/${bookingId}/yopratiqo-bridge`, {
+        if (yoBridgeConsent && hasYoPratiqoProgress) await fetch(`/api/bookings/${bookingId}/yopratiqo-bridge`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -1154,6 +1143,8 @@ export function BookingModal({
           },
           body: JSON.stringify({
             consent_granted: yoBridgeConsent,
+            language: bridgeLanguage,
+            revision: bridgePreview?.revision,
           }),
         });
       } catch {
@@ -2250,15 +2241,15 @@ export function BookingModal({
                     : `${t("bookingPaymentNote")} ${paymentProcessedInCurrency}`}
                 </span>
               </div>
-              <YoBookingTeacherBridgeConsent
+              {bridgeLanguage && bridgePreview?.scope === bookingScope && <YoBookingTeacherBridgeConsent
                 locale={locale as YoLocale}
-                checked={yoBridgeConsent}
+                checked={yoBridgeConsent && hasYoPratiqoProgress}
                 onCheckedChange={setYoBridgeConsent}
                 disabled={isSubmitting}
                 hasYoPratiqoProgress={hasYoPratiqoProgress}
-                completedModulesCount={yoBridgeCompletedModulesCount}
-                currentLevelLabel={yoBridgeCurrentLevelLabel ?? undefined}
-              />
+                completedModulesCount={bridgeModules.length}
+                completedModules={bridgeModules}
+              />}
               <BookingLegalAcceptanceLine />
               <div className="flex gap-2">
                 <button

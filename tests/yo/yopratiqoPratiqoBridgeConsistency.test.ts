@@ -308,12 +308,8 @@ assert.match(
   /status:\s*403/,
   "bridge route must respond 403 for non-owner callers",
 );
-// Snapshot reads in the bridge are scoped to `user_id = user.id`.
-assert.match(
-  bridgeRouteSrc,
-  /\.eq\(["']user_id["'],\s*user\.id\)/,
-  "bridge route must only read snapshots scoped to the authenticated user's user_id",
-);
+assert.match(bridgeRouteSrc, /loadBookingProgressSummary\(admin, user.id, language\)/);
+assert.match(read("lib/yopratiqo/bookingBridgeProgress.ts"), /\.eq\("user_id", userId\)/);
 ok("10) bridge route enforces student-owns-booking and only reads the caller's own snapshots");
 
 // ─────────────────────────────────────────────────────────────────────────

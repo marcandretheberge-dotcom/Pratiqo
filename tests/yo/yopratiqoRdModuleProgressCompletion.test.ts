@@ -183,9 +183,9 @@ const multiSnapshotRows: ProgressSnapshotRow[] = (
     completed_at: "2026-06-10T12:00:00.000Z",
     last_activity_at: `2026-06-10T1${idx}:00:00.000Z`,
     progress_state: "completed",
-    skill_tags: payload.skill_tags ?? [],
+    skill_tags: [],
     difficulty_tags: payload.difficulty_tags ?? [],
-    score_band: payload.score_band ?? null,
+    score_band: null,
     companion_stage: payload.companion_stage ?? null,
     summary_version: PROGRESS_SNAPSHOT_VERSION,
     created_at: "2026-06-10T12:00:00.000Z",
@@ -193,12 +193,13 @@ const multiSnapshotRows: ProgressSnapshotRow[] = (
   };
 });
 
-const summary = summarizeSnapshotsForBridge(multiSnapshotRows);
+const summary = summarizeSnapshotsForBridge(multiSnapshotRows, "es");
 assert.ok(summary, "multi-module snapshot list must produce a bridge summary");
 assert.equal(summary!.completedModules.length, 4);
-assert.ok(summary!.strengths.length > 0);
-assert.ok(summary!.difficultyTags.length > 0);
-assert.ok(summary!.suggestedTeacherFocus.length > 0);
-ok("summary projector produces a richer teacher summary from multiple RD snapshots");
+assert.deepEqual(summary!.strengths, []);
+assert.deepEqual(summary!.difficultyTags, ["not_enough_signal"]);
+assert.deepEqual(summary!.suggestedTeacherFocus, []);
+assert.equal(summary!.currentLevel, null);
+ok("summary projector produces a completion-only summary from multiple RD snapshots");
 
 console.log("[yo:rd-module-progress-completion] tests passed");
