@@ -34,16 +34,14 @@ export async function fetchAuthenticatedProgressSnapshots(): Promise<
   }
 }
 
-/**
- * Whether the learner has persisted YoPratiqo progress the booking bridge
- * can use when consent is granted.
- *
- * Scope matches `summarizeSnapshotsForBridge`: any owner snapshot row
- * across YoPratiqo courses (not Dominican-Republic-only). The server
- * remains authoritative for building the privacy-safe summary.
- */
-export function learnerHasYoPratiqoProgressForBridge(
-  snapshots: readonly ProgressSnapshotRow[] | null | undefined,
-): boolean {
-  return Array.isArray(snapshots) && snapshots.length > 0;
+/** The booking preview uses the same server projection as the eventual share. */
+export async function fetchBookingModulePreview(language: string, signal: AbortSignal): Promise<{ modules: string[]; revision: string } | null> {
+  const { data: { session } } = await getSupabaseClient().auth.getSession();
+  if (!session?.access_token) return null;
+  const response = await fetch(`/api/yo/progress?bridgeLanguage=${encodeURIComponent(language)}`, {
+    headers: { Authorization: `Bearer ${session.access_token}` }, signal, cache: "no-store",
+  });
+  if (!response.ok) return null;
+  const data = await response.json();
+  return Array.isArray(data.modules) && typeof data.revision === "string" ? { modules: data.modules, revision: data.revision } : null;
 }

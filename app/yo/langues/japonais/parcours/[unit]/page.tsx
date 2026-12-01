@@ -27,7 +27,7 @@ export default async function JapaneseUnitPage({ params, searchParams }: Props) 
       <YoMarkModuleCompletedButton locale={locale} payload={{
         course_id: "japanese-foundations", module_id: unit.id, module_title: unit.title[locale],
         discipline: "Japonais", level_label: "Fondations", progress_state: "completed",
-        skill_tags: final ? ["reading", "grammar", "vocabulary"] : unit.number > 8 ? ["reading", "grammar", "vocabulary", "culture"] : ["vocabulary", "grammar", "listening", "culture"],
+        difficulty_tags: ["not_enough_signal"],
         companion_stage: final ? "japanese_foundation_review" : "japanese_foundation_practice",
       }} />
     } />;

@@ -33,17 +33,17 @@ import { CompanionBridgeCard } from "@/components/companion/CompanionBridgeCard"
 const EMPTY_STATE_COPY: Record<YoLocale, { title: string; body: string; status: string }> = {
   fr: {
     title: "Apporter mes progrès YoPratiqo à ce cours",
-    body: "Commence YoPratiqo pour apporter tes progrès à tes prochains cours.",
+    body: "Aucun module terminé dans la langue de ce cours pour le moment.",
     status: "Aucun résumé partagé pour l'instant.",
   },
   en: {
     title: "Bring my YoPratiqo progress to this lesson",
-    body: "Start YoPratiqo to bring your progress to future lessons.",
+    body: "You have no completed modules in the language of this lesson yet.",
     status: "No summary will be shared for now.",
   },
   es: {
     title: "Llevar mi progreso de YoPratiqo a esta clase",
-    body: "Empieza YoPratiqo para llevar tu progreso a tus próximas clases.",
+    body: "Aún no has completado módulos en el idioma de esta clase.",
     status: "No se compartirá ningún resumen por ahora.",
   },
 };
@@ -86,6 +86,7 @@ export type YoBookingTeacherBridgeConsentProps = {
   companionName?: string | null;
   /** Optional completed-modules count for the stats strip. */
   completedModulesCount?: number;
+  completedModules?: readonly string[];
   /** Optional CEFR-style level label. */
   currentLevelLabel?: string;
   className?: string;
@@ -150,6 +151,9 @@ export function YoBookingTeacherBridgeConsent(
         completedModulesCount={props.completedModulesCount}
         currentLevelLabel={props.currentLevelLabel}
       />
+      {props.completedModules?.length ? (
+        <ul className="list-inside list-disc text-sm">{props.completedModules.map(title => <li key={title}>{title}</li>)}</ul>
+      ) : null}
       <p
         data-testid="yo-booking-teacher-bridge-share-recap"
         data-yo-teacher-bridge-share={props.checked ? "true" : "false"}

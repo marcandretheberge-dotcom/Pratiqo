@@ -157,7 +157,7 @@ export function buildDemoTeacherBridgeSummary(
     completedModules: dedupe(
       (input.completedModules ?? []).filter(Boolean).map((m) => trimString(m, MAX_MODULE_TITLE_LENGTH)),
     ),
-    currentLevel: trimString(input.currentLevel ?? "", 32) || "A1",
+    currentLevel: trimString(input.currentLevel ?? "", 32) || null,
     strengths: dedupe(input.strengths ?? []),
     difficultyTags: dedupe(input.difficultyTags ?? []),
     suggestedTeacherFocus: dedupe(

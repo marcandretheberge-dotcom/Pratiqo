@@ -14,6 +14,8 @@ Claude Cowork’s November 27 review sets the order for the next four weeks. Sta
 - [ ] **4. Preserve valid progress.** Validate each course–module pair against its catalog, including supported legacy IDs. Bound stored and returned data so genuine progress remains visible. Repeated completion keeps the first completion date. A late “started” event cannot erase it. Check retries and out-of-order saves.
 - [ ] **5. Review the legacy prototype archive.** Establish whether it is still distributed, remove obsolete tracked copies, and verify access restrictions for the associated external project. Record the disposition privately.
 
+**Week 1 delivery evidence for items 2–3.** Completion-only records now contribute authored module titles in the booked language. The learner sees the list before sharing and can withdraw it from the appointment. Older unscoped summaries require fresh consent. The booking-summary integration test covers Spanish and Japanese bookings for one learner, a changed preview, withdrawal, cancellation and teacher row visibility. Rate limits and the flashcard controls have separate acceptance checks.
+
 ### Week 2 · Make retention, product claims and lesson controls match the learner experience
 
 - [ ] **6. Enforce deletion and retention.** Trace an account deletion through progress, shared summaries and any new review records. Implement cleanup for eligible learning data and a scheduled, rerunnable purge for expired records. Verify the policy’s stated “access + one year” period and its start event with the policy owner. A deletion test and a retention-boundary test must show what was removed and when.
