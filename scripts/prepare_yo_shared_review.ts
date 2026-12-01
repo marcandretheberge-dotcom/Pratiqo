@@ -1,7 +1,11 @@
 /** Review the real routes in a backend-free shell; never duplicate the player implementation. */
 import { mkdir, writeFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
-import { personalizedItalianUnits, moduleVisuals } from "../lib/yo/personalized/courseData";
+import { personalizedItalianUnits, personalizedItalianLegacyUnits, moduleVisuals } from "../lib/yo/personalized/courseData";
+import { italianInterestAllUnits } from "../lib/yo/italian/interests/unitOne";
+import { ITALIAN_INTEREST_SELECTION_KEY, reconcileItalianInterestSelection, selectedItalianUnitOne } from "../lib/yo/italian/interests/selection";
+import { emptyCourseProgress } from "../lib/yo/italian/course/courseProgress";
+import type { CourseUnit } from "../lib/yo/italian/course/courseTypes";
 import { guidedSteps } from "../lib/yo/italian/course/guidedItalian";
 import { guidedMissionOrder } from "../lib/yo/italian/course/guidedMissionOrder";
 import { introCourses } from "../lib/yo/shared/course";
@@ -62,10 +66,21 @@ async function main() {
   {language:"de",slug:"allemand",progressKey:GERMAN_PROGRESS_KEY,units:germanCourseUnits,final:germanExtendedFinal,legacyFinal:germanFinal},
   {language:"pt-BR",slug:"portugais-bresil",progressKey:PORTUGUESE_PROGRESS_KEY,units:portugueseCourseUnits,final:portugueseExtendedFinal,legacyFinal:portugueseFinal},
  ]));
- const italianUnit = personalizedItalianUnits[0];
- const italianSteps = guidedSteps(italianUnit, Object.keys(moduleVisuals(italianUnit)));
+ const bank = { units: italianInterestAllUnits, legacyUnits: personalizedItalianLegacyUnits };
+ const emptyProgress = emptyCourseProgress();
+ const legacyUnit = personalizedItalianUnits[0];
+ const legacySelection = reconcileItalianInterestSelection(null, bank, emptyProgress, [legacyUnit.lessons[0].id]);
+ const art = selectedItalianUnitOne(bank, reconcileItalianInterestSelection(null, bank, emptyProgress), ["art"]);
+ function firstMission(unit: CourseUnit) {
+   const lesson = unit.lessons[0];
+   const visuals = moduleVisuals(unit);
+   const words = visuals[lesson.id] ?? lesson.vocabulary.slice(0, 8);
+   const steps = guidedSteps(unit, Object.keys(visuals));
+   return { title: lesson.title.en, firstWord: words[0].it, wordCount: words.length,
+     steps: guidedMissionOrder(steps).map(index => steps[index]).filter(step => step.lesson === 0) };
+ }
  await writeFile(join(out,"first-italian-mission.json"), JSON.stringify({
-   steps: guidedMissionOrder(italianSteps).map(index => italianSteps[index]).filter(step => step.lesson === 0),
+   art: firstMission(art), legacy: firstMission(legacyUnit), selectionKey: ITALIAN_INTEREST_SELECTION_KEY, legacySelection,
  }));
  await writeFile(join(out,"courses.json"),JSON.stringify(introCourses.map(course=>({course,steps:courseSteps(course)}))));
  await writeFile(join(out,"audio-inventory.json"),JSON.stringify(introCourses.map(c=>({language:c.language,phrases:c.phrases.length,existingPaths:Object.keys(introAudioPaths(c)).length,missing:c.phrases.filter(p=>!introAudioPaths(c)[p.text]).map(p=>p.text)})),null,2));
