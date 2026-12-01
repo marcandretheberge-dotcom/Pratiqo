@@ -155,10 +155,11 @@ def verify(browser, engine, route, width):
         film = page.locator('[data-mission-film="mission-start"]')
         expect(film).to_be_visible()
         focused_dialog(page)
-        expect(film.locator("video")).to_have_attribute("src", "/companion/travel/films/mission-ready.mp4")
-        if reduced:
-            assert film.locator("video").evaluate("video => video.paused")
-            expect(film.locator("video")).to_have_attribute("preload", "none")
+        opening_video = film.locator("video")
+        assert opening_video.get_attribute("src") is None
+        assert opening_video.evaluate("video => video.paused")
+        expect(opening_video).to_have_attribute("preload", "none")
+        expect(opening_video).to_have_attribute("poster", "/companion/travel/films/mission-ready.webp")
         before_skip = progress(page, language)
         page.keyboard.press("Escape")
         expect(film).to_have_count(0)
@@ -216,18 +217,13 @@ def verify(browser, engine, route, width):
         success = page.locator('[data-mission-film="mission-success"]')
         expect(success).to_be_visible()
         focused_dialog(page)
-        expect(success.locator("video")).to_have_attribute("src", "/companion/travel/films/mission-success.mp4")
-        if reduced:
-            assert success.locator("video").evaluate("video => video.paused")
-            success.get_by_role("button", name="Play film", exact=True).click()
-        else:
-            page.wait_for_function("""() => {
-              const scene = document.querySelector('[data-mission-film="mission-success"]');
-              return scene?.querySelector('video')?.currentTime > 0.12
-                || scene?.querySelector('[role="status"]')?.textContent.includes('Tap Play');
-            }""", timeout=20000)
-            if success.locator("video").evaluate("video => video.paused"):
-                success.get_by_role("button", name="Play film", exact=True).click()
+        success_video = success.locator("video")
+        assert success_video.get_attribute("src") is None
+        assert success_video.evaluate("video => video.paused")
+        expect(success_video).to_have_attribute("poster", "/companion/travel/films/mission-success.webp")
+        expect(success_video).to_have_attribute("preload", "none")
+        success.get_by_role("button", name="Play film", exact=True).click()
+        expect(success_video).to_have_attribute("src", "/companion/travel/films/mission-success.mp4")
         page.wait_for_function("""() => {
           const video = document.querySelector('[data-mission-film="mission-success"] video');
           return video && video.currentTime > 0.12 && video.videoWidth === 1280;
