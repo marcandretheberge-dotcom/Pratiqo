@@ -21,7 +21,7 @@ function deferred<T>() {
   const promise = new Promise<T>((done) => { resolve = done; });
   return { promise, resolve };
 }
-type Session = { user: { id: string }; access_token: string } | null;
+type Session = { user: { id: string; is_anonymous?: boolean }; access_token: string } | null;
 const userA = { user: { id: "learner-a" }, access_token: "test-token-a" };
 const userB = { user: { id: "learner-b" }, access_token: "test-token-b" };
 let session: Session = userA, authCalls = 0;
@@ -58,10 +58,14 @@ stubModule("@/lib/yo/speech/recorder", {
 type RequestLog = { url: string; method: string; headers?: HeadersInit; signal?: AbortSignal | null; body?: BodyInit | null };
 const requests: RequestLog[] = [];
 const turns: Array<Promise<Response>> = [];
+const guestStatuses: Array<Promise<Response>> = [];
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
   requests.push({ url, method: init?.method ?? "GET", headers: init?.headers, signal: init?.signal, body: init?.body });
-  if (url.endsWith("/status")) return Response.json({ available: true, remainingSeconds: 300 });
+  if (url.endsWith("/status")) {
+    if (!new Headers(init?.headers).has("authorization")) return await (guestStatuses.shift() ?? Promise.resolve(Response.json({ available: false, reason: "disabled" })));
+    return Response.json({ available: true, remainingSeconds: 300 });
+  }
   if (url.includes("/reviews")) return Response.json({ items: [] });
   if (url.endsWith("/turn")) return await (turns.shift() ?? Promise.resolve(Response.json({ error: "unavailable" }, { status: 503 })));
   throw new Error(`Unexpected request: ${url}`);
@@ -72,6 +76,7 @@ async function flush() { await act(async () => { await Promise.resolve(); }); }
 function reset() {
   cleanup(); session = userA; authCalls = 0; listeners.clear(); sessionReads.length = 0;
   captures.length = 0; requests.length = 0; turns.length = 0;
+  guestStatuses.length = 0;
 }
 function mount() { return render(<YoSpeechPractice language="en" locale="en" />); }
 async function open(view: ReturnType<typeof mount>) {
@@ -90,6 +95,36 @@ function changeAccount(next: Session) {
   act(() => { session = next; listeners.forEach((listener) => listener("SIGNED_IN", next)); });
 }
 const tests: Array<[string, () => Promise<void>]> = [];
+
+tests.push(["guests see an unavailable pilot without a sign-in or microphone prompt", async () => {
+  session = null;
+  const view = mount();
+  assert.equal(requests.length, 0);
+  await open(view);
+  assert.ok(view.getByText(/Voice practice is not available right now/));
+  assert.equal(view.queryByRole("link", { name: /sign in/i }), null);
+  assert.deepEqual(requests.map(request => request.url), ["/api/yo/speech/status"]);
+  assert.equal(captures.length, 0);
+}]);
+
+tests.push(["guests are invited to sign in only when the pilot status asks for a session", async () => {
+  session = { user: { id: "guest", is_anonymous: true }, access_token: "temporary-guest" };
+  guestStatuses.push(Promise.resolve(Response.json({ error: "sign_in" }, { status: 401 })));
+  const view = mount(); await open(view);
+  assert.ok(view.getByRole("link", { name: /Sign in to access voice practice/ }));
+  assert.equal(new Headers(requests[0].headers).has("Authorization"), false);
+  assert.equal(captures.length, 0);
+}]);
+
+tests.push(["a delayed guest response cannot replace the signed-in learner's controls", async () => {
+  session = null;
+  const pending = deferred<Response>(); guestStatuses.push(pending.promise);
+  const view = mount(); await open(view);
+  changeAccount(userA); await flush();
+  await act(async () => pending.resolve(Response.json({ error: "sign_in" }, { status: 401 }))); await flush();
+  assert.ok(view.getByRole("button", { name: "Your turn to speak" }));
+  assert.equal(view.queryByRole("link", { name: /sign in/i }), null);
+}]);
 
 tests.push(["opening and consent are separate from the explicit microphone gesture", async () => {
   const view = mount(); await flush();

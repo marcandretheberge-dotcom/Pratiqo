@@ -4,6 +4,7 @@ import { YoCourseSignInLink } from "@/components/yo/YoCourseSignInLink";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
+import type { Session } from "@supabase/supabase-js";
 import type { YoLocale } from "@/lib/yo/types";
 import { SPEECH_LANGUAGES, SPEECH_SCENARIOS, type SpeechLanguage, type SpeechScenarioId } from "@/lib/yo/speech/catalog";
 import { SPEECH_CONSENT_VERSION, type SpeechHistory, type SpeechReviewItem, type SpeechStatus, type SpeechTurnResult } from "@/lib/yo/speech/contract";
@@ -32,7 +33,7 @@ function Practice({ language, locale, scenarioId = "cafe" }: Props) {
   const copy = speechCopy(locale);
   const [scenario, setScenario] = useState<SpeechScenarioId>(scenarioId);
   const [status, setStatus] = useState<SpeechStatus | null>(null);
-  const [signedOut, setSignedOut] = useState(false);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [consent, setConsent] = useState(false), [remember, setRemember] = useState(false);
   const [phase, setPhase] = useState<"ready" | "starting" | "recording" | "sending">("ready");
   const [error, setError] = useState("");
@@ -49,6 +50,7 @@ function Practice({ language, locale, scenarioId = "cafe" }: Props) {
     let live = true;
     const generations = lifetime;
     const lifecycle = new AbortController();
+    let loadedOwner: string | null | undefined;
     let unsubscribe: (() => void) | undefined;
     const clear = () => {
       lifetime.current++; active.current?.abort(); recording.current?.cancel(); recording.current = null;
@@ -59,10 +61,22 @@ function Practice({ language, locale, scenarioId = "cafe" }: Props) {
     const load = (id: string | null, accessToken: string) => {
       if (!live) return;
       token.current = accessToken;
-      if (id === owner.current && id !== null) return;
-      clear(); owner.current = id; setSignedOut(!id); setStatus(null);
-      if (!id) return;
+      if (id === loadedOwner) return;
+      loadedOwner = id;
+      clear(); owner.current = id; setNeedsSignIn(false); setStatus(null);
       const generation = lifetime.current;
+      if (!id) {
+        // The status route returns 401 only when a configured pilot requires a session.
+        void fetch("/api/yo/speech/status", { cache: "no-store", signal: lifecycle.signal })
+          .then(response => {
+            if (!live || generation !== lifetime.current) return;
+            setNeedsSignIn(response.status === 401);
+            setStatus({ available: false, reason: "unavailable" });
+          }).catch(() => {
+            if (live && generation === lifetime.current) setStatus({ available: false, reason: "unavailable" });
+          });
+        return;
+      }
       const request = { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" as const, signal: lifecycle.signal };
       void Promise.all([
         fetch("/api/yo/speech/status", request).then(async (r) => r.ok ? await r.json() : { available: false, reason: "unavailable" }),
@@ -75,10 +89,14 @@ function Practice({ language, locale, scenarioId = "cafe" }: Props) {
     try {
       const client = getSupabaseClient();
       const initialGeneration = lifetime.current;
-      const subscription = client.auth.onAuthStateChange((_event, session) => load(session?.user.id ?? null, session?.access_token ?? ""));
+      const loadSession = (session: Session | null) => {
+        if (session && !session.user.is_anonymous) load(session.user.id, session.access_token);
+        else load(null, "");
+      };
+      const subscription = client.auth.onAuthStateChange((_event, session) => loadSession(session));
       unsubscribe = () => subscription.data.subscription.unsubscribe();
       void client.auth.getSession().then(({ data }) => {
-        if (initialGeneration === lifetime.current) load(data.session?.user.id ?? null, data.session?.access_token ?? "");
+        if (initialGeneration === lifetime.current) loadSession(data.session);
       }).catch(() => { if (live && initialGeneration === lifetime.current) setStatus({ available: false, reason: "unavailable" }); });
     } catch { queueMicrotask(() => { if (live) setStatus({ available: false, reason: "unavailable" }); }); }
     const stop = (event?: Event) => {
@@ -192,7 +210,7 @@ function Practice({ language, locale, scenarioId = "cafe" }: Props) {
   const unavailable = status?.reason === "trial_complete" ? copy.trialComplete : status?.reason === "pilot_complete" ? copy.pilotComplete : copy.unavailable;
   return <section ref={root} className="mt-4 space-y-4 text-sm text-slate-700" aria-label={copy.title} data-no-deck-swipe data-no-deck-tap>
     <p className="text-xs font-medium text-indigo-700">{copy.ai}</p>
-    {signedOut ? <p role="status"><YoCourseSignInLink className="font-semibold underline">{copy.signIn}</YoCourseSignInLink></p> : !status ? <p role="status">{copy.loading}</p> : !status.available ? <p role="status">{unavailable}</p> : <>
+    {needsSignIn ? <p role="status"><YoCourseSignInLink className="font-semibold underline">{copy.signIn}</YoCourseSignInLink></p> : !status ? <p role="status">{copy.loading}</p> : !status.available ? <p role="status">{unavailable}</p> : <>
       <label className="block font-semibold">{copy.scenario}
         <select className="mt-1 block w-full rounded-xl border border-slate-300 bg-white p-3" value={scenario} disabled={busy} onChange={(event) => { setScenario(event.target.value as SpeechScenarioId); history.current = []; setResult(null); setError(""); }}>
           {Object.entries(SPEECH_SCENARIOS).map(([id, value]) => <option key={id} value={id}>{value.title[locale]}</option>)}
