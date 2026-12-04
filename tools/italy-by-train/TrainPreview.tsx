@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, Check, CheckCheck, ChevronRight, CircleHelp, Download, Headphones, Languages, MapPin, Ticket, TrainFront, Volume2 } from "lucide-react";
 import { answer, eligible, fresh, key, restore, submit, trips, type Memory, type Mode } from "../../lib/yo/train/mission";
 import "./train.css";
+import {ProductionTransfer} from "../hotel-check-in/ProductionTransfer";
 import { italianCulturePhotos } from "../../lib/yo/italian/course/courseCulture";
 import { italianCourseHref } from "../../lib/yo/italian/course/courseLinks";
 
@@ -90,6 +91,7 @@ function App(){
       <div className="progress" aria-hidden="true">{[0,1,2].map(i=><i key={i} className={step>=i?"filled":""}/>)}</div>
       {done?<section className="finish"><span className="stamp"><CheckCheck size={30}/></span><h2 ref={heading} tabIndex={-1}>{mode==="rehearsal"?t("Répétition terminée","Rehearsal complete","Ensayo terminado"):t("À bord pour ","On board for ","A bordo hacia ")+trip.to+"!"}</h2>
         <p>{mode==="rehearsal"?t("Ton véritable défi n’a pas été modifié.","Your real challenge hasn’t changed.","Tu reto real no ha cambiado."):t("Tu as repéré ton train, demandé la voie et suivi un changement de quai.","You found your train, asked for its platform and followed a platform change.","Encontraste tu tren, preguntaste la vía y seguiste un cambio de andén.")}</p>
+        {mode!=="rehearsal"&&<ProductionTransfer key={"production:"+mode} language="it" locale={lang} mode={mode}/>}
         {mode==="tomorrow"&&<strong>{m.tomorrow.missed?t("Réussi après correction","Completed after correction","Completado tras corregir"):t("Réussi du premier coup, sans indice","First-time success, without hints","A la primera, sin pistas")}</strong>}
         <hr/>{mode==="guided"? <><h3>{t("Le prochain départ","Next departure","La próxima salida")}</h3><p>{m.tomorrow.step===3?t("Défi du lendemain terminé.","Next-day challenge completed.","Reto del día siguiente completado."):available?t("Une nouvelle destination, sans indice de Yoppo.","A new destination, without Yoppo’s hints.","Un destino nuevo, sin pistas de Yoppo."):t("Ton défi s’ouvre demain. Reviens sur ce même appareil.","Your challenge opens tomorrow. Return on this same device.","Tu reto se abre mañana. Vuelve en este dispositivo.")}</p>
           {available&&<button className="primary" onClick={()=>enter("tomorrow")}>{m.tomorrow.step===3?t("Voir mon résultat","See my result","Ver mi resultado"):t("Entrer dans le défi","Start the challenge","Entrar en el reto")}<ArrowRight/></button>}
