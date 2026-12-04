@@ -14,7 +14,7 @@ async function main(){
  assert.equal(perms.rows[0].allowed,false);
  await db.exec("SET ROLE service_role");
  const store:V2Storage={
- async load(owner,lang,item){const r=await db.query<any>("SELECT * FROM public.yo_srs_v2_items WHERE user_id=$1 AND language=$2 AND item_id=$3",[owner,lang,item]);const row=r.rows[0];return row?{revision:row.revision,record:{version:2,stage:row.stage,attempts:row.attempts,lastEventAt:Number(row.last_event_at),dueAt:row.due_at===null?null:Number(row.due_at),completed:row.completed,independent:row.independent,masteredEver:row.mastered_ever,anchoredEver:row.anchored_ever}}:null},
+ async load(owner,lang,item){const r=await db.query<{revision:string;stage:number;attempts:number;last_event_at:number|string;due_at:number|string|null;completed:boolean;independent:boolean;mastered_ever:boolean;anchored_ever:boolean}>("SELECT * FROM public.yo_srs_v2_items WHERE user_id=$1 AND language=$2 AND item_id=$3",[owner,lang,item]);const row=r.rows[0];return row?{revision:row.revision,record:{version:2,stage:row.stage,attempts:row.attempts,lastEventAt:Number(row.last_event_at),dueAt:row.due_at===null?null:Number(row.due_at),completed:row.completed,independent:row.independent,masteredEver:row.mastered_ever,anchoredEver:row.anchored_ever}}:null},
  async commit(owner,e,revision,r,m){const result=await db.query<{status:V2Status}>("SELECT public.yo_srs_v2_commit($1,$2,$3,$4,$5,$6,$7,$8) AS status",[owner,e.eventId,e.language,e.itemId,revision,JSON.stringify(e),r?JSON.stringify(r):null,[...m]]);return result.rows[0].status}
  };
  const at=20_000*DAY;
