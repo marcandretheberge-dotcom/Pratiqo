@@ -79,8 +79,8 @@ const HUB_COPY = {
     en: "YoPratiqo lets you learn at your own pace.",
   },
   subtitle: {
-    fr: "YoPratiqo te permet d’apprendre à ton rythme les mêmes disciplines que tu peux aussi pratiquer avec un vrai professeur Pratiqo : langues, musique et soutien scolaire.",
-    en: "YoPratiqo helps you learn at your own pace in the same disciplines you can also practice with a real Pratiqo teacher: languages, music, and academic support.",
+    fr: "Choisis une langue et pratique à ton rythme avec Yoppo.",
+    en: "Choose a language and practise at your own pace with Yoppo.",
   },
   heroPrimary: {
     fr: "Choisir une langue",
@@ -95,40 +95,40 @@ const HUB_COPY = {
     en: "Browse languages",
   },
   featuredCta: {
-    fr: "Voir le parcours",
-    en: "View the course",
+    fr: "Essayer l’introduction gratuite",
+    en: "Try the free introduction",
   },
   featuredEyebrow: {
-    fr: "Premier parcours disponible",
-    en: "First course available",
+    fr: "Espagnol en voyage",
+    en: "Spanish for travel",
   },
   featuredTitle: {
-    fr: "Espagnol République dominicaine A1",
-    en: "Dominican Republic Spanish A1",
+    fr: "En République dominicaine · pour débutants (A1)",
+    en: "In the Dominican Republic · for beginners (A1)",
   },
   featuredBody: {
-    fr: "Une intro gratuite avec culture, phrases utiles, quiz et flashcards. Le parcours complet reste simple, concret et conçu pour être utilisé sur place.",
-    en: "A free intro with culture, useful phrases, quiz, and flashcards. The full path stays simple, concrete, and made to use on-site.",
+    fr: "Écoute ou lis trois phrases de voyage. Trouve la sortie de l’aéroport, suis une indication dans la rue et demande à ton interlocuteur de répéter.",
+    en: "Listen to or read three travel phrases. Find the airport exit, follow a street direction and ask someone to repeat what they said.",
   },
   priceLabel: {
     fr: "Paiement unique",
     en: "One-time payment",
   },
   productTitle: {
-    fr: "Une famille de parcours en autonomie, pas une petite fonctionnalité.",
-    en: "A family of self-paced courses, not a small feature.",
+    fr: "Une langue à pratiquer dans des situations du quotidien",
+    en: "Language practice for everyday situations",
   },
   productBody: {
-    fr: "YoPratiqo garde le sérieux de Pratiqo et ajoute une couche plus immersive : visuels, contexte, répétition active et missions concrètes. Les mêmes disciplines, mais en autonomie.",
-    en: "YoPratiqo keeps Pratiqo’s seriousness and adds a more immersive layer: visuals, context, active recall, and concrete missions. The same disciplines, on your own.",
+    fr: "Choisis une langue, écoute un dialogue et essaie de répondre. Tu peux reprendre une leçon pour retravailler les phrases qui te manquent.",
+    en: "Choose a language, listen to a dialogue and try answering. Come back to a lesson to practise the phrases you still need.",
   },
   sectionsTitle: {
     fr: "Ce que YoPratiqo apporte",
     en: "What YoPratiqo brings",
   },
   finalTitle: {
-    fr: "Commence par une discipline. La méthode YoPratiqo grandit avec toi.",
-    en: "Start with one discipline. The YoPratiqo method grows with you.",
+    fr: "Quelle langue veux-tu pratiquer ?",
+    en: "Which language would you like to practise?",
   },
   finalBody: {
     fr: "Explore les introductions et les parcours de langues disponibles. Musique et Soutien scolaire restent en préparation.",
@@ -153,8 +153,8 @@ const HUB_COPY = {
     en: "Quebec French / Francization",
   },
   featuredProgramBody: {
-    fr: "Sous Langues : repères de francisation, intro gratuite, et un module premium en préparation pour le travail au Québec.",
-    en: "Under Languages: francization landmarks, free intro, and a premium workplace-French module in preparation.",
+    fr: "Commence par l’introduction gratuite ou pratique le français du quotidien et du travail au Québec. Ce parcours autonome ne délivre pas de certification officielle.",
+    en: "Start with the free introduction or practise French for daily life and work in Québec. This self-paced course does not award an official certification.",
   },
   featuredProgramCta: {
     fr: "Voir Français québécois",
@@ -257,9 +257,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
   const langSuffix = locale === "fr" ? "" : `?lang=${locale}`;
   // Primary path: nudge users into the new IA tree.
   const languesHref = `/yo/langues${langSuffix}`;
-  // Featured shortcut: keep the existing RD destination one click away,
-  // but route it through the canonical IA path so breadcrumbs work.
-  const courseHref = `/yo/langues/espagnol/pays/republique-dominicaine${langSuffix}`;
+  const featuredIntroHref = `/yo/langues/espagnol/pays/republique-dominicaine/intro${langSuffix}`;
   // Featured PROGRAM shortcut (Francisation). Subordinate to the three
   // top-level families — Francisation is a sub-program of Langues, not
   // a fourth IA branch.
@@ -348,7 +346,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
                     {t(HUB_COPY.featuredBody, locale)}
                   </p>
                   <Link
-                    href={courseHref}
+                    href={featuredIntroHref}
                     className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#13A085] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#16B597]"
                   >
                     {t(HUB_COPY.featuredCta, locale)}
@@ -512,9 +510,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
               {/* The featured Spanish RD course already exposes its
                   price up top. The bottom CTA points to the Langues
                   hub so it reads as a discipline-level entry point,
-                  not a single-course upsell. `courseHref` and
-                  `yoModule` stay imported so the hero featured-course
-                  card keeps working. */}
+                  with the featured free introduction linked above. */}
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#FFF4D6]/72">
                 {getYoPublicLanguages().length} {locale === "fr" ? "langues à explorer" : "languages to explore"}
               </p>

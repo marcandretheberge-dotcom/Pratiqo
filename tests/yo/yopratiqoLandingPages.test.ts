@@ -1,15 +1,20 @@
 /**
  * YoPratiqo landing-page regression suite.
  *
- * Static-source + pure-helper tests only. No browser, no network, no
+ * Static-source, server-rendered page and pure-helper tests. No browser, no network, no
  * Stripe, Supabase, RLS, migrations, booking, search internals,
  * Membre Pro, or audio files.
  */
 
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
 
+import YoHubPage from "@/app/yo/page";
+import { getYoPublicLanguages } from "@/lib/yo/publicCatalog";
+import { buildYoLocaleHref } from "@/lib/yo/localize";
 import { SITE_URL } from "@/lib/seo/site";
 import { buildYoPratiqoMetadata } from "@/lib/yo/yopratiqoSeo";
 import {
@@ -19,6 +24,9 @@ import {
 } from "@/lib/yo/yopratiqoProductConfig";
 
 const REPO_ROOT = process.cwd();
+const { JSDOM } = createRequire(join(REPO_ROOT, "package.json"))("jsdom") as {
+  JSDOM: new (html: string) => { window: Window };
+};
 
 function read(relativePath: string): string {
   return readFileSync(join(REPO_ROOT, relativePath), "utf8").replace(/\r\n/g, "\n");
@@ -214,6 +222,28 @@ test("lawyer-review document exists and covers required topics", () => {
     /teacher marketplace bookings remain a separate/i,
   ]) {
     assert.match(src, topic);
+  }
+});
+
+test("the hub offers the catalog, the playable free intro and Québec French in each supported hub language", async () => {
+  for (const lang of ["fr", "en"] as const) {
+    const html = renderToStaticMarkup(await YoHubPage({ searchParams: Promise.resolve({ lang }) }));
+    const dom = new JSDOM(html);
+    try {
+      const doc = dom.window.document;
+      const catalogLinks = Array.from(doc.querySelectorAll('[data-testid="yo-language-quick-start"] a'), link => link.getAttribute("href"));
+      for (const course of getYoPublicLanguages()) assert.ok(catalogLinks.includes(buildYoLocaleHref(course.path, lang)), course.path);
+      const about = Array.from(doc.querySelectorAll("details")).find(section =>
+        section.querySelector("summary")?.textContent?.trim() === (lang === "fr" ? "Découvrir YoPratiqo" : "About YoPratiqo"));
+      assert.ok(about);
+      const links = Array.from(about.querySelectorAll("a"));
+      const intro = links.find(link => link.getAttribute("href") === buildYoLocaleHref("/yo/langues/espagnol/pays/republique-dominicaine/intro", lang));
+      assert.ok(intro?.textContent?.trim().startsWith(lang === "fr" ? "Essayer l’introduction gratuite" : "Try the free introduction"));
+      assert.ok(links.some(link => link.getAttribute("href") === buildYoLocaleHref("/yo/langues/francais-quebec", lang)));
+      assert.ok(!links.some(link => /checkout|buy\.stripe\.com/i.test(link.href)));
+    } finally {
+      dom.window.close();
+    }
   }
 });
 
