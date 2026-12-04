@@ -4,6 +4,8 @@
 
 Four of the twelve numbered items are complete (1–4). The following checks record what works on each surface and what evidence will close the remaining items.
 
+Production returned HTTP 200 on the full course landing pages for Italian, Spanish, English, Québec French, German, Brazilian Portuguese, Japanese and Mandarin. The Dominican Spanish introduction rendered the 0.75×, 1× and 1.25× phrase controls. Curriculum depth, audio coverage and assessment acceptance are tracked separately below.
+
 | Item | Verified | Remaining acceptance check |
 | --- | --- | --- |
 | 5 · Prototype archive | Current Git tree and removal history were checked. | The authorized administrator of the retired external project confirms its access settings privately. |
