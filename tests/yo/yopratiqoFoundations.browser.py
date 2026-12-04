@@ -323,7 +323,11 @@ def verify_recordings(browser, engine, course, locale):
         dismiss_films(page, locale)
         assert page.evaluate("window.__recorded.plays.length+window.__recorded.mic+window.__recorded.voice") == 0
         listen("dialogue")
-        assert len(completed) == 4 and all(item["status"] in [200, 206] for item in responses), responses
+        # WebKitGTK reports an opaque media probe as status 0 before the real HTTP response.
+        # Each clip above still requires its own 200/206, native playing and ended, and no error.
+        played_paths = {clip["path"] for clip in completed}
+        assert len(completed) == 4 and {response["path"] for response in responses} == played_paths, responses
+        assert all(response["status"] in (0, 200, 206) for response in responses), responses
         assert not errors and not forbidden, (errors, forbidden)
         progress = page.evaluate("key => JSON.parse(localStorage.getItem(key))", course["progressKey"])
         assert not progress["activities"] and not progress["assessments"], "listening alone must not grade or unlock lessons"
