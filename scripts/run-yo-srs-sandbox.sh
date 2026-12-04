@@ -20,13 +20,14 @@ if ! supabase start --workdir "$sandbox" \
   exit 1
 fi
 supabase status --workdir "$sandbox" -o json >"$sandbox/status.json"
+db_url="$(node -e 'const s=require(process.argv[1]); const u=new URL(s.DB_URL ?? s.db_url ?? s.db?.url); if(!["localhost","127.0.0.1","[::1]"].includes(u.hostname))process.exit(1); process.stdout.write(u.href);' "$sandbox/status.json")"
 for sql in \
   tests/yo/srsSandboxProfiles.sql \
   supabase/migrations/20261124155352_yo_srs_server_state.sql \
   supabase/migrations/20261124200500_yo_daily_loop.sql \
   docs/yo/srs-active-owner.sql; do
   echo "Applying $sql to disposable database"
-  supabase db query --workdir "$sandbox" --file "$repo_root/$sql" >/dev/null
+  psql --no-psqlrc --set=ON_ERROR_STOP=1 --dbname="$db_url" --file="$repo_root/$sql" >/dev/null
 done
-supabase db query --workdir "$sandbox" "NOTIFY pgrst, 'reload schema';" >/dev/null
+psql --no-psqlrc --set=ON_ERROR_STOP=1 --dbname="$db_url" --command="NOTIFY pgrst, 'reload schema';" >/dev/null
 YO_SRS_SANDBOX_STATUS="$sandbox/status.json" node --import tsx tests/yo/yopratiqoSrsAuthenticated.test.ts

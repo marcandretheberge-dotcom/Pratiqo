@@ -56,7 +56,7 @@ async function main() {
   }
   const a=await learner(), b=await learner();
   const [deviceA,deviceB,other]=await Promise.all([login(a.email),login(a.email),login(b.email)]);
-  assert.notEqual(deviceA, deviceB, "separate GoTrue sessions");
+  assert.ok(deviceA !== deviceB, "separate GoTrue sessions");
   const itemId = catalog.units[1].activityIds[0];
   const lastWeek = Date.now() - 7*86400000;
   const record = recordCourseActivity(emptyCourseProgress(),catalog,itemId,true,false,lastWeek);
