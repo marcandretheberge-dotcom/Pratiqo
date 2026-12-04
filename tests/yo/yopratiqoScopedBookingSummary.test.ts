@@ -179,7 +179,15 @@ async function checkDatabase() {
       CREATE TABLE public.bookings(id uuid PRIMARY KEY, student_id uuid, teacher_id text, status text);
       GRANT USAGE ON SCHEMA auth TO authenticated; GRANT SELECT ON public.teachers, public.bookings TO authenticated;
     `);
-    for (const file of ["077_booking_yopratiqo_learning_summaries.sql", "078_yopratiqo_progress_snapshots.sql", "20261130120000_yopratiqo_server_only_writes.sql", "20261201044408_yopratiqo_booking_scoped_summaries.sql", "20261204043230_yopratiqo_preserve_progress_completion.sql"]) {
+    for (const file of [
+      "077_booking_yopratiqo_learning_summaries.sql",
+      "078_yopratiqo_progress_snapshots.sql",
+      "20261130120000_yopratiqo_server_only_writes.sql",
+      "20261201044408_yopratiqo_booking_scoped_summaries.sql",
+      "20261204043230_yopratiqo_preserve_progress_completion.sql",
+      "20261204044634_yopratiqo_preserve_module_completion.sql",
+      "20261204065435_yopratiqo_align_completion_state.sql",
+    ]) {
       await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
     }
     await db.query("INSERT INTO auth.users VALUES ($1),($2),($3)", [learner, teacher, otherTeacher]);
