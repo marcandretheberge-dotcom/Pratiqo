@@ -111,7 +111,7 @@ export function GermanCourseShell({
       lang={locale}
       data-course-unit={unit || "home"}
       data-course-language={experience.language}
-      className="min-h-screen bg-[#f5f8f7] pb-36 text-gray-900"
+      className="min-h-screen bg-[#f5f8f7] pb-36 text-gray-900 [overflow-wrap:anywhere]"
     >
       <header className="border-b border-emerald-100 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">

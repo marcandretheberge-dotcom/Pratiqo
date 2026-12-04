@@ -49,7 +49,12 @@ def dismiss_films(page, locale):
 
 def capture(page, name):
     size = page.evaluate("() => ({viewport: innerWidth, content: document.documentElement.scrollWidth})")
-    assert size["content"] <= size["viewport"] + 1, size
+    if size["content"] > size["viewport"] + 1:
+        offenders = page.evaluate("""() => [...document.querySelectorAll('body *')].filter(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.right > innerWidth + 1;
+        }).slice(0, 12).map(el => [el.tagName, el.id, String(el.className).slice(0, 80), el.textContent.trim().slice(0, 55)])""")
+        raise AssertionError((name, size, offenders))
     page.screenshot(path=str(out / (name + ".png")), full_page=False)
 
 
@@ -179,6 +184,33 @@ def verify(browser, engine, course, locale, width):
         assert used_help == assisted
         expect(panel).to_have_attribute("data-assessment-done", "true")
         dismiss_films(page, locale)
+        result_titles = {
+            "fr": ("Bilan réussi", "Refais un essai sans aide"),
+            "en": ("Checkpoint passed", "Try once without help"),
+            "es": ("Repaso superado", "Inténtalo de nuevo sin ayuda"),
+        }
+        heading = panel.get_by_role("heading", name=result_titles[locale][int(assisted)], exact=True)
+        expect(heading).to_be_visible()
+        if assisted:
+            # Enlarge real layout text. The result and its model answer must remain reachable by keyboard.
+            style = page.add_style_tag(content="html { font-size: 200% !important }")
+            heading.focus()
+            page.keyboard.press("Tab")
+            summary = panel.locator("details summary")
+            expect(summary).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(panel.locator("details")).to_have_attribute("open", "")
+            expect(panel.locator("details li")).to_have_count(1)
+            helped_question = next(question for question in checkpoint["questions"] if question["kind"] == "type")
+            expect(panel.locator("details li")).to_contain_text(helped_question["model"])
+            for element in [panel, summary, panel.locator("details li")]:
+                assert element.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), "checkpoint content overflowed at double text size"
+            capture(page, name + "-double-text")
+            page.keyboard.press("Space")
+            expect(panel.locator("details")).not_to_have_attribute("open", "")
+            style.evaluate("element => element.remove()")
+        else:
+            expect(panel.locator("details")).to_have_count(0)
         capture(page, name + "-result")
         saved = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", course["progressKey"])
         record = saved["assessments"][checkpoint["id"]]

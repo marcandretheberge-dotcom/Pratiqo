@@ -142,7 +142,11 @@ test("a checked wrong answer, unsubmitted help and completed result survive real
   assert.equal(state(view).dataset.assessmentDone, "true");
   cleanup(); frames.clear();
   view = mount(events);
-  assert.ok(view.getByRole("heading", { name: "1/2" }));
+  assert.ok(view.getByRole("heading", { name: "A few answers to revisit" }));
+  assert.ok(view.getByText(/1\/2 · 50%/));
+  const correction = view.container.querySelector("details")!;
+  assert.ok(correction.querySelector("summary")?.textContent?.includes("(2)"));
+  for (const question of assessment.questions) assert.ok(correction.textContent?.includes(question.prompt.en));
   assert.ok(view.getByText(/With help/));
   assert.equal(events.length, 1, "completed hydration never calls onComplete");
   assert.equal(localStorage.getItem(context.key)!.includes("Nora"), false, "even checked answer strings are absent");
@@ -181,8 +185,13 @@ test("a deliberate fresh run can prove independence after an assisted completed 
   click(view.getByRole("button", { name: "Start" }));
   click(view.getByRole("button", { name: "Show a model" }));
   answer(view, single.questions[0]); click(view.getByRole("button", { name: "Continue" }));
+  assert.equal(document.activeElement, view.getByRole("heading", { name: "Try once without help" }));
+  assert.ok(view.container.querySelector("details"));
   click(view.getByRole("button", { name: "Try again" }));
+  assert.equal(document.activeElement, view.getByRole("heading", { name: single.questions[0].prompt.en }));
   answer(view, single.questions[0]); click(view.getByRole("button", { name: "Continue" }));
+  assert.equal(document.activeElement, view.getByRole("heading", { name: "Checkpoint passed" }));
+  assert.equal(view.container.querySelector("details"), null);
   assert.deepEqual(events, [[single.id, 1, 1, true], [single.id, 1, 1, false]]);
 });
 
