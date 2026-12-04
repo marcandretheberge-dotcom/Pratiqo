@@ -130,12 +130,12 @@ export const yopratiqoSeoEntries = {
       fr: {
         title: "Anglais avec YoPratiqo — confiance à l’oral et pratique réelle",
         description:
-          "Découvrez une intro d’anglais pour francophones du Québec et du Canada : phrases utiles, confiance à l’oral et pont vers un vrai professeur.",
+          "Découvrez une introduction et un parcours de 12 unités d’anglais : conversations, écoute, écriture et situations canadiennes.",
       },
       en: {
         title: "English with YoPratiqo — speaking confidence and real practice",
         description:
-          "Explore an English intro for Quebec francophones and Canadian learners: useful phrases, speaking confidence, and a bridge to a real teacher.",
+          "Explore an introduction and a 12-unit English course: conversations, listening, writing and everyday Canadian situations.",
       },
     },
   },
@@ -148,12 +148,12 @@ export const yopratiqoSeoEntries = {
       fr: {
         title: "Français québécois avec YoPratiqo — francisation, culture et pratique",
         description:
-          "Préparez votre français québécois avec une intro culturelle : mots du quotidien, repères de francisation, contexte local et pratique avec un professeur.",
+          "Pratiquez le français québécois dans 12 unités autonomes : vie quotidienne, travail, écoute et écriture. Sans certification officielle.",
       },
       en: {
         title: "Quebec French with YoPratiqo — francization, culture and practice",
         description:
-          "Prepare for Quebec French with a cultural intro: daily words, francization landmarks, local context, and practice with a real teacher.",
+          "Practise Québec French in 12 self-paced units: everyday life, work, listening and writing. No official certification.",
       },
     },
   },
@@ -166,14 +166,14 @@ export const yopratiqoSeoEntries = {
       fr: {
         title: "Espagnol avec YoPratiqo — voyage, culture et premières conversations",
         description:
-          "Commencez l’espagnol avec une intro immersive : premiers mots, culture, phrases de voyage, audio et pont vers un vrai professeur.",
+          "Découvrez un parcours d’espagnol de 12 unités et une immersion dominicaine : écoute, conversations, écriture et situations de voyage.",
       },
       en: {
         title: "Spanish with YoPratiqo — travel, culture and first conversations",
         description:
-          "Start Spanish with an immersive intro: first words, culture, travel phrases, audio, and a bridge to real teacher practice.",
+          "Explore a 12-unit Spanish course and Dominican immersion: listening, conversations, writing and travel situations.",
       },
-      es: { title: "Español con YoPratiqo — viajes, cultura y primeras conversaciones", description: "Empieza el español con una introducción inmersiva: primeras palabras, cultura, frases de viaje, audio y práctica con un profesor." },
+      es: { title: "Español con YoPratiqo — viajes, cultura y primeras conversaciones", description: "Descubre un curso de español de 12 unidades y una inmersión dominicana: escucha, conversaciones, escritura y situaciones de viaje." },
     },
   },
   japaneseLanding: {

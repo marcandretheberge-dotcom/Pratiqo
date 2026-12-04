@@ -155,9 +155,9 @@ const COMING_SOON_EYEBROW = lstr(
   "Culturas a lo largo del recorrido",
 );
 const COMING_SOON_BODY = lstr(
-  "Les prochaines étapes relieront les situations du quotidien aux cultures du Mexique, de l’Espagne, du Río de la Plata et des Andes.",
-  "Upcoming stages will connect everyday situations with cultures in Mexico, Spain, the Río de la Plata and the Andes.",
-  "Las próximas etapas conectarán situaciones cotidianas con culturas de México, España, el Río de la Plata y los Andes.",
+  "Le parcours de 12 unités est disponible : pratique les situations du quotidien et découvre les variétés de l’espagnol.",
+  "The 12-unit course is available: practise everyday situations and discover varieties of Spanish.",
+  "El curso de 12 unidades está disponible: practica situaciones cotidianas y descubre las variedades del español.",
 );
 
 const PROMISE_EYEBROW = lstr(
@@ -173,9 +173,9 @@ const PROMISE_BODY = lstr(
 
 const WHATS_NEXT_EYEBROW = lstr("La suite", "What's next", "Lo que sigue");
 const WHATS_NEXT_BODY = lstr(
-  "Continue avec l’immersion dominicaine disponible. Elle deviendra une étape culturelle d’un parcours d’espagnol plus large : les nouvelles étapes sont en préparation.",
-  "Continue with the available Dominican immersion. It will become a cultural stop within a broader Spanish journey; the new stages are in preparation.",
-  "Continúa con la inmersión dominicana disponible. Será una etapa cultural de un recorrido de español más amplio; las nuevas etapas están en preparación.",
+  "Choisis le parcours de 12 unités pour progresser, ou l’immersion dominicaine pour pratiquer en contexte de voyage.",
+  "Choose the 12-unit course to build your skills, or Dominican immersion to practise in a travel context.",
+  "Elige el curso de 12 unidades para progresar o la inmersión dominicana para practicar en situaciones de viaje.",
 );
 
 const COMPANION_HEADING = lstr(
@@ -432,6 +432,7 @@ function PrimaryStage({
           {t(WHATS_NEXT_BODY, locale)}
         </p>
       </section>
+      <Link href={localizedHref("/yo/langues/espagnol/parcours", locale)} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F6E56] px-3 py-2 text-sm font-semibold text-white">{locale==="fr"?"Parcours espagnol · 12 unités":locale==="en"?"Spanish course · 12 units":"Curso de español · 12 unidades"}<ArrowRight size={16} aria-hidden /></Link>
       <ComingSoonCard locale={locale} />
     </section>
   );
@@ -539,6 +540,7 @@ function renderMobileSecondaryScreen(
         cta={t(INTRO_CARD_CTA, locale)}
         hint={t(INTRO_CARD_HINT, locale)}
       />
+      <Link href={localizedHref("/yo/langues/espagnol/parcours", locale)} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F6E56] px-3 py-2 text-sm font-semibold text-white">{locale==="fr"?"Parcours espagnol · 12 unités":locale==="en"?"Spanish course · 12 units":"Curso de español · 12 unidades"}<ArrowRight size={16} aria-hidden /></Link>
       <ComingSoonCard locale={locale} />
     </div>
   );

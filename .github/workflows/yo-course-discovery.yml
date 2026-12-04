@@ -1,0 +1,20 @@
+name: Yo course discovery and pass safety
+on:
+  pull_request:
+    paths: ['app/yo/**', 'components/yo/**', 'lib/yo/**', 'tests/yo/**', '.github/workflows/yo-course-discovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --import tsx --test tests/yo/yopratiqoCourseDiscovery.test.ts tests/yo/yoppoPassPilot.test.ts
+      - run: npm run test:yo-seo
+      - run: npm run test:yo-scenarios
