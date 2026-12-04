@@ -1,42 +1,7 @@
 name: Yo multilingual foundations
 on:
-  pull_request:
-    paths:
-      - 'app/api/yo/review/**'
-      - 'app/yo/langues/**/parcours/**'
-      - 'components/yo/foundations/**'
-      - 'components/yo/german/**'
-      - 'components/yo/italian/**'
-      - 'components/yo/japanese/**'
-      - 'components/yo/mandarin/**'
-      - 'components/yo/review/**'
-      - 'components/yo/journey/CourseStudyPlan.tsx'
-      - 'components/yo/journey/CourseJourney.tsx'
-      - 'components/yo/journey/map/WorldJourneyMap.tsx'
-      - 'lib/yo/foundations/**'
-      - 'lib/yo/audio/premium*'
-      - 'public/audio/yo/premium/**'
-      - 'lib/yo/english/**'
-      - 'lib/yo/spanish/**'
-      - 'lib/yo/frenchQuebec/**'
-      - 'lib/yo/german/**'
-      - 'lib/yo/portuguese/**'
-      - 'lib/yo/review/**'
-      - 'lib/yo/shared/continuation.ts'
-      - 'lib/yo/studyPlan.ts'
-      - 'tests/yo/*CourseStudyPlan*'
-      - 'tests/yo/*Foundations*'
-      - 'tests/yo/*FoundationRecordedCoverage*'
-      - 'tests/yo/*FoundationIsolation*'
-      - 'tests/yo/*GermanDepth*'
-      - 'tests/yo/*PortugueseDepth*'
-      - 'tests/yo/*CourseDepth*'
-      - 'tests/yo/*CourseReview*'
-      - 'tests/yo/*AssessmentDraft*'
-      - 'tests/yo/*TypedDrafts*'
-      - 'scripts/prepare_yo_shared_review.ts'
-      - '.github/workflows/yo-foundations.yml'
-  workflow_dispatch:
+  push:
+    branches: [codex/qa-536-webkit-linux-dec04]
 permissions:
   contents: read
 jobs:
@@ -73,8 +38,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-24.04, browser: chromium}
-          - {os: macos-15, browser: webkit}
+          - {os: ubuntu-24.04, browser: webkit}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
