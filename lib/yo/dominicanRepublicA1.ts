@@ -1217,44 +1217,49 @@ export const dominicanRepublicA1PanoramaMiniQuizzes = {
 
 export const dominicanRepublicA1ListeningDemo = {
   id: "rd-intro-listening-demo",
-  title: lstr("Exercice d'écoute démo", "Listening exercise demo", "Demo de escucha"),
+  title: lstr("Se repérer à Saint-Domingue", "Finding your way in Santo Domingo", "Orientarse en Santo Domingo"),
   subtitle: lstr(
-    "Structure technique seulement. Le vrai contenu dominicain sera rédigé et validé ensuite.",
-    "Technical structure only. Real Dominican content will be written and reviewed next.",
-    "Solo estructura técnica. El contenido dominicano real se redactará y validará después.",
+    "Écoute trois phrases en espagnol latino-américain. Tu peux aussi lire chaque phrase.",
+    "Listen to three phrases in Latin American Spanish. You can also read each phrase.",
+    "Escucha tres frases en español latinoamericano. También puedes leer cada frase.",
   ),
+  audioLocale: "es-419",
   items: [
     {
-      id: "rd-intro-listening-demo-1",
-      audioText: "Audio demo uno.",
-      prompt: lstr(
-        "Écoute, puis choisis la réponse démo.",
-        "Listen, then choose the demo answer.",
-        "Escucha y elige la respuesta demo.",
-      ),
+      id: "rd-intro-airport-exit",
+      audioText: "Disculpe, ¿dónde está la salida?",
+      prompt: lstr("À l’aéroport, que cherche la personne ?", "At the airport, what is the traveller looking for?", "En el aeropuerto, ¿qué busca la persona?"),
       options: [
-        {
-          id: "a",
-          label: lstr("Réponse démo A", "Demo answer A", "Respuesta demo A"),
-        },
-        {
-          id: "b",
-          label: lstr("Réponse démo B", "Demo answer B", "Respuesta demo B"),
-        },
+        { id: "market", label: lstr("Le marché", "The market", "El mercado") },
+        { id: "exit", label: lstr("La sortie", "The exit", "La salida") },
+        { id: "stadium", label: lstr("Le stade", "The stadium", "El estadio") },
       ],
-      correctOptionId: "a",
-      explanation: lstr(
-        "Feedback démo. À remplacer par le contenu révisé.",
-        "Demo feedback. Replace with reviewed content.",
-        "Feedback demo. Reemplazar por contenido revisado.",
-      ),
-      audioContext: {
-        moduleId: "voyage",
-        lessonId: "republique-dominicaine-a1-lesson-01",
-        type: "sentence" as const,
-        accentProfile: "dominican_republic" as const,
-        speechLang: "es-DO",
-      },
+      correctOptionId: "exit",
+      explanation: lstr("« La salida » désigne la sortie.", "“La salida” means the exit.", "La persona quiere saber por dónde se sale."),
+    },
+    {
+      id: "rd-intro-street-direction",
+      audioText: "Gire a la izquierda.",
+      prompt: lstr("Dans la rue, quelle direction te donne-t-on ?", "In the street, which direction are you given?", "En la calle, ¿qué indicación te dan?"),
+      options: [
+        { id: "straight", label: lstr("Continuer tout droit", "Keep going straight", "Seguir todo recto") },
+        { id: "right", label: lstr("Tourner à droite", "Turn right", "Girar a la derecha") },
+        { id: "left", label: lstr("Tourner à gauche", "Turn left", "Girar a la izquierda") },
+      ],
+      correctOptionId: "left",
+      explanation: lstr("« A la izquierda » signifie « à gauche ».", "“A la izquierda” means to the left.", "La indicación es doblar a la izquierda."),
+    },
+    {
+      id: "rd-intro-repeat",
+      audioText: "¿Puede repetir, por favor?",
+      prompt: lstr("Que demande la personne qui vient d’entendre l’itinéraire ?", "What does the traveller ask after hearing the directions?", "¿Qué pide la persona después de escuchar las indicaciones?"),
+      options: [
+        { id: "repeat", label: lstr("De répéter les indications", "To hear the directions again", "Que le repitan las indicaciones") },
+        { id: "write", label: lstr("D’écrire le nom de la rue", "To have the street name written down", "Que le escriban el nombre de la calle") },
+        { id: "time", label: lstr("De lui donner l’heure", "To be told the time", "Que le digan la hora") },
+      ],
+      correctOptionId: "repeat",
+      explanation: lstr("« Repetir » veut dire « répéter ». « Por favor » rend la demande polie.", "“Repetir” means to repeat. “Por favor” makes the request polite.", "« Repetir » es decir algo otra vez. « Por favor » expresa cortesía."),
     },
   ],
 };

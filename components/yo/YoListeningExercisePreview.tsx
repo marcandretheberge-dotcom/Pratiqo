@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Headphones, XCircle } from "lucide-react";
 
-import { YoSpanishAudioButton } from "@/components/yo/YoSpanishAudioButton";
+import { YoAudioPlayer } from "@/components/yo/YoAudioPlayer";
+import { publishedPremiumAudioPath } from "@/lib/yo/audio/premiumPublished";
 import { useYoAudioFeedback } from "@/components/yo/YoAudioFeedbackProvider";
 import { YoYoppoReward } from "@/components/yo/YoYoppoReward";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/yo/localize";
-import type { YoAudioAccentProfileId } from "@/lib/yo/audio/accentProfiles";
-import type { YoAudioItemType } from "@/lib/yo/audio/audioManifest";
+import { lstr, t } from "@/lib/yo/localize";
 import type { YoLocale, YoLocalizedString } from "@/lib/yo/types";
 
 export type YoListeningExerciseOption = {
@@ -24,19 +23,13 @@ export type YoListeningExerciseItem = {
   options: YoListeningExerciseOption[];
   correctOptionId: string;
   explanation?: YoLocalizedString;
-  audioContext?: {
-    moduleId?: string;
-    lessonId?: string;
-    type?: YoAudioItemType;
-    accentProfile?: YoAudioAccentProfileId;
-    speechLang?: string;
-  };
 };
 
 export type YoListeningExerciseData = {
   id: string;
   title: YoLocalizedString;
   subtitle?: YoLocalizedString;
+  audioLocale: string;
   items: YoListeningExerciseItem[];
 };
 
@@ -45,13 +38,16 @@ export interface YoListeningExercisePreviewProps {
   locale: YoLocale;
 }
 
-type ListeningState =
-  | {
-      mode: "question";
-      pickedOptionId: string | null;
-      isCorrect: boolean | null;
-    }
-  | { mode: "complete"; correctCount: number };
+type Answer = { optionId: string; correct: boolean; readFirst: boolean };
+
+const copy = {
+  listen: lstr("Écouter la phrase", "Play the phrase", "Escuchar la frase"),
+  transcript: lstr("Lire la phrase", "Read the phrase", "Leer la frase"),
+  hide: lstr("Masquer la phrase", "Hide the phrase", "Ocultar la frase"),
+  complete: lstr("Exercice terminé", "Practice complete", "Práctica terminada"),
+  correct: lstr("Bonnes réponses", "Correct answers", "Respuestas correctas"),
+  unaided: lstr("Bonnes réponses sans ouvrir le texte", "Correct before opening the transcript", "Respuestas correctas sin abrir el texto"),
+};
 
 export function YoListeningExercisePreview({
   data,
@@ -59,84 +55,72 @@ export function YoListeningExercisePreview({
 }: YoListeningExercisePreviewProps) {
   const { playFeedback } = useYoAudioFeedback();
   const [index, setIndex] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [state, setState] = useState<ListeningState>({
-    mode: "question",
-    pickedOptionId: null,
-    isCorrect: null,
-  });
-
+  const [answers, setAnswers] = useState<Answer[]>([]);
+  const [reading, setReading] = useState(false);
+  const [readFirst, setReadFirst] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusNext = useRef(false);
   const total = data.items.length;
   const item = data.items[index];
+  const answer = answers[index];
 
-  const handlePick = useCallback(
-    (option: YoListeningExerciseOption) => {
-      setState((prev) => {
-        if (prev.mode !== "question" || prev.pickedOptionId !== null) {
-          return prev;
-        }
-        const current = data.items[index];
-        if (!current) return prev;
-        const isCorrect = option.id === current.correctOptionId;
-        if (isCorrect) {
-          setCorrectCount((value) => value + 1);
-        }
-        void playFeedback(isCorrect ? "correct" : "incorrect");
-        return {
-          mode: "question",
-          pickedOptionId: option.id,
-          isCorrect,
-        };
-      });
-    },
-    [data.items, index, playFeedback],
-  );
-
-  const handleNext = useCallback(() => {
-    if (index >= total - 1) {
-      const finalCorrect =
-        state.mode === "question" && state.isCorrect
-          ? correctCount
-          : correctCount;
-      setState({ mode: "complete", correctCount: finalCorrect });
-      void playFeedback("step-complete");
-      return;
+  useEffect(() => {
+    if (focusNext.current) {
+      heading.current?.focus();
+      focusNext.current = false;
     }
-    setIndex((value) => value + 1);
-    setState({ mode: "question", pickedOptionId: null, isCorrect: null });
-  }, [correctCount, index, playFeedback, state, total]);
+  }, [index]);
 
-  const handleRestart = useCallback(() => {
-    setIndex(0);
-    setCorrectCount(0);
-    setState({ mode: "question", pickedOptionId: null, isCorrect: null });
-  }, []);
+  function moveTo(next: number) {
+    focusNext.current = true;
+    setReading(false);
+    setReadFirst(false);
+    setIndex(next);
+  }
 
-  if (total === 0 || !item) return null;
+  function handlePick(option: YoListeningExerciseOption) {
+    if (!item || answer) return;
+    const correct = option.id === item.correctOptionId;
+    setAnswers(previous => previous[index] ? previous : [...previous, { optionId: option.id, correct, readFirst }]);
+    void playFeedback(correct ? "correct" : "incorrect");
+  }
 
-  if (state.mode === "complete") {
+  function handleNext() {
+    if (!answer) return;
+    if (index === total - 1) void playFeedback("step-complete");
+    moveTo(index + 1);
+  }
+
+  function handleRestart() {
+    setAnswers([]);
+    moveTo(0);
+  }
+
+  if (total === 0) return null;
+
+  if (!item) {
+    const correctCount = answers.filter(response => response.correct).length;
+    const unaidedCount = answers.filter(response => response.correct && !response.readFirst).length;
     return (
       <section
         aria-labelledby={`${data.id}-title`}
         className="mx-auto flex w-full max-w-xl flex-col gap-4 px-2"
       >
-        <YoYoppoReward show locale={locale} variant="step" />
+        <YoYoppoReward show={correctCount > 0} locale={locale} variant="step" />
         <div className="rounded-[1.75rem] border border-teal-100 bg-white p-5 shadow-[0_14px_34px_rgba(23,38,66,0.08)]">
           <p className="text-xs font-black uppercase tracking-[0.14em] text-[#13A085]">
-            {state.correctCount} / {total}
+            {t(copy.correct, locale)} · {correctCount} / {total}
           </p>
           <h3
             id={`${data.id}-title`}
+            ref={heading}
+            tabIndex={-1}
             className="mt-2 text-xl font-semibold tracking-tight text-[#172642]"
           >
-            {t(data.title, locale)}
+            {t(copy.complete, locale)}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-[#566073]">
-            {locale === "en"
-              ? "Listening demo complete."
-              : locale === "es"
-                ? "Demo de escucha terminada."
-                : "Demo d'ecoute terminee."}
+            {t(copy.unaided, locale)} · {unaidedCount} / {total}
           </p>
           <button
             type="button"
@@ -150,8 +134,9 @@ export function YoListeningExercisePreview({
     );
   }
 
-  const picked = state.pickedOptionId;
-  const isAnswered = picked !== null;
+  const picked = answer?.optionId;
+  const isAnswered = Boolean(answer);
+  const recording = publishedPremiumAudioPath(data.audioLocale, item.audioText);
 
   return (
     <section
@@ -161,7 +146,7 @@ export function YoListeningExercisePreview({
       <div>
         <p className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#13A085]">
           <Headphones className="size-3.5" aria-hidden />
-          {locale === "en" ? "Listening" : locale === "es" ? "Escucha" : "Ecoute"}
+          {locale === "en" ? "Listening" : locale === "es" ? "Escucha" : "Écoute"} · {index + 1} / {total}
         </p>
         <h3
           id={`${data.id}-title`}
@@ -178,20 +163,26 @@ export function YoListeningExercisePreview({
 
       <div className="rounded-[1.75rem] border border-[#E7DFCF] bg-white p-4 shadow-[0_14px_34px_rgba(23,38,66,0.08)]">
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#FBF7EE] px-4 py-3">
-          <p className="text-sm font-bold text-[#172642]">
+          <h4 ref={heading} tabIndex={-1} className="min-w-0 text-sm font-bold text-[#172642]">
             {t(item.prompt, locale)}
-          </p>
-          <YoSpanishAudioButton
-            text={item.audioText}
-            locale={locale}
-            moduleId={item.audioContext?.moduleId}
-            lessonId={item.audioContext?.lessonId}
-            type={item.audioContext?.type}
-            accentProfile={item.audioContext?.accentProfile}
-            speechLang={item.audioContext?.speechLang ?? "es-DO"}
-            size="sm"
-          />
+          </h4>
+          {recording && <YoAudioPlayer key={item.id} storagePath={recording} ariaLabel={t(copy.listen, locale)} size="sm" />}
         </div>
+        <button
+          type="button"
+          aria-expanded={reading}
+          aria-controls={`${data.id}-transcript`}
+          className="mt-2 min-h-11 rounded-lg px-2 text-sm font-bold text-[#0F6E56] underline focus-visible:outline-2"
+          onClick={() => {
+            if (!reading && !answer) setReadFirst(true);
+            setReading(!reading);
+          }}
+        >
+          {t(reading ? copy.hide : copy.transcript, locale)}
+        </button>
+        <p id={`${data.id}-transcript`} lang={data.audioLocale} hidden={!reading} className="px-2 text-sm">
+          {item.audioText}
+        </p>
 
         <ul role="list" className="mt-4 grid gap-2">
           {item.options.map((option, optionIndex) => {
@@ -248,7 +239,7 @@ export function YoListeningExercisePreview({
               aria-live="polite"
               className={cn(
                 "rounded-2xl px-4 py-3 text-sm font-medium ring-1",
-                state.isCorrect
+                answer?.correct
                   ? "bg-[#e6f4ec] text-[#1f6a45] ring-[#bfe1cd]"
                   : "bg-[#fff8ef] text-[#8a5a17] ring-[#f3dcb4]",
               )}
