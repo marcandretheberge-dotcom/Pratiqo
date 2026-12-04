@@ -24,8 +24,7 @@
  *   6. The `<YoPremiumModuleUnlockCTA>` component renders `null`
  *      when called with an unknown module id.
  *
- * Static-source + pure-helper tests only. No browser, no
- * network, no Stripe SDK, no payment SDK.
+ * Also renders the discovery page body in all three interface languages.
  */
 
 import assert from "node:assert/strict";
@@ -33,6 +32,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import * as React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { RepubliqueDominicaineContent } from "@/components/yo/RepubliqueDominicaineContent";
 
 import {
   getYopratiqoPremiumCheckoutUrl,
@@ -347,5 +348,18 @@ assert.ok(
   'ES copy must not advertise "acceso de por vida" or "acceso vitalicio"',
 );
 ok("11) French copy + brand rules + no lifetime-access mention");
+
+for (const [locale, audioLabel, flashcardLabel] of [
+  ["fr", "Écouter les expressions", "Cartes de vocabulaire"],
+  ["en", "Listen to the expressions", "Vocabulary flashcards"],
+  ["es", "Escucha las expresiones", "Tarjetas de vocabulario"],
+] as const) {
+  const html = renderToStaticMarkup(React.createElement(RepubliqueDominicaineContent, {
+    locale, omitHero: true, omitLessonPath: true,
+  }));
+  assert.ok(html.includes(audioLabel) && html.includes(flashcardLabel), locale);
+  assert.doesNotMatch(html, /href="#"|buy\.stripe\.com|yo-unlock-title|data-yo-premium-unlock-cta=|24[.,]99/);
+}
+ok("12) Discovery includes the translated practice features and hides the closed purchase offer");
 
 console.log(`\n${passCount} premium-checkout-scaffold assertions passed`);
