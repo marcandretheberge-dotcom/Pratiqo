@@ -1337,18 +1337,18 @@ const unlockFeatures: YoFeature[] = [
 
 const bottomFeatures: YoFeature[] = [
   {
-    id: "feat_native_audio",
-    label: lstr("Audio par des natifs", "Audio by native speakers"),
+    id: "feat_audio_examples",
+    label: lstr("Écouter les expressions", "Listen to the expressions", "Escucha las expresiones"),
     icon: "headphones",
   },
   {
-    id: "feat_smart_flashcards",
-    label: lstr("Flashcards intelligentes", "Smart flashcards"),
+    id: "feat_flashcards",
+    label: lstr("Cartes de vocabulaire", "Vocabulary flashcards", "Tarjetas de vocabulario"),
     icon: "layers",
   },
   {
     id: "feat_daily_missions",
-    label: lstr("Missions du quotidien", "Everyday missions"),
+    label: lstr("Missions du quotidien", "Everyday missions", "Misiones cotidianas"),
     icon: "compass",
   },
   {
@@ -1356,6 +1356,7 @@ const bottomFeatures: YoFeature[] = [
     label: lstr(
       "Professeurs réels sur Pratiqo",
       "Real teachers on Pratiqo",
+      "Profesores en Pratiqo",
     ),
     icon: "graduation-cap",
   },

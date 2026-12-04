@@ -23,7 +23,7 @@ import type { YoLocale } from "@/lib/yo/types";
 import { YoVoyageHero } from "@/components/yo/YoVoyageHero";
 import { YoLessonPath } from "@/components/yo/YoLessonPath";
 import { YoIntroExperience } from "@/components/yo/YoIntroExperience";
-import { YoUnlockCard } from "@/components/yo/YoUnlockCard";
+import { YoPremiumModuleUnlockCTA } from "@/components/yo/YoPremiumModuleUnlockCTA";
 import { YoFeatureStrip } from "@/components/yo/YoFeatureStrip";
 import {
   YoBreadcrumb,
@@ -68,7 +68,6 @@ export function RepubliqueDominicaineContent({
     flashcardDeck,
     quizQuestions,
     introProgress,
-    unlockFeatures,
     bottomFeatures,
   } = dominicanRepublicA1;
 
@@ -120,13 +119,11 @@ export function RepubliqueDominicaineContent({
           cultureImageAlt={module.cultureImageAlt}
         />
 
-        <YoUnlockCard
-          features={unlockFeatures}
+        <YoPremiumModuleUnlockCTA
+          moduleId="dr-spanish-a1"
           locale={locale}
-          priceCents={module.priceCents}
-          currency={module.currency}
-          imagePath={module.cultureImagePath}
-          imageAlt={module.cultureImageAlt}
+          variant="inline"
+          surfaceId="rd-discovery"
         />
 
         <YoFeatureStrip features={bottomFeatures} locale={locale} />
