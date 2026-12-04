@@ -9,6 +9,7 @@ import {
 import { bookingBridgeLanguage } from "@/lib/yopratiqo/bookingBridgeLanguage";
 import { loadBookingProgressSummary, modulePreviewRevision } from "@/lib/yopratiqo/bookingBridgeProgress";
 import { teacherBookingTimeZone, zonedWallTimeToUtc } from "@/lib/timezones";
+import { yoAccountRateLimit, yoIpRateLimit, type YoRateLimitRoute } from "@/lib/yopratiqo/routeRateLimits";
 
 export const runtime = "nodejs";
 
@@ -22,7 +23,9 @@ type BridgeBooking = {
   learner_profiles: { owner_user_id: string; relationship: string; context_type: string | null; target_language: string | null } | null;
 };
 
-async function ownedBooking(req: Request, { params }: RouteParams) {
+async function ownedBooking(req: Request, { params }: RouteParams, route: YoRateLimitRoute) {
+  const ipLimited = await yoIpRateLimit(req, route);
+  if (ipLimited) return ipLimited;
   const { id: bookingId } = await params;
   if (!bookingId || typeof bookingId !== "string") {
     return NextResponse.json({ error: "Invalid booking id" }, { status: 400 });
@@ -53,6 +56,8 @@ async function ownedBooking(req: Request, { params }: RouteParams) {
   if (authErr || !user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const accountLimited = await yoAccountRateLimit(req, route, user.id);
+  if (accountLimited) return accountLimited;
 
   const admin = getSupabaseAdmin();
   const { data: booking, error: bookingErr } = await admin
@@ -88,7 +93,7 @@ async function ownedBooking(req: Request, { params }: RouteParams) {
 
 /** The learner can check the exact modules before sharing an existing booking. */
 export async function GET(req: Request, ctx: RouteParams): Promise<Response> {
-  const context = await ownedBooking(req, ctx);
+  const context = await ownedBooking(req, ctx, "bridge-read");
   if (context instanceof Response) return context;
   const { admin, booking, user, language, upcoming } = context;
   const { data: consent, error } = await admin.from("booking_yopratiqo_learning_summaries")
@@ -115,7 +120,7 @@ export async function POST(req: Request, ctx: RouteParams): Promise<Response> {
   const body = await req.json().catch(() => null);
   const parsed = parseClientConsentPayload(body);
   if (!parsed.ok) return NextResponse.json({ error: parsed.reason }, { status: 400 });
-  const context = await ownedBooking(req, ctx);
+  const context = await ownedBooking(req, ctx, "bridge-write");
   if (context instanceof Response) return context;
   const { admin, booking, user, language, upcoming } = context;
   let summary: BookingBridgeSummaryJson | null = null;
