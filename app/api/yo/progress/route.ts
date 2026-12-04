@@ -8,6 +8,7 @@ import {
   parseProgressSnapshotPayload,
   type ProgressSnapshotRow,
 } from "@/lib/yopratiqo/progressSnapshotPersistence";
+import { yoAccountRateLimit, yoIpRateLimit, type YoRateLimitRoute } from "@/lib/yopratiqo/routeRateLimits";
 
 export const runtime = "nodejs";
 
@@ -61,7 +62,9 @@ function getUserClient(token: string) {
   });
 }
 
-async function authenticate(req: Request) {
+async function authenticate(req: Request, route: YoRateLimitRoute) {
+  const ipLimited = await yoIpRateLimit(req, route);
+  if (ipLimited) return { ok: false as const, response: ipLimited };
   const authHeader = req.headers.get("authorization") ?? "";
   const token = authHeader.replace(/^Bearer\s+/i, "").trim();
   if (!token) {
@@ -78,14 +81,21 @@ async function authenticate(req: Request) {
   if (authErr || !user) {
     return { ok: false as const, status: 401, error: "Unauthorized" };
   }
+  const accountLimited = await yoAccountRateLimit(req, route, user.id);
+  if (accountLimited) return { ok: false as const, response: accountLimited };
   return { ok: true as const, user };
 }
 
+type AuthFailure = { ok: false; response: Response } | { ok: false; status: number; error: string };
+
+function authFailureResponse(failure: AuthFailure): Response {
+  if ("response" in failure) return failure.response;
+  return NextResponse.json({ error: failure.error }, { status: failure.status });
+}
+
 export async function POST(req: Request): Promise<Response> {
-  const auth = await authenticate(req);
-  if (!auth.ok) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
-  }
+  const auth = await authenticate(req, "progress-write");
+  if (!auth.ok) return authFailureResponse(auth);
 
   // Parse + sanitize the client payload BEFORE doing any DB work. Note
   // that `user_id` is NOT in the allow-list, so it cannot reach the DB
@@ -120,10 +130,8 @@ export async function POST(req: Request): Promise<Response> {
 }
 
 export async function GET(req: Request): Promise<Response> {
-  const auth = await authenticate(req);
-  if (!auth.ok) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
-  }
+  const auth = await authenticate(req, "progress-read");
+  if (!auth.ok) return authFailureResponse(auth);
 
   const admin = getSupabaseAdmin();
   const requestedLanguage = new URL(req.url).searchParams.get("bridgeLanguage");

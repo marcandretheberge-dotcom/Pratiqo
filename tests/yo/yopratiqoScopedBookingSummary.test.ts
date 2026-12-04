@@ -47,6 +47,9 @@ async function checkRoutes() {
   let tick = 0;
   const originalFetch = globalThis.fetch;
   const previousEnv = { url: process.env.NEXT_PUBLIC_SUPABASE_URL, anon: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, service: process.env.SUPABASE_SERVICE_ROLE_KEY };
+  const previousNodeEnv = process.env.NODE_ENV;
+  // Route rate limits fail open under NODE_ENV=test; their own coverage is tests/security/yopratiqoRouteRateLimits.test.ts.
+  Object.defineProperty(process.env, "NODE_ENV", { value: "test", configurable: true, enumerable: true, writable: true });
   process.env.NEXT_PUBLIC_SUPABASE_URL = base;
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "test-anon";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service";
@@ -122,6 +125,8 @@ async function checkRoutes() {
     assert.equal(bookingBridgeLanguage(null, null, "Japonais"), "ja");
   } finally {
     globalThis.fetch = originalFetch;
+    if (previousNodeEnv === undefined) Reflect.deleteProperty(process.env, "NODE_ENV");
+    else Object.defineProperty(process.env, "NODE_ENV", { value: previousNodeEnv, configurable: true, enumerable: true, writable: true });
     for (const [name, value] of Object.entries({ NEXT_PUBLIC_SUPABASE_URL: previousEnv.url, NEXT_PUBLIC_SUPABASE_ANON_KEY: previousEnv.anon, SUPABASE_SERVICE_ROLE_KEY: previousEnv.service })) {
       if (value === undefined) delete process.env[name]; else process.env[name] = value;
     }
