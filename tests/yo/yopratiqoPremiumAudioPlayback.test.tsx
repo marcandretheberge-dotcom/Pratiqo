@@ -11,6 +11,9 @@ import { courseAudioPaths } from "@/lib/yo/italian/course/courseAudio.server";
 import { interestCorpus } from "@/lib/yo/interests/content";
 import { interestAudioPath } from "@/lib/yo/interests/audio";
 import { lessonAudioIsBusy } from "@/lib/yo/audio/lessonAudioActivity";
+import { LessonPhraseSpeed, PhraseSpeed } from "@/components/yo/audio/LessonPhraseSpeed";
+import { YoAudioPlayer } from "@/components/yo/YoAudioPlayer";
+import { YoPronunciationButton } from "@/components/yo/YoPronunciationButton";
 
 const require = createRequire(`${process.cwd()}/package.json`);
 const { JSDOM } = require("jsdom");
@@ -106,6 +109,38 @@ test("an unregistered premium path cannot bypass validation through the intro lo
   assert.equal(listened, 0);
   assert.ok(view.getByRole("status").textContent?.includes("Audio is unavailable"));
   assert.equal(lessonAudioIsBusy(), false);
+});
+
+test("lesson speed controls the published recording and the next device utterance", () => {
+  const course = introCourses.find(course => course.language === "en")!;
+  const path = Object.values(introAudioPaths(course)).find(path => path.startsWith("/audio/yo/premium/"))!;
+  const spoken: SpeechSynthesisUtterance[] = [];
+  Object.defineProperty(window, "speechSynthesis", { configurable:true, value:{
+    getVoices:()=>[], cancel:()=>{}, speak:(utterance:SpeechSynthesisUtterance)=>spoken.push(utterance),
+  }});
+  Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable:true, value:class { constructor(public text:string){} } });
+  function Lesson() {
+    const [rate, change] = React.useState(1);
+    return <PhraseSpeed.Provider value={rate}>
+      <LessonPhraseSpeed locale="en" change={change}/>
+      <YoAudioPlayer storagePath={path} label="sample"/>
+      <YoPronunciationButton locale="en" text="Ciao" speechLang="it-IT"/>
+    </PhraseSpeed.Provider>;
+  }
+  const view = render(<Lesson/>);
+  const audio = audioCalls[0];
+  assert.equal(audio.playCalls,0);
+  const select = view.getByRole("combobox",{name:"Phrase playback speed"});
+  fireEvent.change(select,{target:{value:"0.75"}});
+  assert.equal(audio.playbackRate,0.75);
+  assert.equal(audio.preservesPitch,true);
+  fireEvent.click(view.getByRole("button",{name:/Ciao/}));
+  assert.equal(spoken[0].lang,"it-IT");
+  assert.equal(spoken[0].rate,0.95*0.75);
+  fireEvent.change(select,{target:{value:"1.25"}});
+  assert.equal(audio.playbackRate,1.25);
+  assert.equal(audioCalls.length,1,"selecting a speed reuses the recording");
+  assert.equal(spoken.length,1,"changing speed never starts speech");
 });
 
 async function main() {
