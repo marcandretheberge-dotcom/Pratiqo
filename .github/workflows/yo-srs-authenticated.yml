@@ -1,0 +1,28 @@
+name: Yo authenticated review pilot
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/yo-srs-authenticated.yml'
+      - 'scripts/run-yo-srs-sandbox.sh'
+      - 'tests/yo/srsSandboxProfiles.sql'
+      - 'tests/yo/yopratiqoSrsAuthenticated.test.ts'
+      - 'app/api/yo/srs/**'
+      - 'lib/yo/srs/**'
+      - 'supabase/migrations/*yo_srs*'
+      - 'docs/yo/srs-active-owner.sql'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  authenticated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Real sign-ins and account review against local Supabase
+        run: npm exec --yes --package=supabase@3.1.0 -- bash scripts/run-yo-srs-sandbox.sh
