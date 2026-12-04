@@ -30,6 +30,7 @@ import { t } from "@/lib/yo/localize";
 import { YO_COPY } from "@/lib/yo/copy";
 import { cn } from "@/lib/utils";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
+import { usePhraseSpeed } from "./audio/LessonPhraseSpeed";
 
 export interface YoPronunciationButtonProps {
   /** Spanish target text to be pronounced. */
@@ -82,6 +83,7 @@ export function YoPronunciationButton({
   const [isSupported, setIsSupported] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
+  const phraseSpeed = usePhraseSpeed();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -143,7 +145,7 @@ export function YoPronunciationButton({
       stopLessonAudio();
       const utterance = new window.SpeechSynthesisUtterance(text);
       utterance.lang = speechLang;
-      utterance.rate = 0.95;
+      utterance.rate = 0.95 * phraseSpeed;
       utterance.pitch = 1;
       const voice = pickBestVoice(speechLang, voicesRef.current);
       if (voice) {
@@ -159,7 +161,7 @@ export function YoPronunciationButton({
         setIsPlaying(false);
       }
     },
-    [isPlaying, isSupported, speechLang, text],
+    [isPlaying, isSupported, speechLang, text, phraseSpeed],
   );
 
   // SSR / unsupported: render an inert placeholder so the layout stays

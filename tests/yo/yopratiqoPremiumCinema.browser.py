@@ -185,6 +185,22 @@ def verify(browser, engine, route, width):
             travel(page, name, reduced)
             mission(page, name, reduced, keyboard_guard=True)
         closed_speech(page, requests, name)
+        if route == "rd" and width == 320:
+            # Keep the real 320 CSS-pixel viewport and double the default text.
+            page.add_style_tag(content="html { font-size: 200% !important; }")
+            speed = page.get_by_role("combobox", name="Vitesse des phrases")
+            speed.focus()
+            expect(speed).to_be_focused()
+            speed.press("Home")
+            expect(speed).to_have_value("0.75")
+            expect(screen).to_have_attribute("data-yo-lesson-deck-screen-host-id", before)
+            next_step = page.locator("footer button").last
+            next_step.focus()
+            expect(next_step).to_be_in_viewport()
+            next_step.press("Enter")
+            expect(screen).not_to_have_attribute("data-yo-lesson-deck-screen-host-id", before)
+            expect(speed).to_have_value("0.75")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         assert not errors, errors
         result = {"route": route, "width": width, "reducedMotion": reduced, "passed": True,
                   "speechRequestsBeforeOpening": len(requests), "microphoneRequests": page.evaluate("window.__premiumQaMicrophones")}

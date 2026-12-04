@@ -40,6 +40,7 @@ import { Volume2, Loader2, VolumeX } from "lucide-react";
 import { buildPublicAudioUrl } from "@/lib/yo/audio/audioUrl";
 import { cn } from "@/lib/utils";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
+import { usePhraseSpeed } from "./audio/LessonPhraseSpeed";
 
 export interface YoAudioPlayerProps {
   /**
@@ -79,6 +80,7 @@ export function YoAudioPlayer({
 }: YoAudioPlayerProps) {
   const [state, setState] = useState<PlaybackState>("idle");
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const phraseSpeed = usePhraseSpeed();
   const root = useRef<HTMLButtonElement | null>(null);
   const requested = useRef(false);
   const attempt = useRef(0);
@@ -151,6 +153,14 @@ export function YoAudioPlayer({
       audioRef.current = null;
     };
   }, [audioUrl]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (audio) {
+      audio.preservesPitch = true;
+      audio.playbackRate = phraseSpeed;
+    }
+  }, [audioUrl, phraseSpeed]);
 
   const handleClick = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
