@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { YoppoWelcomeLoading } from "../onboarding/YoppoJournal";
+import { useAuth } from "@/components/AuthProvider";
 import { GuidedItalianCourse } from "../italian/guided/GuidedItalianCourse";
 import { ItalianOnboarding, type PlacementCheck } from "./ItalianOnboarding";
 import { GUIDED_PROGRESS_KEY, parseProfile, profileKey, type LearningProfile } from "@/lib/yo/personalized/profile";
@@ -25,7 +26,7 @@ import { InterestChoices } from "../interests/InterestChoices";
 import { ItalianToday } from "../daily/ItalianToday";
 import { LearningFeedbackProvider } from "../feedback/LearningFeedback";
 
-type Props = ComponentProps<typeof GuidedItalianCourse> & {
+type Props = Omit<ComponentProps<typeof GuidedItalianCourse>, "reviewOwner"> & {
   checks: PlacementCheck[];
   placementAudio: Record<string, string>;
   entryHome?: boolean;
@@ -54,6 +55,8 @@ function ItalianLearningEntryBody({
   checks, placementAudio, entryHome = false, todayEnabled = false,
   interestUnits = EMPTY_UNITS, legacyUnits = EMPTY_UNITS, ...course
 }: Props) {
+  const { user, loading } = useAuth();
+  const reviewOwner = !loading && user && !user.is_anonymous ? user.id : undefined;
   const unitId = course.unit.id;
   const parentLessonStart = course.onLessonStart;
   const parentMapReturn = course.onMapReturn;
@@ -277,7 +280,7 @@ function ItalianLearningEntryBody({
       {...course} unit={displayedUnit} catalog={displayedCatalog}
       wordBank={wordBank} visualWords={visualWords} profile={profile} onConfigure={configure}
       onLessonStart={onLessonStart} onMapReturn={returnToMap} draftKey={playerDraftKey} interestControls={interestControls} progressKey={GUIDED_PROGRESS_KEY}
-      progressSeed={todayProgress} onProgressSnapshot={rememberProgress}
+      reviewOwner={reviewOwner} progressSeed={todayProgress} onProgressSnapshot={rememberProgress}
       draftSeed={draftSnapshots[playerDraftKey] ?? course.draftSeed} onDraftSnapshot={rememberDraft}/>
   </>;
 }
