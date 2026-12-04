@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkLearningRecordDeletion } from "./yoLearningRecordDeletion";
 import { requestAccountDeletion } from "../../lib/accountDeletion";
 import { POST } from "../../app/api/account/delete-request/route";
 
@@ -75,4 +76,4 @@ async function main() {
     }
   }
 }
-void main().catch(error => { console.error(error); process.exitCode = 1; });
+void main().then(checkLearningRecordDeletion).catch(error => { console.error(error); process.exitCode = 1; });
