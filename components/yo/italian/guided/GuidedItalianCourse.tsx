@@ -55,10 +55,10 @@ import { ItalianInterestProduction } from "../interests/ItalianInterestProductio
 
 const EMPTY_VISUALS: Record<string, VisualWord[]> = {};
 export type ItalianNavigatorContext = { journey: LearningJourney; progress: CourseProgress; active: boolean; openCurrentMission: () => void; openTrivia: () => void; canReview?: (id: string) => boolean; triviaAvailable?: boolean };
-type Props = { progressSeed?: CourseProgress; draftSeed?: string; onProgressSnapshot?: (progress: CourseProgress) => void; onDraftSnapshot?: (key: string, raw: string) => void; missionStatus?: ReactNode; interestControls?: ReactNode; draftKey?: string; onLessonStart?: (lessonId: string) => void; onMapReturn?: () => void; storageNamespace?: string; Navigator?: ComponentType<ItalianNavigatorContext>; travelFlorence?: CourseUnit; profile?: LearningProfile; onConfigure?: () => void; progressKey?: string; wordBank?: WordBankEntry[]; visualWords?: Record<string, VisualWord[]>; unit: CourseUnit; catalog: CourseCatalog; locale: YoLocale; audioPaths: Record<string, string>; initialLessonId?: string; initialActivityId?: string; resumeMission?: boolean };
+type Props = { reviewOwner?: string; progressSeed?: CourseProgress; draftSeed?: string; onProgressSnapshot?: (progress: CourseProgress) => void; onDraftSnapshot?: (key: string, raw: string) => void; missionStatus?: ReactNode; interestControls?: ReactNode; draftKey?: string; onLessonStart?: (lessonId: string) => void; onMapReturn?: () => void; storageNamespace?: string; Navigator?: ComponentType<ItalianNavigatorContext>; travelFlorence?: CourseUnit; profile?: LearningProfile; onConfigure?: () => void; progressKey?: string; wordBank?: WordBankEntry[]; visualWords?: Record<string, VisualWord[]>; unit: CourseUnit; catalog: CourseCatalog; locale: YoLocale; audioPaths: Record<string, string>; initialLessonId?: string; initialActivityId?: string; resumeMission?: boolean };
 
 /** Reference pilot. Learning evidence stays in the existing store; this store holds UI drafts only. */
-export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initialLessonId, initialActivityId, resumeMission = false, profile, onConfigure, progressKey, progressSeed, draftSeed, onProgressSnapshot, onDraftSnapshot, storageNamespace, missionStatus, interestControls, draftKey, onLessonStart, onMapReturn, wordBank, visualWords = EMPTY_VISUALS, Navigator, travelFlorence }: Props) {
+export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initialLessonId, initialActivityId, resumeMission = false, profile, onConfigure, progressKey, reviewOwner, progressSeed, draftSeed, onProgressSnapshot, onDraftSnapshot, storageNamespace, missionStatus, interestControls, draftKey, onLessonStart, onMapReturn, wordBank, visualWords = EMPTY_VISUALS, Navigator, travelFlorence }: Props) {
   const submitRankingAttempt = useRankingAttempt();
   const reduceMotion = Boolean(useReducedMotion());
   const city = italianWorldForUnit(unit.id)?.cities.find(item => item.unitId === unit.id)?.name;
@@ -68,7 +68,7 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
   const minimumScore = Math.ceil(unit.quiz.questions.length * unit.quiz.passPercent / 100);
   const stampRule = unit.quiz.questions.length === 5 ? guidedCopy[locale].stampRule
     : t(`Réussis au moins ${minimumScore} questions sur ${unit.quiz.questions.length} sans indice pour gagner ton tampon.`, `Answer at least ${minimumScore} of ${unit.quiz.questions.length} correctly without hints to earn your stamp.`, `Acierta al menos ${minimumScore} de ${unit.quiz.questions.length} sin pistas para ganar tu sello.`)[locale];
-  const c = { ...guidedCopy[locale], stamp, stampRule }, learning = useItalianCourseProgress(catalog, progressKey, progressSeed), { progress, ready, recordActivity, recordAssessment, setResume } = learning;
+  const c = { ...guidedCopy[locale], stamp, stampRule }, learning = useItalianCourseProgress(catalog, progressKey, progressSeed, reviewOwner), { progress, ready, recordActivity, recordAssessment, setResume } = learning;
   useLayoutEffect(() => {
     if (ready) onProgressSnapshot?.(progress);
   }, [ready, progress, onProgressSnapshot]);

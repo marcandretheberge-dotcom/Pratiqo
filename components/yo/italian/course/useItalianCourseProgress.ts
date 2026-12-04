@@ -6,11 +6,15 @@ import type { CourseCatalog } from "@/lib/yo/italian/course/courseTypes";
 import { emptyCourseProgress, ITALIAN_COURSE_PROGRESS_KEY, markCourseProduction, mergeCourseProgress, parseCourseProgress, recordCourseActivity, recordCourseAssessment, resetCourseProgress, serializeCourseProgress, setCourseResume, type CourseProgress } from "@/lib/yo/italian/course/courseProgress";
 import { GUIDED_PROGRESS_KEY } from "@/lib/yo/personalized/profile";
 import { syncSrsActivityRecord, flushSrsPending } from "@/lib/yo/srs/srsClientSync";
-import { useAuth } from "@/components/AuthProvider";
 import { recordReviewAttempt } from "@/lib/yo/review/store";
 import { findCourseReviewId, reviewLanguageForCourseKey } from "@/lib/yo/review/courseRegistry";
 
-export function useItalianCourseProgress(catalog: CourseCatalog, storageKey = ITALIAN_COURSE_PROGRESS_KEY, initialProgress?: CourseProgress) {
+export function useItalianCourseProgress(
+  catalog: CourseCatalog,
+  storageKey = ITALIAN_COURSE_PROGRESS_KEY,
+  initialProgress?: CourseProgress,
+  owner?: string,
+) {
   // A parent may retain on-device work across a necessary content-edition remount.
   // The same catalog/reset parser still validates every identity in that snapshot.
   const [progress, setProgress] = useState(() => initialProgress
@@ -20,8 +24,6 @@ export function useItalianCourseProgress(catalog: CourseCatalog, storageKey = IT
   const [storageAvailable, setStorageAvailable] = useState(true);
   const latest = useRef(progress);
   const previousKey = useRef(storageKey);
-  const {user,loading}=useAuth();
-  const owner=!loading&&!user?.is_anonymous?user?.id:undefined;
   useEffect(()=>{
     if(storageKey!==GUIDED_PROGRESS_KEY||!owner||process.env.NEXT_PUBLIC_YO_SRS_SERVER_ENABLED!=="true")return;
     const flush=()=>{void flushSrsPending(owner)};
