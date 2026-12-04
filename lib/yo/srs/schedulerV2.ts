@@ -39,7 +39,7 @@ export interface SchedulerV2Result {
   applied: boolean;
 }
 
-function validTime(at: number): boolean {
+export function validSchedulerTime(at: number): boolean {
   return Number.isSafeInteger(at) && at >= 0 && at <= Number.MAX_SAFE_INTEGER - 90 * DAY;
 }
 
@@ -51,7 +51,7 @@ function due(stage: number, at: number, tomorrow = false): number | null {
 
 /** Preserve every valid v1 deadline until an actual new event arrives. */
 export function importV1Record(value: SrsActivityRecord): SchedulerV2Record {
-  if (!isValidSrsRecord(value) || !validTime(value.lastAt)) throw new Error("invalid_v1_record");
+  if (!isValidSrsRecord(value) || !validSchedulerTime(value.lastAt)) throw new Error("invalid_v1_record");
   return {
     version: 2, stage: value.streak, attempts: value.attempts,
     lastEventAt: value.lastAt, dueAt: value.nextReviewAt,
@@ -67,7 +67,7 @@ export function importV1Record(value: SrsActivityRecord): SchedulerV2Record {
  * stage; a verified double failure resets to stage zero.
  */
 export function recordV2Attempt(previous: SchedulerV2Record | null, attempt: SchedulerV2Attempt): SchedulerV2Result {
-  if (!validTime(attempt.at)) throw new Error("invalid_attempt_time");
+  if (!validSchedulerTime(attempt.at)) throw new Error("invalid_attempt_time");
   if (previous && attempt.at <= previous.lastEventAt) {
     return { record: previous, milestones: [], applied: false };
   }
@@ -99,7 +99,7 @@ export function recordV2Attempt(previous: SchedulerV2Record | null, attempt: Sch
 
 /** A revealed correction/lesson/recognition is an exposure, not recall proof. */
 export function recordV2Exposure(previous: SchedulerV2Record, at: number): SchedulerV2Record {
-  if (!validTime(at)) throw new Error("invalid_exposure_time");
+  if (!validSchedulerTime(at)) throw new Error("invalid_exposure_time");
   if (at <= previous.lastEventAt) return previous;
   return { ...previous, lastEventAt: at, dueAt: due(previous.stage, at, true) };
 }
@@ -118,9 +118,9 @@ export function planTravelReviews(
   items: readonly ReviewItem[], now: number, todayStart: number,
   departureStart: number | null, budget = 20,
 ): PlannedReview[] {
-  if (!validTime(now) || !validTime(todayStart) || todayStart % DAY !== 0 || now < todayStart || now >= todayStart + DAY) throw new Error("invalid_calendar");
+  if (!validSchedulerTime(now) || !validSchedulerTime(todayStart) || todayStart % DAY !== 0 || now < todayStart || now >= todayStart + DAY) throw new Error("invalid_calendar");
   if (!Number.isSafeInteger(budget) || budget < 0 || budget > 200) throw new Error("invalid_budget");
-  if (departureStart !== null && (!validTime(departureStart) || departureStart % DAY !== 0)) throw new Error("invalid_departure");
+  if (departureStart !== null && (!validSchedulerTime(departureStart) || departureStart % DAY !== 0)) throw new Error("invalid_departure");
   const seen = new Set<string>();
   const queue: (PlannedReview & { lastEventAt: number })[] = [];
   for (const item of items) {
@@ -171,7 +171,7 @@ export interface RecallObservation {
 }
 
 export function recallAfterThirtyDays(observations: readonly RecallObservation[], language: string, now: number) {
-  if (!validTime(now)) throw new Error("invalid_observation_time");
+  if (!validSchedulerTime(now)) throw new Error("invalid_observation_time");
   const byId = new Map<string, RecallObservation>();
   const conflicts = new Set<string>();
   for (const observation of observations) {
@@ -185,8 +185,8 @@ export function recallAfterThirtyDays(observations: readonly RecallObservation[]
   let eligible = 0, successes = 0;
   for (const item of byId.values()) {
     if (conflicts.has(item.attemptId) || item.language !== language || !item.historyComplete ||
-        !item.firstProductionAttempt || !validTime(item.at) || item.at > now || item.at < now - 90 * DAY ||
-        item.previousExposureAt === null || !validTime(item.previousExposureAt) ||
+        !item.firstProductionAttempt || !validSchedulerTime(item.at) || item.at > now || item.at < now - 90 * DAY ||
+        item.previousExposureAt === null || !validSchedulerTime(item.previousExposureAt) ||
         item.at - item.previousExposureAt < 30 * DAY) continue;
     eligible++;
     if (item.correct && !item.assisted) successes++;
