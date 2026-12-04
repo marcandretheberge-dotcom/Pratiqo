@@ -255,8 +255,19 @@ assert.equal(
   "completing module-5 must map to badge_unlocked, overriding celebrating/teacher_ready",
 );
 assert.equal(capstoneCompleted.completedModulesCount, 1);
-assert.equal(capstoneCompleted.currentLevelLabel, "A2");
-ok("8) helper maps module-5 completion to badge_unlocked");
+assert.equal(capstoneCompleted.currentLevelLabel, null, "a completed A2-targeted module does not prove A2 proficiency");
+ok("8) helper maps module-5 completion to badge_unlocked without inferring proficiency");
+for (const label of ["A1", "A2", "C2", "invented", null]) {
+  for (const progress_state of ["started", "completed", "reviewed"] as const) {
+    assert.equal(deriveStudentCompanionState([mkRow({ level_label: label, progress_state })], { now: FIXED_NOW }).currentLevelLabel, null);
+  }
+}
+assert.match(cardSrc, /Non évalué/);
+assert.match(cardSrc, /Not assessed/);
+assert.match(cardSrc, /Sin evaluar/);
+assert.match(cardSrc, /data-testid="yo-student-companion-card-error"/);
+assert.match(cardSrc, /setRetryCount\(count => count \+ 1\)/);
+ok("9) legacy level labels never establish proficiency and unavailable progress has a retry state");
 
 // Extra: inactivity threshold honored
 const stale = deriveStudentCompanionState(

@@ -33,8 +33,8 @@
  *   • Reads the authenticated student's OWN snapshots from
  *     `GET /api/yo/progress` (auth via Supabase access token).
  *   • Renders an empty state (with a soft CTA to /yo) when there are
- *     no snapshots, when the user is signed out, or when the API call
- *     fails. Never invents progress.
+ *     no snapshots or when signed out; a failed request has its own retry state.
+ *     Never invents progress or proficiency.
  */
 
 import Link from "next/link";
@@ -59,6 +59,9 @@ const COPY: Record<
     emptyBody: string;
     moduleCountLabel: string;
     levelLabel: string;
+    levelUnknown: string;
+    loadFailed: string;
+    retry: string;
     courseLabel: string;
     privacy: string;
     activityLabel: string;
@@ -71,7 +74,10 @@ const COPY: Record<
     emptyBody:
       "Commence un module YoPratiqo pour faire voyager Yoppo.",
     moduleCountLabel: "Modules complétés",
-    levelLabel: "Niveau",
+    levelLabel: "Niveau linguistique",
+    levelUnknown: "Non évalué",
+    loadFailed: "Tes progrès ne sont pas disponibles pour le moment.",
+    retry: "Réessayer",
     courseLabel: "Parcours",
     privacy:
       "Les professeurs reçoivent seulement un résumé utile lorsque tu choisis de le partager pendant la réservation. Les réponses brutes aux quiz ne sont pas partagées.",
@@ -84,7 +90,10 @@ const COPY: Record<
     emptyBody:
       "Start a YoPratiqo module to wake up Yoppo.",
     moduleCountLabel: "Completed modules",
-    levelLabel: "Level",
+    levelLabel: "Language proficiency",
+    levelUnknown: "Not assessed",
+    loadFailed: "Your progress is temporarily unavailable.",
+    retry: "Try again",
     courseLabel: "Track",
     privacy:
       "Teachers receive only a useful summary when you choose to share it during booking. Raw quiz answers are not shared.",
@@ -97,7 +106,10 @@ const COPY: Record<
     emptyBody:
       "Comienza un módulo de YoPratiqo para despertar a Yoppo.",
     moduleCountLabel: "Módulos completados",
-    levelLabel: "Nivel",
+    levelLabel: "Dominio del idioma",
+    levelUnknown: "Sin evaluar",
+    loadFailed: "Tu progreso no está disponible por el momento.",
+    retry: "Reintentar",
     courseLabel: "Recorrido",
     privacy:
       "Los profesores reciben solo un resumen útil cuando eliges compartirlo durante la reserva. Las respuestas brutas de los cuestionarios no se comparten.",
@@ -135,6 +147,7 @@ export function YoStudentCompanionCard({
   const l = safeLocale(locale);
   const copy = COPY[l];
 
+  const [retryCount, setRetryCount] = useState(0);
   const [fetchState, setFetchState] = useState<FetchState>(() => {
     if (initialSnapshots) {
       return { status: "ready", snapshots: initialSnapshots };
@@ -178,11 +191,11 @@ export function YoStudentCompanionCard({
     return () => {
       cancelled = true;
     };
-  }, [initialSnapshots]);
+  }, [initialSnapshots, retryCount]);
 
   // Derive the visual + display state from whatever snapshots we have.
-  // Loading / error / unauthenticated all fall through to the empty
-  // state with the safe CTA — we never invent progress.
+  // Only a successful response supplies progress. Errors have an explicit
+  // retry state rather than being represented as an empty account.
   const snapshots =
     fetchState.status === "ready" ? fetchState.snapshots : [];
   const derived: StudentCompanionState = deriveStudentCompanionState(snapshots, {
@@ -234,6 +247,16 @@ export function YoStudentCompanionCard({
           className="mt-4 h-16 animate-pulse rounded-2xl bg-white/70"
           aria-hidden
         />
+      ) : fetchState.status === "error" ? (
+        <div data-testid="yo-student-companion-card-error" role="status" className="mt-4 space-y-2 rounded-2xl border border-[#DDF4F1] bg-white/85 p-4 text-sm">
+          <p>{copy.loadFailed}</p>
+          <button type="button" onClick={() => {
+            setFetchState({ status: "loading" });
+            setRetryCount(count => count + 1);
+          }} className="rounded-full border border-[#0F6E56]/30 px-4 py-2 font-semibold text-[#0F6E56] focus-visible:ring-2 focus-visible:ring-[#1D9E75]">
+            {copy.retry}
+          </button>
+        </div>
       ) : derived.hasAnyProgress ? (
         <dl
           data-testid="yo-student-companion-card-stats"
@@ -247,16 +270,14 @@ export function YoStudentCompanionCard({
               {derived.completedModulesCount}
             </dd>
           </div>
-          {derived.currentLevelLabel ? (
-            <div>
-              <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/65">
-                {copy.levelLabel}
-              </dt>
-              <dd className="mt-0.5 text-lg font-bold text-[#0F6E56]">
-                {derived.currentLevelLabel}
-              </dd>
-            </div>
-          ) : null}
+          <div>
+            <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/65">
+              {copy.levelLabel}
+            </dt>
+            <dd className="mt-0.5 text-sm font-semibold text-[#0F6E56]">
+              {derived.currentLevelLabel ?? copy.levelUnknown}
+            </dd>
+          </div>
           {derived.courseLabel ? (
             <div className="col-span-2">
               <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/65">
