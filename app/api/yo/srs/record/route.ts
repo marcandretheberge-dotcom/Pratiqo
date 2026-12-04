@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { recordAttempt } from "@/lib/yo/srs/engine";
 import { authenticateSrsRequest } from "@/lib/yo/srs/srsRouteAuth";
 import {
@@ -33,7 +32,7 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json({ error: parsed.reason }, { status: 400 });
   }
   const { itemId, correct, assisted, attemptId, scheduledReview } = parsed.value;
-  const admin = getSupabaseAdmin();
+  const admin = auth.admin;
   for (let retry = 0; retry < 5; retry++) {
     const { data: existing, error: loadErr } = await admin
       .from("yo_srs_items")
