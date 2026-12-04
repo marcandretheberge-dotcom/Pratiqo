@@ -1,6 +1,6 @@
 -- Scheduler v2 integration candidate. Isolated test only; NOT a production migration.
--- Promotion requires a reviewed Supabase migration, account lifecycle guards,
--- verified grading and complete exposure capture. No XP or teacher-summary access.
+-- Install after the pilot schemas and docs/yo/srs-active-owner.sql in the isolated database.
+-- Promotion requires verified grading and capture from actual lessons. No XP or teacher-summary access.
 BEGIN;
 CREATE TABLE IF NOT EXISTS public.yo_srs_v2_items (
  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -69,6 +69,15 @@ ALTER TABLE public.yo_srs_v2_milestones ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.yo_srs_v2_items,public.yo_srs_v2_receipts,public.yo_srs_v2_milestones FROM PUBLIC,anon,authenticated;
 GRANT SELECT,INSERT,UPDATE ON public.yo_srs_v2_items TO service_role;
 GRANT SELECT,INSERT ON public.yo_srs_v2_receipts,public.yo_srs_v2_milestones TO service_role;
+
+-- Apply the same locked profile/auth checks as the existing review pilot to
+-- every write, including a first exposure with no scheduled review card.
+CREATE OR REPLACE TRIGGER yo_active_review_owner BEFORE INSERT OR UPDATE ON public.yo_srs_v2_items
+  FOR EACH ROW EXECUTE FUNCTION yo_srs_private.require_active_owner();
+CREATE OR REPLACE TRIGGER yo_active_review_owner BEFORE INSERT OR UPDATE ON public.yo_srs_v2_receipts
+  FOR EACH ROW EXECUTE FUNCTION yo_srs_private.require_active_owner();
+CREATE OR REPLACE TRIGGER yo_active_review_owner BEFORE INSERT OR UPDATE ON public.yo_srs_v2_milestones
+  FOR EACH ROW EXECUTE FUNCTION yo_srs_private.require_active_owner();
 
 CREATE OR REPLACE FUNCTION public.yo_srs_v2_commit(
  p_user_id uuid, p_event_id uuid, p_language text, p_item_id text,

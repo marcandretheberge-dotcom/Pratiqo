@@ -7,10 +7,19 @@ import {SRS_DAY_MS as DAY} from "../../lib/yo/srs/intervals";
 async function main(){
  const db=new PGlite();
  try{
- await db.exec("CREATE SCHEMA auth;CREATE TABLE auth.users(id uuid PRIMARY KEY);CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role BYPASSRLS;");
+ await db.exec(`CREATE SCHEMA auth;
+   CREATE TABLE auth.users(id uuid PRIMARY KEY, is_anonymous boolean DEFAULT false, deleted_at timestamptz, banned_until timestamptz);
+   CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;`);
+ for (const file of [
+   "tests/yo/srsSandboxProfiles.sql",
+   "supabase/migrations/20261124155352_yo_srs_server_state.sql",
+   "supabase/migrations/20261124200500_yo_daily_loop.sql",
+   "docs/yo/srs-active-owner.sql",
+ ]) await db.exec(await readFile(file,"utf8"));
  const schema = await readFile("docs/yo/scheduler-v2-storage-candidate.sql","utf8");
  await db.exec(schema);
- const a=randomUUID(),b=randomUUID();await db.query("INSERT INTO auth.users VALUES($1),($2)",[a,b]);
+ const a=randomUUID(),b=randomUUID();await db.query("INSERT INTO auth.users(id) VALUES($1),($2)",[a,b]);
+ await db.query("INSERT INTO public.profiles(id) VALUES($1),($2)",[a,b]);
  const perms=await db.query<{allowed:boolean}>("SELECT has_table_privilege('authenticated','public.yo_srs_v2_items','SELECT') OR has_table_privilege('anon','public.yo_srs_v2_receipts','INSERT') OR has_function_privilege('authenticated','public.yo_srs_v2_commit(uuid,uuid,text,text,uuid,jsonb,jsonb,text[])','EXECUTE') AS allowed");
  assert.equal(perms.rows[0].allowed,false);
  await db.exec("SET ROLE service_role");
@@ -64,7 +73,15 @@ async function main(){
  assert.equal(after.record.dueAt,at+32*DAY);
  assert.deepEqual(await times(a),[0,29,30,31].map(day=>at+day*DAY));
  assert.deepEqual(await times(b),[]);
+ await db.query("UPDATE public.profiles SET deletion_requested_at=now() WHERE id=$1",[a]);
+ await assert.rejects(persistVerifiedV2Event(store,a,reveal(32)),/yo_learning_owner_inactive/);
+ await assert.rejects(persistVerifiedV2Event(store,a,reveal(24)),/yo_learning_owner_inactive/);
+ await assert.rejects(persistVerifiedV2Event(store,a,{...reveal(0),itemId:"never-graded"}),/yo_learning_owner_inactive/);
+ await assert.rejects(persistVerifiedV2Event(store,a,{...event(33),itemId:lesson.itemId,language:lesson.language}),/yo_learning_owner_inactive/);
+ assert.deepEqual(await store.load(a,"es","phrase-17"),after);
+ assert.deepEqual(await times(a),[0,29,30,31].map(day=>at+day*DAY));
  assert.equal(await persistVerifiedV2Event(store,b,lesson),"recorded","event IDs are scoped to the learner");
+ await db.query("UPDATE public.profiles SET deletion_requested_at=NULL WHERE id=$1",[a]);
  for(const day of [1,4,11,25,55,115,205])assert.equal(await persistVerifiedV2Event(store,a,event(day)),"recorded");
  assert.equal((await store.load(a,"it","objective-1"))?.record.stage,8);
  assert.equal((await store.load(a,"it","objective-1"))?.record.dueAt,null);
