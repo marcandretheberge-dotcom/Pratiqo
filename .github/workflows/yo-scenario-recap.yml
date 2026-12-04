@@ -5,6 +5,7 @@ on:
       - "lib/yo/scenarios/**"
       - "tools/hotel-check-in/**"
       - "tools/field-missions/**"
+      - "tools/italy-by-train/**"
       - "tests/yo/hotelScenario.test.ts"
       - "tests/yo/fieldMissions.test.ts"
       - ".github/workflows/yo-scenario-recap.yml"
