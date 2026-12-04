@@ -14,7 +14,10 @@ export const untilYear=(at:number,delta:number)=>{
 const refunded=(w:Wallet,u:Unit)=>w.orders.some(o=>o.status==="refunded"&&u.id.startsWith(o.id+":"));
 const valid=(w:Wallet)=>w.units.filter(u=>!refunded(w,u));
 export const balance=(w:Wallet)=>valid(w).filter(u=>!u.used).length;
-export const covered=(w:Wallet,now:number)=>w.orders.some(o=>o.sku==="italy"&&o.status==="paid"&&untilYear(o.paidAt!,1)>now);
+const currentItaly=(w:Wallet,now:number)=>w.orders.filter(o=>o.sku==="italy"&&o.status==="paid"&&untilYear(o.paidAt!,1)>now);
+// Refunding a funding pass suspends dependent access for manual reconciliation.
+const fundingValid=(w:Wallet,o:Order)=>o.creditIds.every(id=>w.units.some(u=>u.id===id&&u.settled===o.id&&!refunded(w,u)));
+export const covered=(w:Wallet,now:number)=>currentItaly(w,now).some(o=>fundingValid(w,o));
 export const owned=(w:Wallet,s:string,now=Date.now())=>valid(w).some(u=>u.used?.stage===s&&untilYear(u.used.at,1)>now);
 export function quote(w:Wallet,now:number){
   const oldest=untilYear(now,-1);
@@ -43,6 +46,7 @@ export function order(w:Wallet,sku:Sku,id:string,at:number){
   const waiting=w.orders.find(o=>o.status==="waiting");
   if(waiting){if(waiting.sku!==sku)throw Error("purchase_pending");return waiting;}
   if(sku==="italy"&&covered(w,at))throw Error("already_owned");
+  if(sku==="italy"&&currentItaly(w,at).length)throw Error("funding_review");
   const {amount,creditIds}=sku==="italy"?quote(w,at):{amount:prices[sku],creditIds:[]};
   const o:Order={id,sku,amount,creditIds,at,status:"waiting"};w.orders.push(o);return o;
 }

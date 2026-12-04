@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { lstr } from "@/lib/yo/localize";
 
 import { YoLanguageLandingPage } from "@/components/yo/YoLanguageLandingPage";
 import { YoUpcomingModuleCard } from "@/components/yo/YoUpcomingModuleCard";
@@ -46,6 +47,13 @@ export default async function YoFrenchQuebecLandingPage({
         locale={locale}
         moduleConfig={getYoPratiqoModuleBySlug("francais-quebec")}
         content={yopratiqoLandingContent["francais-quebec"]}
+        practiceEntry={{
+        href: `/yo/langues/francais-quebec/parcours?lang=${locale}`,
+        eyebrow: lstr("12 unités", "12 units", "12 unidades"),
+        title: lstr("Français québécois — le parcours complet", "Québec French — the full course", "Francés de Quebec — el curso completo"),
+        body: lstr("Pratique le français du quotidien et du travail au Québec. Ce parcours autonome ne délivre pas de certification officielle.", "Practise everyday and workplace French in Québec. This self-paced course does not award official certification.", "Practica el francés cotidiano y laboral de Quebec. Este curso autónomo no otorga una certificación oficial."),
+        cta: lstr("Ouvrir le parcours", "Open the course", "Abrir el curso"),
+      }}
       />
       {/*
        * Upcoming-module entry-point. Rendered as a sibling section so the

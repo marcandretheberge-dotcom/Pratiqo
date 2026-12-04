@@ -998,6 +998,7 @@ function GermanUnitSession({
                 }
               />
             ) : null}
+            {experience.language==="fr-CA"&&unit.id==="u08"&&<Link prefetch={false} href={`/practice/field/fr-work/index.html?lang=${locale}`} className={`${outline} mt-6`}>{t("Mission : ton premier quart de travail","Mission: your first shift","Misión: tu primer turno")[locale]}</Link>}
             <Link prefetch={false} className={`${outline} mt-8`} href={experience.href(locale)}>
               <ArrowLeft size={16} aria-hidden />
               {c.course}

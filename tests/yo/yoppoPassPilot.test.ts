@@ -128,3 +128,14 @@ test("a new learner reaches the sixth city offer after five independent redempti
   assert.throws(() => startSituation(w, next, "travel", now), /checkpoint/);
   assert.equal(currentRun(w, first)?.interest, "art");
 });
+
+
+test("refunding a funding pass suspends only the dependent paid upgrade without duplicate credits",()=>{
+ const w=empty();order(w,"single","fund",now);fulfill(w,"fund",now);win(w,stage);redeem(w,stage,now);
+ const upgrade=order(w,"italy","upgrade",now);assert.equal(upgrade.amount,1650);fulfill(w,"upgrade",now);assert.ok(covered(w,now));
+ reverse(w,"fund");reverse(w,"fund");fulfill(w,"fund",now);fulfill(w,"upgrade",now);
+ assert.equal(covered(w,now),false);assert.equal(owned(w,stage,now),false);assert.equal(upgrade.status,"paid");
+ assert.ok(w.wins.includes(stage));assert.equal(balance(w),0);assert.equal(quote(w,now).amount,1999);
+ assert.throws(()=>order(w,"italy","duplicate-upgrade",now),/funding_review/);
+ const independent=empty();order(independent,"italy","full",now);fulfill(independent,"full",now);order(independent,"single","other",now);fulfill(independent,"other",now);reverse(independent,"other");assert.ok(covered(independent,now));
+});

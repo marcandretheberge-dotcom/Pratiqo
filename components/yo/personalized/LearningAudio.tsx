@@ -2,7 +2,8 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { YoLocale } from "@/lib/yo/types";
 import { getItalianBolognaAudioItem } from "@/lib/yo/audio/italianBolognaAudio";
-import { useItalianAudioPath } from "../italian/ItalianAudioProvider";
+import { learningLanguageId, learningLanguages } from "@/lib/yo/config/languages";
+import { useCourseLanguage, useItalianAudioPath } from "../italian/ItalianAudioProvider";
 import { ItalianModuleAudio } from "../italian/ItalianModuleAudio";
 import { IntroAudio } from "../shared/IntroAudio";
 
@@ -15,7 +16,11 @@ export function OnDemandLearningAudio({children}:{children:ReactNode}) {
 /** Keep the existing recorded Italian player; device fallback shares cancellation, delayed voices and slow playback. */
 export function LearningAudio({text,locale,onListen,label,autoPlay=false}:{text:string;locale:YoLocale;onListen?:()=>void;label?:string;autoPlay?:boolean}) {
  const automatic=useContext(AutomaticAudio) && autoPlay;
- const recorded=useItalianAudioPath(text) ?? getItalianBolognaAudioItem(text)?.storagePath;
+ const language=useCourseLanguage();
+ const id=learningLanguageId(language);
+ const recorded=useItalianAudioPath(text) ?? (language==="it"?getItalianBolognaAudioItem(text)?.storagePath:undefined);
  if(recorded)return <div className="block"><ItalianModuleAudio text={text} locale={locale} onListen={onListen} label={label} autoPlay={automatic}/></div>;
- return <IntroAudio text={text} speechLocale="it-IT" locale={locale} onListen={onListen} label={label??text} autoPlay={automatic}/>;
+ if(!id)return null;
+ const preview={fr:"Voix de l’appareil",en:"Device voice",es:"Voz del dispositivo"}[locale];
+ return <div className="space-y-1" data-audio-source="device" data-speech-locale={learningLanguages[id].speechLocale}><IntroAudio text={text} speechLocale={learningLanguages[id].speechLocale} locale={locale} onListen={onListen} label={label} autoPlay={automatic}/><p className="text-xs text-slate-600">{preview}</p></div>;
 }

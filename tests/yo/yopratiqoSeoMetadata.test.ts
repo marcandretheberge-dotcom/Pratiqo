@@ -182,7 +182,7 @@ test("metadata helper emits canonical, OpenGraph, Twitter, and route-aware robot
 test("Spanish Japanese metadata matches its translated landing without changing other locale fallbacks", () => {
   for (const language of ["es", ["es"], " ES "]) {
     const metadata = buildYoPratiqoMetadata("japaneseLanding", language);
-    assert.equal(metadata.title, "Japonés con Yoppo | YoPratiqo — 8 módulos");
+    assert.equal(metadata.title, "Japonés con Yoppo | YoPratiqo — 12 módulos");
     assert.equal(metadata.openGraph?.title, metadata.title);
     assert.equal(metadata.twitter?.title, metadata.title);
     assert.equal(metadata.openGraph?.description, metadata.description);

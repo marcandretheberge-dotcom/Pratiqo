@@ -9,6 +9,7 @@ export function courseSpeechLanguage(language: string): SpeechLanguage | null {
 /** A starting suggestion from the published unit themes; learners can choose another scene. */
 export function courseSpeechScenario(language: SpeechLanguage, unitNumber: number): SpeechScenarioId {
   const themes: Partial<Record<SpeechLanguage, SpeechScenarioId[]>> = {
+    fr: ["introduction", "directions", "cafe", "cafe", "introduction", "directions", "introduction", "workplace"],
     it: ["introduction", "introduction", "introduction", "workplace", "cafe", "directions", "cafe", "directions", "introduction", "hotel", "introduction", "directions"],
     de: ["introduction", "cafe", "directions", "directions", "hotel", "workplace", "workplace", "directions"],
     pt: ["introduction", "cafe", "directions", "workplace", "hotel", "workplace", "workplace", "directions"],

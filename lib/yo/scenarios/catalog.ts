@@ -17,6 +17,9 @@ export const scenarios: readonly Scenario[] = [{
   id: "es.do.hotel", language: "es", unit: "do.module-2",
   entry: "/practice/es/hotel/index.html",
   label: { fr: "À la réception avec Yoppo", en: "Check in with Yoppo", es: "En recepción con Yoppo" },
+}, {
+  id:"fr.work.first-shift", language:"fr-CA", unit:"u08", entry:"/practice/field/fr-work/index.html",
+  label:{fr:"Ton premier quart de travail au Québec",en:"Your first shift in Québec",es:"Tu primer turno en Quebec"},
 }];
 
 export function scenariosAt(language: string, unit: string) {
