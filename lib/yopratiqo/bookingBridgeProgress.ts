@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { YoLearningLanguage } from "@/lib/yo/config/languages";
+import { YO_LANGUAGE_IDS, type YoLearningLanguage } from "@/lib/yo/config/languages";
 import type { YoLocalizedString } from "@/lib/yo/types";
 import type { CourseCatalog } from "@/lib/yo/italian/course/courseTypes";
 import { DOMINICAN_MODULES, DOMINICAN_RD_COURSE_ID } from "@/lib/yo/dominicanRepublicProgressPayloads";
@@ -54,6 +54,55 @@ async function catalogForBooking(language: YoLearningLanguage) {
   return courses;
 }
 
+function authoredTitle(title: YoLocalizedString, proposed: string): string {
+  return Object.values(title).includes(proposed) ? proposed : title.fr;
+}
+
+/** Use the same authored current/legacy catalog for writes and teacher reads. */
+export async function resolveSnapshotModuleTitle(courseId: string, moduleId: string, proposed: string): Promise<string | null> {
+  const language = YO_LANGUAGE_IDS.find(id => bridgeCourseIds[id].includes(courseId));
+  if (!language) return null;
+  const title = (await catalogForBooking(language)).get(courseId)?.get(moduleId);
+  return title ? authoredTitle(title, proposed).slice(0, 160) : null;
+}
+
+type StoredSnapshot = Omit<ProgressSnapshotRow, "skill_tags" | "difficulty_tags" | "score_band">;
+
+/**
+ * Query valid catalog pairs before applying per-course bounds. The unique
+ * (user, course, module) key means no valid record is displaced by legacy
+ * junk rows or a global 64-row limit. Do not return old unassessed score tags.
+ */
+export async function loadOwnerProgressSnapshots(db: SupabaseClient, userId: string): Promise<ProgressSnapshotRow[]> {
+  const catalogs = await Promise.all(YO_LANGUAGE_IDS.map(catalogForBooking));
+  const entries = catalogs.flatMap(catalog => Array.from(catalog));
+  const groups = await Promise.all(entries.map(async ([course, modules]) => {
+    if (!modules.size) return [];
+    const { data, error } = await db.from("yopratiqo_progress_snapshots")
+      .select("id,user_id,course_id,module_id,module_title,discipline,level_label,completed_at,last_activity_at,progress_state,companion_stage,summary_version,created_at,updated_at")
+      .eq("user_id", userId).eq("course_id", course)
+      .in("module_id", [...modules.keys()]).limit(modules.size);
+    if (error) throw new Error("Progress lookup unavailable");
+    return ((data ?? []) as StoredSnapshot[]).flatMap(row => {
+      const title = modules.get(row.module_id);
+      if (row.user_id !== userId || row.course_id !== course || !title) return [];
+      const snapshot: ProgressSnapshotRow = {
+        ...row,
+        module_title: authoredTitle(title, row.module_title).slice(0, 160),
+        discipline: row.discipline.slice(0, 64),
+        level_label: row.level_label?.slice(0, 32) ?? null,
+        companion_stage: row.companion_stage?.slice(0, 64) ?? null,
+        summary_version: row.summary_version.slice(0, 64),
+        skill_tags: [],
+        difficulty_tags: ["not_enough_signal"],
+        score_band: null,
+      };
+      return [snapshot];
+    });
+  }));
+  return groups.flat().sort((a, b) => b.last_activity_at.localeCompare(a.last_activity_at) || a.course_id.localeCompare(b.course_id) || a.module_id.localeCompare(b.module_id));
+}
+
 export function modulePreviewRevision(language: YoLearningLanguage, modules: readonly string[]) {
   return createHash("sha256").update(JSON.stringify([language, [...modules].sort()])).digest("hex");
 }
@@ -65,13 +114,13 @@ export async function loadBookingProgressSummary(db: SupabaseClient, userId: str
   const rows = await Promise.all(Array.from(catalog, async ([course, modules]) => {
     const { data, error } = await db.from("yopratiqo_progress_snapshots")
       .select("course_id,module_id,module_title,last_activity_at,progress_state")
-      .eq("user_id", userId).eq("course_id", course).eq("progress_state", "completed")
+      .eq("user_id", userId).eq("course_id", course).in("progress_state", ["completed", "reviewed"])
       .in("module_id", [...modules.keys()]);
     if (error) throw new Error("Booking progress unavailable");
     return ((data ?? []) as Snapshot[]).flatMap(row => {
       const title = modules.get(row.module_id);
       if (!title || row.course_id !== course) return [];
-      return [{ ...row, canonicalTitle: title.fr, module_title: Object.values(title).includes(row.module_title) ? row.module_title : title.fr }];
+      return [{ ...row, canonicalTitle: title.fr, module_title: authoredTitle(title, row.module_title) }];
     });
   }));
   const latest = rows.flat().sort((a, b) => b.last_activity_at.localeCompare(a.last_activity_at) || a.course_id.localeCompare(b.course_id));

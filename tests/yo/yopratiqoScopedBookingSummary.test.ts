@@ -6,7 +6,7 @@ import { TeacherLearningInsightCard } from "@/components/yo/TeacherLearningInsig
 import type { BookingBridgeSummaryJson } from "@/lib/yopratiqo/teacherBridgeBookingPersistence";
 import { PGlite } from "@electric-sql/pglite";
 import { GET, POST } from "@/app/api/bookings/[id]/yopratiqo-bridge/route";
-import { GET as previewProgress } from "@/app/api/yo/progress/route";
+import { GET as previewProgress, POST as saveProgress } from "@/app/api/yo/progress/route";
 import { dominicanRdModuleProgressPayload } from "@/lib/yo/dominicanRepublicProgressPayloads";
 import { japaneseCourseUnits } from "@/lib/yo/japaneseCourse";
 import { bookingBridgeLanguage } from "@/lib/yopratiqo/bookingBridgeLanguage";
@@ -30,7 +30,7 @@ type RecordRow = Record<string, string | boolean | object | null>;
 async function checkRoutes() {
   const trial = dominicanRdModuleProgressPayload("module-2", "fr");
   const jp = japaneseCourseUnits[0];
-  const first = { ...trial, user_id: learner, skill_tags: ["listening"], score_band: "developing", difficulty_tags: ["needs_listening_repetition"], last_activity_at: "2026-11-01T01:00:00Z" };
+  const first = { ...trial, id: "snapshot", user_id: learner, skill_tags: ["listening"], score_band: "developing", difficulty_tags: ["needs_listening_repetition"], last_activity_at: "2026-11-01T01:00:00Z", completed_at: "2026-11-01T01:00:00Z", created_at: "2026-11-01T01:00:00Z", updated_at: "2026-11-01T01:00:00Z", summary_version: "yopratiqo-progress-v1" };
   const snapshots = [
     first,
     { ...first, course_id: "japanese-foundations", module_id: jp.id, module_title: jp.title.fr },
@@ -44,6 +44,7 @@ async function checkRoutes() {
     teachers: { discipline: "Langues", timezone: "America/Toronto", teacher_disciplines: [] }, learner_profiles: null,
   }));
   const records = new Map<string, RecordRow>();
+  const savedProgress: RecordRow[] = [];
   let tick = 0;
   const originalFetch = globalThis.fetch;
   const previousEnv = { url: process.env.NEXT_PUBLIC_SUPABASE_URL, anon: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, service: process.env.SUPABASE_SERVICE_ROLE_KEY };
@@ -61,10 +62,18 @@ async function checkRoutes() {
     if (url.pathname === "/auth/v1/user") return json({ id: learner, aud: "authenticated", role: "authenticated" });
     if (url.pathname.endsWith("/bookings")) return json(bookings.find(b => b.id === eq("id")) ?? null);
     if (url.pathname.endsWith("/yopratiqo_progress_snapshots")) {
+      if (req.method === "POST") {
+        const row = await req.json() as RecordRow;
+        assert.equal(row.user_id, learner);
+        savedProgress.push(row);
+        return json({ ...row, id: "saved" });
+      }
       assert.equal(eq("user_id"), learner);
       const modules = url.searchParams.get("module_id") ?? "";
+      const states = url.searchParams.get("progress_state");
       return json(snapshots.filter(row => row.user_id === eq("user_id") && row.course_id === eq("course_id")
-        && row.progress_state === eq("progress_state") && modules.slice(4, -1).split(",").includes(row.module_id)));
+        && (!states || states.slice(4, -1).split(",").includes(String(row.progress_state)))
+        && modules.slice(4, -1).split(",").includes(row.module_id)));
     }
     assert.ok(url.pathname.endsWith("/booking_yopratiqo_learning_summaries"));
     if (req.method === "GET") return json(records.get(eq("booking_id") ?? "") ?? null);
@@ -82,6 +91,32 @@ async function checkRoutes() {
     const oldPayload = parseProgressSnapshotPayload(first);
     assert.ok(oldPayload.ok);
     assert.deepEqual([oldPayload.value.scoreBand, oldPayload.value.skillTags, oldPayload.value.difficultyTags], [null, [], ["not_enough_signal"]]);
+    // Real API handler rejects unknown pairs and overlong IDs before a DB write.
+    for (const bad of [
+      { ...trial, course_id: "not-a-course" },
+      { ...trial, module_id: "not-a-module" },
+      { ...trial, course_id: "ja-foundations" },
+      { ...trial, course_id: "x".repeat(97) },
+    ]) {
+      assert.equal((await saveProgress(request(bad))).status, 400);
+    }
+    assert.equal(savedProgress.length, 0);
+    assert.equal((await saveProgress(request({ ...trial, module_title: "invented title", user_id: otherTeacher }))).status, 200);
+    assert.equal(savedProgress[0].module_title, trial.module_title);
+    assert.equal(savedProgress[0].score_band, null);
+    assert.equal((await saveProgress(request({ ...trial, course_id: "yopratiqo:es:dr" }))).status, 200);
+    assert.equal((await saveProgress(request({ ...trial, course_id: "ja-foundations", module_id: jp.id, module_title: jp.title.fr }))).status, 200);
+
+    // Unknown legacy rows must not displace valid progress or appear in the owner response.
+    for (let i = 0; i < 70; i++) snapshots.push({ ...first, module_id: "invalid-" + i });
+    const own = await previewProgress(request());
+    assert.equal(own.status, 200);
+    const { snapshots: ownRows } = await own.json();
+    assert.equal(ownRows.length, 3);
+    assert.ok(ownRows.every((row: RecordRow) => row.user_id === learner && row.score_band === null));
+    assert.ok(ownRows.some((row: RecordRow) => row.course_id === "japanese-foundations"));
+    assert.ok(ownRows.some((row: RecordRow) => row.module_id === "module-2"));
+
     const es = await (await previewProgress(request(undefined, base + "/?bridgeLanguage=es"))).json();
     assert.deepEqual(es.modules, [trial.module_title]);
     const jpPreview = await (await GET(request(), ctx(japanese))).json();
@@ -144,10 +179,42 @@ async function checkDatabase() {
       CREATE TABLE public.bookings(id uuid PRIMARY KEY, student_id uuid, teacher_id text, status text);
       GRANT USAGE ON SCHEMA auth TO authenticated; GRANT SELECT ON public.teachers, public.bookings TO authenticated;
     `);
-    for (const file of ["077_booking_yopratiqo_learning_summaries.sql", "078_yopratiqo_progress_snapshots.sql", "20261130120000_yopratiqo_server_only_writes.sql", "20261201044408_yopratiqo_booking_scoped_summaries.sql"]) {
+    for (const file of ["077_booking_yopratiqo_learning_summaries.sql", "078_yopratiqo_progress_snapshots.sql", "20261130120000_yopratiqo_server_only_writes.sql", "20261201044408_yopratiqo_booking_scoped_summaries.sql", "20261204043230_yopratiqo_preserve_progress_completion.sql"]) {
       await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
     }
     await db.query("INSERT INTO auth.users VALUES ($1),($2),($3)", [learner, teacher, otherTeacher]);
+    // Exercise the actual migration with INSERT ... ON CONFLICT, the same
+    // primitive used by the progress route. No application-level pre-read.
+    const save = async (state: string, activity: string, completion: string | null) => {
+      const { rows } = await db.query<{ progress_state: string; completed_ms: string | null; activity_ms: string }>(
+        `INSERT INTO public.yopratiqo_progress_snapshots
+          (user_id,course_id,module_id,module_title,discipline,progress_state,last_activity_at,completed_at)
+          VALUES ($1,'yopratiqo:es:dr','module-2','Hotel','Languages',$2,$3,$4)
+          ON CONFLICT (user_id,course_id,module_id) DO UPDATE SET
+            progress_state=excluded.progress_state, completed_at=excluded.completed_at, last_activity_at=excluded.last_activity_at
+          RETURNING progress_state,(extract(epoch from completed_at)*1000)::bigint::text AS completed_ms,
+            (extract(epoch from last_activity_at)*1000)::bigint::text AS activity_ms`,
+        [learner,state,activity,completion],
+      );
+      return rows[0];
+    };
+    const firstCompletion = "2026-12-01T01:00:00Z";
+    const later = "2026-12-02T01:00:00Z";
+    const earlier = "2026-11-30T01:00:00Z";
+    await db.exec("SET ROLE service_role");
+    assert.equal((await save("started", earlier, null)).progress_state, "started");
+    const completed = await save("completed", firstCompletion, firstCompletion);
+    assert.equal(completed.completed_ms, String(Date.parse(firstCompletion)));
+    assert.equal((await save("completed", later, later)).completed_ms, completed.completed_ms);
+    const stale = await save("started", earlier, null);
+    assert.equal(stale.progress_state, "completed");
+    assert.equal(stale.completed_ms, completed.completed_ms);
+    assert.equal(stale.activity_ms, String(Date.parse(later)));
+    assert.equal((await save("reviewed", later, null)).progress_state, "reviewed");
+    const lateStarted = await save("started", later, null);
+    assert.equal(lateStarted.progress_state, "reviewed");
+    assert.equal(lateStarted.completed_ms, completed.completed_ms);
+    await db.exec("RESET ROLE");
     await db.query("INSERT INTO teachers VALUES ('booked',$1),('other',$2)", [teacher, otherTeacher]);
     for (const id of [spanish, historic]) {
       await db.query("INSERT INTO bookings VALUES ($1,$2,'booked','confirmed')", [id, learner]);

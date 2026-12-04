@@ -145,6 +145,13 @@ function asString(value: unknown, maxLen: number): string | null {
   return trimmed.slice(0, maxLen);
 }
 
+/** Identifiers must be exact catalog keys, never truncated to a different key. */
+function asId(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed && trimmed.length <= MAX_ID_LENGTH ? trimmed : null;
+}
+
 function asEnumString<T extends string>(
   value: unknown,
   allowed: readonly T[],
@@ -185,8 +192,8 @@ export function parseProgressSnapshotPayload(
     if (ALLOWED_KEYS_SET.has(key)) filtered[key] = value;
   }
 
-  const courseId = asString(filtered.course_id, MAX_ID_LENGTH);
-  const moduleId = asString(filtered.module_id, MAX_ID_LENGTH);
+  const courseId = asId(filtered.course_id);
+  const moduleId = asId(filtered.module_id);
   const moduleTitle = asString(filtered.module_title, MAX_TITLE_LENGTH);
   const discipline = asString(filtered.discipline, MAX_DISCIPLINE_LENGTH);
 
@@ -256,7 +263,7 @@ export function summarizeSnapshotsForBridge(
 ): BookingBridgeSummaryJson | null {
   const courses = bridgeCourseIds[language];
   const completed = rows
-    .filter(row => courses.includes(row.course_id) && row.progress_state === "completed")
+    .filter(row => courses.includes(row.course_id) && (row.progress_state === "completed" || row.progress_state === "reviewed"))
     .sort((a, b) => b.last_activity_at.localeCompare(a.last_activity_at));
   if (!completed.length) return null;
 

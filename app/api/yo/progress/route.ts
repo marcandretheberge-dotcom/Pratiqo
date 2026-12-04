@@ -1,12 +1,11 @@
 import { learningLanguageId } from "@/lib/yo/config/languages";
-import { loadBookingProgressSummary, modulePreviewRevision } from "@/lib/yopratiqo/bookingBridgeProgress";
+import { loadBookingProgressSummary, loadOwnerProgressSnapshots, modulePreviewRevision, resolveSnapshotModuleTitle } from "@/lib/yopratiqo/bookingBridgeProgress";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import {
   buildSnapshotInsert,
   parseProgressSnapshotPayload,
-  type ProgressSnapshotRow,
 } from "@/lib/yopratiqo/progressSnapshotPersistence";
 import { yoAccountRateLimit, yoIpRateLimit, type YoRateLimitRoute } from "@/lib/yopratiqo/routeRateLimits";
 
@@ -106,6 +105,19 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json({ error: parsed.reason }, { status: 400 });
   }
 
+  // Resolve the exact current or supported legacy catalog pair before any write.
+  // An unavailable catalog is a retryable server failure, not a bad client ID.
+  let title: string | null;
+  try {
+    title = await resolveSnapshotModuleTitle(parsed.value.courseId, parsed.value.moduleId, parsed.value.moduleTitle);
+  } catch {
+    return NextResponse.json({ error: "Progress catalog unavailable" }, { status: 503 });
+  }
+  if (title === null) {
+    return NextResponse.json({ error: "Unknown course or module" }, { status: 400 });
+  }
+  parsed.value.moduleTitle = title;
+
   // user_id comes from auth.getUser() — never from the client body.
   const row = buildSnapshotInsert(parsed.value, auth.user.id);
 
@@ -146,21 +158,10 @@ export async function GET(req: Request): Promise<Response> {
       return NextResponse.json({ error: "Progress lookup failed" }, { status: 503 });
     }
   }
-  const { data, error: selectErr } = await admin
-    .from("yopratiqo_progress_snapshots")
-    .select("*")
-    .eq("user_id", auth.user.id)
-    .order("last_activity_at", { ascending: false })
-    .limit(64);
-
-  if (selectErr) {
-    return NextResponse.json(
-      { error: "Failed to load progress" },
-      { status: 500 },
-    );
+  try {
+    const snapshots = await loadOwnerProgressSnapshots(admin, auth.user.id);
+    return NextResponse.json({ snapshots }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Failed to load progress" }, { status: 503 });
   }
-
-  return NextResponse.json({
-    snapshots: (data ?? []) as ProgressSnapshotRow[],
-  });
 }
