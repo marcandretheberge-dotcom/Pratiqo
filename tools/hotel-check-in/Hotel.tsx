@@ -21,10 +21,16 @@ export function mountPractice(scenario:Practice){
   const adopt=(next:typeof memory)=>{memoryRef.current=next;setMemory(next);};
   const [now,setNow]=useState(Date.now);
   const [mode,setMode]=useState<Mode>(()=>ready(memory,Date.now())?"tomorrow":"guided");
-  const [fault,setFault]=useState(false),[bad,setBad]=useState(""),[hint,setHint]=useState(false),[text,setText]=useState(false),[heard,setHeard]=useState(false);
+  const [fault,setFault]=useState(false),[badState,setBadState]=useState<{question:string;value:string}|null>(null);
+  const [hintFor,setHintFor]=useState(""),[textFor,setTextFor]=useState(""),[heardFor,setHeardFor]=useState("");
   const [playing,setPlaying]=useState(""),[audioError,setAudioError]=useState(""),[pack,setPack]=useState<"saving"|"ready"|"failed">("saving"),[retry,setRetry]=useState(0);
   const player=useRef<HTMLAudioElement|null>(null), head=useRef<HTMLHeadingElement>(null), initial=useRef(true);
   const visit=visits[mode], step=memory[mode], beat=visit.beats[step],prompt=beat?.prompt;
+  // Bind each visible clue and listening gate to this exact question. A
+  // render for the next question must not inherit a previous audio result.
+  const question=mode+":"+step;
+  const hint=hintFor===question,text=textFor===question,heard=heardFor===question;
+  const bad=badState?.question===question?badState.value:"";
   const voice=prompt&&"clip"in prompt?lines.find(l=>l.id===prompt.clip):null;
   const unlock=ready(memory,now);
   useEffect(()=>{
@@ -54,15 +60,15 @@ export function mountPractice(scenario:Practice){
     return()=>{alive=false;clearTimeout(timeout);};
   },[retry]);
   useEffect(()=>{
-    player.current?.pause();player.current=null;setPlaying("");setAudioError("");setHint(false);setText(false);setHeard(false);setBad("");
+    player.current?.pause();player.current=null;setPlaying("");setAudioError("");setHintFor("");setTextFor("");setHeardFor("");setBadState(null);
     if(!initial.current)head.current?.focus({preventScroll:true});initial.current=false;
   },[mode,step]);
   function play(id:string){
     player.current?.pause();player.current=null;
     if(playing===id){setPlaying("");return;}
     const a=new Audio("./"+id+".mp3");player.current=a;setPlaying(id);setAudioError("");
-    const failed=()=>{if(player.current!==a)return;setPlaying("");setAudioError(id);if(id===voice?.id){markHelp();setText(true);}};
-    a.onerror=failed;a.onended=()=>{if(player.current===a){setPlaying("");if(id===voice?.id)setHeard(true);}};
+    const failed=()=>{if(player.current!==a)return;setPlaying("");setAudioError(id);if(id===voice?.id){markHelp();setTextFor(question);}};
+    a.onerror=failed;a.onended=()=>{if(player.current===a){setPlaying("");if(id===voice?.id)setHeardFor(question);}};
     void a.play().catch(failed);
   }
   function latest(){
@@ -88,7 +94,7 @@ export function mountPractice(scenario:Practice){
     const current=latest();
     if(current[mode]!==step){adopt(current);return;}
     const stamp=Date.now(),next=answer(current,mode,value,stamp);
-    setBad(value===beat.answer?"":value);setNow(stamp);save(next);
+    setBadState(value===beat.answer?null:{question,value});setNow(stamp);save(next);
   }
   function review(index:number,typed:string){
     const current=latest();
@@ -107,11 +113,11 @@ export function mountPractice(scenario:Practice){
     {beat?<section>
       <h2 ref={head} tabIndex={-1}>{beat.task[lang]}</h2>
       <div className="desk"><span className="tag">{voice?<Headphones size={16}/>:<BookOpen size={16}/>} {isHotel?(voice?t("Réception","Reception","Recepción"):t("Au comptoir","At the counter","En el mostrador")):(voice?t("À l’écoute","Listen in","Escucha"):t("Sur place","On the scene","En situación"))}</span>
-        {voice?<><div className="play-row">{listen(voice.id,t("Écouter","Listen","Escuchar"))}<button className="link" aria-expanded={text} onClick={()=>{if(!text)markHelp();setText(v=>!v);}}>{t("Lire la réplique","Read the line","Leer la frase")}</button></div>
+        {voice?<><div className="play-row">{listen(voice.id,t("Écouter","Listen","Escuchar"))}<button className="link" aria-expanded={text} onClick={()=>{if(!text)markHelp();setTextFor(text?"":question);}}>{t("Lire la réplique","Read the line","Leer la frase")}</button></div>
           {text&&<p lang={targetLang}>{voice.speechText}</p>}</>:prompt&&"text"in prompt?<p lang={targetLang}>{prompt.text}</p>:null}
       </div>
       <div className={/^\d+$/.test(beat.answer)?"choices keys":"choices"}>{beat.choices.map(v=><button type="button" key={v} disabled={!!voice&&!heard&&!text} className={bad===v?"miss":""} onClick={()=>choose(v)} lang={targetLang}>{/^\d+$/.test(v)?<KeyRound size={19}/>:null}{v}{!/^\d+$/.test(v)&&<ChevronRight size={17}/>}</button>)}</div>
-      <div className="coach"><img src="./yoppo.png" alt="Yoppo" width="50" height="50"/><div>{mode==="guided"?<button className="link" onClick={()=>{if(!hint)markHelp();setHint(v=>!v);}} aria-expanded={hint}>{t("Un indice, Yoppo ?","A hint, Yoppo?","¿Una pista, Yoppo?")}</button>:<b>Yoppo</b>}
+      <div className="coach"><img src="./yoppo.png" alt="Yoppo" width="50" height="50"/><div>{mode==="guided"?<button className="link" onClick={()=>{if(!hint)markHelp();setHintFor(hint?"":question);}} aria-expanded={hint}>{t("Un indice, Yoppo ?","A hint, Yoppo?","¿Una pista, Yoppo?")}</button>:<b>Yoppo</b>}
       <p role="status">{bad?mode==="guided"?beat.hint[lang]:t("Vérifie la situation et réessaie.","Check the situation and try again.","Revisa la situación y vuelve a intentarlo."):hint?beat.hint[lang]:""}</p></div></div>
     </section>:<section className="finish">
       <img src="./happy.png" width="78" height="78" alt="Yoppo"/><h2 ref={head} tabIndex={-1}>{mode==="guided"?scenario.finish[lang]:isHotel?t("Malentendu résolu !","Mix-up resolved!","¡Malentendido resuelto!"):t("Défi relevé !","Challenge complete!","¡Reto superado!")}</h2>
