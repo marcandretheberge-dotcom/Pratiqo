@@ -31,8 +31,8 @@ export async function POST(req: Request) {
   try {
     const result = await requestAccountDeletion(userId);
     return NextResponse.json({ success: true, ...result });
-  } catch (e) {
-    const message = e instanceof Error ? e.message : "Account deletion request failed.";
-    return NextResponse.json({ error: message }, { status: 500 });
+  } catch {
+    // Never expose provider/database details or report an unverified request as saved.
+    return NextResponse.json({ error: "Account deletion request unavailable. Please try again." }, { status: 503 });
   }
 }

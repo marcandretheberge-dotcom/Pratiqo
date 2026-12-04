@@ -10,7 +10,8 @@ type DeletionResult = {
 
 export async function getTeacherIdForUser(userId: string): Promise<string | null> {
   const admin = getSupabaseAdmin();
-  const { data } = await admin.from("teachers").select("id").eq("user_id", userId).maybeSingle();
+  const { data, error } = await admin.from("teachers").select("id").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error("Account booking verification unavailable");
   return typeof data?.id === "string" ? data.id : null;
 }
 
@@ -53,6 +54,9 @@ export async function hasActiveBookings(userId: string): Promise<boolean> {
     groupSessions,
   ]);
 
+  if ([studentRes, teacherRes, groupRegistrationRes, groupSessionRes].some(result => result !== null && (result.error || result.count === null))) {
+    throw new Error("Account booking verification unavailable");
+  }
   return Boolean(
     (studentRes.count ?? 0) > 0 ||
       ((teacherRes && (teacherRes.count ?? 0) > 0) ?? false) ||
@@ -89,27 +93,42 @@ export async function requestAccountDeletion(userId: string): Promise<DeletionRe
   const now = new Date().toISOString();
   const activeBookingsPending = await hasActiveBookings(userId);
 
-  await admin
-    .from("profiles")
-    .update({
-      is_active: false,
-      deactivated_at: now,
-      deletion_requested_at: now,
-      updated_at: now,
-    })
-    .eq("id", userId);
+  // Read the existing request marker so a retry cannot move the first
+  // deletion-request date forward (retention must never rely on a retry).
+  const readProfile = async () => {
+    const { data, error } = await admin.from("profiles")
+      .select("id,is_active,deactivated_at,deletion_requested_at").eq("id", userId).maybeSingle();
+    if (error || !data) throw new Error("Account deletion request unavailable");
+    return data;
+  };
+  const profile = await readProfile();
+  const firstRequest = profile.deletion_requested_at == null;
+  let update = admin.from("profiles").update({
+    is_active: false,
+    deactivated_at: profile.deactivated_at ?? now,
+    ...(firstRequest ? { deletion_requested_at: now } : {}),
+    updated_at: now,
+  }).eq("id", userId);
+  // Two concurrent first requests cannot overwrite one another's marker.
+  if (firstRequest) update = update.is("deletion_requested_at", null);
+  const { data: saved, error: profileError } = await update.select("id,is_active,deletion_requested_at").maybeSingle();
+  if (profileError) throw new Error("Account deletion request unavailable");
+  const verified = saved ?? await readProfile();
+  if (verified.is_active !== false || !verified.deletion_requested_at) {
+    throw new Error("Account deletion request unavailable");
+  }
 
-  await admin
-    .from("teachers")
-    .update({
-      is_public: false,
-      deactivated_at: now,
-      updated_at: now,
-    })
-    .eq("user_id", userId);
+  // This is a separate existing write: report failure honestly, and let a
+  // retry repair the teacher visibility without changing the first marker.
+  const { error: teacherError } = await admin.from("teachers").update({
+    is_public: false,
+    deactivated_at: now,
+    updated_at: now,
+  }).eq("user_id", userId);
+  if (teacherError) throw new Error("Account deletion request unavailable");
 
-  // TODO: Full anonymization must be reviewed before changing historical
-  // financial, Stripe, booking, refund, dispute, review, or message records.
+  // A recorded request is not proof of erasure. Historical financial,
+  // booking, dispute and message records still require retention review.
   return { activeBookingsPending };
 }
 
