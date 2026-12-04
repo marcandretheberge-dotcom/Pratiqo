@@ -1,5 +1,6 @@
 "use client";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { readInsteadPreferred, setReadInsteadPreferred, useReadInsteadPreferred } from "@/lib/yo/shared/readInsteadPreference";
 import { Check, X } from "lucide-react";
 import type { YoLocale } from "@/lib/yo/types";
 import type { IntroCourse, Draft, Exercise, Mission } from "@/lib/yo/shared/types";
@@ -27,6 +28,21 @@ export function IntroQuestion({ course, locale, audio, exercise, visual, value, 
   const parts = phrase.parts ?? [], answered = value.checked && (value.correct || assessment);
   const flow = usePracticeAdvance({ token: id, correct: value.checked && value.correct, paused, onNext: onContinue });
   const say = (fr:string,en:string,es:string) => L(fr,en,es)[locale];
+  // Assessments never apply the device preference: the learner chooses per question there.
+  const readMode = useReadInsteadPreferred() && !assessment;
+  const suppressAutoPlay = () => !assessment && readInsteadPreferred();
+  useEffect(() => {
+    // Opening a practice question in read mode shows the text, recorded as help.
+    const d = last.current;
+    if (!assessment && listen && !d.transcript && !d.checked && readInsteadPreferred()) edit({ transcript: true, assisted: true });
+    // Re-evaluated for each new question only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, assessment]);
+  function readInstead() {
+    if (!assessment) setReadInsteadPreferred(true);
+    edit({ transcript: true, assisted: true });
+  }
+  function listenAgain() { setReadInsteadPreferred(false); }
   function edit(patch: Partial<Draft>) {
     const next = { ...last.current, ...patch }, accepted = onChange(next);
     if (accepted === null) return null;
@@ -57,9 +73,10 @@ export function IntroQuestion({ course, locale, audio, exercise, visual, value, 
     <h2 className="mb-5 text-xl font-bold leading-relaxed">{visual ? say("Écoute et choisis l’objet.","Listen and choose the object.","Escucha y elige el objeto.") : exercise!.prompt[locale]}</h2>
     {cue && <div className="mb-5 rounded-2xl bg-emerald-50 p-4"><p lang={course.language} className="text-xl font-semibold">{cue.text}</p>{cue.reading && <p className="mt-1 text-sm text-stone-600">{cue.reading}</p>}<IntroAudio text={cue.text} speechLocale={course.speechLocale} path={audio[cue.text]} locale={locale}/></div>}
     {listen && <div className="mb-5 rounded-2xl bg-emerald-50 p-4">
-      <IntroAudio autoPlay={!assessment} text={phrase.text} speechLocale={course.speechLocale} path={audio[phrase.text]} locale={locale} onListen={() => edit({ heard: true })}/>
+      <IntroAudio autoPlay={!assessment} suppressAutoPlay={suppressAutoPlay} text={phrase.text} speechLocale={course.speechLocale} path={audio[phrase.text]} locale={locale} onListen={() => edit({ heard: true })}/>
       {value.transcript && <><p lang={course.language} className="mt-3 text-xl font-semibold">{phrase.text}</p>{phrase.reading && <p className="mt-1 text-base text-stone-600">{phrase.reading}</p>}</>}
-      {!value.transcript && !answered && <button type="button" className={`${secondary} mt-2`} onClick={() => edit({ transcript: true, assisted: true })}>{say("Lire plutôt qu’écouter","Read instead of listen","Leer en vez de escuchar")}</button>}
+      {!value.transcript && !answered && <button type="button" className={`${secondary} mt-2`} onClick={readInstead}>{say("Lire plutôt qu’écouter","Read instead of listen","Leer en vez de escuchar")}</button>}
+      {value.transcript && readMode && <button type="button" data-intro-listen-again className={`${secondary} mt-2`} onClick={listenAgain}>{say("Revenir à l’écoute pour les prochaines questions","Go back to listening for the next questions","Volver a escuchar en las próximas preguntas")}</button>}
     </div>}
     {visual ? <div className="grid grid-cols-2 gap-3" role="group" aria-label={say("Quatre objets","Four objects","Cuatro objetos")}>{scrambleItalianItems(visual.pictures,id).map(p => <button key={p.id} type="button" disabled={answered || !value.heard && !value.transcript} aria-pressed={value.selected===p.id} aria-label={p.alt[locale]} className={`relative min-w-0 overflow-hidden rounded-2xl border-[3px] focus-visible:outline-4 focus-visible:outline-offset-2 ${selectedStyle(value.selected===p.id)}`} onClick={e=>choose(p.id,e.detail)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}

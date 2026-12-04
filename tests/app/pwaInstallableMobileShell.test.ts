@@ -77,6 +77,8 @@ assert.match(prompt, /max-width: 767px/);
 assert.match(prompt, /isCrawler/);
 assert.match(prompt, /isSensitivePath/);
 assert.match(prompt, /pathname === "\/yo"/);
+assert.match(prompt, /pathname\.startsWith\("\/yo\/"\)/, "install prompt must stay off every YoPratiqo onboarding, mission and course screen");
+assert.match(prompt, /pathname\.startsWith\("\/practice\/"\)/);
 assert.match(prompt, /env\(safe-area-inset-bottom/);
 assert.match(prompt, /return null/);
 assert.match(prompt, /href="\/app"/);
