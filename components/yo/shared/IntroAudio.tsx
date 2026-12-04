@@ -11,8 +11,8 @@ import { selectIntroVoice } from "@/lib/yo/shared/releaseChoices";
 /** One cancellable playback session. Recordings first; a matching device voice is the fallback.
  * A buffer stall, failed play, hidden page or unmount always releases the pronunciation lock.
  * Neither a play request nor a failed recording counts as listening. */
-export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPlay = false, label }: {
-  text: string; speechLocale: string; path?: string; locale: YoLocale; onListen?: () => void; autoPlay?: boolean; label?: string;
+export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPlay = false, suppressAutoPlay, label }: {
+  text: string; speechLocale: string; path?: string; locale: YoLocale; onListen?: () => void; autoPlay?: boolean; suppressAutoPlay?: () => boolean; label?: string;
 }) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle"), [failed, setFailed] = useState(false), [needsTap, setNeedsTap] = useState(false), [slow, setSlow] = useState(false);
   const cleanup = useRef<(() => void) | null>(null), heard = useRef(onListen);
@@ -91,7 +91,8 @@ export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPla
       });
     } catch { deviceVoice(); }
   }
-  const startAutomatic = useEffectEvent(() => play(true));
+  // Checked when playback would start, so a device preference read from storage applies from the first question.
+  const startAutomatic = useEffectEvent(() => { if (!suppressAutoPlay?.()) play(true); });
   useLayoutEffect(() => {
     if (!autoPlay) return;
     let cancelled = false;
