@@ -6,7 +6,9 @@ import { TeacherLearningInsightCard } from "@/components/yo/TeacherLearningInsig
 import type { BookingBridgeSummaryJson } from "@/lib/yopratiqo/teacherBridgeBookingPersistence";
 import { PGlite } from "@electric-sql/pglite";
 import { GET, POST } from "@/app/api/bookings/[id]/yopratiqo-bridge/route";
-import { GET as previewProgress } from "@/app/api/yo/progress/route";
+import { GET as previewProgress, POST as saveProgress } from "@/app/api/yo/progress/route";
+import { authoredProgressTitle, catalogProgressFilter, progressCatalog } from "@/lib/yopratiqo/progressCatalog";
+import { YO_LANGUAGE_IDS } from "@/lib/yo/config/languages";
 import { dominicanRdModuleProgressPayload } from "@/lib/yo/dominicanRepublicProgressPayloads";
 import { japaneseCourseUnits } from "@/lib/yo/japaneseCourse";
 import { bookingBridgeLanguage } from "@/lib/yopratiqo/bookingBridgeLanguage";
@@ -61,6 +63,12 @@ async function checkRoutes() {
     if (url.pathname === "/auth/v1/user") return json({ id: learner, aud: "authenticated", role: "authenticated" });
     if (url.pathname.endsWith("/bookings")) return json(bookings.find(b => b.id === eq("id")) ?? null);
     if (url.pathname.endsWith("/yopratiqo_progress_snapshots")) {
+      if (req.method === "POST") {
+        const saved = await req.json();
+        assert.equal(saved.user_id, learner);
+        assert.equal(saved.module_title, trial.module_title);
+        return json(saved);
+      }
       assert.equal(eq("user_id"), learner);
       const modules = url.searchParams.get("module_id") ?? "";
       return json(snapshots.filter(row => row.user_id === eq("user_id") && row.course_id === eq("course_id")
@@ -79,6 +87,11 @@ async function checkRoutes() {
     return json([{ booking_id: key }]);
   };
   try {
+    const path = base + "/api/yo/progress";
+    const valid = { ...trial, user_id: teacher, module_title: "Unknown title" };
+    assert.equal((await saveProgress(request(valid, path))).status, 200);
+    assert.equal((await saveProgress(request({ ...valid, module_id: jp.id }, path))).status, 400);
+    assert.equal((await saveProgress(request({ ...valid, course_id: "unknown" }, path))).status, 400);
     const oldPayload = parseProgressSnapshotPayload(first);
     assert.ok(oldPayload.ok);
     assert.deepEqual([oldPayload.value.scoreBand, oldPayload.value.skillTags, oldPayload.value.difficultyTags], [null, [], ["not_enough_signal"]]);
@@ -144,10 +157,31 @@ async function checkDatabase() {
       CREATE TABLE public.bookings(id uuid PRIMARY KEY, student_id uuid, teacher_id text, status text);
       GRANT USAGE ON SCHEMA auth TO authenticated; GRANT SELECT ON public.teachers, public.bookings TO authenticated;
     `);
-    for (const file of ["077_booking_yopratiqo_learning_summaries.sql", "078_yopratiqo_progress_snapshots.sql", "20261130120000_yopratiqo_server_only_writes.sql", "20261201044408_yopratiqo_booking_scoped_summaries.sql"]) {
+    for (const file of ["077_booking_yopratiqo_learning_summaries.sql", "078_yopratiqo_progress_snapshots.sql", "20261130120000_yopratiqo_server_only_writes.sql", "20261201044408_yopratiqo_booking_scoped_summaries.sql", "20261204044634_yopratiqo_preserve_module_completion.sql"]) {
       await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
     }
     await db.query("INSERT INTO auth.users VALUES ($1),($2),($3)", [learner, teacher, otherTeacher]);
+    const save = async (state: string, at: string) => {
+      const { rows } = await db.query<{ progress_state: string; completed: string | null; last: string }>(`
+        INSERT INTO yopratiqo_progress_snapshots
+          (user_id, course_id, module_id, module_title, discipline, progress_state, completed_at, last_activity_at)
+        VALUES ($1,'yopratiqo:es:dr','module-2','Hotel','Languages',$2,
+          CASE WHEN $2 = 'completed' THEN $3::timestamptz END,$3::timestamptz)
+        ON CONFLICT (user_id,course_id,module_id) DO UPDATE SET progress_state=excluded.progress_state,
+          completed_at=excluded.completed_at, last_activity_at=excluded.last_activity_at
+        RETURNING progress_state, to_char(completed_at,'YYYY-MM-DD') AS completed,
+          to_char(last_activity_at,'YYYY-MM-DD') AS last`, [learner, state, at]);
+      return rows[0];
+    };
+    assert.equal((await save("started", "2026-01-01")).completed, null);
+    assert.equal((await save("reviewed", "2026-01-02")).progress_state, "reviewed");
+    assert.equal((await save("started", "2026-01-01")).progress_state, "reviewed");
+    await save("completed", "2026-01-03");
+    await save("completed", "2026-01-04");
+    await save("reviewed", "2026-01-05");
+    assert.deepEqual(await save("started", "2026-01-02"), {
+      progress_state: "completed", completed: "2026-01-03", last: "2026-01-05",
+    });
     await db.query("INSERT INTO teachers VALUES ('booked',$1),('other',$2)", [teacher, otherTeacher]);
     for (const id of [spanish, historic]) {
       await db.query("INSERT INTO bookings VALUES ($1,$2,'booked','confirmed')", [id, learner]);
@@ -172,6 +206,21 @@ async function checkDatabase() {
 }
 
 async function main() {
+  const filter = await catalogProgressFilter();
+  let pairs = 0;
+  for (const language of YO_LANGUAGE_IDS) {
+    for (const [course, modules] of await progressCatalog(language)) {
+      assert.ok(modules.size > 0);
+      pairs += modules.size;
+      const quoted = [...modules.keys()].map(id => JSON.stringify(id)).join(",");
+      assert.ok(filter.includes(`and(course_id.eq.${JSON.stringify(course)},module_id.in.(${quoted}))`));
+      const [id, title] = [...modules][0];
+      assert.equal(await authoredProgressTitle(course, id, title.en), title.en);
+    }
+  }
+  assert.ok(pairs > 64 && pairs < 1000, "all valid pairs fit within the PostgREST row cap");
+  assert.ok(await authoredProgressTitle("ja-foundations", "jp-foundation-final", ""));
+  assert.ok(await authoredProgressTitle("yopratiqo:es:dr", "module-2", ""));
   const dashboard = await readFile("components/StudentDashboard.tsx", "utf8");
   assert.match(dashboard, /<BookingSummarySharing\b[^>]*bookingId=\{nextLesson\.bookingId\}/, "The next appointment must offer consent controls");
   assert.match(dashboard, /<BookingSummarySharing\b[^>]*bookingId=\{b\.bookingId\}/, "Each later appointment must offer its own consent controls");

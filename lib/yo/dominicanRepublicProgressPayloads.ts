@@ -12,6 +12,7 @@ import type { YoLocale } from "@/lib/yo/types";
 
 /** Shared course identifier for every RD module snapshot row. */
 export const DOMINICAN_RD_COURSE_ID = "yopratiqo:es:republique-dominicaine";
+export const LEGACY_DOMINICAN_RD_COURSE_ID = "yopratiqo:es:dr";
 
 export type DominicanRdModuleId =
   | "module-2"

@@ -12,7 +12,7 @@
  * returned only for the authenticated user (never another user's data).
  */
 
-import { DOMINICAN_RD_COURSE_ID } from "@/lib/yo/dominicanRepublicProgressPayloads";
+import { DOMINICAN_RD_COURSE_ID, LEGACY_DOMINICAN_RD_COURSE_ID } from "@/lib/yo/dominicanRepublicProgressPayloads";
 import type { YoCoursePathStatus } from "@/components/yo/YoCoursePath";
 import type { ProgressSnapshotRow } from "@/lib/yopratiqo/progressSnapshotPersistence";
 
@@ -139,7 +139,7 @@ export function collectDominicanRdCompletedModules(
   const completed = new Set<DominicanRdPersistedModuleId>();
 
   for (const row of rows) {
-    if (row.course_id !== DOMINICAN_RD_COURSE_ID) continue;
+    if (row.course_id !== DOMINICAN_RD_COURSE_ID && row.course_id !== LEGACY_DOMINICAN_RD_COURSE_ID) continue;
     const moduleId = row.module_id;
     if (!isPersistedModuleId(moduleId)) continue;
     if (!COMPLETED_STATES.has(row.progress_state)) continue;

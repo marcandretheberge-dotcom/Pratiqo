@@ -1,3 +1,4 @@
+import { authoredProgressTitle, catalogProgressFilter } from "@/lib/yopratiqo/progressCatalog";
 import { learningLanguageId } from "@/lib/yo/config/languages";
 import { loadBookingProgressSummary, modulePreviewRevision } from "@/lib/yopratiqo/bookingBridgeProgress";
 import { NextResponse } from "next/server";
@@ -109,6 +110,12 @@ export async function POST(req: Request): Promise<Response> {
   // user_id comes from auth.getUser() — never from the client body.
   const row = buildSnapshotInsert(parsed.value, auth.user.id);
 
+  const title = await authoredProgressTitle(row.course_id, row.module_id, row.module_title);
+  if (!title) {
+    return NextResponse.json({ error: "Unknown course or module" }, { status: 400 });
+  }
+  row.module_title = title;
+
   const admin = getSupabaseAdmin();
   const { data, error: upsertErr } = await admin
     .from("yopratiqo_progress_snapshots")
@@ -150,8 +157,9 @@ export async function GET(req: Request): Promise<Response> {
     .from("yopratiqo_progress_snapshots")
     .select("*")
     .eq("user_id", auth.user.id)
+    .or(await catalogProgressFilter())
     .order("last_activity_at", { ascending: false })
-    .limit(64);
+    .order("id");
 
   if (selectErr) {
     return NextResponse.json(

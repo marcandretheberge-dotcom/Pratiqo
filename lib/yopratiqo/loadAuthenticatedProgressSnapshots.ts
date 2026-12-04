@@ -10,6 +10,7 @@
  *   • rows otherwise — always filtered to `user_id = auth uid` server-side
  */
 
+import { catalogProgressFilter } from "@/lib/yopratiqo/progressCatalog";
 import { createServerClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
 
@@ -50,8 +51,9 @@ export async function loadAuthenticatedProgressSnapshots(): Promise<
       .from("yopratiqo_progress_snapshots")
       .select("*")
       .eq("user_id", user.id)
+      .or(await catalogProgressFilter())
       .order("last_activity_at", { ascending: false })
-      .limit(64);
+      .order("id");
 
     if (error) {
       console.error(
