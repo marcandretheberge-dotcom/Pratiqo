@@ -985,6 +985,7 @@ function GermanUnitSession({
                 resetAt={state.progress.resetAt}
                 locale={locale}
                 onComplete={state.recordAssessment}
+                onReturnToPractice={() => navigate("practice")}
                 resultAction={<CourseJourneyAdvance locale={locale} catalog={catalog} progress={state.progress} unitId={unit.id} href={id => experience.href(locale, id)} />}
               />
             ) : null}

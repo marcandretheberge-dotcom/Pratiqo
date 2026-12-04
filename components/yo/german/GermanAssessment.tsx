@@ -14,6 +14,7 @@ import { button, outline, copy } from "./GermanCourseShared";
 
 interface GermanAssessmentProps {
   resultAction?: ReactNode;
+  onReturnToPractice?: () => void;
   assessment: CourseAssessment;
   locale: YoLocale;
   resetAt?: number | null;
@@ -32,8 +33,9 @@ export function GermanAssessment(props: GermanAssessmentProps) {
 }
 
 const serverSnapshot = () => null;
+const returnToPractice = t("Revenir à la pratique", "Return to practice", "Volver a la práctica");
 
-function GermanAssessmentSession({ assessment, locale, onComplete, resultAction, context }: GermanAssessmentProps & { context: AssessmentDraftContext }) {
+function GermanAssessmentSession({ assessment, locale, onComplete, resultAction, onReturnToPractice, context }: GermanAssessmentProps & { context: AssessmentDraftContext }) {
   const experience = useCourseExperience();
   const [store] = useState(() => createAssessmentDraftStore(context));
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, serverSnapshot);
@@ -233,6 +235,17 @@ function GermanAssessmentSession({ assessment, locale, onComplete, resultAction,
             </div>
           ) : null}
         </div>
+      </div>
+      <div className="mt-5">
+        {onReturnToPractice ? (
+          <button type="button" className={outline} onClick={() => { stopLessonAudio(); onReturnToPractice(); }}>
+            {returnToPractice[locale]}
+          </button>
+        ) : (
+          <Link prefetch={false} className={outline} href={experience.href(locale, question.taughtInUnitId ?? assessment.unitIds[0])} onClick={stopLessonAudio}>
+            {returnToPractice[locale]}
+          </Link>
+        )}
       </div>
     </section>
   );

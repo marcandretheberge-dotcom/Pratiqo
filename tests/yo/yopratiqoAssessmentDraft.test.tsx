@@ -40,8 +40,8 @@ function flush() {
   act(() => pending.forEach((fn) => fn(0)));
 }
 function click(node: HTMLElement) { fireEvent.click(node); flush(); }
-function mount(events: Result[], value = assessment, language: Language = "es", locale: YoLocale = "en", resetAt = 0) {
-  return render(<CourseExperience language={language}><ItalianAudioProvider language={language} paths={{}}><GermanAssessment assessment={value} locale={locale} resetAt={resetAt} onComplete={(...args) => events.push(args)} /></ItalianAudioProvider></CourseExperience>);
+function mount(events: Result[], value = assessment, language: Language = "es", locale: YoLocale = "en", resetAt = 0, onReturnToPractice?: () => void) {
+  return render(<CourseExperience language={language}><ItalianAudioProvider language={language} paths={{}}><GermanAssessment assessment={value} locale={locale} resetAt={resetAt} onReturnToPractice={onReturnToPractice} onComplete={(...args) => events.push(args)} /></ItalianAudioProvider></CourseExperience>);
 }
 function answer(view: View, question: CourseQuestion, correct = true) {
   if (question.kind === "type") fireEvent.change(view.getByRole("textbox"), { target: { value: correct ? question.model : "unrelated-private-answer" } });
@@ -153,6 +153,26 @@ test("a checked wrong answer, unsubmitted help and completed result survive real
   assert.equal(state(view).dataset.assessmentDone, "false");
   assert.equal(parseAssessmentDraft(localStorage.getItem(context.key), context).currentHelp, false);
   assert.equal(events.length, 1);
+});
+
+test("returning to practice keeps the unchecked question open and preserves the first checked response", () => {
+  const events: Result[] = [];
+  let returns = 0;
+  let view = mount(events, assessment, "es", "en", 0, () => { returns++; });
+  click(view.getByRole("button", { name: "Start" }));
+  answer(view, assessment.questions[0], false);
+  click(view.getByRole("button", { name: "Continue" }));
+  click(view.getByRole("button", { name: "Return to practice" }));
+  assert.equal(returns, 1);
+  assert.deepEqual(events, []);
+  cleanup();
+  view = mount(events);
+  assert.equal(state(view).dataset.assessmentIndex, "1");
+  assert.equal(state(view).dataset.assessmentDone, "false");
+  assert.equal(view.getByRole("link", { name: "Return to practice" }).getAttribute("href"), "/yo/langues/espagnol/parcours/u01?lang=en");
+  answer(view, assessment.questions[1]);
+  click(view.getByRole("button", { name: "Continue" }));
+  assert.deepEqual(events, [[assessment.id, 1, 2, false]]);
 });
 
 test("a deliberate fresh run can prove independence after an assisted completed run", () => {
