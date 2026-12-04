@@ -33,6 +33,11 @@ async function main() {
         return Response.json({ id, aud: "authenticated" });
       }
       assert.equal(req.headers.get("authorization"), "Bearer test-service");
+      if (url.pathname === "/rest/v1/profiles") {
+        const profileId = url.searchParams.get("id");
+        assert.ok(profileId === "eq."+owner || profileId === "eq."+secondOwner);
+        return Response.json([{ timezone: "America/Toronto" }]);
+      }
       if (url.pathname === "/rest/v1/rpc/yo_srs_commit_attempt") {
         const body = await req.json();
         const result = await db.query<{status:string}>("SELECT public.yo_srs_commit_attempt($1,$2,$3,$4,$5) AS status",

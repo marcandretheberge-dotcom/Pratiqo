@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { authenticateSrsRequest } from "@/lib/yo/srs/srsRouteAuth";
 
 export const dailyResponse = (body: unknown, status = 200) =>
@@ -11,12 +10,7 @@ export async function dailyAccount(req: Request) {
   }
   const auth = await authenticateSrsRequest(req);
   if (!auth.ok) return { ok: false, response: dailyResponse({ error: auth.error }, auth.status) } as const;
-  let admin: ReturnType<typeof getSupabaseAdmin>;
-  try { admin = getSupabaseAdmin(); }
-  catch { return { ok: false, response: dailyResponse({ error: "Daily activity unavailable" }, 503) } as const; }
-  const { data: profile, error } = await admin.from("profiles").select("timezone").eq("id", auth.user.id).maybeSingle();
-  if (error) return { ok: false, response: dailyResponse({ error: "Daily activity unavailable" }, 503) } as const;
-  return { ok: true, admin, account: { p_user_id: auth.user.id, p_timezone: profile?.timezone ?? "America/Toronto" } } as const;
+  return { ok: true, admin: auth.admin, account: { p_user_id: auth.user.id, p_timezone: auth.timezone } } as const;
 }
 
 export async function readDaily({ admin, account }: Extract<Awaited<ReturnType<typeof dailyAccount>>, { ok: true }>) {

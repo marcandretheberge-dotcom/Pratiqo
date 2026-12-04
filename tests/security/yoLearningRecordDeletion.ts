@@ -27,6 +27,9 @@ export async function checkLearningRecordDeletion() {
     ]) {
       await db.exec(await readFile(`supabase/migrations/${migration}.sql`, "utf8"));
     }
+    const ownerGuard = await readFile("docs/yo/srs-active-owner.sql", "utf8");
+    await db.exec(ownerGuard);
+    await db.exec(ownerGuard);
     const requested = randomUUID(), other = randomUUID(), friend = randomUUID();
     const personalRows = [
       ["booking_yopratiqo_learning_summaries", "(student_id,booking_id,teacher_id,consent_granted,consent_granted_at,summary_version,shared_language,summary) VALUES ($1,$1,'t',true,now(),'v2','it','{\"discipline\":\"it\"}')"],
@@ -69,6 +72,32 @@ export async function checkLearningRecordDeletion() {
       }
     }
     await db.query("UPDATE public.profiles SET is_active=false, deletion_requested_at=now() WHERE id=$1", [requested]);
+    await db.exec("SET ROLE service_role");
+    const guardedTables = ["yo_srs_items", "yo_srs_import_state", "yo_learning_events", "yo_daily_preferences", "yo_daily_completions", "yo_daily_artifacts"];
+    for (const [table, values] of personalRows.filter(([table]) => guardedTables.includes(table))) {
+      await assert.rejects(db.query(`INSERT INTO public.${table} ${values}`, [requested]), /yo_learning_owner_inactive/, table);
+    }
+    await assert.rejects(db.query("UPDATE public.yo_srs_items SET attempts=attempts+1 WHERE user_id=$1", [requested]), /yo_learning_owner_inactive/);
+    await db.query("UPDATE public.yo_srs_items SET attempts=attempts+1 WHERE user_id=$1", [other]);
+    await db.exec("RESET ROLE");
+    // Exercise each lifecycle signal independently, including a previously
+    // signed-in owner who still has an undelivered attempt on another device.
+    for (const [table, field, blocked, restored] of [
+      ["public.profiles","is_active","false","true"],
+      ["public.profiles","deactivated_at","now()","NULL"],
+      ["public.profiles","anonymized_at","now()","NULL"],
+      ["public.profiles","deleted_at","now()","NULL"],
+      ["public.profiles","deletion_requested_at","now()","NULL"],
+      ["auth.users","deleted_at","now()","NULL"],
+      ["auth.users","is_anonymous","true","false"],
+      ["auth.users","banned_until","now()+interval '1 day'","now()-interval '1 day'"],
+    ]) {
+      await db.query(`UPDATE ${table} SET ${field}=${blocked} WHERE id=$1`, [other]);
+      const update = () => db.query("UPDATE public.yo_srs_items SET attempts=attempts+1 WHERE user_id=$1", [other]);
+      await assert.rejects(update(), /yo_learning_owner_inactive/, field);
+      await db.query(`UPDATE ${table} SET ${field}=${restored} WHERE id=$1`, [other]);
+      await update();
+    }
     await verifyOwners(1); // Recording a request alone has never promised physical erasure.
     for (let run = 0; run < 2; run++) {
       await db.query("DELETE FROM auth.users WHERE id=$1", [requested]);

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { GET } from "../../app/api/yo/today/route";
 import { POST } from "../../app/api/yo/daily/complete/route";
 import { PUT } from "../../app/api/yo/daily/goal/route";
+import { GET as due } from "../../app/api/yo/srs/due/route";
+import { POST as record } from "../../app/api/yo/srs/record/route";
+import { POST as importProgress } from "../../app/api/yo/srs/import/route";
 import { dailyChallenge } from "@/lib/yo/daily/challenges";
 
 const day = "2026-11-24";
@@ -15,6 +18,8 @@ async function main() {
     SUPABASE_SERVICE_ROLE_KEY: "service-test",
   });
   let awardCalls = 0;
+  let accountType: "active" | "anonymous" | "banned" | "inactive" | "outage" = "active";
+  let profileReads = 0;
   let result = "awarded";
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
@@ -24,12 +29,19 @@ async function main() {
     assert.equal(url.origin, fixtureOrigin);
     if (url.pathname === "/auth/v1/user") {
       assert.equal(request.headers.get("authorization"), "Bearer learner-test");
-      return json({ id: owner, aud: "authenticated" });
+      return json({ id: owner, aud: "authenticated", is_anonymous: accountType === "anonymous",
+        banned_until: accountType === "banned" ? "2099-01-01T00:00:00Z" : null });
     }
     assert.equal(request.headers.get("authorization"), "Bearer service-test");
     if (url.pathname === "/rest/v1/profiles") {
+      profileReads++;
       assert.equal(url.searchParams.get("id"), `eq.${owner}`);
-      return json({ timezone: "America/Toronto" });
+      assert.equal(url.searchParams.get("is_active"), "eq.true");
+      for (const field of ["deactivated_at", "deleted_at", "anonymized_at", "deletion_requested_at"]) {
+        assert.equal(url.searchParams.get(field), "is.null");
+      }
+      if (accountType === "outage") return json({ message: "fixture database error" }, 400);
+      return json(accountType === "inactive" ? [] : [{ timezone: "America/Toronto" }]);
     }
     const payload = await request.json();
     assert.equal(payload.p_user_id, owner);
@@ -77,6 +89,17 @@ async function main() {
     assert.equal((await POST(request("POST", claim))).status, 409);
     assert.equal((await PUT(request("PUT", { goal: 5 }))).status, 200);
     assert.equal((await PUT(request("PUT", { goal: 5, userId: "other-account" }))).status, 400);
+    for (const state of ["inactive", "outage", "anonymous", "banned"] as const) {
+      accountType = state;
+      const before = profileReads;
+      const expected = state === "outage" ? 503 : 403;
+      for (const handler of [GET, due, PUT, POST, record, importProgress]) {
+        const response = await handler(request("POST", {}));
+        assert.equal(response.status, expected, state);
+        assert.doesNotMatch(await response.text(), /fixture database error/);
+      }
+      if (state === "anonymous" || state === "banned") assert.equal(profileReads, before);
+    }
     console.log("Today authenticated request flow: origin, account scope, wrong answer, reward, replay, expiry and outage passed");
   } finally {
     globalThis.fetch = originalFetch;
