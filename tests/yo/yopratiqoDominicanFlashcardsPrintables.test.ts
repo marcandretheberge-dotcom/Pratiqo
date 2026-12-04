@@ -175,6 +175,33 @@ test("flashcard adapters convert Dom2/Dom3 cards into YoFlashcard shape", () => 
   assert.match(src, /tropical-flashcard/);
 });
 
+test("shared flashcard ratings disclose session-only practice in every interface locale", async () => {
+  const { YO_COPY } = await import("../../lib/yo/copy");
+  const { t } = await import("../../lib/yo/localize");
+  const source = read(FLASHCARD_PREVIEW);
+  assert.match(source, /data-yo-flashcard-practice-only/);
+  assert.match(source, /t\(YO_COPY\.flash\.practiceOnly, locale\)/);
+  assert.ok(source.indexOf("data-yo-flashcard-practice-only") < source.indexOf("<RatingButton"));
+  for (const locale of ["fr", "en", "es"] as const) {
+    assert.ok(YO_COPY.flash.practiceOnly[locale]);
+    assert.ok(YO_COPY.flash.ratingPrompt[locale]);
+    assert.ok(YO_COPY.flash.feedbackHard[locale]);
+    assert.ok(YO_COPY.flash.feedbackEasy[locale]);
+    const feedback = [YO_COPY.flash.feedbackHard, YO_COPY.flash.feedbackEasy].map(value => t(value, locale)).join(" ");
+    assert.doesNotMatch(feedback, /reviendra bientôt|will come back soon|maîtrisé|mastered|dominado/i);
+  }
+  for (const path of [
+    "components/yo/YoIntroExperience.tsx",
+    "components/yo/DominicanRepublicIntroContent.tsx",
+    M2_CONTENT,
+    M3_CONTENT,
+    "components/yo/DominicanRepublicModule4Content.tsx",
+    "components/yo/DominicanRepublicModule5Content.tsx",
+  ]) {
+    assert.match(read(path), /<YoFlashcardPreview\b/, path + " must use the shared disclosure");
+  }
+});
+
 // ─── 3. RD intro (Module 1) gains real printables ───────────────────────
 
 test("RD intro page mounts DominicanModulePrintables with module 1 pack", () => {
