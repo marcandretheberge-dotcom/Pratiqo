@@ -38,11 +38,11 @@ const outbox = createSrsOutbox({
     const response=await fetch("/api/yo/srs/record",{
       method:"POST",cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(12_000),
       headers:{Authorization:`Bearer ${session.token}`,"Content-Type":"application/json"},
-      body:JSON.stringify({attemptId:attempt.attemptId,itemId:attempt.itemId,language:"it",correct:attempt.correct,assisted:attempt.assisted}),
+      body:JSON.stringify({attemptId:attempt.attemptId,itemId:attempt.itemId,language:"it",correct:attempt.correct,assisted:attempt.assisted,scheduledReview:attempt.scheduledReview}),
     });
     if(!response.ok)return false;
     const value=await response.json();
-    return value?.duplicate===true||Boolean(value?.record);
+    return value?.duplicate===true||Boolean(value?.record)||(attempt.scheduledReview===true&&value?.superseded===true);
   },
 });
 export const readSrsPending=(owner:string)=>outbox.pending(owner);
@@ -125,11 +125,18 @@ export function saveItalianDailyGoal(goal: number | null, signal: AbortSignal, o
   return dailyRequest<{ goal: number | null }>("/api/yo/daily/goal", signal, { goal }, "PUT", owner);
 }
 
-export type AccountDue={due:{itemId:string;dueAt:number;streak:number}[];totalDue:number};
+export type DueItem = {itemId:string; dueAt:number; streak:number; revision:string};
+export type AccountDue={due:DueItem[];totalDue:number};
+
+export async function submitAccountReview(owner:string, item:DueItem, result:{correct:boolean;assisted:boolean}) {
+  const sent = await outbox.enqueue(owner,item.itemId,result.correct,result.assisted,item.revision).catch(()=>false);
+  if (sent) return "confirmed";
+  return outbox.pending(owner).items.some(a=>a.attemptId===item.revision) ? "pending" : "unavailable";
+}
 export async function fetchAccountDue(owner:string,signal:AbortSignal):Promise<AccountDue|null>{
   const result=await dailyRequest<AccountDue>("/api/yo/srs/due?language=it&limit=20",signal,undefined,"GET",owner);
   const v=result.value;
   if(!v||result.owner!==owner||!Array.isArray(v.due)||!Number.isSafeInteger(v.totalDue)||v.totalDue<v.due.length||
-    !v.due.every(x=>typeof x.itemId==="string"&&Number.isSafeInteger(x.dueAt)&&x.dueAt>=0&&Number.isInteger(x.streak)&&x.streak>=0&&x.streak<=4))return null;
+    !v.due.every(x=>x&&typeof x.itemId==="string"&&typeof x.revision==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.revision)&&Number.isSafeInteger(x.dueAt)&&x.dueAt>=0&&Number.isInteger(x.streak)&&x.streak>=0&&x.streak<=4))return null;
   return v;
 }

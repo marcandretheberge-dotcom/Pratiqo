@@ -36,7 +36,7 @@ export async function GET(req: Request): Promise<Response> {
   const admin = getSupabaseAdmin();
   const { data, error, count } = await admin
     .from("yo_srs_items")
-    .select("item_id, next_review_at, streak", { count: "exact" })
+    .select("item_id, next_review_at, streak, revision", { count: "exact" })
     .eq("user_id", auth.user.id)
     .eq("language", language)
     .lte("next_review_at", now)
@@ -51,6 +51,7 @@ export async function GET(req: Request): Promise<Response> {
   return NextResponse.json({
     due: (data ?? []).map((row) => ({
       itemId: row.item_id,
+      revision: row.revision,
       dueAt: row.next_review_at,
       streak: row.streak,
     })),

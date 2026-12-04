@@ -1,7 +1,7 @@
 /** Account-scoped pilot delivery. Never persist credentials or free-text answers.
  * Old v1 outcomes are NOT evidence of delayed recall for Scheduler v2. */
 export type SrsSession = {owner:string; token:string};
-export type QueuedAttempt = {version:1; attemptId:string; itemId:string; correct:boolean; assisted:boolean; queuedAt:number};
+export type QueuedAttempt = {version:1; attemptId:string; itemId:string; correct:boolean; assisted:boolean; queuedAt:number; scheduledReview?: true};
 type Disk=Pick<Storage,"length"|"key"|"getItem"|"setItem"|"removeItem">;
 type Dependencies={storage:()=>Disk|null;session:()=>Promise<SrsSession|null>;send:(session:SrsSession,attempt:QueuedAttempt)=>Promise<boolean>;uuid:()=>string;clock:()=>number;changed:()=>void};
 export const SRS_OUTBOX_EVENT="yo:srs-outbox";
@@ -24,8 +24,9 @@ export function createSrsOutbox(deps:Dependencies){
           const raw=store.getItem(k);if(!raw||raw.length>600)continue;
           const a=JSON.parse(raw) as QueuedAttempt;
           if(a.version===1&&uuid.test(a.attemptId)&&key(owner,a.attemptId)===k&&item.test(a.itemId)&&
-             typeof a.correct==="boolean"&&typeof a.assisted==="boolean"&&Number.isSafeInteger(a.queuedAt)&&a.queuedAt>=0)
-            entries.set(k,{version:1,attemptId:a.attemptId,itemId:a.itemId,correct:a.correct,assisted:a.assisted,queuedAt:a.queuedAt});
+             typeof a.correct==="boolean"&&typeof a.assisted==="boolean"&&Number.isSafeInteger(a.queuedAt)&&a.queuedAt>=0&&
+             (a.scheduledReview===undefined||a.scheduledReview===true))
+            entries.set(k,{version:1,attemptId:a.attemptId,itemId:a.itemId,correct:a.correct,assisted:a.assisted,queuedAt:a.queuedAt,...(a.scheduledReview?{scheduledReview:true as const}:{})});
         }catch{/* invalid local record never leaves device */}
       }
     }catch{persistent=false}
@@ -34,13 +35,15 @@ export function createSrsOutbox(deps:Dependencies){
     }
     return {items:[...entries.values()].sort((a,b)=>a.queuedAt-b.queuedAt||a.attemptId.localeCompare(b.attemptId)),persistent};
   }
-  async function enqueue(owner:string,itemId:string,correct:boolean,assisted:boolean){
+  async function enqueue(owner:string,itemId:string,correct:boolean,assisted:boolean,reviewRevision?:string){
     if(!uuid.test(owner)||!item.test(itemId)||itemId==="constructor"||itemId==="prototype"||
        typeof correct!=="boolean"||typeof assisted!=="boolean")return false;
     const account=await deps.session().catch(()=>null);
     if(account?.owner!==owner)return false;
-    if(pending(owner).items.length>=500)return false;
-    const attempt:QueuedAttempt={version:1,attemptId:deps.uuid(),itemId,correct,assisted,queuedAt:deps.clock()};
+    const queued=pending(owner).items;
+    if(reviewRevision && queued.some(a=>a.attemptId===reviewRevision))return flush(owner);
+    if(queued.length>=500)return false;
+    const attempt:QueuedAttempt={version:1,attemptId:reviewRevision??deps.uuid(),itemId,correct,assisted,queuedAt:deps.clock(),...(reviewRevision?{scheduledReview:true as const}:{})};
     if(!uuid.test(attempt.attemptId))return false;
     const k=key(owner,attempt.attemptId);
     try{const store=disk();if(!store)throw Error("storage");store.setItem(k,JSON.stringify(attempt))}

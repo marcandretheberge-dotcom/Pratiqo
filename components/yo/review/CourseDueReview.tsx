@@ -11,7 +11,7 @@ import { ItalianAudioProvider } from "../italian/ItalianAudioProvider";
 import { YoDueReviewPanel, type ReviewExerciseActions } from "./YoDueReviewPanel";
 import { useReviewQueue } from "./useReviewQueue";
 
-function DueExercise({ language, locale, id, actions }: {
+export function CourseReviewExercise({ language, locale, id, actions }: {
   language: TextCourseLanguage; locale: YoLocale; id: string; actions: ReviewExerciseActions;
 }) {
   const [content, setContent] = useState<CourseReviewContent | null>(null);
@@ -43,5 +43,5 @@ export function CourseDueReview({ language, locale, catalog }: { language: TextC
   const queue = useReviewQueue(language, ids);
   if (!queue.ready || !queue.total) return null;
   return <YoDueReviewPanel language={language} locale={locale} itemIds={ids}
-    renderExercise={(id, actions) => <DueExercise key={`${language}:${id}`} language={language} locale={locale} id={id} actions={actions}/>}/>;
+    renderExercise={(id, actions) => <CourseReviewExercise key={`${language}:${id}`} language={language} locale={locale} id={id} actions={actions}/>}/>;
 }
