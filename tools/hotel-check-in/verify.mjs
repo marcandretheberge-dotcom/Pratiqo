@@ -36,7 +36,8 @@ try{
  const button=(name)=>page.getByRole("button",{name,exact:true});
  const saved=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
  for(const [i,beat] of visits.guided.beats.entries()){
-   if(i===1){await page.reload();await page.getByRole("heading",{name:beat.task.en}).waitFor();}
+   if(i===1)await page.reload();
+   await page.getByRole("heading",{name:beat.task.en,exact:true}).waitFor();
    if("clip" in beat.prompt){
      assert.ok(await button(beat.answer).isDisabled());
      if(i===0){await button("Listen").click();await button(beat.answer).waitFor();await page.waitForFunction(()=>!document.querySelector(".choices button").disabled);}
@@ -47,6 +48,15 @@ try{
  }
  await page.getByRole("heading",{name:"Here’s your key!"}).waitFor();
  const first=await saved();assert.equal(first.guided,6);
+ const recap=page.getByTestId("practice-recap");
+ await recap.getByText("Points to revisit",{exact:true}).waitFor();
+ await recap.getByRole("button",{name:/Practise again/}).click();
+ const retry=page.getByTestId("practice-retry");
+ await retry.getByRole("textbox").fill(visits.guided.beats[0].answer);
+ await retry.getByRole("button",{name:"Check",exact:true}).click();
+ await retry.getByText("Matches the model.",{exact:true}).waitFor();
+ await page.reload();
+ await page.getByTestId("practice-recap").getByText("Model recalled",{exact:true}).waitFor();
  await page.locator("summary").click();
  await page.getByRole("button",{name:"Listen again",exact:true}).first().click();
  await page.getByRole("button",{name:"Pause",exact:true}).waitFor();
@@ -55,7 +65,8 @@ try{
  await page.clock.setFixedTime(new Date(first.due));await page.reload();await page.getByText("Next-day challenge",{exact:true}).waitFor();
  assert.equal(await button("A hint, Yoppo?").count(),0);
  for(const [i,beat] of visits.tomorrow.beats.entries()){
-   if("clip" in beat.prompt)await button("Read the line").click();
+   await page.getByRole("heading",{name:beat.task.en,exact:true}).waitFor();
+   if("clip" in beat.prompt){assert.ok(await button(beat.answer).isDisabled(),"new listening question must start locked");await button("Read the line").click();}
    if(i===0){await button(beat.choices.find(c=>c!==beat.answer)).click();await page.getByText("Check the situation and try again.").waitFor();}
    await button(beat.answer).click();
  }
