@@ -5,7 +5,8 @@ import { announceAdventureEvaluation } from "@/lib/yo/adventure";
 import type { CourseCatalog } from "@/lib/yo/italian/course/courseTypes";
 import { emptyCourseProgress, ITALIAN_COURSE_PROGRESS_KEY, markCourseProduction, mergeCourseProgress, parseCourseProgress, recordCourseActivity, recordCourseAssessment, resetCourseProgress, serializeCourseProgress, setCourseResume, type CourseProgress } from "@/lib/yo/italian/course/courseProgress";
 import { GUIDED_PROGRESS_KEY } from "@/lib/yo/personalized/profile";
-import { syncSrsActivityRecord } from "@/lib/yo/srs/srsClientSync";
+import { syncSrsActivityRecord, flushSrsPending } from "@/lib/yo/srs/srsClientSync";
+import { useAuth } from "@/components/AuthProvider";
 import { recordReviewAttempt } from "@/lib/yo/review/store";
 import { findCourseReviewId, reviewLanguageForCourseKey } from "@/lib/yo/review/courseRegistry";
 
@@ -19,6 +20,14 @@ export function useItalianCourseProgress(catalog: CourseCatalog, storageKey = IT
   const [storageAvailable, setStorageAvailable] = useState(true);
   const latest = useRef(progress);
   const previousKey = useRef(storageKey);
+  const {user,loading}=useAuth();
+  const owner=!loading&&!user?.is_anonymous?user?.id:undefined;
+  useEffect(()=>{
+    if(storageKey!==GUIDED_PROGRESS_KEY||!owner||process.env.NEXT_PUBLIC_YO_SRS_SERVER_ENABLED!=="true")return;
+    const flush=()=>{void flushSrsPending(owner)};
+    flush();window.addEventListener("online",flush);window.addEventListener("focus",flush);
+    return()=>{window.removeEventListener("online",flush);window.removeEventListener("focus",flush)};
+  },[storageKey,owner]);
 
   const apply = useCallback((next: CourseProgress) => {
     if (serializeCourseProgress(next) === serializeCourseProgress(latest.current)) return;
@@ -73,11 +82,11 @@ export function useItalianCourseProgress(catalog: CourseCatalog, storageKey = IT
   const recordActivity = useCallback((id: string, correct: boolean, assisted: boolean) => {
     update(base => recordCourseActivity(base, catalog, id, correct, assisted), true);
     // Only the canonical learner course feeds the ledger, not demo or legacy views.
-    if (storageKey === GUIDED_PROGRESS_KEY) void syncSrsActivityRecord(id, correct, assisted);
+    if (storageKey === GUIDED_PROGRESS_KEY && owner) void syncSrsActivityRecord(id, correct, assisted, owner);
     const language = reviewLanguageForCourseKey(storageKey);
     const itemId = language && findCourseReviewId(catalog, id);
     if (language && itemId) recordReviewAttempt({ language, itemId, correct, assisted });
-  }, [catalog, storageKey, update]);
+  }, [catalog, storageKey, update, owner]);
   const recordAssessment = useCallback((id: string, correct: number, total: number, assisted: boolean) => update(base => recordCourseAssessment(base, catalog, id, correct, total, assisted), true), [catalog, update]);
   const markProduction = useCallback((id: string, done: boolean) => update(base => markCourseProduction(base, catalog, id, done)), [catalog, update]);
   const setResume = useCallback((unitId: string, lessonId: string, activityId?: string) => update(base => setCourseResume(base, catalog, unitId, lessonId, activityId)), [catalog, update]);

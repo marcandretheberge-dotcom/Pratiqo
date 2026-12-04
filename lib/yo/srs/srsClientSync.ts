@@ -9,6 +9,7 @@
 
 import { getSupabaseClient } from "@/lib/supabase";
 import type { DailyAnswer, DailySummary } from "@/lib/yo/daily/contract";
+import { createSrsOutbox, SRS_OUTBOX_EVENT } from "./outbox";
 
 async function learningSession() {
   if (process.env.NEXT_PUBLIC_YO_SRS_SERVER_ENABLED !== "true") return null;
@@ -27,36 +28,31 @@ async function accessToken() {
   return (await learningSession())?.token ?? null;
 }
 
-/** Fire-and-forget: record one answered activity on the server. */
-export async function syncSrsActivityRecord(
-  itemId: string,
-  correct: boolean,
-  assisted: boolean,
-): Promise<boolean> {
-  try {
-    const token = await accessToken();
-    if (!token) return false;
-    const attemptId = crypto.randomUUID();
-    const request = {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ attemptId, itemId, language: "it", correct, assisted }),
-    };
-    for (let retry = 0; retry < 2; retry++) {
-      try {
-        const res = await fetch("/api/yo/srs/record", request);
-        if (res.status !== 503 || retry === 1) return res.ok;
-      } catch {
-        if (retry === 1) return false;
-      }
-    }
-    return false;
-  } catch {
-    return false;
-  }
+const outbox = createSrsOutbox({
+  storage:()=>typeof window==="undefined"?null:window.localStorage,
+  session:learningSession,
+  uuid:()=>crypto.randomUUID(),
+  clock:Date.now,
+  changed:()=>{if(typeof window!=="undefined")window.dispatchEvent(new Event(SRS_OUTBOX_EVENT))},
+  async send(session,attempt){
+    const response=await fetch("/api/yo/srs/record",{
+      method:"POST",cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(12_000),
+      headers:{Authorization:`Bearer ${session.token}`,"Content-Type":"application/json"},
+      body:JSON.stringify({attemptId:attempt.attemptId,itemId:attempt.itemId,language:"it",correct:attempt.correct,assisted:attempt.assisted}),
+    });
+    if(!response.ok)return false;
+    const value=await response.json();
+    return value?.duplicate===true||Boolean(value?.record);
+  },
+});
+export const readSrsPending=(owner:string)=>outbox.pending(owner);
+export const flushSrsPending=(owner:string)=>process.env.NEXT_PUBLIC_YO_SRS_SERVER_ENABLED==="true"?outbox.flush(owner):Promise.resolve(false);
+
+/** An owner captured at the actual learner action is mandatory; never
+ * attach an old browser answer to whichever account signs in later. */
+export async function syncSrsActivityRecord(itemId:string,correct:boolean,assisted:boolean,owner?:string):Promise<boolean>{
+  if(!owner||process.env.NEXT_PUBLIC_YO_SRS_SERVER_ENABLED!=="true")return false;
+  return outbox.enqueue(owner,itemId,correct,assisted).catch(()=>false);
 }
 
 /**
@@ -127,4 +123,13 @@ export function answerItalianDaily(body: { day: string; kind: "mission" | "trivi
 
 export function saveItalianDailyGoal(goal: number | null, signal: AbortSignal, owner: string) {
   return dailyRequest<{ goal: number | null }>("/api/yo/daily/goal", signal, { goal }, "PUT", owner);
+}
+
+export type AccountDue={due:{itemId:string;dueAt:number;streak:number}[];totalDue:number};
+export async function fetchAccountDue(owner:string,signal:AbortSignal):Promise<AccountDue|null>{
+  const result=await dailyRequest<AccountDue>("/api/yo/srs/due?language=it&limit=20",signal,undefined,"GET",owner);
+  const v=result.value;
+  if(!v||result.owner!==owner||!Array.isArray(v.due)||!Number.isSafeInteger(v.totalDue)||v.totalDue<v.due.length||
+    !v.due.every(x=>typeof x.itemId==="string"&&Number.isSafeInteger(x.dueAt)&&x.dueAt>=0&&Number.isInteger(x.streak)&&x.streak>=0&&x.streak<=4))return null;
+  return v;
 }
