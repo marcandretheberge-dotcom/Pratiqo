@@ -1,5 +1,24 @@
 # YoPratiqo roadmap
 
+## December 4 delivery and remaining acceptance checks
+
+Four of the twelve numbered items are complete (1–4). The following checks record what works on each surface and what evidence will close the remaining items.
+
+Production returned HTTP 200 on the full course landing pages for Italian, Spanish, English, Québec French, German, Brazilian Portuguese, Japanese and Mandarin. The Dominican Spanish introduction rendered the 0.75×, 1× and 1.25× phrase controls. Curriculum depth, audio coverage and assessment acceptance are tracked separately below.
+
+| Item | Verified | Remaining acceptance check |
+| --- | --- | --- |
+| 5 · Prototype archive | Current Git tree and removal history were checked. | The authorized administrator of the retired external project confirms its access settings privately. |
+| 6 · Retention | A deletion request preserves the original date. Hard deletion removed the learner's rows across 16 tables in isolated PostgreSQL and preserved the second learner. [#526](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/526) | Confirm the event that ends access, then test a rerunnable annual expiry job at its time boundary. |
+| 7 · Product claims | The public English, Spanish and Québec French pages returned HTTP 200 and linked to their working full course. The Québec French workplace lesson has a first-shift mission. The production voice status returned disabled. Guests opening the voice panel see availability before a sign-in invitation. [#520](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/520) · [#531](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/531) | Complete the learner, teacher and checkout wording audit against the enabled recording, provider and payment experiences. |
+| 8 · Accessible lessons | Legacy decks have phrase-speed controls for recordings and device voices. The Dominican introduction has a keyboard and doubled-text test at 320 CSS pixels. [#525](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/525) | Exercise the remaining lesson families with the same accessibility settings and finish the recording and listening review. |
+| 9 · Interest-based curriculum | Italian unit 1 retains the exact exercise from a previous interest edition. The eight missions now have distinct speaking and writing prompts. [#522](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/522) | Author and review the main Spanish lessons across all twelve units, including the audio, video and assessed tasks tied to each selected interest. |
+| 10 · Assessed completion | Italian checkpoints keep a skipped question open, retain earlier help and grade the first actual answer. Five other course players let the learner return to practice and resume a checkpoint. [#527](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/527) | Persist versioned, server-graded evidence, verify each course's pass rule and validate adaptive placement and teacher signals. |
+| 11 · Account review | Two browser contexts exercised a retained Italian exercise and offline replay. On a disposable Supabase instance, two real sign-ins for one learner could import once and advance a due exercise once. Another learner's records stayed separate. A delayed write after account closure was rejected. [#523](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/523) · [#528](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/528) · [#530](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/530) | The six Italian SRS/daily tables were absent from production, and both public pilot routes returned 404 on December 4. Verify reset and full course resume on two devices, server grading and exposure capture before promoting the [v2 storage candidate](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/521) or expanding to other languages. |
+| 12 · Tutor handoff | The existing bridge restricts summaries to the booked lesson, language and consent. | Verify a 24-hour refresh within the previewed consent, a tutor-tagged objective after a completed lesson, withdrawal, cancellation and the next scheduled review. |
+
+The [Québec francisation preview](https://github.com/marcandretheberge-dotcom/Pratiqo/pull/494) still needs human listening and pedagogical review. Live speech and paid checkout retain their separate release gates.
+
 ## Active 30-day plan · November 27, 2026
 
 Claude Cowork’s November 27 review sets the order for the next four weeks. Start with the privacy of the learner–teacher handoff and the accuracy of the progress it reports. The week labels are planning targets. The release ledger below records earlier deliveries.
