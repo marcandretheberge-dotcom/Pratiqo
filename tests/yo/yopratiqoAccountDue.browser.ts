@@ -17,7 +17,7 @@ async function main() {
   const label = correct.it ?? correct.label.en;
   const bundle = await build({
     write:false, bundle:true, jsx:"automatic", platform:"browser", outfile:"review.js",
-    define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_YO_SRS_SERVER_ENABLED": '"true"' },
+    define: { "process.env": "{}", "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_YO_SRS_SERVER_ENABLED": '"true"' },
     stdin: {resolveDir:process.cwd(), loader:"tsx", contents:`
       import { createRoot } from "react-dom/client";
       import { AccountReviewPilot } from "./components/yo/daily/AccountReviewPilot";
@@ -58,9 +58,11 @@ async function main() {
     });
     await context.addInitScript(value=>{Object.assign(window,{reviewCatalog:value});localStorage.setItem("yo.practice.auto-next.v1","off");},catalog);
     const page=await context.newPage();
+    page.on("pageerror", error => console.error("Review page:", error.message));
     await page.goto(origin);
     await page.getByRole("button",{name:"Open the next exercise"}).click();
-    await page.getByRole("button",{name:label,exact:true}).waitFor();
+    try { await page.getByRole("button",{name:label,exact:true}).waitFor({timeout:10000}); }
+    catch (error) { console.error(await page.locator("body").ariaSnapshot()); throw error; }
     return page;
   }
   try {
