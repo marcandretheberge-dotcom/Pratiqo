@@ -362,13 +362,13 @@ test("generator script logs skipped, generated, and failed counts", () => {
 });
 
 // ── 5. package.json scripts ──────────────────────────────────────────
-test("package.json exposes generate:yopratiqo-audio script", () => {
+test("the general audio command uses the published recording pipeline and legacy module commands stay scoped", () => {
   const pkg = JSON.parse(packageJsonSrc) as { scripts?: Record<string, string> };
   assert.ok(pkg.scripts, "package.json must declare scripts");
-  assert.match(
-    pkg.scripts!["generate:yopratiqo-audio"] ?? "",
-    /tsx\s+scripts\/generate-yopratiqo-audio\.ts/,
-  );
+  const scripts = pkg.scripts;
+  assert.equal(scripts["generate:yopratiqo-audio"], scripts["generate:yo-premium-recordings"]);
+  assert.match(scripts["generate:yo-premium-recordings"], /^tsx scripts\/generate-yopratiqo-premium-recordings\.ts$/);
+  assert.match(scripts["generate:yo-japanese-foundations-audio"], /scripts\/generate-yopratiqo-audio\.ts --module japanese-foundations$/);
 });
 
 test("package.json exposes test:yo-audio script", () => {
