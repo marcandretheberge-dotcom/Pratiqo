@@ -48,6 +48,13 @@ try{
  }
  await page.getByRole("heading",{name:"Here’s your key!"}).waitFor();
  const first=await saved();assert.equal(first.guided,6);
+ const production=page.getByTestId("production-transfer");
+ await production.getByRole("button",{name:"Your turn to speak and write"}).click();
+ await production.getByRole("textbox",{name:"My attempt (optional)"}).fill("Practice only");
+ await production.getByRole("button",{name:"Show an example"}).click();
+ await production.getByText("Disculpe, mi reservación es para dos noches, no para una.",{exact:true}).waitFor();
+ assert.deepEqual(await saved(),first);
+ await production.getByRole("button",{name:"Your turn to speak and write"}).click();
  const recap=page.getByTestId("practice-recap");
  await recap.getByText("Points to revisit",{exact:true}).waitFor();
  await recap.getByRole("button",{name:/Practise again/}).click();

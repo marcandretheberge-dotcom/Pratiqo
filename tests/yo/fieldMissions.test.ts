@@ -40,3 +40,11 @@ for(const m of fieldMissions)test(m.id+": real recordings, guided responses, ind
   }
   assert.equal(s.tomorrow,m.visits.tomorrow.beats.length);assert.equal(s.corrected,true);
 });
+
+
+import {productionTransfer,productionTransfers} from "../../lib/yo/scenarios/productionTransfer";
+test("all eight languages have distinct guided and next-day optional production models",()=>{
+ assert.equal(Object.keys(productionTransfers).length,8);
+ for(const language of ["it","es","fr-CA","en-CA","de","pt-BR","ja","zh-Hans"]){const a=productionTransfer(language,"guided")!,b=productionTransfer(language,"tomorrow")!;assert.ok(a&&b);assert.notEqual(a.model,b.model);for(const locale of ["fr","en","es"] as const){assert.ok(a.prompt[locale]);assert.ok(b.prompt[locale]);assert.notEqual(a.prompt[locale],b.prompt[locale]);}}
+ assert.equal(productionTransfer("unknown","guided"),null);
+});

@@ -8,7 +8,7 @@ reads only the transparent PNGs registered in `SHIPPED_ASSETS` inside
 `lib/companion/companionVisuals.ts`. These MP4s exist so the design + RN
 team has a stable, version-controlled reference when the asset plan's
 "Future path" (Rive / Lottie, see
-[`docs/COMPANION_BRIDGE_ASSET_PLAN.md`](../../../../docs/COMPANION_BRIDGE_ASSET_PLAN.md#animation-path))
+[`docs/COMPANION_BRIDGE_ASSET_PLAN.md`](../../../docs/COMPANION_BRIDGE_ASSET_PLAN.md#animation-path))
 is wired up.
 
 ## Files
@@ -62,9 +62,9 @@ When the Lottie/Rive path lands:
 Until then, the production-shipped companion for these three states
 remains the transparent PNG sibling in `../`:
 
-- `../companion-travel-badge-unlocked.png`
-- `../companion-travel-level-up.png`
-- `../companion-travel-inactive.png`
+- [companion-travel-badge-unlocked.png](../../../public/companion/travel/companion-travel-badge-unlocked.png)
+- [companion-travel-level-up.png](../../../public/companion/travel/companion-travel-level-up.png)
+- [companion-travel-inactive.png](../../../public/companion/travel/companion-travel-inactive.png)
 
 `tests/companion/companionAnimationSources.test.ts` locks this contract
 so a future agent cannot accidentally promote an MP4 into

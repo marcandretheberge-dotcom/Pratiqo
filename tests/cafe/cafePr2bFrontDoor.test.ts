@@ -17,7 +17,7 @@ const publicTypes = read("lib/cafe/publicTypes.ts");
 
 assert.match(front, /cafeCopy/);
 assert.match(front, /CafeHeroMedia/);
-assert.match(heroStyles, /\/images\/yo\/mandarin\/cafe\.webp/);
+assert.match(heroStyles, /\/videos\/cafe-world-journey-poster\.webp/);
 assert.doesNotMatch(front + styles + heroStyles, /coffee\.avif|styles\.steam|\.steam/);
 
 assert.match(front, /router\.push\("\/cafe\?step=format"\)/);

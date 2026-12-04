@@ -1,4 +1,4 @@
-export const CAFE_HERO_POSTER_SRC = "/images/yo/mandarin/cafe.webp";
+export const CAFE_HERO_POSTER_SRC = "/videos/cafe-world-journey-poster.webp";
 export const CAFE_WORLD_VIDEO_SRC = "/videos/cafe-world-journey.mp4";
 
 /** Approved 706-frame silent loop, served with the application rather than a provider URL. */

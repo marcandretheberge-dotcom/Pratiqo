@@ -4,6 +4,7 @@ import {ArrowRight,BookOpen,Check,CheckCheck,ChevronRight,Headphones,KeyRound,La
 import {fresh,progressFor,tr,type Locale,type Mode,type Practice} from "../../lib/yo/scenarios/practice";
 import {practiceRecap} from "../../lib/yo/scenarios/recap";
 import {PracticeRecap} from "./PracticeRecap";
+import {ProductionTransfer} from "./ProductionTransfer";
 import "./hotel.css";
 
 const locales:Locale[]=["fr","en","es"];
@@ -123,6 +124,7 @@ export function mountPractice(scenario:Practice){
       <img src="./happy.png" width="78" height="78" alt="Yoppo"/><h2 ref={head} tabIndex={-1}>{mode==="guided"?scenario.finish[lang]:isHotel?t("Malentendu résolu !","Mix-up resolved!","¡Malentendido resuelto!"):t("Défi relevé !","Challenge complete!","¡Reto superado!")}</h2>
       <p>{mode==="guided"?scenario.outcome[lang]:memory.corrected?t("Défi réussi après correction.","Completed after a correction.","Completado tras una corrección."):recap.known===recap.total&&recap.items.length===0?t("Toutes tes premières réponses étaient correctes.","All your first choices were correct.","Todas tus primeras elecciones fueron correctas."):t("Défi terminé.","Challenge complete.","Reto terminado.")}</p>
       <PracticeRecap key={mode} locale={lang} targetLang={targetLang} recap={recap} onRetry={review}/>
+      <ProductionTransfer key={"production:"+mode} language={targetLang} locale={lang} mode={mode}/>
       {mode==="guided"&&(unlock?<button className="main-action" onClick={()=>setMode("tomorrow")}>{t("Ouvrir le défi","Open the challenge","Abrir el reto")}<ArrowRight size={18}/></button>:<p className="tomorrow"><Repeat2 size={18}/>{t("Reviens demain sur cet appareil pour une nouvelle situation, sans indices.","Return tomorrow on this device for a different situation, without hints.","Vuelve mañana en este dispositivo para otra situación, sin pistas.")}</p>)}
       <details><summary><BookOpen size={17}/>{isHotel?t("Carnet de réception","Front-desk phrasebook","Frases de recepción"):t("Carnet de phrases","Phrasebook","Cuaderno de frases")}</summary>{lines.filter(l=>l.isLearner).map(l=><div className="entry" key={l.id}><b lang={targetLang}>{l.target}</b>{lang!==targetLang.split("-")[0]&&<small>{l.translation[lang]}</small>}{listen(l.id,t("Réécouter","Listen again","Volver a escuchar"))}</div>)}</details>
     </section>}

@@ -13,6 +13,7 @@ import type { YoLocale } from "@/lib/yo/types";
 import { useReviewQueue } from "../review/useReviewQueue";
 import { LearningFeedbackProvider } from "../feedback/LearningFeedback";
 import { TodayAccountProgress } from "./TodayAccountProgress";
+import { AccountReviewPilot } from "./AccountReviewPilot";
 import styles from "./learningToday.module.css";
 
 const InterestPracticeCard = dynamic(() => import("../interests/InterestPracticeCard").then(module => module.InterestPracticeCard));
@@ -87,6 +88,7 @@ export function YoLearningToday({ course, locale, restoreLanguage = false }: { c
       </section>
       <section className={`${styles.panel} ${styles.reviewPanel}`} aria-labelledby="today-review-heading">
         <div className={styles.reviewIntro}><RotateCcw size={24} aria-hidden /><h2 id="today-review-heading">{c.reviewTitle}</h2><p>{c.reviewBody}</p><p className={styles.practice}>{c.practice}</p></div>
+        {course.kind==="text"&&course.language==="it"&&<AccountReviewPilot catalog={course.catalog} locale={locale}/>}
         {queue.ready && !queue.persistent && <p className={styles.note} role="status">{c.reviewStorage}</p>}
         {!queue.ready ? <p className={styles.note} role="status">{c.loadingReview}</p> : queue.total === 0
           ? <div className={styles.empty}><BookOpen size={30} aria-hidden /><h3>{queue.persistent ? c.noReview : c.reviewUnavailable}</h3><p>{queue.persistent ? c.noReviewBody : c.reviewUnavailableBody}</p>{queue.persistent

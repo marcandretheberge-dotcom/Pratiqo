@@ -39,15 +39,20 @@ assert.match(fontContract, /variable:\s*"yo-app-script-font-variable"/);
 ok("2) appLandingFonts preserves the className and variable contract");
 
 assert.match(globals, /\.yo-app-display-font-variable\s*\{/);
-assert.match(globals, /--yo-app-display:\s*Georgia,\s*"Times New Roman",\s*serif;/);
+assert.match(globals, /--yo-app-display:\s*"Newsreader",\s*Georgia,\s*serif;/);
 assert.match(globals, /\.yo-app-script-font-variable\s*\{/);
 assert.match(
   globals,
-  /--yo-app-script:\s*"Segoe Print",\s*"Bradley Hand",\s*"Comic Sans MS",\s*cursive;/,
+  /--yo-app-script:\s*"Caveat",\s*cursive;/,
 );
 assert.match(globals, /\.font-yo-app-display\s*\{/);
 assert.match(globals, /\.font-yo-app-script\s*\{/);
-ok("3) globals.css defines fallback font variables and utility classes");
+for (const filename of ["newsreader-latin-wght-normal", "newsreader-latin-wght-italic", "caveat-latin-wght-normal"]) {
+  const url = `/fonts/yo/${filename}.woff2`;
+  assert.ok(globals.includes(`url("${url}")`));
+  assert.equal(readFileSync(path.join(root, "public", url)).subarray(0, 4).toString(), "wOF2");
+}
+ok("3) both Yo font families have local WOFF2 faces and stable utility classes");
 
 for (const [label, source] of [
   ["YoAppLandingShell", appShell],

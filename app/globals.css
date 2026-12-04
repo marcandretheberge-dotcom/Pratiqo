@@ -251,21 +251,41 @@ h3 {
   top: 1rem;
 }
 
-/* YoPratiqo app-landing display fonts — use these instead of Tailwind arbitrary font utilities. */
+/* Browser requests the local Latin subsets only when a Yo surface uses them. */
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/yo/newsreader-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/yo/newsreader-latin-wght-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("/fonts/yo/caveat-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root,
 .yo-app-display-font-variable {
-  --yo-app-display: Georgia, "Times New Roman", serif;
+  --yo-app-display: "Newsreader", Georgia, serif;
 }
-
+:root,
 .yo-app-script-font-variable {
-  --yo-app-script: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  --yo-app-script: "Caveat", cursive;
 }
-
 .font-yo-app-display {
-  font-family: var(--yo-app-display), Newsreader, Georgia, serif;
+  font-family: var(--yo-app-display);
 }
-
 .font-yo-app-script {
-  font-family: var(--yo-app-script), Caveat, cursive;
+  font-family: var(--yo-app-script);
 }
 
 /* YoPratiqo's cream learning dialogs are rendered in a portal under body,
