@@ -1,4 +1,4 @@
-import {recordV2Attempt, recordV2Exposure, type SchedulerV2Attempt, type SchedulerV2Record} from "./schedulerV2";
+import {recordV2Attempt, recordV2Exposure, validSchedulerTime, type SchedulerV2Attempt, type SchedulerV2Record} from "./schedulerV2";
 import {learningLanguageId} from "../config/languages";
 export type VerifiedV2Event = {eventId:string;language:string;itemId:string} & ({kind:"attempt"} & SchedulerV2Attempt | {kind:"exposure";at:number});
 export type V2Row={revision:string;record:SchedulerV2Record};
@@ -15,7 +15,8 @@ export interface V2Storage {
 export async function persistVerifiedV2Event(store:V2Storage,owner:string,event:VerifiedV2Event):Promise<V2Status>{
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  if(!uuid.test(owner)||!uuid.test(event.eventId)||learningLanguageId(event.language)!==event.language||
-   !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,159}$/.test(event.itemId)||!Number.isSafeInteger(event.at)||event.at<0)throw Error("invalid_event_identity");
+   !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,159}$/.test(event.itemId)||!validSchedulerTime(event.at)||
+   (event.kind!=="attempt" && event.kind!=="exposure"))throw Error("invalid_event_identity");
  const verified:VerifiedV2Event=event.kind==="attempt"?{eventId:event.eventId,language:event.language,itemId:event.itemId,kind:"attempt",at:event.at,correct:event.correct,assisted:event.assisted,production:event.production,firstAttempt:event.firstAttempt,doubleFailure:event.doubleFailure??false}:{eventId:event.eventId,language:event.language,itemId:event.itemId,kind:"exposure",at:event.at};
  for(let retry=0;retry<5;retry++){
    const prior=await store.load(owner,verified.language,verified.itemId);
