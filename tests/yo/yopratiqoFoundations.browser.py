@@ -49,7 +49,12 @@ def dismiss_films(page, locale):
 
 def capture(page, name):
     size = page.evaluate("() => ({viewport: innerWidth, content: document.documentElement.scrollWidth})")
-    assert size["content"] <= size["viewport"] + 1, size
+    if size["content"] > size["viewport"] + 1:
+        offenders = page.evaluate("""() => [...document.querySelectorAll('body *')].filter(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.right > innerWidth + 1;
+        }).slice(0, 12).map(el => [el.tagName, el.id, String(el.className).slice(0, 80), el.textContent.trim().slice(0, 55)])""")
+        raise AssertionError((name, size, offenders))
     page.screenshot(path=str(out / (name + ".png")), full_page=False)
 
 

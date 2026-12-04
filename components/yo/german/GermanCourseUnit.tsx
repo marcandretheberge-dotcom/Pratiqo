@@ -563,7 +563,7 @@ function GermanUnitSession({
       <GermanCourseShell locale={locale} unit={unit.id}>
         <CourseAdventure catalog={catalog} progress={state.progress} locale={locale} ready={state.ready} href={experience.href(locale)} cinematic />
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
+          <div className="min-w-0 max-w-full">
             <p className="text-xs font-bold text-emerald-800">
               {experience.name.toLocaleUpperCase()} · {String(unit.number).padStart(2, "0")}
             </p>
@@ -586,7 +586,7 @@ function GermanUnitSession({
         <p role="status" className="mb-5 text-xs text-gray-600">
           {state.ready && (!state.storageAvailable || !sessionStored) ? c.blocked : c.local}
         </p>
-        <div className="grid min-w-0 gap-7 lg:grid-cols-[210px_minmax(0,1fr)]">
+        <div className="grid min-w-0 grid-cols-1 gap-7 lg:grid-cols-[210px_minmax(0,1fr)]">
           <aside className="min-w-0 lg:sticky lg:top-5 lg:self-start">
             <div className="mb-5">
               {view !== "quiz" ? (
@@ -632,7 +632,7 @@ function GermanUnitSession({
               id="shared-course-lesson"
               value={lessonIndex}
               onChange={(event) => chooseLesson(Number(event.target.value))}
-              className="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-base lg:hidden"
+              className="min-h-11 w-full min-w-0 max-w-full rounded-lg border border-gray-300 bg-white px-3 text-base lg:hidden"
             >
               {unit.lessons.map((item, index) => (
                 <option key={item.id} value={index}>{index + 1}. {item.title[locale]}</option>
