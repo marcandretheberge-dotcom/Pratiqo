@@ -169,7 +169,9 @@ for (const locale of ["en", "fr", "es"] as const) {
         fireEvent.click(read); // Closing the transcript cannot erase earlier help.
       }
       const choice = question.options.find(option => index === 2 ? option.id !== question.correctOptionId : option.id === question.correctOptionId)!;
-      fireEvent.click(view.getByRole("button", { name: text => text.includes(choice.label[locale]) }));
+      const label = choice.label[locale];
+      assert.ok(label);
+      fireEvent.click(view.getByRole("button", { name: text => text.includes(label) }));
       if (index === 1) fireEvent.click(read); // Reading after answering does not change the original response.
       fireEvent.click(view.getByRole("button", { name: index === practice.items.length - 1 ? finishLabel : nextLabel }));
       assert.equal(document.activeElement?.tagName, index === practice.items.length - 1 ? "H3" : "H4");
