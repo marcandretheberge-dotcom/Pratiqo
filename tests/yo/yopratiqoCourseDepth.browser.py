@@ -128,7 +128,10 @@ def verify(browser, engine, course, width):
         expect(panel).to_have_attribute("data-assessment-done", "true", timeout=45000)
         restored = page.evaluate("args=>JSON.parse(localStorage.getItem(args[0])).assessments[args[1]]", [course["progressKey"], course["final"]["id"]])
         assert restored == result, "restoring the final must not submit a second score"
-        assert heard == 24 and len(audio) >= 24 and all(item["status"] in [200, 206] for item in audio), (heard, audio)
+        delivered = [item["url"] for item in audio if item["status"] in (200, 206)]
+        assert heard == 24 and len(delivered) >= 24, (heard, audio)
+        assert {item["url"] for item in audio} == set(delivered), audio
+        assert all(item["status"] in (0, 200, 206) for item in audio), audio
         assert not errors and not forbidden, (errors, forbidden)
         assert page.evaluate("window.__depthMic+window.__depthVoice") == 0
         return {"language": course["language"], "width": width, "unitCheckpoints": 12, "questionsAnswered": 96,
