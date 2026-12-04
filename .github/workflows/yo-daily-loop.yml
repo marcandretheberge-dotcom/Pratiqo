@@ -30,3 +30,6 @@ jobs:
       - run: npm ci
       - run: npm run test:yo-daily-loop
       - run: npm run test:yo-srs
+      - run: node --import tsx tests/yo/yopratiqoAccountDue.test.ts
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node --import tsx tests/yo/yopratiqoAccountDue.browser.ts
