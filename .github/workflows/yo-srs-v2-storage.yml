@@ -1,0 +1,19 @@
+name: Yo scheduler v2 storage candidate
+on:
+  pull_request:
+    paths: ['lib/yo/srs/**', 'docs/yo/scheduler-v2-storage-candidate.sql', 'tests/yo/yopratiqoSchedulerV2Storage.test.ts', '.github/workflows/yo-srs-v2-storage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --import tsx tests/yo/yopratiqoSchedulerV2Storage.test.ts
+      - run: npm run test:yo-srs
