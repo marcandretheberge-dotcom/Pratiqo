@@ -254,12 +254,8 @@ ok("10) BookingModal mounts the consent surface, defaults to false, and POSTs to
 // 11-12. Teacher progress page wiring + privacy contract
 // ─────────────────────────────────────────────────────────────────────────
 
-const teacherProgressSrc = read(TEACHER_PROGRESS_PATH);
-assert.match(
-  teacherProgressSrc,
-  /import\s*\{\s*TeacherLearningInsightCard\s*\}\s*from\s*["']@\/components\/yo\/TeacherLearningInsightCard["']/,
-  "teacher progress page must import TeacherLearningInsightCard",
-);
+assert.match(read(TEACHER_PROGRESS_PATH), /<TeacherBookingSummaries/);
+const teacherProgressSrc = read("components/yo/TeacherBookingSummaries.tsx");
 assert.match(
   teacherProgressSrc,
   /<TeacherLearningInsightCard\b/,

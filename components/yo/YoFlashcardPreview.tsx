@@ -745,9 +745,12 @@ function DeckCard({
         isGradedMode && !state.isFlipped && "hidden",
       )}>
         <p className={cn("ds-label text-teal-700/90", viewportDeck && "text-[10px]")}>{ratingPrompt}</p>
+        <p data-yo-flashcard-practice-only className="text-xs leading-snug text-[var(--color-text-secondary)]">
+          {t(YO_COPY.flash.practiceOnly, locale)}
+        </p>
 
         {/*
-         * Mobile: stack the 3 SRS rating buttons vertically so each
+         * Mobile: stack the 3 session-only rating buttons vertically so each
          * long FR label ("Difficile" / "À revoir" / "Maîtrisé")
          * gets full card width. Previously this grid was inverted
          * (`grid-cols-3 lg:grid-cols-1`) which made labels wrap

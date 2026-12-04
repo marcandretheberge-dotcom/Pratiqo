@@ -22,9 +22,8 @@
  *     are produced. The function only reads the narrow allow-listed
  *     columns from `ProgressSnapshotRow` (module ids, progress lifecycle
  *     state, opaque score band, and the public level label).
- *   • The output never includes a numeric score — only an opaque visual
- *     state and a CEFR-style level label that already lives on each
- *     snapshot row.
+ *   • The output never includes a numeric score or inferred proficiency.
+ *     Completion metadata only drives the visual state.
  *   • The function does NOT call AI, network APIs, or any payment /
  *     legal / Membre Pro / SEO surface.
  *
@@ -102,7 +101,7 @@ export type StudentCompanionState = {
   state: CompanionVisualState;
   /** Distinct completed/reviewed modules. */
   completedModulesCount: number;
-  /** Highest-ranked CEFR-style level label across completed snapshots. */
+  /** Assessed proficiency only. Completion snapshots provide no such evidence. */
   currentLevelLabel: string | null;
   /** Localized course label (or null when no snapshots). */
   courseLabel: string | null;
@@ -121,30 +120,6 @@ export type StudentCompanionState = {
 function safeLocale(locale: StudentCompanionLocale | undefined): StudentCompanionLocale {
   if (locale === "en" || locale === "es") return locale;
   return "fr";
-}
-
-/**
- * Coarse CEFR ordering used to pick the "current" level when the student
- * has completed modules at multiple levels. Anything not in this table
- * sorts after the known ones, in lexicographic order.
- */
-const LEVEL_RANK: Record<string, number> = {
-  A1: 1,
-  "A1+": 2,
-  A2: 3,
-  "A2+": 4,
-  B1: 5,
-  "B1+": 6,
-  B2: 7,
-  C1: 8,
-  C2: 9,
-};
-
-function rankLevel(label: string | null | undefined): number {
-  if (typeof label !== "string") return 0;
-  const trimmed = label.trim();
-  if (!trimmed) return 0;
-  return LEVEL_RANK[trimmed] ?? 0;
 }
 
 /**
@@ -219,7 +194,6 @@ export function deriveStudentCompanionState(
   // Distinct completed module keys = unique (course_id, module_id) pairs
   // whose lifecycle state is `completed` or `reviewed`.
   const completedKeys = new Set<string>();
-  const completedRows: StudentCompanionSnapshotInput[] = [];
   let capstoneCompleted = false;
   let mostRecentDate: Date | null = null;
   let mostRecentRow: StudentCompanionSnapshotInput | null = null;
@@ -235,7 +209,6 @@ export function deriveStudentCompanionState(
     const isCompleted = COMPLETED_STATES.has(row.progress_state);
     if (isCompleted) {
       completedKeys.add(`${row.course_id}::${row.module_id}`);
-      completedRows.push(row);
       if (row.module_id === CAPSTONE_MODULE_ID) capstoneCompleted = true;
       const completionDate = parseDate(row.completed_at) ?? lastActivity;
       if (completionDate && (!mostRecentCompletionDate || completionDate > mostRecentCompletionDate)) {
@@ -249,21 +222,9 @@ export function deriveStudentCompanionState(
   const courseLabel = mostRecentRow ? deriveCourseLabel(mostRecentRow, locale) : null;
   const lastActivityAt = mostRecentDate ? mostRecentDate.toISOString() : null;
 
-  // Highest-ranked CEFR level across completed snapshots (so a student
-  // who finished an A2 module sees "A2" even if they later replayed an
-  // A1 one). If no completions, fall back to the most recent snapshot.
-  let currentLevelLabel: string | null = null;
-  let bestRank = -1;
-  for (const row of completedRows) {
-    const r = rankLevel(row.level_label);
-    if (r > bestRank) {
-      bestRank = r;
-      currentLevelLabel = row.level_label ?? null;
-    }
-  }
-  if (!currentLevelLabel && mostRecentRow) {
-    currentLevelLabel = mostRecentRow.level_label ?? null;
-  }
+  // Module metadata, self-reported completions and legacy level labels are
+  // not an assessment. Do not infer proficiency from them.
+  const currentLevelLabel: string | null = null;
 
   // Stage selection — apply precedence top to bottom.
   let state: CompanionVisualState = "idle";

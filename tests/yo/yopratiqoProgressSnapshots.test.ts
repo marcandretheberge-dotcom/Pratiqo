@@ -83,7 +83,7 @@ const hardening = read(hardeningMigrationPath);
 const persistenceLib = read(persistenceLibPath);
 const progressApiRoute = read(progressApiRoutePath);
 const bridgeApiRoute = read(bridgeApiRoutePath);
-const teacherProgress = read(teacherProgressPath);
+const teacherProgress = read(teacherProgressPath) + read("components/yo/TeacherBookingSummaries.tsx");
 const markCompletedButton = read(markCompletedButtonPath);
 const productConfig = read(productConfigPath);
 
@@ -297,10 +297,10 @@ if (parsed.ok) {
     !Object.prototype.hasOwnProperty.call(parsed.value, "__secret_admin_flag"),
     "unknown top-level keys must be stripped",
   );
-  // Unknown tag values are filtered out by the enum guards.
-  assert.deepEqual(parsed.value.skillTags, ["vocabulary", "listening"]);
-  assert.deepEqual(parsed.value.difficultyTags, ["needs_listening_repetition"]);
-  assert.equal(parsed.value.scoreBand, "developing");
+  // Self-reported activity cannot supply assessment evidence, even from older apps.
+  assert.deepEqual(parsed.value.skillTags, []);
+  assert.deepEqual(parsed.value.difficultyTags, ["not_enough_signal"]);
+  assert.equal(parsed.value.scoreBand, null);
   assert.equal(parsed.value.progressState, "completed");
 
   // buildSnapshotInsert must NEVER let an arbitrary user_id leak in: the
@@ -339,19 +339,9 @@ ok("10) progress API upserts only allow-listed snapshot fields");
 // 11. Booking bridge summary is generated from snapshots only after explicit consent
 // ─────────────────────────────────────────────────────────────────────────
 
-// Source-scan the bridge route: the snapshot read MUST be guarded by
-// `parsed.value.consentGranted && summary == null`. Without the consent
-// flag, no SELECT against yopratiqo_progress_snapshots can happen.
-assert.match(
-  bridgeApiRoute,
-  /if\s*\(\s*parsed\.value\.consentGranted\s*&&\s*summary\s*==\s*null\s*\)\s*\{[\s\S]*?from\(\s*["']yopratiqo_progress_snapshots["']\s*\)/i,
-);
-// And the SELECT is scoped to the AUTHENTICATED user, never to a
-// teacher / arbitrary id.
-assert.match(
-  bridgeApiRoute,
-  /from\(\s*["']yopratiqo_progress_snapshots["']\s*\)[\s\S]*?\.eq\(\s*["']user_id["']\s*,\s*user\.id\s*\)/,
-);
+const projectionSource = read("lib/yopratiqo/bookingBridgeProgress.ts");
+assert.match(bridgeApiRoute, /if \(parsed.value.consentGranted\)[\s\S]*?loadBookingProgressSummary\(admin, user.id, language\)/);
+assert.match(projectionSource, /\.eq\("user_id", userId\)\.eq\("course_id", course\)/);
 // Behavioural unit test of the projector: a populated snapshot list
 // produces a safe BookingBridgeSummaryJson, and an empty list yields null.
 const populatedSummary = summarizeSnapshotsForBridge(
@@ -375,7 +365,8 @@ const populatedSummary = summarizeSnapshotsForBridge(
       created_at: "2026-06-01T12:00:00.000Z",
       updated_at: "2026-06-01T12:00:00.000Z",
     },
-  ] satisfies ProgressSnapshotRow[],
+  ] as ProgressSnapshotRow[],
+  "es",
 );
 assert.ok(populatedSummary, "non-empty snapshot list must produce a summary");
 if (populatedSummary) {
@@ -392,17 +383,11 @@ ok("11) booking bridge summary is built from snapshots only after explicit conse
 // 12. Booking bridge stores null summary when no progress exists
 // ─────────────────────────────────────────────────────────────────────────
 
-const emptySummary = summarizeSnapshotsForBridge([]);
+const emptySummary = summarizeSnapshotsForBridge([], "es");
 assert.equal(emptySummary, null, "empty snapshot list must yield null summary");
-// And the bridge route preserves null as the persisted value (the
-// upsert payload uses `summary`, which stays null if neither client nor
-// snapshot-projection produced one).
-assert.match(bridgeApiRoute, /summary,\s*\n/);
-assert.match(
-  bridgeApiRoute,
-  /let\s+summary:\s*BookingBridgeSummaryJson\s*\|\s*null\s*=\s*parsed\.value\.summary/,
-);
-ok("12) booking bridge stores null summary when the student has no progress yet");
+assert.match(bridgeApiRoute, /let summary: BookingBridgeSummaryJson \| null = null/);
+assert.match(bridgeApiRoute, /if \(!summary \|\|/);
+ok("12) absence of completed work cannot create a teacher summary");
 
 // ─────────────────────────────────────────────────────────────────────────
 // 13. Teacher insight card still reads only booking summary, not raw progress table

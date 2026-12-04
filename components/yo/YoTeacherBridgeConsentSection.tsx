@@ -44,7 +44,7 @@ export function YoTeacherBridgeConsentSection({ locale }: { locale: YoLocale }):
           comingSoon={true}
           companionName={summary.companion?.companionName ?? null}
           completedModulesCount={summary.completedModules.length}
-          currentLevelLabel={summary.currentLevel}
+          currentLevelLabel={summary.currentLevel ?? undefined}
         />
       </div>
     </section>

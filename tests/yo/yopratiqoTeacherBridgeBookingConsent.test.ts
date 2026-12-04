@@ -88,7 +88,7 @@ const consentCard = read(consentCardPath);
 const insightCard = read(insightCardPath);
 const persistenceLib = read(persistenceLibPath);
 const apiRoute = read(apiRoutePath);
-const teacherProgress = read(teacherProgressPath);
+const teacherProgress = read(teacherProgressPath) + read("components/yo/TeacherBookingSummaries.tsx");
 const migration = read(migrationPath);
 const hardening = read(hardeningMigrationPath);
 const productConfig = read(productConfigPath);
@@ -152,19 +152,7 @@ for (const forbidden of FORBIDDEN_TEACHER_BRIDGE_FIELDS) {
   });
   assert.equal(result.ok, false, `parser must reject forbidden key: ${forbidden}`);
 }
-// Runtime: a payload with an unknown top-level summary key must have that
-// key silently stripped (defense in depth) rather than passed through.
-const stripResult = parseClientConsentPayload({
-  consent_granted: true,
-  summary: { __injected_admin_flag: true, courseTitle: "Spanish" },
-});
-assert.equal(stripResult.ok, true);
-if (stripResult.ok && stripResult.value.summary) {
-  assert.ok(
-    !Object.prototype.hasOwnProperty.call(stripResult.value.summary, "__injected_admin_flag"),
-    "unknown top-level keys must be stripped by the parser",
-  );
-}
+assert.equal(parseClientConsentPayload({ consent_granted: true, summary: { courseTitle: "Spanish" } }).ok, false);
 // The API route source must show that it reads the parser result before
 // any DB write happens.
 assert.match(apiRoute, /parseClientConsentPayload\(body\)/);
@@ -221,12 +209,7 @@ const missingConsentState = rowToConsentState({
   updated_at: "2026-06-01T00:00:00.000Z",
 } satisfies BookingTeacherBridgeRow);
 assert.equal(missingConsentState.status, "revoked");
-// The teacher progress page must also gate rendering: when no row exists
-// (`bridgeInsightByStudent[id]` is null), the card is NOT rendered.
-assert.match(
-  teacherProgress,
-  /bridgeInsightByStudent\[s\.studentId\]\s*\?\s*\(\s*<TeacherLearningInsightCard/,
-);
+assert.match(teacherProgress, /candidate.booking_id === booking.id/);
 ok("6) missing consent row maps to a not-shared state and the teacher UI hides the card entirely");
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -238,10 +221,7 @@ ok("6) missing consent row maps to a not-shared state and the teacher UI hides t
 // Here we additionally check the booking-time integration: the teacher
 // page builds the insight with `sharedByStudentConsent` set ONLY when
 // both the consent flag AND a non-null summary exist.
-assert.match(
-  teacherProgress,
-  /sharedByStudentConsent:\s*typedRow\.consent_granted\s*&&\s*typedRow\.summary\s*!=\s*null/,
-);
+assert.match(teacherProgress, /if \(!row\?\.consent_granted \|\| !row.summary/);
 // The insight card source must still guard with !hasConsent.
 assert.match(insightCard, /if\s*\(\s*!hasConsent\s*\)/);
 ok("7) teacher insight card unlocks only when consent is granted AND a sanitized summary exists");
@@ -315,9 +295,9 @@ assert.match(consentWrapper, /Apporter mes progrès YoPratiqo à ce cours/);
 assert.match(consentWrapper, /Bring my YoPratiqo progress to this lesson/);
 assert.match(consentWrapper, /Llevar mi progreso de YoPratiqo a esta clase/);
 // Soft empty-state body — explicit "start YoPratiqo" prompt.
-assert.match(consentWrapper, /Commence YoPratiqo pour apporter tes progrès/);
-assert.match(consentWrapper, /Start YoPratiqo to bring your progress/);
-assert.match(consentWrapper, /Empieza YoPratiqo para llevar tu progreso/);
+assert.match(consentWrapper, /Aucun module terminé dans la langue de ce cours/);
+assert.match(consentWrapper, /You have no completed modules in the language of this lesson/);
+assert.match(consentWrapper, /Aún no has completado módulos en el idioma de esta clase/);
 // Checked-state recap: explicit "what your teacher will see" sentence.
 assert.match(consentWrapper, /Ce que ton professeur verra pour ce cours/);
 assert.match(consentWrapper, /What your teacher will see for this lesson/);
@@ -337,7 +317,7 @@ assert.match(
 );
 assert.match(
   bookingModal,
-  /fetchAuthenticatedProgressSnapshots/,
+  /fetchBookingModulePreview/,
   "BookingModal must load progress via the shared YoPratiqo helper",
 );
 // Empty-state copy remains for learners without snapshots.
@@ -453,7 +433,7 @@ assert.match(
   /ALTER\s+TABLE\s+IF\s+EXISTS\s+public\.booking_yopratiqo_learning_summaries\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY/i,
 );
 // Version sanity.
-assert.equal(BOOKING_BRIDGE_SUMMARY_VERSION, "v1");
+assert.equal(BOOKING_BRIDGE_SUMMARY_VERSION, "v2");
 ok("15) migration adds the consent table with strict RLS, no SECURITY DEFINER, and is mirrored in 074");
 
 console.log("[yo:teacher-bridge-booking-consent] tests passed");

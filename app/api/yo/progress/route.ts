@@ -1,11 +1,13 @@
+import { learningLanguageId } from "@/lib/yo/config/languages";
+import { loadBookingProgressSummary, loadOwnerProgressSnapshots, modulePreviewRevision, resolveSnapshotModuleTitle } from "@/lib/yopratiqo/bookingBridgeProgress";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import {
   buildSnapshotInsert,
   parseProgressSnapshotPayload,
-  type ProgressSnapshotRow,
 } from "@/lib/yopratiqo/progressSnapshotPersistence";
+import { yoAccountRateLimit, yoIpRateLimit, type YoRateLimitRoute } from "@/lib/yopratiqo/routeRateLimits";
 
 export const runtime = "nodejs";
 
@@ -59,7 +61,9 @@ function getUserClient(token: string) {
   });
 }
 
-async function authenticate(req: Request) {
+async function authenticate(req: Request, route: YoRateLimitRoute) {
+  const ipLimited = await yoIpRateLimit(req, route);
+  if (ipLimited) return { ok: false as const, response: ipLimited };
   const authHeader = req.headers.get("authorization") ?? "";
   const token = authHeader.replace(/^Bearer\s+/i, "").trim();
   if (!token) {
@@ -76,14 +80,21 @@ async function authenticate(req: Request) {
   if (authErr || !user) {
     return { ok: false as const, status: 401, error: "Unauthorized" };
   }
+  const accountLimited = await yoAccountRateLimit(req, route, user.id);
+  if (accountLimited) return { ok: false as const, response: accountLimited };
   return { ok: true as const, user };
 }
 
+type AuthFailure = { ok: false; response: Response } | { ok: false; status: number; error: string };
+
+function authFailureResponse(failure: AuthFailure): Response {
+  if ("response" in failure) return failure.response;
+  return NextResponse.json({ error: failure.error }, { status: failure.status });
+}
+
 export async function POST(req: Request): Promise<Response> {
-  const auth = await authenticate(req);
-  if (!auth.ok) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
-  }
+  const auth = await authenticate(req, "progress-write");
+  if (!auth.ok) return authFailureResponse(auth);
 
   // Parse + sanitize the client payload BEFORE doing any DB work. Note
   // that `user_id` is NOT in the allow-list, so it cannot reach the DB
@@ -93,6 +104,19 @@ export async function POST(req: Request): Promise<Response> {
   if (!parsed.ok) {
     return NextResponse.json({ error: parsed.reason }, { status: 400 });
   }
+
+  // Resolve the exact current or supported legacy catalog pair before any write.
+  // An unavailable catalog is a retryable server failure, not a bad client ID.
+  let title: string | null;
+  try {
+    title = await resolveSnapshotModuleTitle(parsed.value.courseId, parsed.value.moduleId, parsed.value.moduleTitle);
+  } catch {
+    return NextResponse.json({ error: "Progress catalog unavailable" }, { status: 503 });
+  }
+  if (title === null) {
+    return NextResponse.json({ error: "Unknown course or module" }, { status: 400 });
+  }
+  parsed.value.moduleTitle = title;
 
   // user_id comes from auth.getUser() — never from the client body.
   const row = buildSnapshotInsert(parsed.value, auth.user.id);
@@ -118,27 +142,26 @@ export async function POST(req: Request): Promise<Response> {
 }
 
 export async function GET(req: Request): Promise<Response> {
-  const auth = await authenticate(req);
-  if (!auth.ok) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
-  }
+  const auth = await authenticate(req, "progress-read");
+  if (!auth.ok) return authFailureResponse(auth);
 
   const admin = getSupabaseAdmin();
-  const { data, error: selectErr } = await admin
-    .from("yopratiqo_progress_snapshots")
-    .select("*")
-    .eq("user_id", auth.user.id)
-    .order("last_activity_at", { ascending: false })
-    .limit(64);
-
-  if (selectErr) {
-    return NextResponse.json(
-      { error: "Failed to load progress" },
-      { status: 500 },
-    );
+  const requestedLanguage = new URL(req.url).searchParams.get("bridgeLanguage");
+  if (requestedLanguage !== null) {
+    const language = learningLanguageId(requestedLanguage);
+    if (!language) return NextResponse.json({ error: "Unknown course language" }, { status: 400 });
+    try {
+      const summary = await loadBookingProgressSummary(admin, auth.user.id, language);
+      const modules = summary?.completedModules ?? [];
+      return NextResponse.json({ modules, revision: modulePreviewRevision(language, modules) }, { headers: { "Cache-Control": "private, no-store" } });
+    } catch {
+      return NextResponse.json({ error: "Progress lookup failed" }, { status: 503 });
+    }
   }
-
-  return NextResponse.json({
-    snapshots: (data ?? []) as ProgressSnapshotRow[],
-  });
+  try {
+    const snapshots = await loadOwnerProgressSnapshots(admin, auth.user.id);
+    return NextResponse.json({ snapshots }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Failed to load progress" }, { status: 503 });
+  }
 }

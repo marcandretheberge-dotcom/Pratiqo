@@ -6,54 +6,26 @@ import {
   parseClientConsentPayload,
   type BookingBridgeSummaryJson,
 } from "@/lib/yopratiqo/teacherBridgeBookingPersistence";
-import {
-  type ProgressSnapshotRow,
-  summarizeSnapshotsForBridge,
-} from "@/lib/yopratiqo/progressSnapshotPersistence";
+import { bookingBridgeLanguage } from "@/lib/yopratiqo/bookingBridgeLanguage";
+import { loadBookingProgressSummary, modulePreviewRevision } from "@/lib/yopratiqo/bookingBridgeProgress";
+import { teacherBookingTimeZone, zonedWallTimeToUtc } from "@/lib/timezones";
+import { yoAccountRateLimit, yoIpRateLimit, type YoRateLimitRoute } from "@/lib/yopratiqo/routeRateLimits";
 
 export const runtime = "nodejs";
 
-/**
- * POST /api/bookings/:id/yopratiqo-bridge
- *
- * Persist the student's YoPratiqo → teacher bridge consent (and optional
- * safe summary) for a single booking.
- *
- * Authorization model
- * -------------------
- *   • Caller MUST present a Supabase access token in `Authorization: Bearer`.
- *   • The token must resolve to an authenticated user (`supabaseUser.auth.getUser`).
- *   • The booking pointed to by `:id` must exist and belong to that user
- *     (student_id = auth uid). A teacher cannot post here, even for their
- *     own booking — only the student can consent.
- *
- * Privacy model
- * -------------
- *   • Request body is parsed by `parseClientConsentPayload`, which
- *     validates the JSON shape, rejects every name listed in the
- *     `FORBIDDEN_TEACHER_BRIDGE_FIELDS` deny-list, strips every unknown
- *     top-level key, and re-asserts the privacy contract via the runtime
- *     `assertSafeTeacherBridgeSummary` guard. The literal forbidden names
- *     live in ONE place (lib/yopratiqo/teacherBridgeSummary.ts) so the
- *     deny-list never drifts.
- *   • The server NEVER trusts a client-provided student id, teacher id,
- *     or booking id. Those come from the URL + the booking row read with
- *     service-role.
- *   • Missing or `consent_granted: false` ⇒ the row is upserted with the
- *     flag cleared and `summary = null`. We do not delete on revoke so the
- *     audit trail (created_at / updated_at) survives.
- *
- * What this route does NOT do
- * ---------------------------
- *   • It does not create a checkout session, refund, or any payment object.
- *   • It does not touch tax logic, commission logic, or Membre Pro state.
- *   • It does not enable any paid YoPratiqo checkout — the bridge is free.
- *   • It does not write to bookings or any other table.
- */
-export async function POST(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> },
-): Promise<Response> {
+type RouteParams = { params: Promise<{ id: string }> };
+type BridgeBooking = {
+  id: string; student_id: string; teacher_id: string; status: string;
+  slot_date: string | null; time_slot: string | null; date: string | null; time: string | null;
+  teacher_offer_id: string | null; teacher_offer_discipline_id_snapshot: string | null;
+  teacher_offer_specialite_snapshot: string | null; learner_profile_id: string | null;
+  teachers: { discipline: string | null; timezone: string | null; teacher_disciplines: { discipline_id: string; specialite: string | null }[] } | null;
+  learner_profiles: { owner_user_id: string; relationship: string; context_type: string | null; target_language: string | null } | null;
+};
+
+async function ownedBooking(req: Request, { params }: RouteParams, route: YoRateLimitRoute) {
+  const ipLimited = await yoIpRateLimit(req, route);
+  if (ipLimited) return ipLimited;
   const { id: bookingId } = await params;
   if (!bookingId || typeof bookingId !== "string") {
     return NextResponse.json({ error: "Invalid booking id" }, { status: 400 });
@@ -84,24 +56,15 @@ export async function POST(
   if (authErr || !user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const accountLimited = await yoAccountRateLimit(req, route, user.id);
+  if (accountLimited) return accountLimited;
 
-  // Parse + sanitize the client payload BEFORE doing any DB work so a
-  // malformed body fails fast and never hits the service-role client.
-  const body = await req.json().catch(() => ({}));
-  const parsed = parseClientConsentPayload(body);
-  if (!parsed.ok) {
-    return NextResponse.json({ error: parsed.reason }, { status: 400 });
-  }
-
-  // Validate the booking exists and belongs to this student. Reading
-  // with the service-role admin client bypasses RLS for the existence
-  // check; the ownership check below is the gate.
   const admin = getSupabaseAdmin();
   const { data: booking, error: bookingErr } = await admin
     .from("bookings")
-    .select("id, student_id, teacher_id")
+    .select("id, student_id, teacher_id, status, slot_date, time_slot, date, time, teacher_offer_id, teacher_offer_discipline_id_snapshot, teacher_offer_specialite_snapshot, learner_profile_id, teachers!teacher_id(discipline,timezone,teacher_disciplines(discipline_id,specialite)), learner_profiles!learner_profile_id(owner_user_id,relationship,context_type,target_language)")
     .eq("id", bookingId)
-    .maybeSingle();
+    .maybeSingle<BridgeBooking>();
 
   if (bookingErr) {
     return NextResponse.json({ error: "Booking lookup failed" }, { status: 500 });
@@ -114,65 +77,89 @@ export async function POST(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const teacherId = String(booking.teacher_id ?? "").trim();
-  if (!teacherId) {
-    return NextResponse.json({ error: "Booking has no teacher" }, { status: 409 });
-  }
+  const learner = booking.learner_profiles;
+  const offer = booking.teacher_offer_id || booking.teacher_offer_discipline_id_snapshot
+    ? { discipline: booking.teacher_offer_discipline_id_snapshot, specialty: booking.teacher_offer_specialite_snapshot }
+    : null;
+  const language = booking.learner_profile_id && learner?.owner_user_id !== user.id ? null
+    : bookingBridgeLanguage(offer, learner, booking.teachers?.discipline, booking.teachers?.teacher_disciplines.map(row => ({ discipline: row.discipline_id, specialty: row.specialite })));
+  const starts = zonedWallTimeToUtc({
+    dateIso: booking.slot_date || booking.date || "", slot: booking.time_slot || booking.time || "",
+    timeZone: teacherBookingTimeZone(booking.teachers?.timezone),
+  });
+  const upcoming = ["confirmed", "pending_payment"].includes(booking.status) && starts !== null && starts.getTime() > Date.now();
+  return { admin, booking, user, language, upcoming };
+}
 
-  // Build the row payload. `consent_granted_at` is set when the flag is
-  // true; otherwise we clear it.
-  //
-  // Summary source policy (PART E of feat/yopratiqo-progress-snapshots):
-  //   • If the client supplied a sanitized summary, we keep it (legacy
-  //     path — currently the BookingModal sends `summary: null`).
-  //   • If consent is granted AND the client did NOT supply a summary,
-  //     we OPPORTUNISTICALLY read the authenticated student's own
-  //     `yopratiqo_progress_snapshots` rows via service-role, project
-  //     them into a safe `BookingBridgeSummaryJson` server-side, and
-  //     persist that snapshot. We NEVER read another user's snapshots
-  //     (the WHERE clause is `user_id = user.id`).
-  //   • If the student has no snapshots, the summary stays `null` and
-  //     the teacher card stays locked — no fake progress is fabricated.
-  const now = new Date().toISOString();
-  const consentGrantedAt = parsed.value.consentGranted ? now : null;
-  let summary: BookingBridgeSummaryJson | null = parsed.value.summary;
-  if (parsed.value.consentGranted && summary == null) {
-    const { data: snapshotRows, error: snapshotErr } = await admin
-      .from("yopratiqo_progress_snapshots")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("last_activity_at", { ascending: false })
-      .limit(64);
-    if (!snapshotErr && Array.isArray(snapshotRows) && snapshotRows.length > 0) {
-      summary = summarizeSnapshotsForBridge(snapshotRows as ProgressSnapshotRow[]);
+/** The learner can check the exact modules before sharing an existing booking. */
+export async function GET(req: Request, ctx: RouteParams): Promise<Response> {
+  const context = await ownedBooking(req, ctx, "bridge-read");
+  if (context instanceof Response) return context;
+  const { admin, booking, user, language, upcoming } = context;
+  const { data: consent, error } = await admin.from("booking_yopratiqo_learning_summaries")
+    .select("teacher_id,consent_granted,shared_language,summary_version,summary,updated_at").eq("booking_id", booking.id)
+    .eq("student_id", user.id).maybeSingle();
+  if (error) return NextResponse.json({ error: "Consent lookup failed" }, { status: 503 });
+  try {
+    const active = ["confirmed", "pending_payment"].includes(booking.status);
+    const shared = active && consent?.teacher_id === booking.teacher_id && consent.consent_granted === true && consent.shared_language != null
+      && consent.summary_version === BOOKING_BRIDGE_SUMMARY_VERSION && consent.summary?.discipline === consent.shared_language;
+    const preview = !shared && upcoming && language ? await loadBookingProgressSummary(admin, user.id, language) : null;
+    const modules: string[] = shared ? consent.summary.completedModules : preview?.completedModules ?? [];
+    return NextResponse.json({
+      language: shared ? consent.shared_language : language, modules, shared,
+      consentGranted: consent?.consent_granted === true, consentRevision: consent?.updated_at ?? null,
+      revision: language ? modulePreviewRevision(language, modules) : null,
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Progress lookup failed" }, { status: 503 });
+  }
+}
+
+export async function POST(req: Request, ctx: RouteParams): Promise<Response> {
+  const body = await req.json().catch(() => null);
+  const parsed = parseClientConsentPayload(body);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.reason }, { status: 400 });
+  const context = await ownedBooking(req, ctx, "bridge-write");
+  if (context instanceof Response) return context;
+  const { admin, booking, user, language, upcoming } = context;
+  let summary: BookingBridgeSummaryJson | null = null;
+  if (parsed.value.consentGranted) {
+    if (!upcoming || !language || body.language !== language) {
+      return NextResponse.json({ error: "Booking language or eligibility changed" }, { status: 409 });
+    }
+    try {
+      summary = await loadBookingProgressSummary(admin, user.id, language);
+    } catch {
+      return NextResponse.json({ error: "Progress lookup failed" }, { status: 503 });
+    }
+    if (!summary || body.revision !== modulePreviewRevision(language, summary.completedModules)) {
+      return NextResponse.json({ error: "Review the current list of modules" }, { status: 409 });
     }
   }
-  const summaryVersion = summary ? (parsed.value.summaryVersion ?? BOOKING_BRIDGE_SUMMARY_VERSION) : null;
-
-  const { error: upsertErr } = await admin
-    .from("booking_yopratiqo_learning_summaries")
-    .upsert(
-      {
-        booking_id: bookingId,
-        student_id: user.id,
-        teacher_id: teacherId,
-        consent_granted: parsed.value.consentGranted,
-        consent_granted_at: consentGrantedAt,
-        summary_version: summaryVersion,
-        summary,
-      },
-      { onConflict: "booking_id" },
-    );
-
-  if (upsertErr) {
-    return NextResponse.json(
-      { error: "Failed to persist consent" },
-      { status: 500 },
-    );
+  const summaryVersion = summary ? BOOKING_BRIDGE_SUMMARY_VERSION : null;
+  const consentGrantedAt = summary ? new Date().toISOString() : null;
+  const record = {
+    booking_id: booking.id, student_id: user.id, teacher_id: booking.teacher_id,
+    consent_granted: parsed.value.consentGranted, consent_granted_at: consentGrantedAt,
+    shared_language: summary ? language : null, summary_version: summaryVersion,
+    summary,
+  };
+  const records = admin.from("booking_yopratiqo_learning_summaries");
+  // Withdrawal always wins against grants based on an older preview.
+  const save = !parsed.value.consentGranted
+    ? records.upsert(record, { onConflict: "booking_id" })
+    : typeof body.consentRevision === "string"
+      ? records.update(record).eq("booking_id", booking.id).eq("student_id", user.id).eq("updated_at", body.consentRevision)
+      : records.insert(record);
+  const { data: saved, error } = await save.select("booking_id").maybeSingle();
+  if (error?.code === "23505" || (!error && !saved)) {
+    return NextResponse.json({ error: "Refresh the booking before sharing" }, { status: 409 });
   }
+  if (error) return NextResponse.json({ error: "Failed to persist consent" }, { status: 503 });
 
   return NextResponse.json({
-    booking_id: bookingId,
+    booking_id: booking.id,
     consent_granted: parsed.value.consentGranted,
     summary_present: summary != null,
     summary_version: summaryVersion,
