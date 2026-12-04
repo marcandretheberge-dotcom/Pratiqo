@@ -7,14 +7,14 @@
  * What this test guarantees
  * -------------------------
  *   1. The three Firefly-generated source MP4s exist under
- *      `public/companion/travel/animations/` with the canonical
+ *      `tools/yoppo-journal/animation-sources/` with the canonical
  *      state-aligned filenames the Lottie/Rive conversion plan
  *      depends on.
- *   2. Each source MP4 sits next to a real production PNG sibling at
+ *   2. Each source MP4 has a corresponding production PNG at
  *      `public/companion/travel/companion-travel-<state>.png` — so
  *      shipping the source folder never visually replaces a real
  *      asset.
- *   3. The animations folder ships a README.md that documents the
+ *   3. The source folder contains a README.md that documents the
  *      conversion plan and the "do not ship raw MP4" rationale.
  *   4. `lib/companion/companionVisuals.ts` `SHIPPED_ASSETS` allow-list
  *      contains ONLY `.png` filenames. No `.mp4`, no `.webm`, no
@@ -51,7 +51,7 @@ const ok = (label: string) => {
   console.log(`  ok  ${label}`);
 };
 
-const ANIM_DIR = "public/companion/travel/animations";
+const ANIM_DIR = "tools/yoppo-journal/animation-sources";
 const SOURCE_FILES = [
   {
     state: "badge_unlocked",
@@ -80,7 +80,7 @@ for (const { source } of SOURCE_FILES) {
     `source MP4 must exist at ${source} so the Lottie conversion plan has stable inputs`,
   );
 }
-ok("1) three Firefly source MP4s exist under public/companion/travel/animations/ with state-aligned filenames");
+ok("1) three Firefly source MP4s exist under tools/yoppo-journal/animation-sources/ with state-aligned filenames");
 
 // ──────────────────────────────────────────────────────────────────────────
 // 2) Each source MP4 has a real production PNG sibling
@@ -92,10 +92,10 @@ for (const { state, png } of SOURCE_FILES) {
     `production PNG sibling for state '${state}' must exist at ${png} — the renderer ships the PNG, not the MP4`,
   );
 }
-ok("2) every source MP4 has a real production PNG sibling next to it (renderer ships the PNG)");
+ok("2) every source MP4 has a real corresponding production PNG");
 
 // ──────────────────────────────────────────────────────────────────────────
-// 3) The animations folder ships a README with the conversion plan
+// 3) The source folder contains a README with the conversion plan
 // ──────────────────────────────────────────────────────────────────────────
 
 const readmeRel = `${ANIM_DIR}/README.md`;
@@ -116,7 +116,7 @@ assert.match(
   /SHIPPED_ASSETS/,
   "README must reference SHIPPED_ASSETS so the promotion path is discoverable",
 );
-ok("3) animations folder ships a README documenting the conversion plan + ship-as-PNG contract");
+ok("3) source folder contains a README documenting the conversion plan + ship-as-PNG contract");
 
 // ──────────────────────────────────────────────────────────────────────────
 // 4) SHIPPED_ASSETS allow-list contains ONLY .png — no silent promotion
@@ -201,10 +201,9 @@ ok("7) no source MP4 exceeds 5 MB (git history sanity cap)");
 // ──────────────────────────────────────────────────────────────────────────
 
 const assetPlan = read("docs/COMPANION_BRIDGE_ASSET_PLAN.md");
-assert.match(
-  assetPlan,
-  /public\/companion\/travel\/animations/,
-  "asset plan must cross-reference public/companion/travel/animations so designers find the source folder",
+assert.ok(
+  assetPlan.includes(ANIM_DIR),
+  "asset plan must point designers to the original source folder",
 );
 assert.match(
   assetPlan,
@@ -257,6 +256,9 @@ ok("10) paid YoPratiqo checkout remains disabled (premiumModulesEnabled = false)
 // Folder-listing sanity: animations dir contains only what we expect
 // ──────────────────────────────────────────────────────────────────────────
 
+const publicAnimations = readdirSync(path.join(root, "public/companion/travel/animations"));
+assert.ok(!publicAnimations.some(name => name.endsWith(".source.mp4")), "studio masters must stay outside public/");
+assert.ok(publicAnimations.includes("yoppo-taxi-approved.mp4"), "the approved taxi film remains available");
 const animDirEntries = readdirSync(path.join(root, ANIM_DIR)).sort();
 const expectedEntries = [
   "README.md",

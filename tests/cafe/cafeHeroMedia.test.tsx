@@ -13,6 +13,17 @@ for (const [key, value] of Object.entries({ window: dom.window, self: dom.window
   Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
 }
 
+let readyState: DocumentReadyState = "complete";
+Object.defineProperty(document, "readyState", { get: () => readyState, configurable: true });
+const idle = new Map<number, () => void>();
+let idleId = 0;
+Object.defineProperties(window, {
+  requestIdleCallback: { value: (fn: () => void) => { idle.set(++idleId, fn); return idleId; } },
+  cancelIdleCallback: { value: (id: number) => idle.delete(id) },
+});
+function runIdle() {
+  for (const [id, fn] of idle) { idle.delete(id); fn(); }
+}
 let reducedMotion = false;
 let hidden = false;
 const motion = new dom.window.EventTarget();
@@ -61,9 +72,9 @@ const { CafeHeroMedia } = require("@/components/cafe/CafeHeroMedia") as typeof i
 if (previousCss) require.extensions[".css"] = previousCss; else delete require.extensions[".css"];
 const { render, cleanup, fireEvent, act } = require("@testing-library/react") as typeof import("@testing-library/react");
 
-async function flush() { await act(async () => { await new Promise<void>((resolve) => setImmediate(resolve)); }); }
+async function flush() { await act(async () => { runIdle(); await new Promise<void>((resolve) => setImmediate(resolve)); }); }
 function resetEnvironment() {
-  reducedMotion = false; hidden = false; connection.saveData = false; connection.effectiveType = "4g";
+  readyState = "complete"; idle.clear(); reducedMotion = false; hidden = false; connection.saveData = false; connection.effectiveType = "4g";
   playSources.length = 0; pauseCalls = 0; loadCalls = 0; observers.length = 0; rejectNextPlay = false; pendingPlay = null;
   delete dom.window.__PRATIQO_APP_STATE__;
 }
@@ -118,6 +129,24 @@ async function serverMarkupNeverAssumesMotionOrNetworkPermission() {
   assert.equal(element.getAttribute("poster"), CAFE_HERO_POSTER_SRC);
   assert.equal(element.getAttribute("preload"), "none");
   assert.equal(playSources.length, 0);
+}
+
+async function approvedLoopWaitsForPageLoadAndIdleUnlessTheVisitorPlays() {
+  readyState = "loading";
+  const view = mount(); await flush();
+  assert.equal(videoIn(view).getAttribute("src"), null);
+  assert.equal(playSources.length, 0);
+  readyState = "complete";
+  fireEvent(window, new dom.window.Event("load"));
+  assert.equal(videoIn(view).getAttribute("src"), null);
+  await flush();
+  assert.equal(videoIn(view).getAttribute("src"), CAFE_WORLD_VIDEO_SRC);
+  view.unmount();
+
+  readyState = "loading";
+  const manual = mount(); await flush();
+  fireEvent.click(manual.getByRole("button", { name: playLabel })); await flush();
+  assert.equal(videoIn(manual).getAttribute("src"), CAFE_WORLD_VIDEO_SRC);
 }
 
 async function playbackHasSilentInlineControlsInEveryLocale() {
@@ -431,7 +460,8 @@ async function unmountUnsubscribesFromNativeLifecycleChanges() {
 
 async function strictModeReplaysRestoreTheLocalSource() {
   const view = render(<React.StrictMode><CafeHeroMedia locale="en" videoSrc={CAFE_WORLD_VIDEO_SRC} /></React.StrictMode>); await flush();
-  assert.ok(playSources.length >= 2, "effect replay must be exercised");
+  assert.equal(playSources.length, 1, "only the surviving effect may start the loop after idle");
+  assert.ok(observers.some(observer => observer.disconnected), "the discarded effect released its observer");
   assert.ok(loadCalls >= 1, "the first effect cleanup must release the source");
   assert.deepEqual([...new Set(playSources)], [CAFE_WORLD_VIDEO_SRC], "every replay must restore src before playing");
   assert.equal(videoIn(view).getAttribute("src"), CAFE_WORLD_VIDEO_SRC);
@@ -451,7 +481,7 @@ async function unmountReleasesMediaAndIgnoresPendingPlaybackFailure() {
 }
 
 void (async () => {
-  const cases = [unconfiguredMediaKeepsPhotoWithoutVideoRequest, serverMarkupNeverAssumesMotionOrNetworkPermission, playbackHasSilentInlineControlsInEveryLocale, reducedMotionLoadsOnlyAfterExplicitPlay, savingDataAndSlowConnectionsAvoidAutomaticDownloads, firstPlayClickRecoversFromAutoplayDenial, hiddenDocumentDefersFirstSourceAttachment, hiddenAndOffscreenPlaybackPausesWithoutUndoingManualPause, nativeBackgroundAndInactivePauseUntilBothNativeAndWebAreVisible, nativeResumeDoesNotUndoAnExplicitPause, queuedPlayWaitsForNativeActivationWithoutLosingIntent, queuedRestrictedPlayDefersSourceUntilVisible, latePlayingEventCannotEscapeNativeBackgroundPause, invitationsFollowSeekingPausedTimeAndLoopRestart, invitationTranslationsChangeWithoutRestartingTheFilm, failedVideoReturnsToPhotoWithoutBrokenControls, unmountUnsubscribesFromNativeLifecycleChanges, strictModeReplaysRestoreTheLocalSource, unmountReleasesMediaAndIgnoresPendingPlaybackFailure];
+  const cases = [unconfiguredMediaKeepsPhotoWithoutVideoRequest, serverMarkupNeverAssumesMotionOrNetworkPermission, approvedLoopWaitsForPageLoadAndIdleUnlessTheVisitorPlays, playbackHasSilentInlineControlsInEveryLocale, reducedMotionLoadsOnlyAfterExplicitPlay, savingDataAndSlowConnectionsAvoidAutomaticDownloads, firstPlayClickRecoversFromAutoplayDenial, hiddenDocumentDefersFirstSourceAttachment, hiddenAndOffscreenPlaybackPausesWithoutUndoingManualPause, nativeBackgroundAndInactivePauseUntilBothNativeAndWebAreVisible, nativeResumeDoesNotUndoAnExplicitPause, queuedPlayWaitsForNativeActivationWithoutLosingIntent, queuedRestrictedPlayDefersSourceUntilVisible, latePlayingEventCannotEscapeNativeBackgroundPause, invitationsFollowSeekingPausedTimeAndLoopRestart, invitationTranslationsChangeWithoutRestartingTheFilm, failedVideoReturnsToPhotoWithoutBrokenControls, unmountUnsubscribesFromNativeLifecycleChanges, strictModeReplaysRestoreTheLocalSource, unmountReleasesMediaAndIgnoresPendingPlaybackFailure];
   for (const test of cases) {
     resetEnvironment();
     try { await test(); console.log(`✓ ${test.name}`); } finally { cleanup(); await flush(); }

@@ -19,6 +19,7 @@ const SENSITIVE_PREFIXES = [
   "/auth",
   "/app",
   "/booking",
+  "/cafe",
   "/checkout",
   "/connexion",
   "/dashboard",
@@ -57,7 +58,7 @@ function isCrawler(): boolean {
 }
 
 function isSensitivePath(pathname: string): boolean {
-  return SENSITIVE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return pathname === "/yo" || SENSITIVE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
 export function InstallAppPrompt() {

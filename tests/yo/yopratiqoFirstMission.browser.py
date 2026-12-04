@@ -142,7 +142,14 @@ def italian_exercise(page, activity):
 
 
 
-def italian(page):
+def italian(page, legacy):
+    fixture = json.loads((CATALOGUE.parent / "first-italian-mission.json").read_text())
+    authored = fixture["legacy" if legacy else "art"]
+    if legacy:
+        # A stored edition selects the old material without manufacturing answers or rewards.
+        page.goto(BASE + "/companion/travel/films/departure.webp")
+        page.evaluate("([key, plan]) => localStorage.setItem(key, JSON.stringify(plan))",
+                      [fixture["selectionKey"], fixture["legacySelection"]])
     path = "/yo/langues/italien/parcours"
     welcome(page, path)
     expect(page.locator("[data-guided-italian]")).to_be_visible()
@@ -158,9 +165,13 @@ def italian(page):
     close_cinema(page, '[data-mission-film="mission-start"]', "Continue")
     progress = page.get_by_role("progressbar", name="Mission 1", exact=True)
     expect(progress).to_be_visible()
-    expect(page.get_by_role("heading", name="Expressions before the mission", exact=True)).to_be_visible()
+    study_title = "Expressions before the mission" if legacy else "Word notebook"
+    expect(page.get_by_role("heading", name=study_title, exact=True)).to_be_visible()
+    expect(page.locator(".yo-mission-body h1")).to_contain_text(authored["title"])
+    expect(page.locator(".yo-expression-text")).to_have_text(authored["firstWord"])
+    next_count = f'Expression 2 / {authored["wordCount"]}'
     button(page, "Next expression").click()
-    expect(page.get_by_text("Expression 2 / 6", exact=True)).to_be_visible()
+    expect(page.get_by_text(next_count, exact=True)).to_be_visible()
     heading = page.locator(".yo-mission-body h1").inner_text()
     counter = progress.get_attribute("aria-valuenow")
     button(page, "Leave and save my place").click()
@@ -169,24 +180,26 @@ def italian(page):
     travel.click()
     expect(progress).to_have_attribute("aria-valuenow", counter)
     expect(page.locator(".yo-mission-body h1")).to_have_text(heading)
-    expect(page.get_by_text("Expression 2 / 6", exact=True)).to_be_visible()
+    expect(page.get_by_text(next_count, exact=True)).to_be_visible()
     expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
 
     while button(page, "Next expression").is_visible():
         button(page, "Next expression").click()
-    button(page, "Let’s practise").click()
-    ready = page.locator("[data-visual-ready]")
-    for _ in range(3):
-        recall = page.locator("[data-vocabulary-recall]")
-        target = recall.get_attribute("data-vocabulary-recall")
-        button(recall, "Read instead of listen").click()
-        page.wait_for_timeout(320)
-        recall.locator(f'[data-answer-id="{target}"]').press("Enter")
-        expect(recall.get_by_text("Well done!", exact=True)).to_be_visible()
-        button(recall, "Continue").click()
-    button(ready, "Enter the mission").click()
+    if legacy:
+        button(page, "Let’s practise").click()
+        ready = page.locator("[data-visual-ready]")
+        for _ in range(3):
+            recall = page.locator("[data-vocabulary-recall]")
+            target = recall.get_attribute("data-vocabulary-recall")
+            button(recall, "Read instead of listen").click()
+            page.wait_for_timeout(320)
+            recall.locator(f'[data-answer-id="{target}"]').press("Enter")
+            expect(recall.get_by_text("Well done!", exact=True)).to_be_visible()
+            button(recall, "Continue").click()
+        button(ready, "Enter the mission").click()
+    else:
+        button(page.locator("[data-vocabulary-study]"), "Continue").click()
 
-    authored = json.loads((CATALOGUE.parent / "first-italian-mission.json").read_text())
     for step in authored["steps"][1:]:
         if step.get("activity"):
             italian_exercise(page, step["activity"])
@@ -202,8 +215,8 @@ def italian(page):
     expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
 
 
-def verify(browser, engine, item, width):
-    language = item["course"]["language"] if item else "it"
+def verify(browser, engine, item, width, legacy=False):
+    language = item["course"]["language"] if item else ("it-legacy" if legacy else "it")
     context = browser.new_context(viewport={"width": width, "height": 740}, locale="en-CA",
                                   is_mobile=True, has_touch=True, reduced_motion="reduce")
     page = context.new_page()
@@ -213,12 +226,11 @@ def verify(browser, engine, item, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        shared(page, item) if item else italian(page)
+        shared(page, item) if item else italian(page, legacy)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         assert not errors, errors
         page.screenshot(path=str(OUT / f"{engine}-first-mission-{language}-{width}.png"))
-        print(f"PASS {engine} {language} {width}px: blank start and saved mission resume"
-              + "; first mission complete", flush=True)
+        print(f"PASS {engine} {language} {width}px: first mission completed and saved cursor restored", flush=True)
     except Exception:
         page.screenshot(path=str(OUT / f"{engine}-first-mission-{language}-{width}-failure.png"))
         print(page.locator("body").inner_text()[:3500], flush=True)
@@ -240,5 +252,7 @@ if __name__ == "__main__":
                     language = item["course"]["language"] if item else "it"
                     if not selected or language in selected:
                         verify(browser, engine, item, 320 if language in {"it", "fr-CA", "pt-BR", "zh-Hans"} else 393)
+                        if language == "it":
+                            verify(browser, engine, None, 320, legacy=True)
             finally:
                 browser.close()

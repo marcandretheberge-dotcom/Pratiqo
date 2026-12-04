@@ -218,6 +218,9 @@ const tests: [string, () => void][] = [
     assert.ok(within(transition).getByText("To the station, please."));
     assert.ok(within(transition).getByRole("button",{name:"Skip video"}));
     const video=transition.querySelector("video")!;
+    assert.equal(video.getAttribute("src"),null);
+    assert.equal(video.preload,"none");
+    click(within(transition).getByRole("button",{name:"Play video"}));
     assert.equal(video.getAttribute("src"),"/companion/travel/animations/yoppo-taxi-approved.mp4");
     assert.equal(video.muted,true,"the fallback provider never enables sound");
     fireEvent.error(video);
