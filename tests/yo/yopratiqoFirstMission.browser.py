@@ -43,7 +43,7 @@ def shared_state(page, language):
     return page.evaluate("key => JSON.parse(localStorage.getItem(key))", "yo.shared-intro.v1." + language)
 
 
-def course_question(page, course, item):
+def course_question(page, course, item, reading_selected):
     box = page.locator("[data-intro-question]")
     expect(box).to_have_attribute("data-intro-question", item["id"])
     if item["kind"] == "order":
@@ -56,13 +56,19 @@ def course_question(page, course, item):
     else:
         answer = box.locator(f'[data-answer-id="{item["answer"]}"]')
         if item["kind"] in ("listen", "meaning", "number"):
-            # Skip recorded listening without turning a transcript into unassisted credit.
-            button(box, "Read instead of listen").click()
+            if not reading_selected:
+                button(box, "Read instead of listen").click()
+                reading_selected = True
+            phrase = next(p for p in course["phrases"] if p["id"] == item["answer"])
+            transcript = box.get_by_text(phrase["text"], exact=True).and_(box.locator(f'p[lang="{course["language"]}"]'))
+            expect(transcript).to_be_visible()
+            expect(button(box, "Go back to listening for the next questions")).to_be_visible()
         expect(answer).to_be_enabled()
         page.wait_for_timeout(320)  # The player ignores a trailing tap after Continue.
         answer.press("Enter")
     expect(box.get_by_text("Well done!", exact=True)).to_be_visible()
     button(box, "Continue").click()
+    return reading_selected
 
 
 def shared(page, item):
@@ -78,13 +84,14 @@ def shared(page, item):
     progress = page.get_by_role("progressbar", name=mission["title"]["en"], exact=True)
     expect(progress).to_have_attribute("aria-valuenow", "0")
     first = [step for step in steps if step["mission"] == 0]
+    reading_selected = False
     for index, step in enumerate(first):
         expect(progress).to_have_attribute("aria-valuenow", str(index))
         kind = step["kind"]
         if kind == "recall":
-            course_question(page, course, mission["preparation"][step["index"] - 1])
+            reading_selected = course_question(page, course, mission["preparation"][step["index"] - 1], reading_selected)
         elif kind == "exercise":
-            course_question(page, course, mission["practice"][step["index"]])
+            reading_selected = course_question(page, course, mission["practice"][step["index"]], reading_selected)
         else:
             label = {"study": "Let’s practise", "words": "Enter the mission"}.get(kind, "Continue")
             button(page, label).click()
