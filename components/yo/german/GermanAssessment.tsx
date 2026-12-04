@@ -34,12 +34,33 @@ export function GermanAssessment(props: GermanAssessmentProps) {
 
 const serverSnapshot = () => null;
 const returnToPractice = t("Revenir à la pratique", "Return to practice", "Volver a la práctica");
+const resultTitle = {
+  passed: t("Bilan réussi", "Checkpoint passed", "Repaso superado"),
+  assisted: t("Refais un essai sans aide", "Try once without help", "Inténtalo de nuevo sin ayuda"),
+  review: t("Quelques réponses à revoir", "A few answers to revisit", "Algunas respuestas para repasar"),
+};
+
+function passRule(percent: number, locale: YoLocale) {
+  return t(
+    `Pour réussir ce bilan, obtiens au moins ${percent} % de bonnes réponses au premier essai, sans utiliser d’aide.`,
+    `To pass, get at least ${percent}% correct on your first answers without using help.`,
+    `Para superar este repaso, acierta al menos el ${percent} % de las preguntas a la primera, sin usar ayuda.`,
+  )[locale];
+}
 
 function GermanAssessmentSession({ assessment, locale, onComplete, resultAction, onReturnToPractice, context }: GermanAssessmentProps & { context: AssessmentDraftContext }) {
   const experience = useCourseExperience();
   const [store] = useState(() => createAssessmentDraftStore(context));
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, serverSnapshot);
   const live = useRef(true);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moveFocus = useRef(false);
+  useEffect(() => {
+    if (moveFocus.current && heading.current) {
+      moveFocus.current = false;
+      heading.current.focus();
+    }
+  }, [snapshot?.draft.started, snapshot?.draft.index, snapshot?.draft.done, snapshot?.draft.run]);
   useEffect(() => {
     live.current = true;
     return () => { live.current = false; stopLessonAudio(); };
@@ -61,12 +82,14 @@ function GermanAssessmentSession({ assessment, locale, onComplete, resultAction,
   function next() {
     if (!live.current) return;
     stopLessonAudio();
+    moveFocus.current = true;
     const result = store.next(token);
     if (result) onComplete(assessment.id, result.correct, result.total, result.assisted);
   }
   function restart() {
     if (!live.current) return;
     stopLessonAudio();
+    moveFocus.current = true;
     store.restart();
   }
   if (!started)
@@ -84,51 +107,62 @@ function GermanAssessmentSession({ assessment, locale, onComplete, resultAction,
         <p className="mt-4 max-w-xl leading-relaxed text-gray-600">
           {assessment.description[locale]}
         </p>
-        <p className="mt-3 text-sm">
-          {
-            t(
-              "La première réponse vérifiée compte. Les erreurs sont expliquées, puis tu peux recommencer.",
-              "Your first checked answer counts. Mistakes are explained; you can try again afterwards.",
-              "Cuenta la primera respuesta comprobada. Se explican los errores y luego puedes repetir.",
-            )[locale]
-          }
-        </p>
+        <p className="mt-3 text-sm">{passRule(assessment.passPercent, locale)}</p>
         <button
           type="button"
           className={`${button} mt-6`}
-          onClick={() => { stopLessonAudio(); store.start(); }}
+          onClick={() => { stopLessonAudio(); moveFocus.current = true; store.start(); }}
         >
           {c.start}
         </button>
       </section>
     );
-  if (done)
+  if (done) {
+    const percent = Math.round(100 * score / assessment.questions.length);
+    const reachedTarget = percent >= assessment.passPercent;
+    const passed = reachedTarget && !resultAssisted;
+    const title = passed ? resultTitle.passed : reachedTarget ? resultTitle.assisted : resultTitle.review;
+    const reviewQuestions = assessment.questions.filter((_, index) => {
+      const answer = draft.results[index];
+      return !answer.correct || answer.assisted;
+    });
     return (
-      <section className="py-5" aria-live="polite" data-course-assessment={assessment.id} data-assessment-index={index} data-assessment-started={started} data-assessment-done={done}>
+      <section className="min-w-0 py-5" data-course-assessment={assessment.id} data-assessment-index={index} data-assessment-started={started} data-assessment-done={done}>
         {storageMessage}
         <CompanionAvatar
           visualId="travel"
-          state="celebrating"
+          state={passed ? "celebrating" : "map"}
           locale={locale}
           size="sm"
           compact
         />
-        <h2 className="mt-4 text-3xl font-bold">
-          {score}/{assessment.questions.length}
+        <h2 ref={heading} tabIndex={-1} className="mt-4 break-words text-3xl font-bold">
+          {title[locale]}
         </h2>
         <p className="mt-3">
-          {resultAssisted ? c.assisted : c.independent} ·{" "}
-          {Math.round((score / assessment.questions.length) * 100)}%
+          {score}/{assessment.questions.length} · {percent}% · {resultAssisted ? c.assisted : c.independent}
         </p>
-        <p className="mt-4 text-sm text-gray-600">
-          {
-            t(
-              "Les réponses à revoir sont une piste de pratique, pas un échec. Objectif de ce bilan : 80 %.",
-              "Missed answers are a practice guide, not a failure. This checkpoint’s target: 80%.",
-              "Los errores orientan tu práctica, no son un fracaso. Objetivo de este repaso: 80 %.",
-            )[locale]
-          }
-        </p>
+        {!passed && <p className="mt-2 text-sm text-gray-600">{passRule(assessment.passPercent, locale)}</p>}
+        {reviewQuestions.length > 0 && (
+          <details className="my-5 rounded-xl border border-emerald-200 p-3">
+            <summary className="cursor-pointer break-words py-2 font-semibold">
+              {t("Revoir mes réponses", "Review my answers", "Revisar mis respuestas")[locale]} ({reviewQuestions.length})
+            </summary>
+            <ol className="space-y-4 py-3">
+              {reviewQuestions.map(item => {
+                const option = item.kind === "type" ? undefined : item.options.find(value => value.id === item.correctId);
+                const model = item.kind === "type" ? item.model : option?.it ?? option?.label?.[locale];
+                return (
+                  <li key={item.id}>
+                    <p className="font-semibold">{item.prompt[locale]}</p>
+                    {model && <p lang={item.kind === "type" || option?.it ? experience.language : locale} className="mt-1 font-medium text-emerald-800">{model}</p>}
+                    <p className="mt-1">{item.explanation[locale]}</p>
+                  </li>
+                );
+              })}
+            </ol>
+          </details>
+        )}
         {resultAction}
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" className={button} onClick={restart}>
@@ -155,6 +189,7 @@ function GermanAssessmentSession({ assessment, locale, onComplete, resultAction,
         </div>
       </section>
     );
+  }
   return (
     <section data-course-assessment={assessment.id} data-assessment-index={index} data-assessment-started={started} data-assessment-done={done}>
       {storageMessage}
@@ -186,7 +221,7 @@ function GermanAssessmentSession({ assessment, locale, onComplete, resultAction,
           />
         ) : null}
         <div className="min-w-0">
-          <h2 className="mb-5 text-xl font-bold">{question.prompt[locale]}</h2>
+          <h2 ref={heading} tabIndex={-1} className="mb-5 text-xl font-bold">{question.prompt[locale]}</h2>
           <ItalianGame
             key={`${question.id}-${draft.run}`}
             activity={question}
