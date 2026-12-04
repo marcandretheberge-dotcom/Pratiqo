@@ -47,6 +47,15 @@ try{
  }
  await page.getByRole("heading",{name:"Here’s your key!"}).waitFor();
  const first=await saved();assert.equal(first.guided,6);
+ const recap=page.getByTestId("practice-recap");
+ await recap.getByText("Points to revisit",{exact:true}).waitFor();
+ await recap.getByRole("button",{name:/Practise again/}).click();
+ const retry=page.getByTestId("practice-retry");
+ await retry.getByRole("textbox").fill(visits.guided.beats[0].answer);
+ await retry.getByRole("button",{name:"Check",exact:true}).click();
+ await retry.getByText("Matches the model.",{exact:true}).waitFor();
+ await page.reload();
+ await page.getByTestId("practice-recap").getByText("Model recalled",{exact:true}).waitFor();
  await page.locator("summary").click();
  await page.getByRole("button",{name:"Listen again",exact:true}).first().click();
  await page.getByRole("button",{name:"Pause",exact:true}).waitFor();
