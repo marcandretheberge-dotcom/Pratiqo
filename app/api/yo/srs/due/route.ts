@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { ITALIAN_LANGUAGE } from "@/lib/yo/srs/adapters/italian";
 import { authenticateSrsRequest } from "@/lib/yo/srs/srsRouteAuth";
 
@@ -33,10 +32,10 @@ export async function GET(req: Request): Promise<Response> {
     : 20;
 
   const now = Date.now();
-  const admin = getSupabaseAdmin();
+  const admin = auth.admin;
   const { data, error, count } = await admin
     .from("yo_srs_items")
-    .select("item_id, next_review_at, streak", { count: "exact" })
+    .select("item_id, next_review_at, streak, revision", { count: "exact" })
     .eq("user_id", auth.user.id)
     .eq("language", language)
     .lte("next_review_at", now)
@@ -51,6 +50,7 @@ export async function GET(req: Request): Promise<Response> {
   return NextResponse.json({
     due: (data ?? []).map((row) => ({
       itemId: row.item_id,
+      revision: row.revision,
       dueAt: row.next_review_at,
       streak: row.streak,
     })),

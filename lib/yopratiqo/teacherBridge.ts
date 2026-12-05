@@ -47,7 +47,7 @@ export type YoPratiqoProgressSummary = {
   discipline: string;
   courseTitle: string;
   completedModules: string[];
-  currentLevel: string;
+  currentLevel: string | null;
   strengths: LearningSkillTag[];
   difficultyTags: LearningDifficultyTag[];
   suggestedTeacherFocus: string[];

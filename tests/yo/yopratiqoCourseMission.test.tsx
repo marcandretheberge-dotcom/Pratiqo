@@ -204,7 +204,7 @@ tests.push(["a Yoppo hint before checking is assistance; reviewing feedback afte
   }
 }]);
 
-tests.push(["skipping a scene does not reuse a previous choice's feedback or count as success", () => {
+tests.push(["a skipped scene stays open and has no score until an actual first answer", () => {
   const questions = [quiz.questions[0], quiz.questions[2]];
   const { view, events } = mount({ ...quiz, questions });
   click(view.getByRole("button", { name: labels.en.begin }));
@@ -213,9 +213,32 @@ tests.push(["skipping a scene does not reuse a previous choice's feedback or cou
   click(view.getByRole("button", { name: labels.en.next }));
   click(view.getByRole("button", { name: labels.en.skip }));
   assert.equal(view.queryByTestId("course-response-feedback"), null);
-  assert.equal(view.getByTestId("course-mission-outcome").textContent, italianFirstMission.scenes[questions[1].id].recovery.en);
+  assert.equal(view.queryByTestId("course-mission-outcome"), null);
+  assert.ok(view.getByRole("heading", { name: "Questions to return to" }));
+  assert.deepEqual(events, []);
+  click(view.getByRole("button", { name: /Question 2/ }));
+  answer(view, questions[1]);
   click(view.getByRole("button", { name: labels.en.finish }));
-  assert.deepEqual(events, [[quiz.id, 0, 2, false]]);
+  assert.deepEqual(events, [[quiz.id, 1, 2, false]]);
+}]);
+
+tests.push(["skipping every question leaves the whole checkpoint open and retains earlier transcript help", () => {
+  const listening = quiz.questions.find(item => item.kind === "listen")!;
+  const questions = [listening, quiz.questions[0]];
+  const { view, events } = mount({ ...quiz, questions });
+  click(view.getByRole("button", { name: labels.en.begin }));
+  click(view.getByRole("button", { name: labels.en.transcript }));
+  click(view.getByRole("button", { name: labels.en.skip }));
+  click(view.getByRole("button", { name: labels.en.skip }));
+  assert.deepEqual(events, []);
+  click(view.getByRole("button", { name: /Question 2/ }));
+  answer(view, questions[1]);
+  click(view.getByRole("button", { name: labels.en.next }));
+  assert.equal(view.queryByRole("button", { name: /Question 2/ }), null);
+  click(view.getByRole("button", { name: /Question 1/ }));
+  answer(view, listening);
+  click(view.getByRole("button", { name: labels.en.finish }));
+  assert.deepEqual(events, [[quiz.id, 2, 2, true]]);
 }]);
 
 for (const locale of ["fr", "en", "es"] as const) {

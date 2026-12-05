@@ -71,6 +71,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { LessonPhraseSpeed, PhraseSpeed } from "./audio/LessonPhraseSpeed";
 import Link from "next/link";
 import { DeckYoppoCoach } from "./companion/DeckYoppoCoach";
 import { useExplorationJourney, type IntroJourneyId } from "./journey/useExplorationJourney";
@@ -246,6 +247,8 @@ export function YoLessonDeck({
   className,
 }: YoLessonDeckProps): React.JSX.Element {
   const total = screens.length;
+  const [phraseSpeed, setPhraseSpeed] = useState(1);
+  const speedControl = <LessonPhraseSpeed locale={locale} change={setPhraseSpeed}/>;
   const labels = YO_LESSON_DECK_CHROME[locale];
   const safeInitial = useMemo(() => {
     if (total === 0) return 0;
@@ -465,7 +468,7 @@ export function YoLessonDeck({
     };
 
     return (
-      <div
+      <PhraseSpeed.Provider value={phraseSpeed}><div
         data-testid="yo-lesson-deck"
         data-yo-lesson-deck="true"
         data-yo-lesson-deck-total={total}
@@ -505,6 +508,7 @@ export function YoLessonDeck({
                 />
               ))}
             </div>
+            {speedControl}
           </div>
 
           <main
@@ -554,12 +558,12 @@ export function YoLessonDeck({
           {scene && <MissionFilm scene={scene} locale={locale} onContinue={finishMission}/>}
           {leg && <TravelFilm leg={leg} locale={locale} onArrival={finishTravel}/>}
         </div>
-      </div>
+      </div></PhraseSpeed.Provider>
     );
   }
 
   return (
-    <div
+    <PhraseSpeed.Provider value={phraseSpeed}><div
       data-testid="yo-lesson-deck"
       data-yo-lesson-deck="true"
       data-yo-lesson-deck-total={total}
@@ -600,6 +604,7 @@ export function YoLessonDeck({
         <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#13A085]">
           {labels.progressAnnouncement(currentIndex + 1, total)}
         </span>
+        {speedControl}
         {explorationJourney ? <ExplorationJourneyMap journeyId={explorationJourney} locale={locale} screens={screens} index={currentIndex} visited={exploration.visited} ready={exploration.ready} stored={exploration.stored} move={setCurrentIndex} /> : null}
         <div
           aria-hidden
@@ -683,7 +688,7 @@ export function YoLessonDeck({
       />
       {scene && <MissionFilm scene={scene} locale={locale} onContinue={finishMission}/>}
       {leg && <TravelFilm leg={leg} locale={locale} onArrival={finishTravel}/>}
-    </div>
+    </div></PhraseSpeed.Provider>
   );
 }
 

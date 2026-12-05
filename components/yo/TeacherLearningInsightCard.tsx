@@ -35,6 +35,11 @@ const COPY = {
     en: "Completed modules",
     es: "Módulos completados",
   },
+  unassessed: {
+    fr: "L’élève a indiqué avoir terminé ces modules. Ses compétences restent à évaluer.",
+    en: "The learner marked these modules complete. Their skills have yet to be assessed.",
+    es: "El estudiante indicó que terminó estos módulos. Sus competencias aún están por evaluar.",
+  },
   strengths: {
     fr: "Forces",
     en: "Strengths",
@@ -110,11 +115,8 @@ export function TeacherLearningInsightCard({
     );
   }
 
-  const completed = summary.completedModules.length > 0 ? summary.completedModules : ["-"];
-  const strengths = summary.strengths.length > 0 ? summary.strengths.map(humanizeTag) : ["-"];
-  const difficulties = summary.difficultyTags.length > 0 ? summary.difficultyTags.map(humanizeTag) : ["-"];
-  const focus = summary.suggestedTeacherFocus.length > 0 ? summary.suggestedTeacherFocus : ["-"];
-
+  const difficulties = summary.difficultyTags.filter(tag => tag !== "not_enough_signal");
+  const insufficientEvidence = summary.difficultyTags.includes("not_enough_signal");
   return (
     <article
       data-testid="teacher-learning-insight-card-unlocked"
@@ -131,7 +133,7 @@ export function TeacherLearningInsightCard({
               {t(COPY.title, locale)}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/72">
-              {summary.courseTitle} · {summary.currentLevel}
+              {summary.courseTitle}{summary.currentLevel ? ` · ${summary.currentLevel}` : ""}
             </p>
           </div>
           <span className="inline-flex items-center gap-2 rounded-full border border-[#F4B400]/45 bg-[#FFF4D6] px-3 py-1.5 text-xs font-bold text-[#0F6E56]">
@@ -142,10 +144,13 @@ export function TeacherLearningInsightCard({
       </header>
 
       <div className="grid gap-4 p-5 md:grid-cols-2">
-        <InsightList icon="completed" title={t(COPY.completed, locale)} items={completed} />
-        <InsightList icon="strengths" title={t(COPY.strengths, locale)} items={strengths} />
-        <InsightList icon="practice" title={t(COPY.practice, locale)} items={difficulties} />
-        <InsightList icon="focus" title={t(COPY.focus, locale)} items={focus} />
+        <InsightList icon="completed" title={t(COPY.completed, locale)} items={summary.completedModules} />
+        {insufficientEvidence ? (
+          <p className="self-center text-sm text-slate-600">{t(COPY.unassessed, locale)}</p>
+        ) : null}
+        {summary.strengths.length > 0 && <InsightList icon="strengths" title={t(COPY.strengths, locale)} items={summary.strengths.map(humanizeTag)} />}
+        {difficulties.length > 0 && <InsightList icon="practice" title={t(COPY.practice, locale)} items={difficulties.map(humanizeTag)} />}
+        {summary.suggestedTeacherFocus.length > 0 && <InsightList icon="focus" title={t(COPY.focus, locale)} items={summary.suggestedTeacherFocus} />}
       </div>
 
       {summary.companion ? (

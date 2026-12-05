@@ -43,7 +43,7 @@ def shared_state(page, language):
     return page.evaluate("key => JSON.parse(localStorage.getItem(key))", "yo.shared-intro.v1." + language)
 
 
-def course_question(page, course, item):
+def course_question(page, course, item, reading_selected):
     box = page.locator("[data-intro-question]")
     expect(box).to_have_attribute("data-intro-question", item["id"])
     if item["kind"] == "order":
@@ -56,13 +56,19 @@ def course_question(page, course, item):
     else:
         answer = box.locator(f'[data-answer-id="{item["answer"]}"]')
         if item["kind"] in ("listen", "meaning", "number"):
-            # Skip recorded listening without turning a transcript into unassisted credit.
-            button(box, "Read instead of listen").click()
+            if not reading_selected:
+                button(box, "Read instead of listen").click()
+                reading_selected = True
+            phrase = next(p for p in course["phrases"] if p["id"] == item["answer"])
+            transcript = box.get_by_text(phrase["text"], exact=True).and_(box.locator(f'p[lang="{course["language"]}"]'))
+            expect(transcript).to_be_visible()
+            expect(button(box, "Go back to listening for the next questions")).to_be_visible()
         expect(answer).to_be_enabled()
         page.wait_for_timeout(320)  # The player ignores a trailing tap after Continue.
         answer.press("Enter")
     expect(box.get_by_text("Well done!", exact=True)).to_be_visible()
     button(box, "Continue").click()
+    return reading_selected
 
 
 def shared(page, item):
@@ -78,13 +84,14 @@ def shared(page, item):
     progress = page.get_by_role("progressbar", name=mission["title"]["en"], exact=True)
     expect(progress).to_have_attribute("aria-valuenow", "0")
     first = [step for step in steps if step["mission"] == 0]
+    reading_selected = False
     for index, step in enumerate(first):
         expect(progress).to_have_attribute("aria-valuenow", str(index))
         kind = step["kind"]
         if kind == "recall":
-            course_question(page, course, mission["preparation"][step["index"] - 1])
+            reading_selected = course_question(page, course, mission["preparation"][step["index"] - 1], reading_selected)
         elif kind == "exercise":
-            course_question(page, course, mission["practice"][step["index"]])
+            reading_selected = course_question(page, course, mission["practice"][step["index"]], reading_selected)
         else:
             label = {"study": "Let’s practise", "words": "Enter the mission"}.get(kind, "Continue")
             button(page, label).click()
@@ -142,13 +149,18 @@ def italian_exercise(page, activity):
 
 
 
-def italian(page):
-    authored = json.loads((CATALOGUE.parent / "first-italian-mission.json").read_text(encoding="utf-8"))
+def italian(page, legacy):
+    fixture = json.loads((CATALOGUE.parent / "first-italian-mission.json").read_text(encoding="utf-8"))
+    authored = fixture["legacy" if legacy else "art"]
+    if legacy:
+        # A stored edition selects the old material without manufacturing answers or rewards.
+        page.goto(BASE + "/companion/travel/films/departure.webp")
+        page.evaluate("([key, plan]) => localStorage.setItem(key, JSON.stringify(plan))",
+                      [fixture["selectionKey"], fixture["legacySelection"]])
     words = authored["vocabulary"]
     assert authored["steps"][0]["stage"] == "words" and len(words) >= 2
     def saved(key):
-        return page.evaluate("key => JSON.parse(localStorage.getItem(key))", authored[key])
-
+        return page.evaluate("key => JSON.parse(localStorage.getItem(key))", fixture[key])
     path = "/yo/langues/italien/parcours"
     welcome(page, path)
     expect(page.locator("[data-guided-italian]")).to_be_visible()
@@ -164,16 +176,18 @@ def italian(page):
     close_cinema(page, '[data-mission-film="mission-start"]', "Continue")
     progress = page.get_by_role("progressbar", name="Mission 1", exact=True)
     expect(progress).to_be_visible()
+    study_title = "Expressions before the mission" if legacy else "Word notebook"
+    expect(page.get_by_role("heading", name=study_title, exact=True)).to_be_visible()
     heading = page.locator(".yo-mission-body h1")
     expect(heading).to_have_text(authored["title"])
     pin = saved("selectionKey")["pinned"][0]
     assert pin["lessonId"] == authored["lessonId"], pin
     study = page.locator("[data-vocabulary-study]")
-    expect(study.get_by_text(words[0], exact=True)).to_be_visible()
-    button(study, "Next expression").click()
+    expect(page.locator(".yo-expression-text")).to_have_text(words[0])
+    button(page, "Next expression").click()
     def expect_word(index):
-        expect(study.get_by_text(f"Expression {index + 1} / {len(words)}", exact=True)).to_be_visible()
-        expect(study.get_by_text(words[index], exact=True)).to_be_visible()
+        expect(page.get_by_text(f"Expression {index + 1} / {len(words)}", exact=True)).to_be_visible()
+        expect(page.locator(".yo-expression-text")).to_have_text(words[index])
     expect_word(1)
     counter = progress.get_attribute("aria-valuenow")
     button(page, "Leave and save my place").click()
@@ -187,9 +201,23 @@ def italian(page):
     expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
 
     for index in range(2, len(words)):
-        button(study, "Next expression").click()
+        button(page, "Next expression").click()
         expect_word(index)
-    button(study, "Continue").click()
+    if legacy:
+        button(page, "Let’s practise").click()
+        ready = page.locator("[data-visual-ready]")
+        for _ in range(3):
+            recall = page.locator("[data-vocabulary-recall]")
+            target = recall.get_attribute("data-vocabulary-recall")
+            button(recall, "Read instead of listen").click()
+            page.wait_for_timeout(320)
+            recall.locator(f'[data-answer-id="{target}"]').press("Enter")
+            expect(recall.get_by_text("Well done!", exact=True)).to_be_visible()
+            button(recall, "Continue").click()
+        button(ready, "Enter the mission").click()
+    else:
+        button(page.locator("[data-vocabulary-study]"), "Continue").click()
+
     for step in authored["steps"][1:]:
         if step.get("activity"):
             italian_exercise(page, step["activity"])
@@ -211,8 +239,8 @@ def italian(page):
     expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
 
 
-def verify(browser, engine, item, width):
-    language = item["course"]["language"] if item else "it"
+def verify(browser, engine, item, width, legacy=False):
+    language = item["course"]["language"] if item else ("it-legacy" if legacy else "it")
     context = browser.new_context(viewport={"width": width, "height": 740}, locale="en-CA",
                                   is_mobile=True, has_touch=True, reduced_motion="reduce")
     page = context.new_page()
@@ -222,12 +250,11 @@ def verify(browser, engine, item, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        shared(page, item) if item else italian(page)
+        shared(page, item) if item else italian(page, legacy)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         assert not errors, errors
         page.screenshot(path=str(OUT / f"{engine}-first-mission-{language}-{width}.png"))
-        print(f"PASS {engine} {language} {width}px: blank start and saved mission resume"
-              + "; first mission complete", flush=True)
+        print(f"PASS {engine} {language} {width}px: first mission completed and saved cursor restored", flush=True)
     except Exception:
         page.screenshot(path=str(OUT / f"{engine}-first-mission-{language}-{width}-failure.png"))
         print(page.locator("body").inner_text()[:3500], flush=True)
@@ -249,5 +276,7 @@ if __name__ == "__main__":
                     language = item["course"]["language"] if item else "it"
                     if not selected or language in selected:
                         verify(browser, engine, item, 320 if language in {"it", "fr-CA", "pt-BR", "zh-Hans"} else 393)
+                        if language == "it":
+                            verify(browser, engine, None, 320, legacy=True)
             finally:
                 browser.close()

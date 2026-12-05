@@ -20,6 +20,7 @@ const SENSITIVE_PREFIXES = [
   "/auth",
   "/app",
   "/booking",
+  "/cafe",
   "/checkout",
   "/connexion",
   "/dashboard",
@@ -57,8 +58,15 @@ function isCrawler(): boolean {
   return /bot|crawler|spider|crawling|facebookexternalhit|preview/i.test(window.navigator.userAgent);
 }
 
+// The prompt is fixed to the bottom of the screen, where YoPratiqo keeps its
+// Continue/Check buttons and Yoppo, so it never shows anywhere in YoPratiqo:
+// not during onboarding, a mission or a course.
+function isYoPratiqoPath(pathname: string): boolean {
+  return pathname === "/yo" || pathname.startsWith("/yo/") || pathname.startsWith("/practice/");
+}
+
 function isSensitivePath(pathname: string): boolean {
-  return SENSITIVE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return isYoPratiqoPath(pathname) || SENSITIVE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
 export function InstallAppPrompt() {

@@ -15,6 +15,7 @@ import { cookies } from "next/headers";
 
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import type { ProgressSnapshotRow } from "@/lib/yopratiqo/progressSnapshotPersistence";
+import { loadOwnerProgressSnapshots } from "@/lib/yopratiqo/bookingBridgeProgress";
 
 export async function loadAuthenticatedProgressSnapshots(): Promise<
   ProgressSnapshotRow[] | null
@@ -45,23 +46,7 @@ export async function loadAuthenticatedProgressSnapshots(): Promise<
 
     if (authErr || !user) return null;
 
-    const admin = getSupabaseAdmin();
-    const { data, error } = await admin
-      .from("yopratiqo_progress_snapshots")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("last_activity_at", { ascending: false })
-      .limit(64);
-
-    if (error) {
-      console.error(
-        "[yopratiqo] loadAuthenticatedProgressSnapshots failed:",
-        error.message,
-      );
-      return null;
-    }
-
-    return (data ?? []) as ProgressSnapshotRow[];
+    return await loadOwnerProgressSnapshots(getSupabaseAdmin(), user.id);
   } catch (err) {
     console.error("[yopratiqo] loadAuthenticatedProgressSnapshots error:", err);
     return null;

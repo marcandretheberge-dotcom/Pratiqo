@@ -150,7 +150,10 @@ test("Membre Pro checkout is blocked before creating a Stripe subscription", () 
 
 test("Stripe Connect payout onboarding is blocked before account creation", () => {
   const gateIndex = connectRoute.indexOf("isPayoutMarketSupported(teacherCountryCode)");
-  const accountCreateIndex = connectRoute.indexOf("stripe.accounts.create");
+  // Account creation goes through the durable provisioning module
+  // (lib/payments/connectAccountProvisioning.ts); the route never calls
+  // stripe.accounts.create directly.
+  const accountCreateIndex = connectRoute.indexOf("provisionConnectAccount(");
   const accountLinkIndex = connectRoute.indexOf("stripe.accountLinks.create");
   assert.ok(gateIndex > -1 && accountCreateIndex > -1 && gateIndex < accountCreateIndex);
   assert.ok(gateIndex > -1 && accountLinkIndex > -1 && gateIndex < accountLinkIndex);

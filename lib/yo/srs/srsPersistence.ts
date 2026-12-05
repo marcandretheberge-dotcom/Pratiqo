@@ -99,6 +99,7 @@ const idIsSafe = (id: unknown): id is string =>
 // ─────────────────────────────────────────────────────────────────────────
 
 export type ParsedSrsRecordPayload = {
+  scheduledReview?: true;
   itemId: string;
   attemptId: string;
   language: string;
@@ -112,7 +113,7 @@ export type ParseSrsRecordResult =
 
 const reviewableItemIds = italianReviewableItemIds(personalizedItalianCatalog);
 
-const RECORD_KEYS = new Set(["attemptId", "itemId", "language", "correct", "assisted", "at"]);
+const RECORD_KEYS = new Set(["attemptId", "itemId", "language", "correct", "assisted", "at", "scheduledReview"]);
 
 /**
  * Validate a /record body. Only the outcome is accepted — never a
@@ -139,6 +140,9 @@ export function parseSrsRecordPayload(body: unknown): ParseSrsRecordResult {
   if (!idIsSafe(filtered.itemId)) {
     return { ok: false, reason: "itemId is required and must be a safe id" };
   }
+  if (filtered.scheduledReview !== undefined && filtered.scheduledReview !== true) {
+    return { ok: false, reason: "Invalid review mode" };
+  }
   const language = filtered.language ?? ITALIAN_LANGUAGE;
   if (language !== ITALIAN_LANGUAGE) {
     return { ok: false, reason: `unsupported language: ${String(language)}` };
@@ -160,6 +164,7 @@ export function parseSrsRecordPayload(body: unknown): ParseSrsRecordResult {
     value: {
       itemId: filtered.itemId,
       attemptId: filtered.attemptId,
+      ...(filtered.scheduledReview === true ? { scheduledReview: true as const } : {}),
       language: ITALIAN_LANGUAGE,
       correct: filtered.correct,
       assisted: filtered.assisted,

@@ -1,37 +1,6 @@
-/**
- * Per-booking teacher-bridge consent persistence — typed shapes + server-
- * side sanitization.
- *
- * What this file provides
- * -----------------------
- *   • `BookingTeacherBridgeRow` — the row shape stored in
- *     `public.booking_yopratiqo_learning_summaries`.
- *   • `parseClientConsentPayload(unknown)` — validates the JSON body the
- *     student client sends to the API route. Rejects malformed payloads,
- *     rejects unknown summary keys, and rejects any forbidden raw-quiz
- *     field.
- *   • `buildSafeBookingSummary(input)` — converts a sanitized
- *     `YoPratiqoProgressSummary` into the storable jsonb shape, preserving
- *     only the allow-listed keys. Idempotent.
- *   • `BOOKING_BRIDGE_SUMMARY_VERSION` — bumpable version token written
- *     alongside the summary so future readers can migrate older shapes.
- *
- * Privacy contract
- * ----------------
- *   • This file is the second line of defense after the consent-card
- *     source-scan and the runtime `assertSafeTeacherBridgeSummary` guard
- *     in `teacherBridgeSummary.ts`. Both must reject the same forbidden
- *     keys; the deny-list lives in ONE place (FORBIDDEN_TEACHER_BRIDGE_FIELDS).
- *   • No raw quiz answers, attempt logs, keystroke history, or private
- *     telemetry can be persisted by going through this module — the
- *     parser strips unknown keys and the runtime guard throws on the
- *     blocked names.
- */
-
-import {
-  FORBIDDEN_TEACHER_BRIDGE_FIELDS,
-  assertSafeTeacherBridgeSummary,
-} from "@/lib/yopratiqo/teacherBridgeSummary";
+/** Per-appointment consent and the allow-listed summary shared with a teacher. */
+import type { YoLearningLanguage } from "@/lib/yo/config/languages";
+import { assertSafeTeacherBridgeSummary } from "@/lib/yopratiqo/teacherBridgeSummary";
 import type {
   CompanionBridgeSummary,
   LearningDifficultyTag,
@@ -46,7 +15,7 @@ export type BookingBridgeSummaryJson = {
   discipline: string;
   courseTitle: string;
   completedModules: string[];
-  currentLevel: string;
+  currentLevel: string | null;
   strengths: LearningSkillTag[];
   difficultyTags: LearningDifficultyTag[];
   suggestedTeacherFocus: string[];
@@ -62,6 +31,7 @@ export type BookingTeacherBridgeRow = {
   teacher_id: string;
   consent_granted: boolean;
   consent_granted_at: string | null;
+  shared_language?: YoLearningLanguage | null;
   summary_version: string | null;
   summary: BookingBridgeSummaryJson | null;
   created_at: string;
@@ -72,7 +42,7 @@ export type BookingTeacherBridgeRow = {
  * Version token. Bump when the storable summary shape changes in a way
  * that requires reader migration. Older rows keep their original token.
  */
-export const BOOKING_BRIDGE_SUMMARY_VERSION = "v1";
+export const BOOKING_BRIDGE_SUMMARY_VERSION = "v2";
 
 /**
  * Top-level keys allowed inside the storable summary. Anything else is
@@ -91,8 +61,6 @@ export const ALLOWED_BOOKING_BRIDGE_SUMMARY_KEYS = [
   "companion",
 ] as const satisfies readonly (keyof BookingBridgeSummaryJson)[];
 
-const ALLOWED_KEYS_SET = new Set<string>(ALLOWED_BOOKING_BRIDGE_SUMMARY_KEYS);
-
 /**
  * Validated client payload that the API route accepts.
  *
@@ -101,8 +69,6 @@ const ALLOWED_KEYS_SET = new Set<string>(ALLOWED_BOOKING_BRIDGE_SUMMARY_KEYS);
  */
 export type ParsedClientConsentPayload = {
   consentGranted: boolean;
-  summary: BookingBridgeSummaryJson | null;
-  summaryVersion: string | null;
 };
 
 export type ParseClientConsentResult =
@@ -214,7 +180,7 @@ export function buildSafeBookingSummary(
     discipline: asString(src.discipline, 80) ?? "Languages",
     courseTitle: asString(src.courseTitle, 120) ?? "YoPratiqo course",
     completedModules: asStringArray(src.completedModules, 32, 120),
-    currentLevel: asString(src.currentLevel, 32) ?? "A1",
+    currentLevel: asString(src.currentLevel, 32),
     strengths: asSkillTagArray(src.strengths),
     difficultyTags: asDifficultyTagArray(src.difficultyTags),
     suggestedTeacherFocus: asStringArray(src.suggestedTeacherFocus, 5, 160),
@@ -229,56 +195,24 @@ export function buildSafeBookingSummary(
   return safe;
 }
 
-/**
- * Parse + validate the JSON body the student client POSTs to the bridge
- * API. Never trust raw `body.summary` shape — the parser strips unknown
- * keys and rejects any forbidden raw-quiz field.
- */
+/** The server builds the shared content. A checkbox only expresses consent. */
 export function parseClientConsentPayload(body: unknown): ParseClientConsentResult {
   if (!isPlainObject(body)) {
     return { ok: false, reason: "Body must be a JSON object" };
   }
 
-  const consentGranted = body.consent_granted === true || body.consent_granted === "true";
-
-  // No summary requested → just the consent flag.
-  if (body.summary === undefined || body.summary === null) {
-    return {
-      ok: true,
-      value: { consentGranted, summary: null, summaryVersion: null },
-    };
+  if (![true, false, "true", "false"].includes(body.consent_granted as boolean | string)) {
+    return { ok: false, reason: "Explicit consent is required" };
   }
-
-  if (!isPlainObject(body.summary)) {
-    return { ok: false, reason: "summary must be a JSON object or null" };
+  // Older clients may include a locally prepared summary. No client can supply
+  // the contents or version of a teacher-visible record.
+  if (body.summary != null) {
+    return { ok: false, reason: "Only the booking consent can be submitted" };
   }
-
-  // Hard reject: any forbidden raw-quiz key in the client payload makes
-  // the request invalid (don't silently strip — we want to catch broken
-  // callers loudly).
-  for (const key of Object.keys(body.summary)) {
-    if (FORBIDDEN_TEACHER_BRIDGE_FIELDS.includes(key)) {
-      return { ok: false, reason: `summary contains forbidden raw-data key: ${key}` };
-    }
-  }
-
-  // Soft strip: drop any unknown top-level key. The strict shape rebuilder
-  // then re-emits ONLY the allow-listed keys.
-  const filtered: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(body.summary)) {
-    if (ALLOWED_KEYS_SET.has(key)) filtered[key] = value;
-  }
-
-  let summary: BookingBridgeSummaryJson;
-  try {
-    summary = buildSafeBookingSummary(filtered);
-  } catch (e) {
-    return { ok: false, reason: e instanceof Error ? e.message : "Invalid summary" };
-  }
-
-  const summaryVersion = asString(body.summary_version, 16) ?? BOOKING_BRIDGE_SUMMARY_VERSION;
-
-  return { ok: true, value: { consentGranted, summary, summaryVersion } };
+  return {
+    ok: true,
+    value: { consentGranted: body.consent_granted === true || body.consent_granted === "true" },
+  };
 }
 
 /**

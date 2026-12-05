@@ -104,7 +104,7 @@ Future path:
 
 ### Animation source material (not shipped)
 
-Reference source material for three states (`badge_unlocked`, `level_up`, `inactive`) is checked in under `public/companion/travel/animations/`. These MP4s are **not registered in `SHIPPED_ASSETS`** and the renderer never reads them — they exist only so the design + React Native team has a stable, version-controlled reference when authoring the future Lottie / Rive variants. See `public/companion/travel/animations/README.md` for the per-file mapping, the conversion plan, and the "do not ship raw MP4" rationale. The contract is locked by `tests/companion/companionAnimationSources.test.ts`.
+Reference source material for three states (`badge_unlocked`, `level_up`, `inactive`) is checked in under `tools/yoppo-journal/animation-sources/`. These MP4s are **not registered in `SHIPPED_ASSETS`** and the renderer never reads them — they exist only so the design + React Native team has a stable, version-controlled reference when authoring the future Lottie / Rive variants. See `tools/yoppo-journal/animation-sources/README.md` for the per-file mapping, the conversion plan, and the "do not ship raw MP4" rationale. The contract is locked by `tests/companion/companionAnimationSources.test.ts`.
 
 ## React Native Compatibility
 

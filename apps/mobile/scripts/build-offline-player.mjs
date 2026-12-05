@@ -55,7 +55,7 @@ if(!prepare){
     const entry=kind==="train"?'import "./tools/italy-by-train/TrainPreview"':
       'import {mountPractice} from "./tools/hotel-check-in/Hotel"; import {hotel} from "./lib/yo/scenarios/checkIn"; import {fieldMissions} from "./lib/yo/scenarios/fieldMissions"; mountPractice([hotel,...fieldMissions].find(s=>s.key===window.__yoMissionKey));';
     const r=await build({stdin:{contents:entry,resolveDir:root},bundle:true,write:false,outdir:"out",minify:true,
-      jsx:"automatic",target:"safari16",external:["./inter.woff2"],define:{"process.env.NODE_ENV":'"production"',localStorage:"window.__yoStorage"},
+      jsx:"automatic",target:"safari16",external:["./inter.woff2","./newsreader.woff2"],define:{"process.env.NODE_ENV":'"production"',localStorage:"window.__yoStorage"},
       plugins:[{name:"verified-native-media",setup(b){b.onLoad({filter:/practiceMedia\.ts$/},()=>({contents:'export const installedOnDevice=true;export const practiceMedia=name=>window.__yoMedia[name];'}));}}]});
     runtime[kind]={js:r.outputFiles.find(f=>f.path.endsWith(".js")).text,css:r.outputFiles.find(f=>f.path.endsWith(".css")).text};
   }

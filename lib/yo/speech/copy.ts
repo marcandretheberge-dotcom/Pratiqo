@@ -2,7 +2,7 @@ import type { YoLocale } from "@/lib/yo/types";
 const t = (fr: string, en: string, es: string) => ({ fr, en, es });
 const words = {
   title: t("Parle avec Yoppo", "Speak with Yoppo", "Habla con Yoppo"),
-  subtitle: t("Une vraie petite conversation, à ton rythme.", "A short conversation, at your own pace.", "Una conversación breve, a tu ritmo."),
+  subtitle: t("Pratique orale facultative avec le micro de ton appareil.", "Optional speaking practice using your device’s microphone.", "Práctica oral opcional con el micrófono de tu dispositivo."),
   ai: t("Voix générée par IA · pratique libre, sans note", "AI-generated voice · ungraded practice", "Voz generada por IA · práctica sin nota"),
   loading: t("Préparation de la pratique…", "Preparing your practice…", "Preparando tu práctica…"),
   unavailable: t("La pratique vocale n’est pas ouverte pour le moment. Tu peux continuer ton cours.", "Voice practice is not available right now. You can continue your course.", "La práctica oral no está disponible por ahora. Puedes continuar tu curso."),

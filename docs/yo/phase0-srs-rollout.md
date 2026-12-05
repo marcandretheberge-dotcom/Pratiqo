@@ -22,6 +22,13 @@ database before any rollout. Before production activation, verify account
 ownership of anonymous local imports, restore/refresh and reset behavior on two
 devices, failed delivery/replay handling, and abuse limits for the XP endpoint.
 
+On the disposable database, apply `docs/yo/srs-active-owner.sql` after both
+the SRS and daily-loop migrations. The six pilot endpoints check the account
+before serving a request. The database guard also checks and locks the owner
+when a learning or daily-reward write is committed. The account-erasure suite
+exercises a replay after deactivation, an active second learner and hard
+deletion. Production promotion of this SQL belongs with the pilot tables.
+
 
 ## Italian daily loop preview
 

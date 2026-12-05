@@ -7,8 +7,8 @@ export function missionDocument(pack:Pack, media:Record<string,string>, progress
   for(const f of pack.files) {
     if(!media[f.name]?.startsWith("data:"))throw Error("Incomplete offline document");
   }
-  const css=runtime.css.replace(/url\((["']?)\.\/inter\.woff2\1\)/g,
-    ()=>`url("${media["inter.woff2"]}")`);
+  const css=runtime.css.replace(/url\((["']?)\.\/((?:inter|newsreader)\.woff2)\1\)/g,
+    (_, _quote, name:string)=>`url("${media[name]}")`);
   const setup=`window.__yoMedia=${json(media)};window.__yoMissionKey=${json(pack.key)};
     const saved=${json(progress)};window.__yoStorage={
       getItem:k=>saved[k]??null,

@@ -11,6 +11,13 @@ import { courseAudioPaths } from "@/lib/yo/italian/course/courseAudio.server";
 import { interestCorpus } from "@/lib/yo/interests/content";
 import { interestAudioPath } from "@/lib/yo/interests/audio";
 import { lessonAudioIsBusy } from "@/lib/yo/audio/lessonAudioActivity";
+import { LessonPhraseSpeed, PhraseSpeed } from "@/components/yo/audio/LessonPhraseSpeed";
+import { YoAudioPlayer } from "@/components/yo/YoAudioPlayer";
+import { YoPronunciationButton } from "@/components/yo/YoPronunciationButton";
+import { YoListeningExercisePreview } from "@/components/yo/YoListeningExercisePreview";
+import { dominicanRepublicA1ListeningDemo } from "@/lib/yo/dominicanRepublicA1";
+import { publishedPremiumAudioPath } from "@/lib/yo/audio/premiumPublished";
+import { existsSync } from "node:fs";
 
 const require = createRequire(`${process.cwd()}/package.json`);
 const { JSDOM } = require("jsdom");
@@ -107,6 +114,78 @@ test("an unregistered premium path cannot bypass validation through the intro lo
   assert.ok(view.getByRole("status").textContent?.includes("Audio is unavailable"));
   assert.equal(lessonAudioIsBusy(), false);
 });
+
+test("lesson speed controls the published recording and the next device utterance", () => {
+  const course = introCourses.find(course => course.language === "en")!;
+  const path = Object.values(introAudioPaths(course)).find(path => path.startsWith("/audio/yo/premium/"))!;
+  const spoken: SpeechSynthesisUtterance[] = [];
+  Object.defineProperty(window, "speechSynthesis", { configurable:true, value:{
+    getVoices:()=>[], cancel:()=>{}, speak:(utterance:SpeechSynthesisUtterance)=>spoken.push(utterance),
+  }});
+  Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable:true, value:class { constructor(public text:string){} } });
+  function Lesson() {
+    const [rate, change] = React.useState(1);
+    return <PhraseSpeed.Provider value={rate}>
+      <LessonPhraseSpeed locale="en" change={change}/>
+      <YoAudioPlayer storagePath={path} label="sample"/>
+      <YoPronunciationButton locale="en" text="Ciao" speechLang="it-IT"/>
+    </PhraseSpeed.Provider>;
+  }
+  const view = render(<Lesson/>);
+  const audio = audioCalls[0];
+  assert.equal(audio.playCalls,0);
+  const select = view.getByRole("combobox",{name:"Phrase playback speed"});
+  fireEvent.change(select,{target:{value:"0.75"}});
+  assert.equal(audio.playbackRate,0.75);
+  assert.equal(audio.preservesPitch,true);
+  fireEvent.click(view.getByRole("button",{name:/Ciao/}));
+  assert.equal(spoken[0].lang,"it-IT");
+  assert.equal(spoken[0].rate,0.95*0.75);
+  fireEvent.change(select,{target:{value:"1.25"}});
+  assert.equal(audio.playbackRate,1.25);
+  assert.equal(audioCalls.length,1,"selecting a speed reuses the recording");
+  assert.equal(spoken.length,1,"changing speed never starts speech");
+});
+
+for (const locale of ["en", "fr", "es"] as const) {
+  test(`the Dominican introduction can finish its three recorded questions with sound off in ${locale}`, () => {
+    const practice = dominicanRepublicA1ListeningDemo;
+    const view = render(<React.StrictMode><YoListeningExercisePreview data={practice} locale={locale}/></React.StrictMode>);
+    const readLabel = { en: "Read the phrase", fr: "Lire la phrase", es: "Leer la frase" }[locale];
+    const nextLabel = { en: "Next", fr: "Suivant", es: "Siguiente" }[locale];
+    const finishLabel = { en: "Finish", fr: "Terminer", es: "Terminar" }[locale];
+    for (const [index, question] of practice.items.entries()) {
+      const path = publishedPremiumAudioPath(practice.audioLocale, question.audioText);
+      assert.ok(path?.startsWith("/audio/yo/premium/es-419/") && existsSync(`public${path}`));
+      assert.ok(audioCalls.some(audio => audio.initialSrc === path));
+      const read = view.getByRole("button", { name: readLabel });
+      assert.equal(read.getAttribute("aria-expanded"), "false");
+      const transcript = view.getByText(question.audioText);
+      assert.equal(transcript.hidden, true);
+      assert.equal(transcript.lang, "es-419");
+      if (index === 0) {
+        fireEvent.click(read);
+        assert.equal(transcript.hidden, false);
+        fireEvent.click(read); // Closing the transcript cannot erase earlier help.
+      }
+      const choice = question.options.find(option => index === 2 ? option.id !== question.correctOptionId : option.id === question.correctOptionId)!;
+      const label = choice.label[locale];
+      assert.ok(label);
+      fireEvent.click(view.getByRole("button", { name: text => text.includes(label) }));
+      if (index === 1) fireEvent.click(read); // Reading after answering does not change the original response.
+      fireEvent.click(view.getByRole("button", { name: index === practice.items.length - 1 ? finishLabel : nextLabel }));
+      assert.equal(document.activeElement?.tagName, index === practice.items.length - 1 ? "H3" : "H4");
+    }
+    const total = { en: "Correct answers", fr: "Bonnes réponses", es: "Respuestas correctas" }[locale];
+    const independent = { en: "Correct before opening the transcript", fr: "Bonnes réponses sans ouvrir le texte", es: "Respuestas correctas sin abrir el texto" }[locale];
+    assert.ok(view.getByText(`${total} · 2 / 3`));
+    assert.ok(view.getByText(`${independent} · 1 / 3`));
+    assert.ok(audioCalls.every(audio => audio.playCalls === 0));
+    fireEvent.click(view.getByRole("button", { name: { en: "Restart", fr: "Recommencer", es: "Reiniciar" }[locale] }));
+    assert.equal(document.activeElement?.textContent, practice.items[0].prompt[locale]);
+    assert.equal(view.getByRole("button", { name: readLabel }).getAttribute("aria-expanded"), "false");
+  });
+}
 
 async function main() {
   let failed = 0;

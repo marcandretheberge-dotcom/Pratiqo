@@ -308,12 +308,8 @@ assert.match(
   /status:\s*403/,
   "bridge route must respond 403 for non-owner callers",
 );
-// Snapshot reads in the bridge are scoped to `user_id = user.id`.
-assert.match(
-  bridgeRouteSrc,
-  /\.eq\(["']user_id["'],\s*user\.id\)/,
-  "bridge route must only read snapshots scoped to the authenticated user's user_id",
-);
+assert.match(bridgeRouteSrc, /loadBookingProgressSummary\(admin, user.id, language\)/);
+assert.match(read("lib/yopratiqo/bookingBridgeProgress.ts"), /\.eq\("user_id", userId\)/);
 ok("10) bridge route enforces student-owns-booking and only reads the caller's own snapshots");
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -355,14 +351,22 @@ assert.match(
   /auth\.getUser\(\)/,
   "progress snapshots route must resolve the caller via supabase.auth.getUser()",
 );
-// Snapshot reads/writes are scoped to the caller's own user id.
-// The route uses an `auth` helper that returns `{ ok, user }`, so
-// the references can read as either `user.id` or `auth.user.id`.
-assert.match(
-  snapshotsRouteSrc,
-  /\.eq\(["']user_id["'],\s*(?:auth\.)?user\.id\)/,
+// Snapshot reads are scoped to the caller's own user id. The route
+// either filters inline, or passes the authenticated id to the shared
+// owner loader (`auth` returns `{ ok, user }`, so `user.id` or
+// `auth.user.id`), which must itself filter and re-check each row.
+const inlineOwnerRead = /\.eq\(["']user_id["'],\s*(?:auth\.)?user\.id\)/.test(snapshotsRouteSrc);
+const loaderOwnerRead = /loadOwnerProgressSnapshots\(\s*\w+\s*,\s*(?:auth\.)?user\.id\s*\)/.test(snapshotsRouteSrc);
+assert.ok(
+  inlineOwnerRead || loaderOwnerRead,
   "progress snapshots route must read rows scoped to the caller's own user_id only",
 );
+if (loaderOwnerRead) {
+  const ownerLoaderSrc = read("lib/yopratiqo/bookingBridgeProgress.ts");
+  const loaderBody = ownerLoaderSrc.slice(ownerLoaderSrc.indexOf("export async function loadOwnerProgressSnapshots"));
+  assert.match(loaderBody, /\.eq\(["']user_id["'],\s*userId\)/, "owner loader must filter on the caller's user_id");
+  assert.match(loaderBody, /row\.user_id !== userId/, "owner loader must drop any returned row that is not the caller's");
+}
 // And the writer must derive the user_id from the authenticated
 // session — never from the client payload.
 assert.match(

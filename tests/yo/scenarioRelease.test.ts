@@ -15,6 +15,8 @@ test("approved optional scenarios are attached only to their own course destinat
   assert.equal(hotel.entry, "/practice/es/hotel/index.html");
   assert.deepEqual(Object.keys(hotel.label).sort(), ["en","es","fr"]);
   assert.deepEqual(scenariosAt("es","do.module-1"), []);
+  assert.equal(scenariosAt("fr-CA","u08")[0].entry,"/practice/field/fr-work/index.html");
+  assert.deepEqual(scenariosAt("fr-CA","u01"),[]);
 });
 
 test("the two published recordings are public reads; cookies are not relayed",async () => {

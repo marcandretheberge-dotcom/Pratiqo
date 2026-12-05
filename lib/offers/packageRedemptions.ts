@@ -106,6 +106,8 @@ export type ActivePackageEntitlementSummary = {
   id: string;
   teacherId: string;
   title: string;
+  disciplineId?: string | null;
+  specialite?: string | null;
   remainingSessions: number;
   usedSessions: number;
   totalSessions: number;
@@ -308,6 +310,8 @@ export function mapPackageEntitlementSummary(
     id,
     teacherId,
     title,
+    disciplineId: asTrimmedString(row.offer_discipline_id_snapshot),
+    specialite: asTrimmedString(row.offer_specialite_snapshot),
     remainingSessions: remaining,
     usedSessions: used,
     totalSessions: total,
@@ -680,7 +684,7 @@ export async function markPackageRedemptionCompletedForBooking(args: {
 }
 
 export const ACTIVE_PACKAGE_ENTITLEMENT_SELECT =
-  "id, teacher_id, offer_title_snapshot, offer_duration_minutes_snapshot, total_sessions, used_sessions, remaining_sessions, status";
+  "id, teacher_id, offer_title_snapshot, offer_duration_minutes_snapshot, offer_discipline_id_snapshot, offer_specialite_snapshot, total_sessions, used_sessions, remaining_sessions, status";
 
 /** Read-only listing for BookingModal — own student, same teacher, active with remaining sessions. */
 export async function listActivePackageEntitlementsForTeacher(args: {

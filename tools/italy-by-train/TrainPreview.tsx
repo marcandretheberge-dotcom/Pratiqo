@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowRight, Check, CheckCheck, ChevronRight, CircleHelp, Download, Headphones, Languages, MapPin, Ticket, TrainFront, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCheck, ChevronRight, CircleHelp, Download, Headphones, Languages, MapPin, Ticket, TrainFront, Volume2 } from "lucide-react";
 import { answer, eligible, fresh, key, restore, submit, trips, type Memory, type Mode } from "../../lib/yo/train/mission";
 import "./train.css";
 import { installedOnDevice, practiceMedia } from "../../lib/yo/scenarios/practiceMedia";
+import {ProductionTransfer} from "../hotel-check-in/ProductionTransfer";
+import { italianCulturePhotos } from "../../lib/yo/italian/course/courseCulture";
 import { italianCourseHref } from "../../lib/yo/italian/course/courseLinks";
 
 type Lang = "fr"|"en"|"es";
@@ -82,14 +84,16 @@ function App(){
     t("Demande de quelle voie il part.","Ask which platform it leaves from.","Pregunta de qué vía sale."),
     t("Où vas-tu maintenant ?","Where do you go now?","¿Adónde vas ahora?")];
   const station="Bologna Centrale";
+  const cityPhoto = italianCulturePhotos.bologna;
   return <main>
     <header><span className="brand"><img src={practiceMedia("icon.png")} width="28" height="28" alt=""/>YoPratiqo</span><label><Languages size={15}/><select aria-label={t("Langue de l’interface","Interface language","Idioma de la interfaz")} value={lang} onChange={e=>setLang(e.target.value as Lang)}><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select></label></header>
-    <section className="cover"><img className="city" src={practiceMedia("bologna.webp")} alt=""/><div><span><MapPin size={14}/>{station}</span><h1>{t("L’Italie en train","Italy by train","Italia en tren")}</h1></div><img className="hero-yoppo" src={practiceMedia(done?"happy.png":"map.png")} alt="Yoppo" width="140" height="140"/></section>
+    <section className="cover"><img className="city" src={practiceMedia("bologna.webp")} alt={cityPhoto.alt[lang]}/><div><span><MapPin size={14}/>{station}</span><h1>{t("L’Italie en train","Italy by train","Italia en tren")}</h1></div><img className="hero-yoppo" src={practiceMedia(done?"happy.webp":"map.webp")} alt="Yoppo" width="140" height="140"/></section>
     <div className="paper">
       <div className="kicker"><span>{mode==="rehearsal"?t("Répétition · sans score","Rehearsal · unscored","Ensayo · sin puntuación"):mode==="tomorrow"?t("Jour 2 · Défi sans indice","Day 2 · No-hint challenge","Día 2 · Reto sin pistas"):t("Jour 1 · Mission guidée","Day 1 · Guided mission","Día 1 · Misión guiada")}</span><span>{Math.min(step+1,3)} / 3</span></div>
       <div className="progress" aria-hidden="true">{[0,1,2].map(i=><i key={i} className={step>=i?"filled":""}/>)}</div>
       {done?<section className="finish"><span className="stamp"><CheckCheck size={30}/></span><h2 ref={heading} tabIndex={-1}>{mode==="rehearsal"?t("Répétition terminée","Rehearsal complete","Ensayo terminado"):t("À bord pour ","On board for ","A bordo hacia ")+trip.to+"!"}</h2>
         <p>{mode==="rehearsal"?t("Ton véritable défi n’a pas été modifié.","Your real challenge hasn’t changed.","Tu reto real no ha cambiado."):t("Tu as repéré ton train, demandé la voie et suivi un changement de quai.","You found your train, asked for its platform and followed a platform change.","Encontraste tu tren, preguntaste la vía y seguiste un cambio de andén.")}</p>
+        {mode!=="rehearsal"&&<ProductionTransfer key={"production:"+mode} language="it" locale={lang} mode={mode}/>}
         {mode==="tomorrow"&&<strong>{m.tomorrow.missed?t("Réussi après correction","Completed after correction","Completado tras corregir"):t("Réussi du premier coup, sans indice","First-time success, without hints","A la primera, sin pistas")}</strong>}
         <hr/>{mode==="guided"? <><h3>{t("Le prochain départ","Next departure","La próxima salida")}</h3><p>{m.tomorrow.step===3?t("Défi du lendemain terminé.","Next-day challenge completed.","Reto del día siguiente completado."):available?t("Une nouvelle destination, sans indice de Yoppo.","A new destination, without Yoppo’s hints.","Un destino nuevo, sin pistas de Yoppo."):t("Ton défi s’ouvre demain. Reviens sur ce même appareil.","Your challenge opens tomorrow. Return on this same device.","Tu reto se abre mañana. Vuelve en este dispositivo.")}</p>
           {available&&<button className="primary" onClick={()=>enter("tomorrow")}>{m.tomorrow.step===3?t("Voir mon résultat","See my result","Ver mi resultado"):t("Entrer dans le défi","Start the challenge","Entrar en el reto")}<ArrowRight/></button>}
@@ -105,7 +109,7 @@ function App(){
            {mode==="guided"?<>{listen("platform",t("Écouter l’annonce","Play announcement","Escuchar el aviso"))}<button className="transcript" onClick={()=>{setText(!text);setReadAnnouncement(true);}} aria-expanded={text}>{t("Lire l’annonce","Read announcement","Leer el aviso")}</button>{text&&<p lang="it">Il treno parte dal binario tre.</p>}</>:<p lang="it">Il treno per {trip.to} parte dal binario <strong>{numbers[trip.changed]}</strong>, non dal binario {numbers[train[3]]}.</p>}</section>
            <div className="platforms">{trip.platforms.map(n=><button key={n} disabled={mode==="guided"&&!readAnnouncement} className={wrong===String(n)?"miss":""} onClick={()=>choose(String(n))}><small lang="it">Binario</small><b>{n}</b></button>)}</div></>}
         <p className="feedback" role="status">{wrong?(mode==="guided"?hints[step]:t("Pas cette fois. Vérifie le billet et réessaie.","Not quite. Check your ticket and try again.","Todavía no. Revisa el billete e inténtalo de nuevo.")):""}</p>
-        {mode==="guided"&&<aside><div className="coach"><img src={practiceMedia("idle.png")} width="44" height="44" alt=""/><b>Yoppo</b><button onClick={()=>setHint(!hint)} aria-expanded={hint}><CircleHelp size={15}/>{t("Un indice","Hint","Una pista")}</button></div>
+        {mode==="guided"&&<aside><div className="coach"><img src={practiceMedia("idle.webp")} width="44" height="44" alt=""/><b>Yoppo</b><button onClick={()=>setHint(!hint)} aria-expanded={hint}><CircleHelp size={15}/>{t("Un indice","Hint","Una pista")}</button></div>
         {hint&&<p>{hints[step]}</p>}
         {step===1&&<div className="phrase"><span lang="it">Da quale binario parte il treno?</span>{listen("ask",t("Écouter","Listen","Escuchar"))}</div>}
         {step===2&&<details><summary>{t("Les numéros de voie","Platform numbers","Los números de vía")}</summary><p lang="it">1 · uno　2 · due　3 · tre　4 · quattro　5 · cinque　6 · sei</p></details>}
@@ -113,9 +117,14 @@ function App(){
       </>}
       {soundProblem&&<p role="status">{t("Son indisponible. Le texte reste accessible.","Audio unavailable. You can use the text instead.","Audio no disponible. Puedes leer el texto.")}</p>}
       {storageProblem&&<p role="alert">{t("Sauvegarde indisponible : la reprise n’est pas garantie.","Storage unavailable: resume is not guaranteed.","No se puede guardar; no se garantiza la reanudación.")}</p>}
-      <a className="secondary" href={italianCourseHref(lang,"u01")}>{t("Retour à la carte","Back to the map","Volver al mapa")}</a>
+      <a className="secondary" href={italianCourseHref(lang,"u01")}>{t("Retour à la carte","Back to the map","Volver al mapa")}<ArrowLeft size={18} aria-hidden/></a>
       <footer role="status">{pack==="ready"?<Check size={15}/>:<Download size={15}/>} {pack==="ready"?t("Disponible hors ligne sur cet appareil","Available offline on this device","Disponible sin conexión en este dispositivo"):pack==="failed"?t("Téléchargement incomplet","Download incomplete","Descarga incompleta"):t("Enregistrement hors ligne…","Saving for offline use…","Guardando para uso sin conexión…")}
       {pack==="failed"&&<button onClick={()=>retryPack(v=>v+1)}>{t("Réessayer","Retry","Reintentar")}</button>}</footer>
+      <details className="photo-credit">
+        <summary>{t("Crédit photo", "Photo credit", "Crédito de la foto")}</summary>
+        <a href={cityPhoto.sourceUrl}>{cityPhoto.caption[lang]}</a> · {cityPhoto.author} · <a href={cityPhoto.licenseUrl}>{cityPhoto.license}</a>
+        <p>{t("Photo redimensionnée et compressée en WebP.", "Photo resized and compressed to WebP.", "Foto redimensionada y comprimida en WebP.")}</p>
+      </details>
     </div>
   </main>;
 }

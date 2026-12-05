@@ -54,20 +54,13 @@ def travel(page, name, reduced):
     film = page.locator('[data-travel-film="flight"]')
     expect(film).to_be_visible(timeout=45000)
     expect(page.locator("[data-mission-film]")).to_have_count(0)
-    expect(film.locator("video")).to_have_attribute("src", "/companion/travel/films/departure.mp4")
+    video = film.locator("video")
+    assert video.get_attribute("src") is None
+    expect(video).to_have_attribute("preload", "none")
+    assert video.evaluate("v => v.paused")
     fits(page, film)
-    if reduced:
-        assert film.locator("video").evaluate("video => video.paused")
-        film.get_by_role("button", name="Lire le film", exact=True).click()
-    else:
-        # Browser autoplay denial is allowed, but actual decoded playback is still required.
-        page.wait_for_function("""() => {
-          const film = document.querySelector('[data-travel-film]');
-          return film?.querySelector('video')?.currentTime > 0.15
-            || film?.querySelector('[role="status"]')?.textContent.includes('Touche Lecture');
-        }""", timeout=20000)
-        if film.locator("video").evaluate("video => video.paused"):
-            film.get_by_role("button", name="Lire le film", exact=True).click()
+    film.get_by_role("button", name="Lire le film", exact=True).click()
+    expect(video).to_have_attribute("src", "/companion/travel/films/departure.mp4")
     page.wait_for_function("""() => {
       const video = document.querySelector('[data-travel-film] video');
       return video && video.currentTime > 0.15 && video.videoWidth === 768;
@@ -85,24 +78,17 @@ def mission(page, name, reduced, keyboard_guard=False):
     expect(page.locator("[data-travel-film]")).to_have_count(0)
     expect(page.locator("[data-mission-film]")).to_have_count(1)
     video = scene.locator("video")
-    expect(video).to_have_attribute("src", "/companion/travel/films/mission-ready.mp4")
+    assert video.get_attribute("src") is None
+    expect(video).to_have_attribute("preload", "none")
     expect(video).to_have_attribute("poster", "/companion/travel/films/mission-ready.webp")
     expect(scene.locator("[data-cinema-caption]")).to_be_visible()
     # The original image remains a genuine fallback even with an approved movie.
     video.evaluate("video => { const poster = new Image(); poster.src = video.poster; return poster.decode(); }")
+    assert video.evaluate("video => video.paused")
     if reduced:
-        assert video.evaluate("video => video.paused")
-        expect(video).to_have_attribute("preload", "none")
         screenshot(page, name + "-mission-reduced-motion")
-        scene.get_by_role("button", name="Lire le film", exact=True).click()
-    else:
-        page.wait_for_function("""() => {
-          const scene = document.querySelector('[data-mission-film]');
-          return scene?.querySelector('video')?.currentTime > 0.15
-            || scene?.querySelector('[role="status"]')?.textContent.includes('Touche Lecture');
-        }""", timeout=20000)
-        if video.evaluate("video => video.paused"):
-            scene.get_by_role("button", name="Lire le film", exact=True).click()
+    scene.get_by_role("button", name="Lire le film", exact=True).click()
+    expect(video).to_have_attribute("src", "/companion/travel/films/mission-ready.mp4")
     page.wait_for_function("""() => {
       const video = document.querySelector('[data-mission-film] video');
       return video && video.currentTime > 0.15 && video.videoWidth === 1280;
@@ -199,6 +185,22 @@ def verify(browser, engine, route, width):
             travel(page, name, reduced)
             mission(page, name, reduced, keyboard_guard=True)
         closed_speech(page, requests, name)
+        if route == "rd" and width == 320:
+            # Keep the real 320 CSS-pixel viewport and double the default text.
+            page.add_style_tag(content="html { font-size: 200% !important; }")
+            speed = page.get_by_role("combobox", name="Vitesse des phrases")
+            speed.focus()
+            expect(speed).to_be_focused()
+            speed.press("Home")
+            expect(speed).to_have_value("0.75")
+            expect(screen).to_have_attribute("data-yo-lesson-deck-screen-host-id", before)
+            next_step = page.locator("footer button").last
+            next_step.focus()
+            expect(next_step).to_be_in_viewport()
+            next_step.press("Enter")
+            expect(screen).not_to_have_attribute("data-yo-lesson-deck-screen-host-id", before)
+            expect(speed).to_have_value("0.75")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         assert not errors, errors
         result = {"route": route, "width": width, "reducedMotion": reduced, "passed": True,
                   "speechRequestsBeforeOpening": len(requests), "microphoneRequests": page.evaluate("window.__premiumQaMicrophones")}

@@ -153,7 +153,7 @@ export function AdventureProgress({ journey, world, locale, ready, finalPassed =
   return <div className="my-4 min-w-0" data-adventure-world={world} data-effect-state={soundState}>
     <style>{adventureCss}</style>
     <div className="flex flex-wrap items-start justify-between gap-3 border-y border-emerald-100 py-2">
-      <details className="min-w-0 flex-1">
+      <details className="min-w-0 flex-[1_1_10rem]">
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-emerald-950">{c.milestones} · {ready ? trophies.length : "…"}</summary>
         <p className="mb-3 text-xs text-gray-600">{c.local}</p>
         <ul className="space-y-2 pb-3">{trophies.map(item => <li key={item.id} className="flex min-w-0 items-center gap-2 text-sm">
@@ -162,7 +162,11 @@ export function AdventureProgress({ journey, world, locale, ready, finalPassed =
           <button type="button" className={button} title={c.replay} aria-label={`${c.replay} : ${item.title[locale]} · ${c.kinds[item.kind]}`} onClick={() => repeat(item)}><RotateCcw size={17} aria-hidden /></button>
         </li>)}</ul>
       </details>
-      <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm text-gray-700"><Volume2 size={16} aria-hidden /><span>{c.effects}</span><input type="checkbox" checked={effects} onChange={event => void toggleEffects(event.target.checked)} className="size-4 accent-emerald-800" /></label>
+      <label className="flex min-h-11 min-w-0 max-w-full cursor-pointer items-center gap-2 text-sm text-gray-700">
+        <Volume2 size={16} aria-hidden className="shrink-0" />
+        <span className="min-w-0">{c.effects}</span>
+        <input type="checkbox" checked={effects} onChange={event => void toggleEffects(event.target.checked)} className="size-4 shrink-0 accent-emerald-800" />
+      </label>
     </div>
     <dialog ref={dialog} aria-label={visible ? victory ? c.victory : c.kinds[visible.kind] : c.milestones} onKeyDown={keepDialogFocus} onCancel={event => { event.preventDefault(); dismissAll(); }} className="fixed m-auto max-h-[85dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-lg border border-emerald-200 bg-white p-4 text-gray-900 shadow-xl backdrop:bg-black/35 sm:p-6" data-yoppo-controls>
     {visible && !filmVisible ? <section key={`${visible.id}-${replay}`} aria-label={victory ? c.victory : c.kinds[visible.kind]} className={styles.celebration} data-celebration={visible.kind} data-celebration-scene={victory ? "italian-u01" : undefined}>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 import { test } from "node:test";
 import recordings from "@/lib/yo/audio/premiumPublished.json";
 import publicIndex from "@/lib/yo/audio/premiumIndex.json";
@@ -29,7 +29,7 @@ test("every published local path has the exact reviewed MP3 bytes and source evi
   assert.equal(Object.values(publicIndex).reduce((total, texts) => total + Object.keys(texts).length, 0), recordings.length,
     "the compact browser index cannot add unreviewed recordings");
   const actualFiles = readdirSync(resolve("public/audio/yo/premium"), { recursive: true })
-    .map(String).filter(name => name.endsWith(".mp3")).map(name => `/audio/yo/premium/${name}`);
+    .map(String).filter(name => name.endsWith(".mp3")).map(name => `/audio/yo/premium/${name.split(sep).join("/")}`);
   assert.deepEqual(new Set(actualFiles), new Set(recordings.map(item => item.storagePath)));
   const clips = new Map(provenance.clips.map(item => [item.storagePath, item]));
   let bytes = 0;

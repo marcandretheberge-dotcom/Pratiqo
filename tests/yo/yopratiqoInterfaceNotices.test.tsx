@@ -19,8 +19,8 @@ for(const locale of ["fr","en","es"] as YoLocale[]){
  const c=retired[locale],addendum=yopratiqoPrivacyAddendum[locale];
  const onboarding=renderToStaticMarkup(<ItalianOnboarding locale={locale} catalog={personalizedItalianCatalog} checks={placementChecks} audioPaths={{}} onComplete={()=>{}}/>);
  assert.ok(!onboarding.includes(c.note));
- assert.match(onboarding,/data-yoppo-onboarding/);
- assert.ok(onboarding.includes("Italiano"));
+ assert.match(onboarding,/role="status"/);
+ assert.ok(onboarding.includes(`lang="${locale}"`));
  count++;console.log(`PASS ${locale}: onboarding remains rendered without the removed footnote`);
  const audio=renderToStaticMarkup(<LearningAudio text="Mi chiamo Nina." locale={locale}/>);
  assert.ok(!audio.includes(c.badge)&&!audio.includes(c.device));
@@ -33,6 +33,7 @@ for(const locale of ["fr","en","es"] as YoLocale[]){
  assert.equal((html.match(/<h2 /g)??[]).length,23);
  assert.match(html,/id="yopratiqo-voix-preferences"/);
  assert.ok(html.includes(c.ai));
+ assert.ok(html.includes({fr:"pilote de révision en italien",en:"Italian review pilot",es:"piloto de repaso de italiano"}[locale]));
  assert.ok(addendum.content.includes("2026"));
  assert.ok(!/100%|entirely offline\.|entièrement hors ligne\.|totalmente sin conexión\./.test(addendum.content.replace(/ne garantit pas un traitement entièrement hors ligne\.|does not guarantee entirely offline processing\.|no garantiza un tratamiento totalmente sin conexión\./g,"")));
  count++;console.log(`PASS ${locale}: privacy disclosure renders after the 22 unchanged sections with a stable anchor`);

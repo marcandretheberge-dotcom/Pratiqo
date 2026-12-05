@@ -1,0 +1,43 @@
+name: Yo field mission recap
+on:
+  pull_request:
+    paths:
+      - "lib/yo/scenarios/**"
+      - "tools/hotel-check-in/**"
+      - "tools/field-missions/**"
+      - "tools/italy-by-train/**"
+      - "tests/yo/hotelScenario.test.ts"
+      - "tests/yo/fieldMissions.test.ts"
+      - ".github/workflows/yo-scenario-recap.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:yo-scenarios
+      - run: npm run build:yo-scenarios
+      - run: npx playwright install --with-deps chromium
+      - name: Verify offline hotel journey and repractice
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --import tsx tools/hotel-check-in/build.mjs
+          node tools/hotel-check-in/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if test -s .qa-guided/hotel/access.json; then break; fi
+            sleep 1
+          done
+          node --import tsx tools/hotel-check-in/verify.mjs

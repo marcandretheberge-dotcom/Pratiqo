@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { recordAttempt } from "@/lib/yo/srs/engine";
 import { authenticateSrsRequest } from "@/lib/yo/srs/srsRouteAuth";
 import {
@@ -32,26 +31,33 @@ export async function POST(req: Request): Promise<Response> {
   if (!parsed.ok) {
     return NextResponse.json({ error: parsed.reason }, { status: 400 });
   }
-  const { itemId, correct, assisted, attemptId } = parsed.value;
-  const admin = getSupabaseAdmin();
+  const { itemId, correct, assisted, attemptId, scheduledReview } = parsed.value;
+  const admin = auth.admin;
   for (let retry = 0; retry < 5; retry++) {
     const { data: existing, error: loadErr } = await admin
       .from("yo_srs_items")
       .select("attempts, completed, independent, last_at, next_review_at, streak, revision")
       .eq("user_id", auth.user.id)
+      .eq("language", parsed.value.language)
       .eq("item_id", itemId)
       .maybeSingle();
     if (loadErr) {
       return NextResponse.json({ error: "Failed to load item state" }, { status: 500 });
     }
+    const now = Date.now();
+    // Both devices receive the same revision for a due card. A refreshed or
+    // offline copy can acknowledge it only once, under the existing atomic CAS.
+    if (scheduledReview && (!existing || existing.revision !== attemptId || existing.next_review_at > now)) {
+      return NextResponse.json({ superseded: true });
+    }
     const previous = existing ? srsRecordFromRow(existing) : null;
-    const next = recordAttempt(previous, correct, assisted, Date.now());
+    const next = recordAttempt(previous, correct, assisted, now);
     const { data, error } = await admin.rpc("yo_srs_commit_attempt", {
       p_user_id: auth.user.id,
       p_attempt_id: attemptId,
       p_expected_revision: existing?.revision ?? null,
       p_item: buildSrsItemRow(auth.user.id, itemId, next),
-      p_events: xpEventsForAttempt(itemId, previous, next, correct, assisted)
+      p_events: scheduledReview ? [] : xpEventsForAttempt(itemId, previous, next, correct, assisted)
         .map(event => ({ event_type: event.eventType, xp: event.xp })),
     });
     if (!error && data === "recorded") return NextResponse.json({ record: next });

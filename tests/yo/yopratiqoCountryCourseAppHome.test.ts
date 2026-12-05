@@ -24,6 +24,7 @@
  * runtime server, no Supabase, no browser.
  */
 
+import { productLoginHref } from "@/lib/auth/productReturn";
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -330,11 +331,9 @@ assert.ok(
   existsSync(path.join(root, "app/(app)/student/progress/page.tsx")),
   "the audited /student/progress route must still exist (companion panel depends on it)",
 );
-assert.match(
-  companionSrc,
-  /["']\/login(?:\?next=[^"']+)?["']/,
-  "YoCourseCompanionPanel must wire the signed-out CTA to /login (optionally with sanitized next= param)",
-);
+assert.match(companionSrc, /<YoCourseSignInLink/);
+assert.match(read("components/yo/YoCourseSignInLink.tsx"), /productLoginHref\(path/);
+assert.equal(new URL(productLoginHref("/yo/langues/espagnol"), "https://example.test").pathname, "/login");
 assert.match(
   companionSrc,
   /["']\/student\/progress["']/,

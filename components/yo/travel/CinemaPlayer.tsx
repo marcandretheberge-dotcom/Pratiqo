@@ -39,7 +39,7 @@ export function CinemaPlayer({ id, film, locale, eyebrow, title, caption, travel
   const [phase, setPhase] = useState<"idle" | "loading" | "playing" | "paused">("idle");
   const [failure, setFailure] = useState<"unavailable" | "slow" | null>(null);
   const [tapRequired, setTapRequired] = useState(false), [audible, setAudible] = useState(true), [captions, setCaptions] = useState(true);
-  const heading = useRef<HTMLHeadingElement>(null), returnFocus = useRef<HTMLElement | null>(null), media = useRef<HTMLVideoElement | null>(null), done = useRef(false), attempted = useRef(false), savedSecond = useRef(-1);
+  const heading = useRef<HTMLHeadingElement>(null), returnFocus = useRef<HTMLElement | null>(null), media = useRef<HTMLVideoElement | null>(null), done = useRef(false), savedSecond = useRef(-1);
   const reduce = useMapReducedMotion(), network = useSyncExternalStore(subscribeNetwork, networkSnapshot, () => "online");
   const { ready: soundReady, sound, volume } = useCinemaSound();
   const copy = labels[locale], offline = network === "offline", canUseSound = soundReady && sound && volume > 0;
@@ -56,7 +56,7 @@ export function CinemaPlayer({ id, film, locale, eyebrow, title, caption, travel
 
   const play = useCallback(() => {
     if (!player || !film.src || !soundReady || network === "offline" || done.current) return;
-    attempted.current = true;
+    if (player.getAttribute("src") !== film.src) player.setAttribute("src", film.src);
     stopLessonAudio();
     setFailure(null); setTapRequired(false); setPhase("loading");
     try {
@@ -76,19 +76,20 @@ export function CinemaPlayer({ id, film, locale, eyebrow, title, caption, travel
   useEffect(() => { if (media.current) media.current.volume = volume; }, [player, volume]);
   useEffect(() => {
     if (!player) return;
-    let cancelled = false;
     if (!soundReady || reduce || network !== "online" || document.hidden) player.pause();
-    else queueMicrotask(() => { if (!cancelled && !attempted.current) play(); });
+    if (network === "offline" && player.hasAttribute("src")) {
+      player.removeAttribute("src");
+      player.load();
+    }
     const pause = () => player.pause();
     const onVisibility = () => { if (document.hidden) pause(); };
     document.addEventListener("visibilitychange", onVisibility); window.addEventListener("pagehide", pause);
     return () => {
-      cancelled = true;
       document.removeEventListener("visibilitychange", onVisibility); window.removeEventListener("pagehide", pause);
       if (!done.current && film.src) saveCinemaPlayback(id, film.src, player.currentTime);
       pause();
     };
-  }, [id, player, film.src, reduce, network, play, soundReady]);
+  }, [id, player, film.src, reduce, network, soundReady]);
   useEffect(() => {
     if (phase !== "loading") return;
     const timeout = window.setTimeout(() => { setFailure("slow"); setPhase("paused"); player?.pause(); }, 8000);
@@ -109,7 +110,7 @@ export function CinemaPlayer({ id, film, locale, eyebrow, title, caption, travel
         onOpenAutoFocus={event => { event.preventDefault(); returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; heading.current?.focus(); }}
         onCloseAutoFocus={event => { if (returnFocus.current?.isConnected) { event.preventDefault(); returnFocus.current.focus({ preventScroll: true }); } }}>
         <div className="yo-film-screen" style={{ aspectRatio: film.aspectRatio ?? 3 / 2 }}>
-          <video ref={attachPlayer} src={playable ? film.src! : undefined} poster={film.poster} muted={muted} playsInline preload={reduce || network !== "online" ? "none" : "metadata"}
+          <video ref={attachPlayer} poster={film.poster} muted={muted} playsInline preload="none"
             aria-label={`${eyebrow} · ${title}`}
             onPlay={() => { stopLessonAudio(); window.dispatchEvent(new Event("yo-arrival-playback-start")); }}
             onLoadedMetadata={event => restorePosition(event.currentTarget)}
@@ -125,7 +126,10 @@ export function CinemaPlayer({ id, film, locale, eyebrow, title, caption, travel
           <div className="yo-film-controls">
             <button type="button" className="yo-film-control" aria-label={copy.captions} aria-pressed={captions} onClick={() => setCaptions(value => !value)}><Captions size={19} aria-hidden/></button>
             {playable && canUseSound && <button type="button" className="yo-film-control" aria-label={muted ? copy.sound : copy.mute} onClick={() => setAudible(muted)}>{muted ? <VolumeX size={18} aria-hidden/> : <Volume2 size={18} aria-hidden/>}</button>}
-            {playable && <button type="button" className="yo-film-control" aria-label={phase === "playing" ? copy.pause : copy.play} onClick={() => { if (phase === "playing") player?.pause(); else play(); }}>{phase === "playing" ? <Pause size={20} aria-hidden/> : <Play size={20} aria-hidden/>}</button>}
+            {playable && <button type="button" className="yo-film-control yo-film-play" disabled={!soundReady} onClick={() => { if (phase === "playing") player?.pause(); else play(); }}>
+              {phase === "playing" ? <Pause size={18} aria-hidden/> : <Play size={18} aria-hidden/>}
+              {phase === "playing" ? copy.pause : copy.play}
+            </button>}
           </div>
         </div>
         {notice && <p role="status" className="yo-film-error">{notice}</p>}

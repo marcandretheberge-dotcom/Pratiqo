@@ -291,10 +291,19 @@ test("commission model branch may update canonical commission files but not rest
     // tests/payments/paymentTrustLaunchHardening.test.ts.
     "app/api/stripe/checkout/route.ts",
     "app/api/stripe/webhook/route.ts",
+    // Connect onboarding error handling only (no payment math, IDs or fees).
+    // Defended by tests/payments/stripeConnectErrors.test.ts.
+    "app/api/stripe/connect/route.ts",
   ]);
 
   const approvedPaymentHelperExceptions = new Set<string>([
     "lib/payments/connect.ts",
+    // Pure Connect error classifier. Defended by tests/payments/stripeConnectErrors.test.ts.
+    "lib/payments/connectErrors.ts",
+    // Durable Connect account provisioning (one account per teacher). Defended by
+    // tests/payments/connectAccountProvisioning.test.ts.
+    "lib/payments/connectAccountProvisioning.ts",
+    "lib/payments/connectProvisioningAdapters.ts",
   ]);
 
   const approvedStudentConsentMigrationExceptions = new Set<string>([
@@ -310,6 +319,11 @@ test("commission model branch may update canonical commission files but not rest
     "supabase/migrations/131_learner_funnel_measurement.sql",
     "supabase/migrations/132_shared_teacher_slot_claims.sql",
     "supabase/migrations/133_package_fulfillment_slot_date_cast.sql",
+    // YoPratiqo audit: server-only writes. Defended by tests/security/yopratiqoServerOnlyWrites.test.ts.
+    "supabase/migrations/20261130120000_yopratiqo_server_only_writes.sql",
+    // Stripe Connect attempt ledger (service-role only). Defended by
+    // tests/payments/connectAccountProvisioning.test.ts + rlsCoverage.
+    "supabase/migrations/20261130130000_stripe_connect_account_attempts.sql",
   ]);
 
   const approvedAmbassadorMigrationExceptions = new Set<string>([
