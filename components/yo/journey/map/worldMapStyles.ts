@@ -6,7 +6,7 @@ export const worldMapStyles = `
 .yo-shared-map-heading nav { display:flex; align-items:center; gap:14px; min-height:48px; font-size:12px; color:#52675c; }
 .yo-shared-map-heading nav button { display:grid; place-items:center; width:44px; height:44px; cursor:pointer; }
 .yo-shared-map-heading nav button:disabled { opacity:.3; cursor:default; }
-.yo-map-chapter-picker{min-width:0;flex:1;display:grid}.yo-map-chapter-picker select{appearance:auto;width:100%;min-width:0;min-height:44px;font:inherit;font-size:15px;font-weight:700;color:#214d43;background:transparent;text-overflow:ellipsis;cursor:pointer}.yo-map-chapter-picker small{line-height:1.3;margin-bottom:5px;font-size:11px;color:#486154}.yo-map-chapter-picker select:focus-visible{outline:2px solid #146552}
+.yo-map-chapter-picker{min-width:0;flex:1;display:grid;overflow:clip}.yo-map-chapter-picker select{appearance:auto;width:100%;min-width:0;min-height:44px;font:inherit;font-size:15px;font-weight:700;color:#214d43;background:transparent;text-overflow:ellipsis;cursor:pointer}.yo-map-chapter-picker small{line-height:1.3;margin-bottom:5px;font-size:11px;color:#486154}.yo-map-chapter-picker select:focus-visible{outline:2px solid #146552;outline-offset:-2px}
 .yo-shared-atlas { position:relative; isolation:isolate; width:100%; aspect-ratio:4/5; max-width:520px; margin:auto; }
 .yo-shared-scenery,.yo-shared-road { position:absolute; width:100%; height:100%; inset:0; pointer-events:none; }
 .yo-shared-scenery { border-radius:8px; }
