@@ -29,6 +29,7 @@ import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { hasOnlyGuidedStripeReturnChange } from "../helpers/guidedStripeReturnScope";
 import { hasOnlyMandarinAudioAddition } from "../helpers/mandarinAudioScope";
+import { hasOnlyMontevideoAudioAddition, matchesApprovedMontevideoBytes } from "../helpers/montevideoAudioScope";
 
 const REPO_ROOT = process.cwd();
 
@@ -359,6 +360,16 @@ test("i18n: every required key exists in en / fr / es", () => {
 // ---------------------------------------------------------------------------
 // 6. Forbidden-file safety net — this PR must NOT touch high-risk unrelated systems
 // ---------------------------------------------------------------------------
+test("Montevideo audio approval does not allow replacements, renames or new recordings", () => {
+  const file = "public/audio/yo/es/montevideo/arrival.mp3";
+  const bytes = readFileSync(file);
+  assert.ok(matchesApprovedMontevideoBytes(file, bytes));
+  assert.equal(matchesApprovedMontevideoBytes(file, bytes.subarray(1)), false);
+  assert.equal(matchesApprovedMontevideoBytes(file.replace("arrival", "hotel"), bytes), false);
+  assert.equal(matchesApprovedMontevideoBytes(file.replace("arrival", "unreviewed"), bytes), false);
+  assert.equal(hasOnlyMontevideoAudioAddition(file, "HEAD"), false);
+});
+
 
 test("forbidden files: PR does not touch Stripe checkout/webhook, Supabase/RLS/migrations, booking, cron, or unrelated payment infrastructure", () => {
   let mergeBase: string;
@@ -495,6 +506,7 @@ test("forbidden files: PR does not touch Stripe checkout/webhook, Supabase/RLS/m
     for (const rule of forbidden) {
       if (rule.re.test(file)) {
         if (rule.label === "generated audio assets" && hasOnlyMandarinAudioAddition(file, mergeBase)) continue;
+        if (rule.label === "generated audio assets" && hasOnlyMontevideoAudioAddition(file, mergeBase)) continue;
         if (rule.label === "Supabase migrations" && approvedMigrationExceptions.has(file)) {
           continue;
         }
