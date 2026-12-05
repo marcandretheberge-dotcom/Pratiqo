@@ -42,10 +42,10 @@ const styles=`
 .yo-travel-atlas>figure{margin:0;border-top:1px solid #b2c5b9}.yo-chart-large{width:100%;height:auto;display:block;background:#b4d8dc}
 .yo-travel-atlas>figure>figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 12px;font-size:12px;font-weight:600}.yo-travel-atlas figcaption small{margin-left:auto;font-size:10px;font-weight:400}.yo-atlas-postcard{padding:8px 12px 12px}
 `;
-export function TravelAtlas({world,locale,stop,italianCity,intro,photo,itinerary}:{world:AdventureWorld;locale:YoLocale;stop?:string;italianCity?:string;intro?:boolean;photo?:CoursePhoto;itinerary?:{country:AtlasCountry;pin:AtlasPin}}){
+export function TravelAtlas({world,locale,stop,italianCity,intro,photo,itinerary,initiallyOpen}:{world:AdventureWorld;locale:YoLocale;stop?:string;italianCity?:string;initiallyOpen?:boolean;intro?:boolean;photo?:CoursePhoto;itinerary?:{country:AtlasCountry;pin:AtlasPin}}){
   const {country,pin,kind}=itinerary?{...itinerary,kind:"itinerary" as const}:atlasPlace(world,stop,italianCity,intro),c=labels[locale];
   const name=country==="CAN"?c.east:atlasCountries[country][locale];
-  return <details className="yo-travel-atlas" data-atlas-country={country}>
+  return <details open={initiallyOpen} className="yo-travel-atlas" data-atlas-country={country}>
     <summary><Chart world={world} country={country} pin={pin} small/><span><small>{c.atlas}</small>{name}{pin?" · "+pin.name:""}</span><ChevronDown size={18} aria-hidden/></summary>
     <figure><Chart world={world} country={country} pin={pin}/><figcaption><Compass size={15} aria-hidden/>{c[kind]} · {pin?.name ?? name}<small>Natural Earth</small></figcaption></figure>
     {photo && <div className="yo-atlas-postcard"><CourseCulturePhoto compact photo={photo} locale={locale}/></div>}
