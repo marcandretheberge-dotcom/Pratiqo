@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { trackPilotObservation } from "@/lib/analytics/events";
 import { Mic, Square, Copy, Check, ArrowUpRight } from "lucide-react";
 import type { CourseLesson } from "@/lib/yo/italian/course/courseTypes";
 import type { YoLocale } from "@/lib/yo/types";
@@ -11,7 +12,7 @@ import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
 const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-900 disabled:opacity-50";
 
 /** Private rehearsal, deliberately separate from scored learning evidence and XP. */
-export function ItalianInterestProduction({ lesson, locale, resetAt, paused, teacherUrl }: { lesson: CourseLesson; locale: YoLocale; resetAt: number; paused: boolean; teacherUrl: string }) {
+export function ItalianInterestProduction({ lesson, locale, resetAt, paused, teacherUrl, onPractice }: { lesson: CourseLesson; locale: YoLocale; resetAt: number; paused: boolean; teacherUrl: string; onPractice: (stage: "sounds" | "words") => void }) {
   const fieldId = useId();
   const key = `yo.italian.production.v1.${lesson.id}.${resetAt}`;
   const [draft, setDraft] = useState("");
@@ -21,6 +22,9 @@ export function ItalianInterestProduction({ lesson, locale, resetAt, paused, tea
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [includeDraft, setIncludeDraft] = useState(false);
+  const heard = useRef(false);
+  const [reflection, setReflection] = useState("");
+  const [reflected, setReflected] = useState(false);
   const recording = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const generation = useRef(0);
@@ -87,7 +91,7 @@ export function ItalianInterestProduction({ lesson, locale, resetAt, paused, tea
         microphone.getTracks().forEach(track => track.stop());
         if (request !== generation.current) return;
         clearTimeout(timer.current); recording.current = null; stream.current = null; setState("idle");
-        if (chunks.length) setAudioUrl(URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType })));
+        if (chunks.length) { heard.current = false; setReflection(""); setReflected(false); setAudioUrl(URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType }))); }
       };
       recorder.onerror = () => {
         microphone.getTracks().forEach(track => track.stop());
@@ -126,8 +130,14 @@ export function ItalianInterestProduction({ lesson, locale, resetAt, paused, tea
       <p className="my-3 text-sm leading-6">{say("Vise environ 30 secondes. L’audio reste sur cette page, sans envoi ni évaluation automatique. Il disparaît quand tu quittes la leçon.", "Aim for about 30 seconds. Audio stays on this page, without upload or automatic assessment. It disappears when you leave the lesson.", "Intenta hablar unos 30 segundos. El audio queda en esta página, sin envío ni evaluación automática. Desaparece al salir de la lección.")}</p>
       {state === "recording" ? <button className={button} type="button" onClick={() => recording.current?.stop()}><Square size={16} aria-hidden />{say("Arrêter", "Stop", "Detener")}</button> : <button className={button} type="button" disabled={state === "requesting" || paused} onClick={() => void start()}><Mic size={17} aria-hidden />{state === "requesting" ? say("Ouverture du micro…", "Opening microphone…", "Abriendo micrófono…") : say("M’enregistrer", "Record myself", "Grabarme")}</button>}
       {state === "recording" ? <p role="status" className="mt-3 text-sm font-semibold">{say("Enregistrement en cours · arrêt automatique après 45 s", "Recording · stops automatically after 45 s", "Grabando · se detiene automáticamente a los 45 s")}</p> : null}
-      {audioUrl && state === "idle" ? <div className="mt-4 space-y-3"><audio ref={playback} controls src={audioUrl} className="w-full" aria-label={say("Ma répétition", "My rehearsal", "Mi ensayo")} onPlay={() => { startingPlayback.current = true; stopLessonAudio(); startingPlayback.current = false; }} /><button type="button" className={button} onClick={() => setAudioUrl("")}>{say("Effacer l’audio", "Delete audio", "Borrar audio")}</button></div> : null}
+      {audioUrl && state === "idle" ? <div className="mt-4 space-y-3"><audio ref={playback} controls onEnded={() => { if (!heard.current) trackPilotObservation({ step: "it_playback_finished" }); heard.current = true; }} src={audioUrl} className="w-full" aria-label={say("Ma répétition", "My rehearsal", "Mi ensayo")} onPlay={() => { startingPlayback.current = true; stopLessonAudio(); startingPlayback.current = false; }} /><button type="button" className={button} onClick={() => setAudioUrl("")}>{say("Effacer l’audio", "Delete audio", "Borrar audio")}</button></div> : null}
     </div>
+    <fieldset className="space-y-2"><legend>{say("Choisir ma prochaine pratique", "Choose my next practice", "Elegir mi próxima práctica")}</legend>
+      {(["sounds", "words"] as const).map(stage => <button key={stage} className={button} type="button" onClick={() => { trackPilotObservation({step:"it_practice_chosen", practice:stage, after_playback:heard.current}); onPractice(stage); }}>{stage === "sounds" ? say("Les sons", "Sounds", "Los sonidos") : say("Le vocabulaire", "Vocabulary", "El vocabulario")}</button>)}
+    </fieldset>
+    {audioUrl && <details><summary>{say("Ma réflexion (facultatif)", "My reflection (optional)", "Mi reflexión (opcional)")}</summary>
+      <label>{say("Qu’as-tu entendu que tu veux retravailler ?", "What did you hear that you want to practise?", "¿Qué escuchaste que quieres practicar?")}<textarea value={reflection} maxLength={300} onChange={event=>setReflection(event.target.value)} className="block w-full rounded border p-2" /></label>
+      <button type="button" className={button} disabled={!reflection.trim() || reflected} onClick={()=>{setReflected(true);trackPilotObservation({step:"it_reflection_given"});}}>{reflected ? say("Noté", "Noted", "Anotado") : say("Noter ma réflexion", "Note my reflection", "Anotar mi reflexión")}</button></details>}
     {error ? <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{error}</p> : null}
     <details className="rounded-2xl border border-stone-200 bg-white p-4">
       <summary className="cursor-pointer font-bold text-emerald-950">{say("Préparer une séance avec un professeur (facultatif)", "Prepare a tutor session (optional)", "Preparar una clase con un profesor (opcional)")}</summary>

@@ -61,6 +61,8 @@ export const ANALYTICS_EVENTS = {
   messageEmailNotificationQueued: "message_email_notification_queued",
   messageEmailNotificationFailed: "message_email_notification_failed",
 
+  yoObservedPilot: "yo_observed_pilot",
+
   // YoPratiqo
   yopratiqoLandingViewed: "yopratiqo_landing_viewed",
   yopratiqoIntroStarted: "yopratiqo_intro_started",
@@ -293,3 +295,12 @@ export const trackAdminRoleChangeCompleted = (props: AdminRoleChangeProps) =>
 export const trackAdminRoleChangeFailed = (
   props: Pick<AdminRoleChangeProps, "previous_role" | "new_role" | "reason_code">,
 ) => track(ANALYTICS_EVENTS.adminRoleChangeFailed, { ...props, result: "error" });
+
+type PilotObservation =
+  | { step: "it_playback_finished" | "it_reflection_given" | "rd_scenario_finished" | "rd_search_opened" }
+  | { step: "it_practice_chosen"; practice: "sounds" | "words"; after_playback: boolean }
+  | { step: "rd_availability"; preference: "weekday_day" | "weekday_evening" | "weekend" | "any" | "skipped"; outcome: "match" | "no_match" | "unknown"; searched_at: string; learner_zone: string };
+
+export function trackPilotObservation(observation: PilotObservation) {
+  track(ANALYTICS_EVENTS.yoObservedPilot, observation);
+}

@@ -52,6 +52,16 @@ async function run() {
     return result.teacher;
   };
   assert.equal(await check(teacher), true);
+  const snapshot = { slots: [] as [number, number][] };
+  const pilotDb = db({ teachers: [
+    { ...teacher, availability: ["Mar Soir", "Mer Matin", "Jeu Matin"] },
+    { ...teacher, id: "unpaid", availability: ["Mar Soir"], stripe_connect_charges_enabled: false },
+  ] });
+  await getTeacherListingCapabilities(pilotDb.client, ["teacher", "unpaid"], now, "any", snapshot);
+  const days = snapshot.slots.map(([start]) => new Date(start).toISOString().slice(0, 10));
+  assert.deepEqual([...new Set(days)], ["2026-10-06", "2026-10-07"]);
+  assert.equal(snapshot.slots.length, new Set(snapshot.slots.map(([start]) => start)).size);
+  assert.ok(snapshot.slots.every(([start]) => start >= +now && start < +now + 48 * 3600000));
   const availabilityDb = db({ teachers: [teacher] });
   assert.equal((await getTeacherListingBookability(availabilityDb.client, ["teacher"], now, "weekday_evening")).teacher, false);
   assert.equal((await getTeacherListingBookability(availabilityDb.client, ["teacher"], now, "weekday_day")).teacher, true);
