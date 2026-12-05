@@ -278,3 +278,10 @@ The contract tested by `tests/analytics/postHogSentryInstrumentation.test.ts` su
 ### Italian test pilot
 
 `yopratiqo_pass_journey` uses the existing consent-aware event capture. All pilot events carry `environment=test` and must be excluded from live reporting. Transitions: offer_view, free_final, checkpoint_win, pass_redeemed, checkout_start, purchase_confirmed, covered_mission_started, covered_mission_completed. Client events describe observed transitions; for sales use reconciled server receipts, not clicks or return-page hits. No account identifiers, free text or receipt IDs are sent by this helper.
+
+### Pilotes observés YoPratiqo
+
+`yo_observed_pilot` utilise le consentement analytique existant. Aucun enregistrement, texte de réflexion ou texte de fiche ne fait partie de la charge utile.
+- Italien : fin de lecture de la prise, choix effectif du vocabulaire ou des sons (avec indication de réécoute préalable), validation facultative d’une réflexion.
+- Dominicain : fin du scénario gratuit, ouverture de la recherche depuis son lien, préférence déclarée et résultat sur les créneaux réservables commençant dans les 48 heures. Les horaires proposés utilisent le fuseau de l’appareil. Une collecte partielle et « Passer » donnent un résultat inconnu.
+- Prendre la première recherche suivant la fin du scénario par participant observé. Une recherche sans réponse garde une préférence inconnue. Pour la disponibilité, publier les inconnus séparément des oui/non. Pour le passage à la séance réalisée, conserver tous les participants ayant fini le scénario, même sans recherche. Vérifier les réservations et les séances réalisées séparément ; le clic ne les prouve pas. Les événements soumis au consentement ne constituent pas un décompte exhaustif des apprenants.

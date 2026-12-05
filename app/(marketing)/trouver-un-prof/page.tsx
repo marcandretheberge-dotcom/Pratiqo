@@ -125,7 +125,8 @@ const CITIES = [
 ];
 
 export default async function TrouverUnProfPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const filters = publicSearchFilters(await searchParams);
+  const params = await searchParams;
+  const filters = publicSearchFilters(params);
   // Server-rendered hero copy ensures the H1 and CTA labels ship in
   // the initial HTML, regardless of whether JS hydrates. Mirrors the
   // homepage's `LandingHeroStatic` strategy — see `app/page.tsx`.
@@ -285,7 +286,7 @@ export default async function TrouverUnProfPage({ searchParams }: { searchParams
 
           <section id="resultats" aria-labelledby="public-results-heading" className="mx-auto w-full max-w-[1200px] scroll-mt-6 px-4 py-8 sm:px-6">
             <h2 id="public-results-heading" className="mb-5 text-2xl font-bold">{t(locale, "publicTeacherResults")}</h2>
-            <PublicTeacherResults filters={filters} locale={locale} />
+            <PublicTeacherResults filters={filters} locale={locale} dominicanPilot={params.pilot === "rd" && filters.q === "espagnol"} />
           </section>
 
           {/* ── DISCIPLINES (SEO chips) ────────────────────────────────── */}

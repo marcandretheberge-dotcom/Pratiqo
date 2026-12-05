@@ -5,7 +5,7 @@ import { validateMinimumLessonPriceDollars } from "@/lib/pricing/validateMinimum
 import { bookedIntervalsFromRows, generateBookableSlotsForTeacherDay, mapDbRowsToExceptions, mapDbRowsToNormalized, type BookableSlotsForDayInput } from "@/lib/bookings/bookableSlotsForDay";
 import { defaultLessonDurationMinutes } from "@/lib/teacherSlotQueries";
 import { slotStartMinutes, intervalsOverlap, expandBookingInterval } from "@/lib/slots";
-import { addCalendarDays, dateInTeacherTimeZone, teacherDayBounds } from "@/lib/timezones";
+import { teacherBookingTimeZone, zonedWallTimeToUtc, addCalendarDays, dateInTeacherTimeZone, teacherDayBounds } from "@/lib/timezones";
 import { deriveTeacherBookingCapability, type TeacherBookingCapability } from "./bookingCapability";
 import { isTeacherScheduleExceptionsEnabled } from "@/lib/schedule/dateExceptions";
 import { isTeacherPreciseScheduleBookingEnabled } from "@/lib/schedule/preciseScheduleActivation";
@@ -41,7 +41,7 @@ export async function getTeacherListingBookability(
   return Object.fromEntries(Object.entries(capabilities).map(([id, state]) => [id, state ? state.action === "book" : null]));
 }
 
-export async function getTeacherListingCapabilities(admin: SupabaseClient, publicTeacherIds: string[], now = new Date(), availabilityPreference: LearnerAvailability = "any"): Promise<Record<string, TeacherBookingCapability | null>> {
+export async function getTeacherListingCapabilities(admin: SupabaseClient, publicTeacherIds: string[], now = new Date(), availabilityPreference: LearnerAvailability = "any", snapshot?: { slots: [number, number][] }): Promise<Record<string, TeacherBookingCapability | null>> {
   const result: Record<string, TeacherBookingCapability | null> = Object.fromEntries(publicTeacherIds.map((id) => [id, null]));
   if (!publicTeacherIds.length) return result;
   try {
@@ -86,7 +86,12 @@ export async function getTeacherListingCapabilities(admin: SupabaseClient, publi
     }
     for (const teacher of eligible) {
       const weeklyIntervals = mapDbRowsToNormalized((intervals.data ?? []).filter((row) => row.teacher_id === teacher.id));
-      const hasSlot = datesFor(teacher).some((date) => {
+      const paidReady = hasListingBookingPrerequisites(teacher);
+      const until = now.getTime() + 48 * 3600000;
+      const lastPilotDay = snapshot && paidReady ? dateInTeacherTimeZone(new Date(until), teacher.timezone) : "";
+      let hasSlot = false;
+      for (const date of datesFor(teacher)) {
+        if (hasSlot && date > lastPilotDay) break;
         const booked = bookedIntervalsFromRows((bookings.data ?? []).filter((row) => row.teacher_id === teacher.id && row.slot_date === date));
         const { start: dayStart, end: dayEnd } = teacherDayBounds(date, teacher.timezone);
         const dayHolds = (holds.data ?? []).filter((row) => row.teacher_id === teacher.id &&
@@ -106,11 +111,19 @@ export async function getTeacherListingCapabilities(admin: SupabaseClient, publi
         });
         // Legacy zero-buffer generation checks labels only. A partial overlap or
         // active hold must not turn into a positive public readiness signal.
-        return day.slots.some((slot) => matchesLearnerAvailability(availabilityPreference, date, slotStartMinutes(slot), durationMinutes) && !occupied.some((interval) => intervalsOverlap(
+        const eligibleSlot = (slot: string) => matchesLearnerAvailability(availabilityPreference, date, slotStartMinutes(slot), durationMinutes) && !occupied.some((interval) => intervalsOverlap(
           expandBookingInterval(slotStartMinutes(slot), durationMinutes, 0, 0),
           expandBookingInterval(interval.startMin, interval.durationMin, 0, 0),
-        )));
-      });
+        ));
+        if (snapshot && date <= lastPilotDay) {
+          for (const slot of day.slots.filter(eligibleSlot)) {
+            hasSlot = true;
+            const start = zonedWallTimeToUtc({dateIso:date, slot, timeZone:teacherBookingTimeZone(teacher.timezone)})?.getTime();
+            if (start === undefined) throw new Error("calendar_time");
+            if (start >= now.getTime() && start < until) snapshot.slots.push([start, durationMinutes]);
+          }
+        } else if (day.slots.some(eligibleSlot)) hasSlot = true;
+      }
       result[teacher.id] = deriveTeacherBookingCapability({ validRate: true, paymentReady: hasListingBookingPrerequisites(teacher), hasSlot, canContact: Boolean(teacher.user_id) });
     }
   } catch {

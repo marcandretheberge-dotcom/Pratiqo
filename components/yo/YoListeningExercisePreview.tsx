@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Headphones, XCircle } from "lucide-react";
 
+import { trackPilotObservation } from "@/lib/analytics/events";
 import { YoAudioPlayer } from "@/components/yo/YoAudioPlayer";
 import { publishedPremiumAudioPath } from "@/lib/yo/audio/premiumPublished";
 import { useYoAudioFeedback } from "@/components/yo/YoAudioFeedbackProvider";
@@ -87,7 +88,10 @@ export function YoListeningExercisePreview({
 
   function handleNext() {
     if (!answer) return;
-    if (index === total - 1) void playFeedback("step-complete");
+    if (index === total - 1) {
+      if (data.id === "rd-intro-listening-demo") trackPilotObservation({step:"rd_scenario_finished"});
+      void playFeedback("step-complete");
+    }
     moveTo(index + 1);
   }
 
@@ -122,6 +126,7 @@ export function YoListeningExercisePreview({
           <p className="mt-2 text-sm leading-relaxed text-[#566073]">
             {t(copy.unaided, locale)} · {unaidedCount} / {total}
           </p>
+          {data.id === "rd-intro-listening-demo" && <a className="mt-4 block font-semibold underline" href="/trouver-un-prof?q=espagnol&pilot=rd">{t(lstr("Pratiquer avec un professeur d’espagnol", "Practise with a Spanish tutor", "Practicar con un profesor de español"), locale)}</a>}
           <button
             type="button"
             onClick={handleRestart}
