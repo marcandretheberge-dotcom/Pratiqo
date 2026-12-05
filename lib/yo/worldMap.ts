@@ -1,6 +1,7 @@
 import type { AdventureWorld, DestinationState } from "./adventure";
 import { destinationState } from "./adventure";
 import type { LearningJourney } from "./learningJourney";
+import type { CoursePhoto } from "./italian/course/courseTypes";
 import type { YoLocalizedString } from "./types";
 import type { IntroCourse, IntroState } from "./shared/types";
 import { courseSteps } from "./shared/steps";
@@ -10,7 +11,7 @@ import { spanishRegionalPractice } from "./spanishRegionalPractice";
 export type MapDestination = {
   id: string; title: YoLocalizedString; goal: YoLocalizedString; place?: YoLocalizedString;
   accessible: boolean; state: DestinationState; href?: string;
-  chapterStart?: boolean; entryStep?: string;
+  chapterStart?: boolean; entryStep?: string; photo?: CoursePhoto;
 };
 export type WorldMapModel = {
   id: string; world: AdventureWorld; title: YoLocalizedString; guideId?: string;
@@ -33,7 +34,7 @@ export function journeyMap(journey: LearningJourney, world: AdventureWorld, id: 
   return { id, world, title: worldTitles[world], guideId: journey.current?.unit.id,
     destinations: journey.steps.map(step => ({
       id: step.unit.id, title: step.unit.title, goal: step.unit.objectives[0] ?? step.unit.subtitle,
-      accessible: step.unlocked, state: destinationState(step),
+      accessible: step.unlocked, state: destinationState(step), photo: step.unit.photo,
     })) };
 }
 

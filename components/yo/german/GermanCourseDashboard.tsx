@@ -22,12 +22,14 @@ export function GermanCourseDashboard({
   audioReady = false,
   audioCoverage,
   sources = [],
+  arrival,
 }: {
   locale: YoLocale;
   catalog: CourseCatalog;
   audioReady?: boolean;
   audioCoverage?: CourseAudioCoverage;
   sources?: CourseSource[];
+  arrival?: React.ReactNode;
 }) {
   const experience = useCourseExperience();
   const state = useItalianCourseProgress(catalog, experience.progressKey),
@@ -41,6 +43,7 @@ export function GermanCourseDashboard({
     : experience.href(locale, id);
   return (
     <GermanCourseShell locale={locale}>
+      {arrival}
       <section className="border-b border-emerald-100 pb-4">
         <div>
           <p className="text-xs font-bold text-emerald-800">

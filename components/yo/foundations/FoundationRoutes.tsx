@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { GermanCourseDashboard } from "../german/GermanCourseDashboard";
 import { GermanCourseUnit } from "../german/GermanCourseUnit";
 import { GermanCourseFinal } from "../german/GermanCourseFinal";
+import { MontevideoArrival } from "../spanish/MontevideoArrival";
 import { foundationContent } from "@/lib/yo/foundations/catalog.server";
 import { foundationAudioPaths, foundationAudioCoverage } from "@/lib/yo/foundations/audio.server";
 import { foundationSettings, type NewFoundationLanguage } from "@/lib/yo/foundations/experience";
@@ -12,7 +13,9 @@ export type FoundationQuery = { lang?: string | string[]; lesson?: string; activ
 export async function FoundationHome({ language, searchParams }: { language: NewFoundationLanguage; searchParams: Promise<FoundationQuery> }) {
   const { catalog, sources, units, final } = foundationContent(language);
   const coverage = foundationAudioCoverage(language, [...units, final]);
-  return <GermanCourseDashboard locale={getYoLocale((await searchParams).lang)} catalog={catalog} audioReady={coverage.missing === 0} audioCoverage={coverage} sources={sources}/>;
+  const locale=getYoLocale((await searchParams).lang);
+  return <GermanCourseDashboard locale={locale} catalog={catalog} audioReady={coverage.missing === 0} audioCoverage={coverage} sources={sources}
+    arrival={language==="es"?<MontevideoArrival locale={locale}/>:undefined}/>;
 }
 export async function FoundationUnit({ language, params, searchParams }: {
   language: NewFoundationLanguage; params: Promise<{ unitId: string }>; searchParams: Promise<FoundationQuery>;

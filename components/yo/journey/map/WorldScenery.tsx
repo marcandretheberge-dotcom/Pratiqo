@@ -1,5 +1,7 @@
 import { useId } from "react";
 import type { AdventureWorld } from "@/lib/yo/adventure";
+import type { AtlasCountry } from "@/lib/yo/travelAtlas";
+import { AtlasPostmark } from "./AtlasPostmark";
 
 const palette: Record<AdventureWorld, [string, string, string]> = {
   italian: ["#e3f0e4", "#7ea37e", "#accfb0"],
@@ -38,8 +40,31 @@ function Bridge({ x, y, red = false }: { x: number; y: number; red?: boolean }) 
   </g>;
 }
 
+function LandscapePrint({chapter,hills}:{chapter:number;hills:string}) {
+  // Foreground fieldwork is deliberately different from the bright, walkable route.
+  return <g fill="none" strokeLinecap="round">
+    <g stroke={hills} strokeWidth="1.4" opacity=".56">
+      {[0,7,14,21].map(d=><path key={d} transform={`translate(0 ${d})`} d={chapter%3===0
+        ?"M-20 273Q40 262 69 282T153 303 M340 530Q378 502 452 513T504 510"
+        :chapter%3===1?"M-20 544Q60 498 102 520T192 533 M312 242Q369 211 421 224T502 220"
+        :"M-15 375Q51 367 81 385T166 399 M290 541Q340 567 409 540T499 519"}/>)}
+    </g>
+    {chapter%3===0 ? <g stroke="#755f4b" transform="translate(172 123)">
+      <path d="M-36 1Q0 -2 35 1 M-36 7Q0 4 35 7" strokeWidth="2.5"/>
+      {[-35,-17,1,19,35].map(x=><path key={x} d={`M${x} -3v14`} strokeWidth="3.5"/>)}
+    </g>:chapter%3===1?<g transform="translate(177 124)" stroke="#755b48" strokeWidth="2">
+      <path d="M-25 2V-22H24V2" fill="#e8d2a6"/><path d="M-31 -12l8 -16h45l8 16Z" fill="#e2a055"/>
+      <path d="M-20 -13l6 -13m7 13l2 -13m10 13l-2 -13m15 13l-5 -13" stroke="#fff2d3" strokeWidth="5"/>
+      <path d="M-27 0h53v8h-53Z" fill="#a47953"/><path d="M-18 -5h12m8 0h12" stroke="#637954" strokeWidth="5"/>
+    </g>:<g transform="translate(195 128)" stroke="#827567" strokeWidth="2">
+      <path fill="#bca993" fillRule="evenodd" d="M-44 -11h88V9h-88Z M-35 9v-6a8 8 0 0 1 16 0v6Z M-8 9v-6a8 8 0 0 1 16 0v6Z M19 9v-6a8 8 0 0 1 16 0v6Z"/>
+      <path d="M-47 -14h94" strokeWidth="3"/>
+    </g>}
+  </g>;
+}
+
 /** Original stylized scenery, not a geographic or curricular claim. The course supplies every destination. */
-export function WorldScenery({ world, chapter = 0, regionChapter = chapter }: { world: AdventureWorld; chapter?: number; regionChapter?: number }) {
+export function WorldScenery({ world, country, chapter = 0, regionChapter = chapter }: { world: AdventureWorld; country:AtlasCountry; chapter?: number; regionChapter?: number }) {
   const id = useId().replaceAll(":", ""), [sky, hills, ground] = palette[world];
   const daylight = chapter % 3;
   return <svg viewBox="0 0 480 600" aria-hidden="true" focusable="false" className="yo-shared-scenery" data-scenery={world}>
@@ -49,8 +74,9 @@ export function WorldScenery({ world, chapter = 0, regionChapter = chapter }: { 
     <g fill="#fff" opacity=".8"><ellipse cx="78" cy="42" rx="38" ry="11"/><ellipse cx="110" cy="45" rx="31" ry="9"/><ellipse cx="300" cy="91" rx="40" ry="8"/></g>
     <path d="M0 153 Q70 73 152 131 Q253 53 338 124 Q412 85 480 140 V600 H0Z" fill={hills}/>
     <path d="M0 206 Q93 122 190 196 Q295 133 480 183 V600 H0Z" fill={ground}/>
-    <path d="M0 358 Q96 285 207 350 Q343 281 480 330 V600 H0Z" fill="#dce4bd"/>
-    <path d="M0 510 Q102 454 240 512 Q379 446 480 484 V600 H0Z" fill="#c9d8ad"/>
+    <path d="M0 358 Q96 285 207 350 Q343 281 480 330 V600 H0Z" fill={["#dce4bd","#d9e1aa","#ded8b2"][daylight]}/>
+    <path d="M0 510 Q102 454 240 512 Q379 446 480 484 V600 H0Z" fill={["#c9d8ad","#b6d0aa","#bfceaf"][daylight]}/>
+    <LandscapePrint hills={hills} chapter={chapter}/>
     {world === "german" && <>
       <path d="M0 112 L60 52 L105 98 L173 39 L224 117" fill="#b6c8c6"/><path d="M147 66 L173 39 L196 72 L171 60Z" fill="#f6f8ef"/>
       <path d="M400 180 C300 226 435 320 360 366 S415 460 480 480" stroke="#86bdc7" strokeWidth="39" fill="none"/>
@@ -126,5 +152,6 @@ export function WorldScenery({ world, chapter = 0, regionChapter = chapter }: { 
       <Tree x={47} y={337}/><Tree x={431} y={266}/><House x={218} y={575} color="#e1b58c" kind="flat" scale={.7}/>
     </>}
     <g fill="#fff5cf" opacity=".9">{[[18,290],[239,187],[450,401],[180,471],[38,564],[410,566]].map(([x,y])=><g key={x}><circle cx={x} cy={y} r="2"/><circle cx={x+7} cy={y+3} r="2"/><circle cx={x+3} cy={y-6} r="2"/></g>)}</g>
+    <AtlasPostmark world={world} country={country}/>
   </svg>;
 }

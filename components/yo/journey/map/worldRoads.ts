@@ -18,3 +18,18 @@ export const worldRoads: Record<AdventureWorld, MapRoad> = {
   english: road([[135, 150], [340, 270], [140, 395], [335, 516]]),
   spanish: road([[140, 150], [330, 270], [145, 395], [330, 516]]),
 };
+
+/** Fixed once per chapter: choosing another stop must never redraw the road underneath Yoppo. */
+const chapterRoads = Object.fromEntries(Object.entries(worldRoads).map(([key, original]) => {
+  const stops = [...original.segments.map(s => s[0]), original.segments[2][3]];
+  return [key, [original,
+    road(stops.map(([x,y],i) => [480-x+(i===2?18:0),y])),
+    road(stops.map(([x,y],i) => [[148,220,325,175][i]+(x%12),y])),
+    road(stops.map(([x,y],i) => [[330,175,155,300][i]+(x%9),y])),
+    road(stops.map(([x,y],i) => [[155,315,286,145][i]+(x%9),y])),
+  ]];
+})) as Record<AdventureWorld, MapRoad[]>;
+export function roadForChapter(world:AdventureWorld, chapter:number) {
+  const roads=chapterRoads[world];
+  return roads[chapter % roads.length];
+}

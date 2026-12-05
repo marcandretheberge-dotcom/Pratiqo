@@ -1,0 +1,148 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight, BedDouble, BookOpen, DoorOpen, Flame, KeyRound, Luggage, MapPin, Play, Volume2, Waves } from "lucide-react";
+import type { YoLocale } from "@/lib/yo/types";
+import { arrivalKey, initialDraft, itinerary, outings, phrases, readDraft, scenes, type PhraseId, type TravelDraft } from "@/lib/yo/spanish/montevideoArrival";
+import { interestLabels, readInterestPreferences, type InterestId } from "@/lib/yo/interests/preferences";
+import { foundationSettings } from "@/lib/yo/foundations/experience";
+import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
+import { IntroAudio } from "../shared/IntroAudio";
+
+const photoRoot = "/images/yo/montevideo/";
+const voiceRoot = "/audio/yo/es/montevideo/";
+const chip = "min-h-11 rounded-lg border border-stone-300 bg-white px-3 py-2 text-left font-semibold text-stone-900 hover:border-teal-700";
+const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-teal-900 px-4 py-2 font-bold text-white hover:bg-teal-800";
+const symbols = { llave:KeyRound, habitacion:BedDouble, puerta:DoorOpen, valija:Luggage, fuego:Flame, agua:Waves };
+function AudioLine({ id, locale }: {id:PhraseId; locale:YoLocale}) {
+  return <IntroAudio key={id} locale={locale} path={voiceRoot+id+".mp3"} speechLocale="es-419" text={phrases[id].es} label={phrases[id].es} recordedOnly/>;
+}
+
+function SoundPostcard({file,label}:{file:string;label:string}) {
+  const ref=useRef<HTMLAudioElement>(null);
+  const [playing,setPlaying]=useState(false),[failed,setFailed]=useState(false);
+  useEffect(()=>{
+    const a=ref.current;
+    const quiet=()=>a?.pause(), hide=()=>{if(document.hidden)quiet();};
+    window.addEventListener("yo-audio-stop",quiet);
+    document.addEventListener("visibilitychange",hide);
+    return ()=>{quiet();window.removeEventListener("yo-audio-stop",quiet);document.removeEventListener("visibilitychange",hide);};
+  },[]);
+  return <div className="absolute bottom-3 left-3">
+    <audio ref={ref} src={voiceRoot+file+".mp3"} preload="none" onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}/>
+    <button type="button" disabled={failed} className={chip+" inline-flex items-center gap-2"} aria-pressed={playing} onClick={()=>{
+      const a=ref.current;if(!a)return;
+      stopLessonAudio();
+      if(!playing){a.currentTime=0;void a.play().catch(()=>setFailed(true));}
+    }}><Volume2 size={17}/>{label}</button>
+  </div>;
+}
+
+export function MontevideoArrival({locale, returning=false, interests=[]}: {locale:YoLocale; returning?:boolean; interests?:readonly InterestId[]}) {
+  const t = (fr:string,en:string,es:string)=>({fr,en,es})[locale];
+  const [draft,setDraft]=useState<TravelDraft|null>(null);
+  const [wrong,setWrong]=useState(false),[word,setWord]=useState<PhraseId|null>(null);
+  const [film,setFilm]=useState(false),[notebook,setNotebook]=useState(false);
+  const title=useRef<HTMLHeadingElement>(null), video=useRef<HTMLVideoElement>(null);
+  useEffect(()=>{
+    let stored:TravelDraft|null=null, hasResume=false;
+    try {
+      stored=readDraft(localStorage.getItem(arrivalKey));
+      hasResume=Boolean(JSON.parse(localStorage.getItem(foundationSettings.es.progressKey)??"null")?.resume);
+    } catch { /* Memory-only visit. */ }
+    const frame=requestAnimationFrame(()=>setDraft(stored??{...initialDraft,closed:returning||hasResume}));
+    return ()=>cancelAnimationFrame(frame);
+  },[returning]);
+  useEffect(()=>{
+    const stop=()=>video.current?.pause();
+    const hide=()=>{if(document.hidden)stop();};
+    window.addEventListener("yo-audio-stop",stop);document.addEventListener("visibilitychange",hide);
+    return ()=>{window.removeEventListener("yo-audio-stop",stop);document.removeEventListener("visibilitychange",hide);};
+  },[]);
+  if(!draft)return null;
+  const route=itinerary(draft.interest), id=route[draft.step];
+  const scene=id==="choose"||id==="done"?null:scenes[id];
+  const storedPreferences=readInterestPreferences("es");
+  const options=outings(storedPreferences??interests);
+  function save(change: Partial<TravelDraft>) {
+    const next={...draft!,...change};
+    try {localStorage.setItem(arrivalKey,JSON.stringify(next));}catch{ /* Remain playable. */ }
+    setDraft(next);
+  }
+  function move(step:number,change:Partial<TravelDraft>={}) {
+    stopLessonAudio();setFilm(false);setWord(null);setWrong(false);setNotebook(false);
+    save({step,answered:false,...change});
+    requestAnimationFrame(()=>title.current?.focus());
+  }
+  const reviewWords=[...new Set(route.slice(0,draft.step+1).flatMap(s=>s==="choose"||s==="done"?[]:scenes[s].words))];
+  const done=id==="done";
+  if(draft.closed)return <button type="button" data-uy-resume className={chip+" my-3 inline-flex items-center gap-2"} onClick={()=>move(draft.step,{closed:false,answered:draft.answered})}><MapPin size={18}/>Montevideo · {done?t("Mon carnet","My notebook","Mi cuaderno"):t("Reprendre l’escale","Resume the stop","Retomar la visita")}</button>;
+  const visual=id==="music"?"candombe":id==="food"?"asado":"rambla";
+  const atHotel=id==="room"||id==="return"||id==="hotel";
+  return <section data-uy-arrival={id} aria-label={t("Escale à Montevideo","Montevideo stop","Escala en Montevideo")} className="mx-auto mb-6 max-w-2xl overflow-hidden border-b border-stone-200 bg-white text-stone-900">
+    <div className="relative isolate bg-teal-950">
+      {film && id==="arrival" ? <><video ref={video} controls playsInline autoPlay preload="none" poster="/companion/travel/films/departure.webp" src="/companion/travel/films/departure.mp4" onEnded={()=>setFilm(false)} onError={()=>setFilm(false)} className="aspect-[2/1] w-full object-contain"/>
+        <button className="absolute right-2 top-2 min-h-11 rounded-lg bg-white px-3 text-sm font-bold text-teal-950" onClick={()=>setFilm(false)}>{t("Passer le vol","Skip flight","Saltar el vuelo")}</button></>
+        : <div className="relative h-44 overflow-hidden sm:h-60">
+          {atHotel ? <HotelCounter/> : <Image loading="eager" src={photoRoot+visual+".jpg"} alt={visual==="rambla"?"Rambla de Pocitos, Montevideo":visual==="asado"?"Asado, Mercado del Puerto":"Candombe, Montevideo"} width={640} height={480} className="h-full w-full object-cover"/>}
+          {(id==="coast"||id==="nature"||id==="food")&&<SoundPostcard key={id} file={id==="food"?"parrilla-fire":"rambla-wash"} label={id==="food"?t("Le feu","The fire","El fuego"):t("Le clapotis","Water on the shore","El agua en la orilla")}/>}
+          {id==="arrival"&&<div className="absolute inset-y-2 left-3 flex items-center rounded-lg bg-white/95 px-3">
+            <Image src={photoRoot+"map.svg"} width={100} height={140} alt={t("Uruguay en Amérique du Sud, Montevideo sur la côte sud","Uruguay in South America, Montevideo on the southern coast","Uruguay en América del Sur, Montevideo en la costa sur")} className="h-full w-auto py-2"/></div>}
+          {id==="arrival"&&<button className="absolute bottom-3 right-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3 font-bold text-teal-950" onClick={()=>{stopLessonAudio();setFilm(true);}}><Play size={17}/>{t("Voir le vol","Watch the flight","Ver el vuelo")}</button>}
+        </div>}
+    </div>
+    <div className="space-y-4 p-4 sm:p-6">
+      <div className="flex items-center justify-between gap-3 text-sm"><span className="font-bold text-teal-800">URUGUAY · {draft.step+1}/{route.length}</span>
+        <button className="min-h-11 underline" onClick={()=>move(draft.step,{closed:true,answered:draft.answered})}>{t("Voir le parcours","Go to course","Ver el recorrido")}</button></div>
+      <h2 ref={title} tabIndex={-1} lang="es" className="font-serif text-3xl text-teal-950">{scene?.title??(done?t("Mon carnet de Montevideo","My Montevideo notebook","Mi cuaderno de Montevideo"):t("Ta première sortie","Your first outing","Tu primera salida"))}</h2>
+      {id==="choose" && <div className="grid gap-2">{options.map(i=><button key={i} className={chip} onClick={()=>move(5,{interest:i})}><span className="text-sm text-teal-800">{interestLabels[i][locale]}</span><br/><span lang="es">{scenes[i].title}</span></button>)}</div>}
+      {scene && id!=="choose" && id!=="done" && <>
+        <div className="flex items-start gap-3">
+          <Image src="/companion/travel/companion-travel-teacher-ready.png" width={64} height={64} alt="Yoppo" className="h-16 w-16 shrink-0 object-contain"/>
+          <p className="text-lg leading-relaxed" lang="es">{phrases[id].es}</p></div>
+        <AudioLine id={id} locale={locale}/>
+        {locale!=="es"&&<details key={id}><summary className="w-fit cursor-pointer py-2 text-sm underline">{t("Traduction","Translation","Traducción")}</summary><p>{phrases[id][locale]}</p></details>}
+      </>}
+      {((scene?.words.length??0)>0||done)&&<div>
+        {done&&<p className="mb-3">{t("Les mots de ton voyage","Words from your trip","Las palabras de tu viaje")}</p>}
+        <div className="flex flex-wrap gap-2">{(done?reviewWords:scene!.words).map(k=>{
+          const Icon=symbols[k as keyof typeof symbols]??BookOpen;
+          return <button type="button" key={k} lang="es" className={chip+" inline-flex items-center gap-2"} aria-pressed={word===k} onClick={()=>{stopLessonAudio();setWord(word===k?null:k);}}><Icon aria-hidden size={17}/>{phrases[k].es}</button>;
+        })}</div>{word&&<div className="mt-3 border-l-4 border-teal-600 pl-3"><p className="mb-1 font-semibold">{phrases[word][locale]}</p><AudioLine id={word} locale={locale}/></div>}
+      </div>}
+      {scene&&<fieldset className="border-t border-stone-200 pt-2"><legend lang="es" className="pr-2 font-bold">{scene.ask}</legend>
+        <div className={"grid gap-2 "+(id==="return"?"grid-cols-3":"sm:grid-cols-3")}>{scene.choices.map((answer,i)=>{
+          const Picture=id==="return"?[Luggage,KeyRound,DoorOpen][i]:null;
+          return <button type="button" key={answer} lang="es" disabled={draft.answered} className={chip+(draft.answered&&i===scene.answer?" border-teal-800 bg-teal-50":"")} onClick={()=>{setWrong(i!==scene.answer);if(i===scene.answer)save({answered:true});}}>{Picture&&<Picture size={32} className="mx-auto text-teal-800" aria-hidden/>}<span className={Picture&&!draft.answered?"sr-only":""}>{answer}</span></button>;
+        })}</div>
+        <p aria-live="polite" className="mt-2 text-sm font-semibold">{draft.answered?t("Bien compris.","You got it.","¡Eso es!"):wrong?t("Pas tout à fait. Réécoute ou relis le passage.","Not quite. Listen again or reread the passage.","Escuchá o leé el pasaje otra vez."):""}</p>
+      </fieldset>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {draft.step>0&&<button aria-label={t("Revenir à l’étape précédente","Previous stop","Volver al paso anterior")} className={chip} onClick={()=>move(draft.step-1)}><ArrowLeft size={19}/></button>}
+        {scene&&draft.answered&&<button className={primary} onClick={()=>move(draft.step+1)}>{t("Poursuivre le voyage","Continue the journey","Seguir el viaje")}<ArrowRight size={17}/></button>}
+        {done&&<button className={primary} onClick={()=>move(7,{closed:true})}>{t("Retrouver ma carte","Return to my map","Volver a mi mapa")}<ArrowRight size={17}/></button>}
+      </div>
+      {done&&<><button className="min-h-11 text-sm underline" onClick={()=>move(0)}>{t("Rejouer l’arrivée","Replay the arrival","Repetir la llegada")}</button>
+        <button className="ml-3 min-h-11 text-sm underline" aria-expanded={notebook} onClick={()=>setNotebook(!notebook)}>{t("Sources et voix","Sources and voice","Fuentes y voz")}</button>
+        {notebook&&<p className="text-sm">Ministerio de Turismo del Uruguay · UNESCO (Candombe). Rambla: Adriano Pesce (PD); Candombe: Larrycox54 (CC0); Asado: Gonzalo Velasco (<a href="https://creativecommons.org/licenses/by/3.0/" className="underline">CC BY 3.0</a>). Natural Earth. <Volume2 className="inline-block" size={14}/> {t("Voix de synthèse espagnole","Synthetic Spanish voice","Voz sintética en español")} · Kokoro.</p>}</>}
+    </div>
+  </section>;
+}
+
+function HotelCounter() {
+  return <svg aria-hidden="true" viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
+    <rect width="480" height="180" fill="#efc98b"/>
+    <path d="M0 0h215L65 150H0z" fill="#ffebba"/>
+    <path d="M32 142V54a37 37 0 0 1 74 0v88" fill="#227277" stroke="#695348" strokeWidth="5"/>
+    <path d="M67 20v120M32 72h74" stroke="#ede4ba" strokeWidth="5"/>
+    <rect x="151" y="24" width="118" height="34" rx="4" fill="#174d50"/>
+    <text x="210" y="47" textAnchor="middle" fontSize="17" fill="#fff6e0" fontFamily="serif">RECEPCIÓN</text>
+    <path d="M344 139V29h90v110" fill="#934e40" stroke="#623c35" strokeWidth="5"/>
+    <rect x="359" y="41" width="59" height="83" rx="3" fill="#ad6650"/><circle cx="414" cy="88" r="4" fill="#f2d367"/>
+    <path d="M0 143h480v45H0z" fill="#326263"/><path d="M0 139h480v7H0z" fill="#f5ddba"/>
+    <rect x="283" y="102" width="51" height="41" rx="6" fill="#cf7e42" stroke="#663e32" strokeWidth="3"/>
+    <path d="M300 101v-7h16v7M294 103v38m29-38v38" fill="none" stroke="#704136" strokeWidth="3"/>
+    <g transform="translate(204 133) rotate(-14)" fill="none" stroke="#9d601c" strokeWidth="4">
+      <circle r="6"/><path d="M6 0h27m-8 0v5m6-5v4"/></g>
+  </svg>;
+}

@@ -1,6 +1,12 @@
 export type Point = readonly [number, number];
 export type RoadSegment = readonly [Point, Point, Point, Point];
 export type MapRoad = { width: number; height: number; segments: readonly RoadSegment[] };
+export type TravelMode = "walk" | "ferry" | "flight" | "rail";
+/** At the selected stop the traveler disembarks; otherwise follow the current segment. */
+export function transitAt(position:number,target:number,modes?:readonly TravelMode[]):TravelMode {
+  if(!modes||Math.abs(position-target)<.001||position<=0||position>=modes.length)return "walk";
+  return modes[Math.floor(position)]??"walk";
+}
 
 // The approved Italian geometry. Renderer and traveler read the same curves.
 export const approvedRoad: MapRoad = {

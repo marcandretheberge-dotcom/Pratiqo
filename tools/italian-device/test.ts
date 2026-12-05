@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {chromium} from "playwright";
-import {personalizedItalianCatalog as catalog,personalizedItalianLegacyUnits} from "../../lib/yo/personalized/courseData";
+import {personalizedItalianCatalog as catalog,personalizedItalianLegacyUnits,personalizedItalianUnits} from "../../lib/yo/personalized/courseData";
 import {italianInterestAllUnits} from "../../lib/yo/italian/interests/unitOne";
 import {ITALIAN_INTEREST_SELECTION_KEY,parseItalianInterestSelection,selectedItalianUnitOne,projectItalianUnitOne} from "../../lib/yo/italian/interests/selection";
 import {emptyCourseProgress,recordCourseAssessment} from "../../lib/yo/italian/course/courseProgress";
@@ -83,5 +83,27 @@ async function test(){
     console.log("Cold relaunch without network: second unit and checkpoint retained.");
     assert.deepEqual([...new Set(failures)],[]);
   } finally{await last.browser.close();}
+  let travelerProgress=earned;
+  for(const {quiz} of personalizedItalianUnits.slice(1,11)){
+    travelerProgress=recordCourseAssessment(travelerProgress,projectItalianUnitOne(catalog,firstUnit),quiz.id,quiz.questions.length,quiz.questions.length,false);
+  }
+  state[GUIDED_PROGRESS_KEY]=JSON.stringify(travelerProgress);
+  delete state["offline.italian.route"];
+  state["yo.it.travel.cosmetics.v1"]=JSON.stringify({version:1,arrived:true,selected:"u11",positions:{independence:2}});
+  const sicily=await launch();
+  try{
+    const road=sicily.page.locator('[data-illustrated-map="independence"]');
+    await road.locator('[data-leg-mode="flight"]').waitFor();
+    await sicily.page.emulateMedia({reducedMotion:"no-preference"});
+    await road.locator('[data-city="u11"]').click();
+    await road.locator('[data-destination-index="2"][data-transport="walk"][data-motion="idle"]').waitFor();
+    const before=state[GUIDED_PROGRESS_KEY];
+    await road.locator('[data-city="u12"]').click();
+    await road.locator('[data-transport="flight"]').waitFor();
+    await road.locator('[data-destination-index="3"][data-transport="walk"][data-motion="idle"]').waitFor();
+    assert.equal(state[GUIDED_PROGRESS_KEY],before);
+    assert.deepEqual([...new Set(failures)],[]);
+    console.log("Roma to Palermo: plane in transit, idle on arrival; no lesson or award in airplane mode.");
+  }finally{await sicily.browser.close();}
 }
 test().catch(e=>{console.error(e);process.exitCode=1;});

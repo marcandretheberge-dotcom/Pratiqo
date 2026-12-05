@@ -2,6 +2,8 @@ export const travelerStyles = `
 .yo-map-companion { position:absolute; z-index:9; width:72px; height:84px; transform:translate(-50%,-100%); pointer-events:none; }
 .yo-map-vector { display:block; width:100%; height:100%; overflow:visible; }
 .yo-map-rig { position:relative; width:100%; height:100%; }
+.yo-map-craft{position:absolute;bottom:-7%;left:-15%;width:130%;height:auto}
+.yo-map-companion[data-facing=left] .yo-map-craft{transform:scaleX(-1)}
 .yo-map-avatar-fallback { display:none; }
 .yo-map-figure { transform-origin:48px 60px; }
 .yo-map-leg-front { transform-origin:33px 88px; }

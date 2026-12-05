@@ -17,6 +17,9 @@ import {japaneseCourseUnits} from "../../lib/yo/japaneseCourse";
 import {emptyJapaneseProgress,recordJapaneseResult,japaneseUnitPracticeIds,JAPANESE_PROGRESS_KEY} from "../../lib/yo/japaneseCourseProgress";
 import {mandarinUnits} from "../../lib/yo/mandarin/course";
 import {emptyProgress,MANDARIN_PROGRESS_KEY} from "../../lib/yo/mandarin/progress";
+import {testMontevideo} from "./test-montevideo";
+import {checkSpanishScene} from "./test-scene";
+import {parseReviewAttempt} from "../../lib/yo/review/state";
 function checkpoint(language:string){
   if(language==="ja")return {[JAPANESE_PROGRESS_KEY]:JSON.stringify(japaneseUnitPracticeIds(japaneseCourseUnits[0]).reduce((p,id)=>recordJapaneseResult(p,id,true,false),emptyJapaneseProgress()))};
   if(language==="zh"){const p=emptyProgress();for(const e of mandarinUnits[0].exercises)p.results[e.id]={attempts:1,passed:true,independent:true,review:false};return {[MANDARIN_PROGRESS_KEY]:JSON.stringify(p)};}
@@ -53,6 +56,28 @@ async function test(s:typeof specs[number]){
     await first.page.locator('[data-journey-unit][data-unlocked="false"] button').first().waitFor();
     assert.ok(await first.page.locator('[data-journey-unit][data-unlocked="false"] button').first().isDisabled());
   }finally{await first.browser.close();}
+  if(s.language==="es"){
+    await testMontevideo(launch,state);
+    const saved={...state},session=await launch();
+    try{
+      await session.page.locator(".yo-shared-continue").click();
+      await checkSpanishScene(session.page, async ()=>JSON.parse(state[foundationSettings.es.progressKey]??"{}").activities?.["esf-u01-l01-dialogue"]);
+      await session.browser.close();
+      const resumed=await launch();
+      try {
+        const keys=Object.keys(state).filter(k=>k.startsWith("yo.review.v1.es."));
+        const values=await resumed.page.evaluate(keys=>keys.map(k=>window.italianStore.getItem(k)),keys);
+        const attempts=keys.map((key,i)=>parseReviewAttempt(values[i],key,"es"))
+          .filter(a=>a?.itemId==="course:u01:esf-u01-l01:esf-u01-l01-dialogue");
+        assert.deepEqual(attempts.map(a=>[a!.correct,a!.assisted]),[[false,false],[true,true]]);
+        console.log("Spanish dialogue: two checked replies and review receipts after cold start: PASS");
+      } finally {await resumed.browser.close();}
+    }finally{
+      await session.browser.close();
+      for(const key of Object.keys(state))delete state[key];
+      Object.assign(state,saved);
+    }
+  }
   Object.assign(state,checkpoint(s.language));
   const browse=await launch();
   try{
@@ -97,6 +122,8 @@ async function test(s:typeof specs[number]){
 }
 async function main(){
   assert.equal(new Set([courseNamespace({}),...specs.map(s=>courseNamespace({id:s.slug+"-course"}))]).size,8);
+  for(const key of ["unrelated/a","yo.review.v1.es.a/../b","yo.review.v1.es.a/%2Fb","yo.review.v1.xx.a/b"])
+    assert.equal(safeKey(key),false);
   for(const s of specs.filter(s=>!process.argv[2]||process.argv[2]===s.slug)){
     try{await test(s);}catch(e){console.error(s.slug,e);process.exitCode=1;}
   }

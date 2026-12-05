@@ -1,0 +1,56 @@
+import { interestIds, type InterestId } from "../interests/preferences";
+
+const line = (es: string, fr: string, en: string) => ({ es, fr, en });
+export const phrases = {
+  arrival: line("¡Hola! ¿Cómo estás? Soy Yoppo. Mirá el mapa: estamos en Uruguay. Montevideo es la capital. Primero vamos al hotel.", "Salut ! Comment vas-tu ? C’est Yoppo. Regarde la carte : on est en Uruguay. Montevideo est la capitale. On va d’abord à l’hôtel.", "Hi! How are you? I'm Yoppo. Look at the map: we're in Uruguay. Montevideo is the capital. First we're going to the hotel."),
+  coast: line("Desde la ventana veo el agua. No es el mar: es el Río de la Plata. La gente pasea por la rambla.", "De la fenêtre, je vois de l’eau. Ce n’est pas la mer : c’est le Río de la Plata. Les gens se promènent sur la rambla.", "I can see water from the window. It isn't the sea: it's the Río de la Plata. People walk along the waterfront."),
+  hotel: line("Buenas tardes. ¿Cómo te llamás? ¿De dónde sos? Yo soy Lucía. Trabajo en este hotel.", "Bonjour. Comment t’appelles-tu ? D’où viens-tu ? Moi, c’est Lucía. Je travaille dans cet hôtel.", "Good afternoon. What's your name? Where are you from? I'm Lucía. I work at this hotel."),
+  room: line("Acá tenés la llave de tu habitación. ¿Ves tu valija? Está al lado de la puerta.", "Voici la clé de ta chambre. Tu vois ta valise ? Elle est à côté de la porte.", "Here's your room key. See your suitcase? It's beside the door."),
+  food: line("¿Sentís el olor del fuego? En el Mercado del Puerto, la carne se cocina en la parrilla. Un asado también es una ocasión para reunirse.", "Tu sens l’odeur du feu ? Au Mercado del Puerto, la viande cuit sur le gril. Un asado, c’est aussi une occasion de se réunir.", "Can you smell the fire? At the Mercado del Puerto, meat cooks on the grill. An asado is also a reason to get together."),
+  music: line("Escuchá los tambores. En Barrio Sur y Palermo, el candombe es parte de la vida de la comunidad afrouruguaya. Vamos a escuchar, sin interrumpir.", "Écoute les tambours. À Barrio Sur et Palermo, le candombe fait partie de la vie de la communauté afro-uruguayenne. Allons écouter sans interrompre.", "Listen to the drums. In Barrio Sur and Palermo, candombe is part of Afro-Uruguayan community life. Let's listen without interrupting."),
+  nature: line("Caminamos por la rambla. Sentí la brisa. Desde acá vemos el agua y la arena de la playa de Pocitos.", "On marche sur la rambla. Sens la brise. D’ici, on voit l’eau et le sable de la plage de Pocitos.", "We walk along the waterfront. Feel the breeze. From here we can see the water and the sand of Pocitos beach."),
+  art: line("Hoy vamos al Museo Torres García. Mirá el cuadro. ¿Qué ves primero: un color o una forma?", "Aujourd’hui, on va au musée Torres García. Regarde le tableau. Que vois-tu en premier : une couleur ou une forme ?", "Today we're going to the Torres García Museum. Look at the painting. What do you notice first: a colour or a shape?"),
+  history: line("Entramos en la Ciudad Vieja. Buscá la Puerta de la Ciudadela: es un recuerdo de la antigua ciudad amurallada.", "On entre dans la vieille ville. Cherche la porte de la citadelle : elle rappelle l’ancienne ville fortifiée.", "We're entering the old town. Look for the Citadel Gate: it is a reminder of the old walled city."),
+  sport: line("Vamos a ver un partido de fútbol. En la entrada, Yoppo muestra su entrada y busca su asiento.", "On va voir un match de soccer. À l’entrée, Yoppo montre son billet et cherche son siège.", "We're going to a football match. At the entrance, Yoppo shows his ticket and looks for his seat."),
+  return: line("Volvemos al hotel. Tengo la valija, pero no puedo abrir la puerta. ¿Qué necesito?", "On revient à l’hôtel. J’ai la valise, mais je ne peux pas ouvrir la porte. De quoi ai-je besoin ?", "We're back at the hotel. I have my suitcase, but I can't open the door. What do I need?"),
+  llave: line("la llave", "la clé", "the key"), puerta: line("la puerta", "la porte", "the door"),
+  valija: line("la valija", "la valise", "the suitcase"), habitacion: line("la habitación", "la chambre", "the room"),
+  rambla: line("la rambla", "la promenade en bord de l’eau", "the waterfront promenade"), agua: line("el agua", "l’eau", "the water"),
+  ventana: line("la ventana", "la fenêtre", "the window"), playa: line("la playa", "la plage", "the beach"),
+  fuego: line("el fuego", "le feu", "the fire"), carne: line("la carne", "la viande", "the meat"), parrilla: line("la parrilla", "le gril", "the grill"),
+  tambor: line("el tambor", "le tambour", "the drum"), escuchar: line("escuchar", "écouter", "to listen"),
+  arena: line("la arena", "le sable", "the sand"), brisa: line("la brisa", "la brise", "the breeze"),
+  cuadro: line("el cuadro", "le tableau", "the painting"), color: line("el color", "la couleur", "the colour"),
+  ciudad: line("la ciudad", "la ville", "the city"), antigua: line("antigua", "ancienne", "old"),
+  entrada: line("la entrada", "le billet / l’entrée", "the ticket / entrance"), asiento: line("el asiento", "le siège", "the seat"),
+  present: line("Me llamo Ana. Soy de Canadá.", "Je m’appelle Ana. Je viens du Canada.", "My name is Ana. I'm from Canada."),
+};
+export type PhraseId = keyof typeof phrases;
+type Scene = { title: string; words: PhraseId[]; ask: string; choices: [string, string, string]; answer: number };
+export const scenes = {
+  arrival: {title:"Destino: Montevideo",words:[],ask:"¿En qué capital aterrizamos?",choices:["Lima","Montevideo","Buenos Aires"],answer:1},
+  coast: {title:"Por la ventanilla",words:["ventana","agua","rambla"],ask:"¿Qué agua ve Yoppo?",choices:["El Río de la Plata","El océano Pacífico","Un lago"],answer:0},
+  hotel: {title:"Buenas tardes",words:["present"],ask:"Tu pasaporte: Leo · México. ¿Cómo te presentás?",choices:["Tengo la llave.","Me llamo Ana. Soy de Canadá.","Me llamo Leo. Soy de México."],answer:2},
+  room: {title:"Tu habitación",words:["llave","habitacion","valija","puerta"],ask:"¿Qué está al lado de la puerta?",choices:["La valija","La recepción","La llave"],answer:0},
+  food: {title:"Mercado del Puerto",words:["parrilla","carne","fuego"],ask:"¿Dónde se cocina la carne?",choices:["En la mesa","En la parrilla","En la entrada"],answer:1},
+  music: {title:"Una llamada de tambores",words:["tambor","escuchar"],ask:"¿Qué instrumento escuchamos en el candombe?",choices:["El piano de cola","La guitarra eléctrica","El tambor"],answer:2},
+  nature: {title:"La playa de Pocitos",words:["playa","arena","brisa"],ask:"¿Qué sentimos al caminar junto al agua?",choices:["El fuego","La brisa","El humo"],answer:1},
+  art: {title:"Museo Torres García",words:["cuadro","color"],ask:"¿Qué miramos en el museo?",choices:["Un cuadro","Un boleto","Una maleta"],answer:0},
+  history: {title:"Ciudad Vieja",words:["ciudad","antigua","puerta"],ask:"¿Qué buscamos en la Ciudad Vieja?",choices:["La playa","El estadio","La Puerta de la Ciudadela"],answer:2},
+  sport: {title:"Día de partido",words:["entrada","asiento"],ask:"¿Qué muestra Yoppo para entrar?",choices:["Su llave","Su entrada","Su valija"],answer:1},
+  return: {title:"De vuelta al hotel",words:[],ask:"¿Qué le pasás a Yoppo?",choices:["La valija","La llave","La puerta"],answer:1},
+} satisfies Record<string, Scene>;
+export const arrivalKey = "yo.es.montevideo.arrival.v1";
+export const itinerary = (interest: InterestId) => ["arrival","coast","hotel","room","choose",interest,"return","done"] as const;
+export type TravelDraft = {step:number; interest:InterestId; closed:boolean; answered:boolean};
+export const initialDraft:TravelDraft = { step:0, interest:"nature", closed:false, answered:false };
+export function readDraft(raw:string|null): TravelDraft|null {
+  try {
+    const d = JSON.parse(raw ?? "null");
+    return d && Number.isInteger(d.step) && d.step>=0 && d.step<itinerary("nature").length && interestIds.includes(d.interest)
+      && typeof d.closed==="boolean" && typeof d.answered==="boolean" ? d : null;
+  } catch { return null; }
+}
+export function outings(interests:readonly InterestId[]): InterestId[] {
+  return interests.length ? [...new Set(interests)] : ["nature","food","music","history","art","sport"];
+}

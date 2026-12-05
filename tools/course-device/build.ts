@@ -65,7 +65,9 @@ async function main(){
   fs.mkdirSync(out,{recursive:true});
   const css=await postcss([tailwind()]).process('@import "tailwindcss" source(none);\n@source "../../components/yo";\n@source "../../components/companion";',{from:path.resolve("tools/course-device/styles.css")});
   const styles=relative([css.css,...["components/yo/onboarding/yoppoJournal.css","components/yo/travel/travelFilm.css"].map(f=>fs.readFileSync(f,"utf8"))].join("\n"));
-  for(const s of specs){
+  const only=process.argv[2];
+  if(only&&!specs.some(s=>s.slug===only))throw Error("Unknown course: "+only);
+  for(const s of specs.filter(s=>!only||s.slug===only)){
     const files:CourseFile[]=[],chunks:Buffer[][]=[],seen=new Set<string>();
     const dst=path.join(out,s.slug),site=path.join(work,s.slug);
     fs.mkdirSync(dst,{recursive:true});
@@ -85,6 +87,12 @@ async function main(){
       if(!fs.existsSync(target)||hash(fs.readFileSync(target))!==f.sha){fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,b);}
     }
     const publicMedia=(key:string)=>add("media/"+key,fs.readFileSync("public/"+key),"public/"+key);
+    if(s.language==="es"){
+      // Pack the complete stop locally; review builds do not depend on a public branch URL.
+      for(const dir of ["images/yo/montevideo","audio/yo/es/montevideo"])
+        for(const name of fs.readdirSync("public/"+dir).sort())if(/\.(?:jpg|svg|mp3)$/.test(name))
+          add("media/"+dir+"/"+name,fs.readFileSync("public/"+dir+"/"+name));
+    }
     for(const key of s.media)if(key.startsWith("/"))publicMedia(key.slice(1));else add("media/"+key,await original(key));
     const dirs=["companion/travel","images/yo/vocabulary",...s.dirs];
     for(const repo of tree.keys())if(dirs.some(d=>repo.startsWith("public/"+d+"/"))&&!repo.includes("/animations/")&&/\.(mp3|mp4|png|webp|jpg|jpeg)$/i.test(repo))publicMedia(repo.slice(7));
