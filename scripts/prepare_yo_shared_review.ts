@@ -77,7 +77,8 @@ async function main() {
    const visuals = moduleVisuals(unit);
    const words = visuals[lesson.id] ?? lesson.vocabulary.slice(0, 8);
    const steps = guidedSteps(unit, Object.keys(visuals));
-   return { lessonId: lesson.id, nextTitle: unit.lessons[1].title.en, vocabulary: words.map(w=>w.it), title: lesson.title.en, firstWord: words[0].it, wordCount: words.length,
+   const nextFirst = guidedMissionOrder(steps).map(i=>steps[i]).find(s=>s.lesson===1);
+   return { lessonId: lesson.id, nextTitle: (nextFirst?.stage==="prepare"?"Prepare: ":"")+unit.lessons[1].title.en, vocabulary: words.map(w=>w.it), title: lesson.title.en,
      steps: guidedMissionOrder(steps).map(index => steps[index]).filter(step => step.lesson === 0) };
  }
  await writeFile(join(out,"first-italian-mission.json"), JSON.stringify({

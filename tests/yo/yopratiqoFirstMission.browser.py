@@ -158,7 +158,7 @@ def italian(page, legacy):
         page.evaluate("([key, plan]) => localStorage.setItem(key, JSON.stringify(plan))",
                       [fixture["selectionKey"], fixture["legacySelection"]])
     words = authored["vocabulary"]
-    assert authored["steps"][0]["stage"] == "words" and len(words) >= 2
+    assert authored["steps"][0]["stage"] == ("prepare" if legacy else "words") and len(words) >= 2
     def saved(key):
         return page.evaluate("key => JSON.parse(localStorage.getItem(key))", fixture[key])
     path = "/yo/langues/italien/parcours"
@@ -179,10 +179,12 @@ def italian(page, legacy):
     study_title = "Expressions before the mission" if legacy else "Word notebook"
     expect(page.get_by_role("heading", name=study_title, exact=True)).to_be_visible()
     heading = page.locator(".yo-mission-body h1")
-    expect(heading).to_have_text(authored["title"])
-    pin = saved("selectionKey")["pinned"][0]
-    assert pin["lessonId"] == authored["lessonId"], pin
-    study = page.locator("[data-vocabulary-study]")
+    title = ("Prepare: " if legacy else "") + authored["title"]
+    expect(heading).to_have_text(title)
+    def selected_lesson():
+        edition = saved("selectionKey")
+        return edition["legacyUnitKey"] if legacy else edition["pinned"][0]["lessonId"]
+    assert selected_lesson() == authored["lessonId"]
     expect(page.locator(".yo-expression-text")).to_have_text(words[0])
     button(page, "Next expression").click()
     def expect_word(index):
@@ -195,8 +197,8 @@ def italian(page, legacy):
     expect(travel).to_be_visible(timeout=30000)
     travel.click()
     expect(progress).to_have_attribute("aria-valuenow", counter)
-    expect(heading).to_have_text(authored["title"])
-    assert saved("selectionKey")["pinned"][0] == pin
+    expect(heading).to_have_text(title)
+    assert selected_lesson() == authored["lessonId"]
     expect_word(1)
     expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
 
