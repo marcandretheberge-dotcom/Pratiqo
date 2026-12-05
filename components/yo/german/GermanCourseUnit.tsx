@@ -145,7 +145,7 @@ function RecallCards({
             {t("À revoir encore", "Review again", "Repasar otra vez")[locale]}
           </button>
           <button type="button" className={button} onClick={() => next(false)}>
-            {t("Je l’avais retrouvée", "I recalled it", "Lo recordaba")[locale]}
+            {t("Carte suivante", "Next card", "Siguiente tarjeta")[locale]}
           </button>
         </div>
       )}
@@ -357,6 +357,13 @@ function GermanUnitSession({
     heading = useRef<HTMLHeadingElement>(null);
   const lesson = unit.lessons[lessonIndex],
     activity = lesson.activities[activityIndex];
+  const dialogue = lesson.activities.find(item => item.kind === "dialogue");
+  const readingExercise = lesson.activities.find(item => item.id === lesson.readingActivityId);
+  const sceneActivityId = (dialogue ?? readingExercise ?? lesson.activities[0]).id;
+  const sceneLabel = dialogue
+    ? t("Choisir ma réplique", "Choose my reply", "Elegir mi respuesta")
+    : readingExercise ? t("Répondre sur le texte", "Answer a reading question", "Responder sobre el texto")
+    : t("Faire l’exercice", "Try the exercise", "Hacer el ejercicio");
   const all = unit.lessons.flatMap((l) => l.activities.map((a) => a.id)),
     completed = all.filter(
       (id) => state.progress.activities[id]?.completed,
@@ -434,7 +441,8 @@ function GermanUnitSession({
       const response = typedResponses.current[nextActivity.id];
       setLessonIndex(li); setActivityIndex(ai); setTypedValue(response?.text ?? "");
       if (draft && matchesLink) {
-        setView(draft.view); setStudy(draft.study); assisted.current = draft.assisted; answered.current = draft.solved;
+        // Old sessions can point to the retired sixth study panel. Resume on the scene, not a claimed result.
+        setView(draft.view); setStudy(Math.min(draft.study, 4)); assisted.current = draft.assisted; answered.current = draft.solved;
         setSolved(draft.solved); setRestoredSolved(draft.solved); setWrong(draft.wrong); setResultAssisted(draft.resultAssisted);
       } else {
         setView(initialActivity >= 0 ? "practice" : "learn"); setStudy(0);
@@ -502,6 +510,12 @@ function GermanUnitSession({
     setStudy(0);
     setView("learn");
   }
+  function openSceneExercise() {
+    const index = lesson.activities.findIndex(item => item.id === sceneActivityId);
+    restoreResponse(lesson.activities[index]);
+    setActivityIndex(index);
+    setView("practice");
+  }
   function help() {
     if (activity.kind === "type") { const sync = synchronizeTyped(); if (!sync.allowed || sync.changedGeneration) return; }
     if (!answered.current) { assisted.current = true; saveSession({ assisted: true }); }
@@ -528,13 +542,19 @@ function GermanUnitSession({
     requestAnimationFrame(() => {
       advancing.current = false;
     });
-    if (activityIndex + 1 < lesson.activities.length) {
-      restoreResponse(lesson.activities[activityIndex + 1]);
-      setActivityIndex((i) => i + 1);
+    // A dialogue can now be entered first. Return to unfinished practice without requiring it twice.
+    const unfinished = lesson.activities.findIndex(item => item.id !== activity.id && !state.progress.activities[item.id]?.completed);
+    const nextIndex = solved && activity.id === sceneActivityId && unfinished >= 0
+      ? unfinished
+      : lesson.activities.findIndex((item, i) => i > activityIndex &&
+          (item.id !== sceneActivityId || !state.progress.activities[item.id]?.completed));
+    if (nextIndex >= 0) {
+      restoreResponse(lesson.activities[nextIndex]);
+      setActivityIndex(nextIndex);
     } else if (lessonIndex + 1 < unit.lessons.length)
       chooseLesson(lessonIndex + 1);
     else setView("quiz");
-    if (activityIndex + 1 === lesson.activities.length && lesson.activities.every(item => state.progress.activities[item.id]?.completed)) {
+    if (nextIndex < 0 && lesson.activities.every(item => state.progress.activities[item.id]?.completed)) {
       present({ id: `${lesson.id}:success`, kind: "mission-success", title: lesson.title[locale], detail: lesson.goal[locale] });
     }
   }
@@ -555,7 +575,6 @@ function GermanUnitSession({
     t("Le déclic", "The pattern", "La pauta"),
     t("Les sons", "The sounds", "Los sonidos"),
     t("La scène", "The scene", "La escena"),
-    t("À voix haute", "Out loud", "En voz alta"),
   ];
   if (!sessionReady) return <CourseJourneyGate locale={locale} ready={false} href={experience.href(locale)}/>;
   return (
@@ -729,6 +748,9 @@ function GermanUnitSession({
                       {i + 1}. {title[locale]}
                     </button>
                   ))}
+                  {study !== 4 && <button type="button" className={outline} onClick={openSceneExercise}>
+                    {sceneLabel[locale]}
+                  </button>}
                 </nav>
                 {study === 0 ? (
                   <div>
@@ -767,11 +789,7 @@ function GermanUnitSession({
                           {unit.cultureStop.source.title}
                         </a>
                       </>
-                    ) : (
-                      <p className="mt-4 text-sm leading-7 text-gray-600">
-                        {lesson.speaking.prompt[locale]}
-                      </p>
-                    )}
+                    ) : null}
                     {lessonIndex === 0 && !unit.cultureStop ? (
                       <aside data-course-culture className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
                         <h3 className="text-lg font-bold text-emerald-950">{unit.culture.title[locale]}</h3>
@@ -856,21 +874,6 @@ function GermanUnitSession({
                     </details>
                   </div>
                 ) : null}
-                {study === 5 ? (
-                  <div>
-                    <p className="leading-8">
-                      {lesson.speaking.prompt[locale]}
-                    </p>
-                    <ul className="mt-4 space-y-3">
-                      {lesson.speaking.checklist.map((text, i) => (
-                        <li key={i} className="text-sm">
-                          {text[locale]}
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="mt-4 text-xs text-gray-600">{c.self}</p>
-                  </div>
-                ) : null}
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
@@ -889,11 +892,11 @@ function GermanUnitSession({
                     className={button}
                     onClick={() => {
                       stopLessonAudio();
-                      if (study < 5) setStudy((s) => Math.min(5, s + 1));
-                      else navigate("practice");
+                      if (study < 4) setStudy((s) => s + 1);
+                      else openSceneExercise();
                     }}
                   >
-                    {study === 5 ? c.practice : c.next}
+                    {study === 4 ? sceneLabel[locale] : c.next}
                     <ArrowRight size={16} aria-hidden />
                   </button>
                 </div>

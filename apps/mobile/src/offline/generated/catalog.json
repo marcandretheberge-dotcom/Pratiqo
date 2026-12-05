@@ -1,0 +1,505 @@
+{
+  "pin": "b6e4c9d136702e56652cf18731cf66fbab431f31",
+  "packs": [
+    {
+      "id": "it-bologna",
+      "entry": "it/bologna",
+      "key": "yo.scenario.it.bologna.train.v1",
+      "title": "L’Italie en train",
+      "city": "Bologne",
+      "revision": "bced433c3aed330d",
+      "files": [
+        {
+          "name": "ask.mp3",
+          "path": "apps/mobile/offline-media/it-bologna-ask.mp3",
+          "bytes": 58368,
+          "sha": "3c76329d6bfa96e9726263ad5f47adeb8f671d122e8b9707141d51bd42ba08f9"
+        },
+        {
+          "name": "bologna.webp",
+          "path": "public/images/yo/italian/culture/bologna-porticoes.webp",
+          "bytes": 58212,
+          "sha": "a68f26a50c5ab9182bd4227b6b7704ff63132c051b70229225988d9729795fea"
+        },
+        {
+          "name": "happy.png",
+          "path": "public/companion/travel/companion-travel-celebrating.png",
+          "bytes": 226196,
+          "sha": "fd731143c0379705e58bb4a81b3979438d3778bc0be32ab9524e580920973e7e"
+        },
+        {
+          "name": "icon.png",
+          "path": "public/icon-192.png",
+          "bytes": 21981,
+          "sha": "76611b5e921e30e1163d328f2e402f1ef47238dcd9e9f3c588eb8c0b14031587"
+        },
+        {
+          "name": "idle.png",
+          "path": "public/companion/travel/companion-travel-idle.png",
+          "bytes": 200456,
+          "sha": "fb1335d7e170674e6e265c660b641e6f8d2b5a6b9d916d4b2ba9307a41f18070"
+        },
+        {
+          "name": "inter.woff2",
+          "path": "public/fonts/inter.woff2",
+          "bytes": 48256,
+          "sha": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        {
+          "name": "map.png",
+          "path": "public/companion/travel/companion-travel-map.png",
+          "bytes": 230153,
+          "sha": "4cafed8a79baa554ad5b6c3230a87358f6b6d32bb3ce068548ae237a12636ce5"
+        },
+        {
+          "name": "platform.mp3",
+          "path": "apps/mobile/offline-media/it-bologna-platform.mp3",
+          "bytes": 45696,
+          "sha": "318be0fe588ab595cbb17c813b1de182a4c2d2364a7e495f2ee2a55ad403591f"
+        }
+      ]
+    },
+    {
+      "id": "es-hotel",
+      "entry": "es/hotel",
+      "key": "yo.review.es.do.hotel.check-in.v1",
+      "title": "À la réception",
+      "city": "Santo Domingo",
+      "revision": "39ce0631a59e0dac",
+      "files": [
+        {
+          "name": "desk.webp",
+          "path": "public/images/yo/voyage/do/conversation-hotel-checkin.webp",
+          "bytes": 219486,
+          "sha": "f5d6594395e8b75d745fa261e3f96990dbf6e6a3fd4e4c42f5e8136dc36c62a1"
+        },
+        {
+          "name": "happy.png",
+          "path": "public/companion/travel/companion-travel-celebrating.png",
+          "bytes": 226196,
+          "sha": "fd731143c0379705e58bb4a81b3979438d3778bc0be32ab9524e580920973e7e"
+        },
+        {
+          "name": "hotel-01.mp3",
+          "path": "public/audio/yo/es/do/module-2/arrival-v1/hotel-01.mp3",
+          "bytes": 17351,
+          "sha": "39c12336f921198fff6c92d450c4caf098dd51214d8f2d176e2c7218e11435da"
+        },
+        {
+          "name": "hotel-02.mp3",
+          "path": "public/audio/yo/es/do/module-2/arrival-v1/hotel-02.mp3",
+          "bytes": 44150,
+          "sha": "90542e0cac21132b03385f6e46c278b9eb46bdcc88f5b7baf0f657be74b74401"
+        },
+        {
+          "name": "hotel-03.mp3",
+          "path": "public/audio/yo/es/do/module-2/arrival-v1/hotel-03.mp3",
+          "bytes": 15868,
+          "sha": "b3effc791018b37cda1b1f1d82f51ee65c6057ea8d1d3a388f08158c7a884229"
+        },
+        {
+          "name": "hotel-04.mp3",
+          "path": "public/audio/yo/es/do/module-2/arrival-v1/hotel-04.mp3",
+          "bytes": 32725,
+          "sha": "8ea356da645dc45d6816a1c045131538f1b03ef00f7a8293a825070666e57706"
+        },
+        {
+          "name": "hotel-05.mp3",
+          "path": "public/audio/yo/es/do/module-2/arrival-v1/hotel-05.mp3",
+          "bytes": 31531,
+          "sha": "4a7616b94e8d382618878e34f0bb6c4889f2d354e2fa96ef68c5210b84e838c6"
+        },
+        {
+          "name": "hotel-06.mp3",
+          "path": "public/audio/yo/es/do/module-2/arrival-v1/hotel-06.mp3",
+          "bytes": 24848,
+          "sha": "93beed28d38cf7640e9175397c655de50b307a8f703efab7a5b23b8590413e95"
+        },
+        {
+          "name": "hotel-07.mp3",
+          "path": "public/audio/yo/es/do/module-2/arrival-v1/hotel-07.mp3",
+          "bytes": 56931,
+          "sha": "fcafedbb2f91a39e45df9ffdb5549a3231866d24ee63ac3db3beb315619ae46b"
+        },
+        {
+          "name": "hotel-08.mp3",
+          "path": "public/audio/yo/es/do/module-2/arrival-v1/hotel-08.mp3",
+          "bytes": 49521,
+          "sha": "8115e4ecd67b26a9dce9d5a387c9019ca4889c8ccc30037e87b4facaa6f6a022"
+        },
+        {
+          "name": "hotel-repeat.mp3",
+          "path": "public/audio/yo/es/do/module-2/arrival-v1/hotel-repeat.mp3",
+          "bytes": 37791,
+          "sha": "22788dc2426122c8ebc2b96e98355a9a4f318f76a79da54d9c5f80373d04e3ec"
+        },
+        {
+          "name": "icon.png",
+          "path": "public/icon-192.png",
+          "bytes": 21981,
+          "sha": "76611b5e921e30e1163d328f2e402f1ef47238dcd9e9f3c588eb8c0b14031587"
+        },
+        {
+          "name": "inter.woff2",
+          "path": "public/fonts/inter.woff2",
+          "bytes": 48256,
+          "sha": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        {
+          "name": "yoppo.png",
+          "path": "public/companion/travel/companion-travel-teacher-ready.png",
+          "bytes": 209002,
+          "sha": "ea6b9f317a2317c1fc5129d7168d04c0612957b9c7b843c4332d14aaa1bf875c"
+        }
+      ]
+    },
+    {
+      "id": "fr-work",
+      "entry": "field/fr-work",
+      "key": "yo.practice.fr-work.v1",
+      "title": "Ton premier quart de travail",
+      "city": "Québec",
+      "revision": "212dbaf983126c8f",
+      "files": [
+        {
+          "name": "desk.webp",
+          "path": "apps/mobile/offline-media/fr-work-desk.webp",
+          "bytes": 9718,
+          "sha": "573a6c3086c255aeba7ff6eb0408654365644039badd78b1d95b2efec9df1846"
+        },
+        {
+          "name": "happy.png",
+          "path": "public/companion/travel/companion-travel-celebrating.png",
+          "bytes": 226196,
+          "sha": "fd731143c0379705e58bb4a81b3979438d3778bc0be32ab9524e580920973e7e"
+        },
+        {
+          "name": "icon.png",
+          "path": "public/icon-192.png",
+          "bytes": 21981,
+          "sha": "76611b5e921e30e1163d328f2e402f1ef47238dcd9e9f3c588eb8c0b14031587"
+        },
+        {
+          "name": "inter.woff2",
+          "path": "public/fonts/inter.woff2",
+          "bytes": 48256,
+          "sha": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        {
+          "name": "line-0.mp3",
+          "path": "tools/field-missions/recordings/fr-work/line-0.mp3",
+          "bytes": 35328,
+          "sha": "32fefc4a3ef4dad16356a2da237e8fe3915cd8e2f419c9ad0ae6526636ff0d90"
+        },
+        {
+          "name": "line-1.mp3",
+          "path": "tools/field-missions/recordings/fr-work/line-1.mp3",
+          "bytes": 28032,
+          "sha": "ab5ac325fc52d75272a4797852a80cdbf269c95bed962c66cd7d078354f330e9"
+        },
+        {
+          "name": "line-2.mp3",
+          "path": "tools/field-missions/recordings/fr-work/line-2.mp3",
+          "bytes": 61056,
+          "sha": "c5094bf56929dbd558daafdd35325bdd77c140e1307bc457cce8b6d102b66379"
+        },
+        {
+          "name": "yoppo.png",
+          "path": "public/companion/travel/companion-travel-teacher-ready.png",
+          "bytes": 209002,
+          "sha": "ea6b9f317a2317c1fc5129d7168d04c0612957b9c7b843c4332d14aaa1bf875c"
+        }
+      ]
+    },
+    {
+      "id": "en-counter",
+      "entry": "field/en-counter",
+      "key": "yo.practice.en-counter.v1",
+      "title": "Un café avant le travail",
+      "city": "Ottawa",
+      "revision": "b2cf4586f1d15d33",
+      "files": [
+        {
+          "name": "desk.webp",
+          "path": "apps/mobile/offline-media/en-counter-desk.webp",
+          "bytes": 10562,
+          "sha": "082508c93029ae60f6a37c94d4178df87c0e939825bf59192d316ce99d2e5f6d"
+        },
+        {
+          "name": "happy.png",
+          "path": "public/companion/travel/companion-travel-celebrating.png",
+          "bytes": 226196,
+          "sha": "fd731143c0379705e58bb4a81b3979438d3778bc0be32ab9524e580920973e7e"
+        },
+        {
+          "name": "icon.png",
+          "path": "public/icon-192.png",
+          "bytes": 21981,
+          "sha": "76611b5e921e30e1163d328f2e402f1ef47238dcd9e9f3c588eb8c0b14031587"
+        },
+        {
+          "name": "inter.woff2",
+          "path": "public/fonts/inter.woff2",
+          "bytes": 48256,
+          "sha": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        {
+          "name": "line-0.mp3",
+          "path": "tools/field-missions/recordings/en-counter/line-0.mp3",
+          "bytes": 49920,
+          "sha": "6f58025da74f82360b2e0751bedb85fb159597512886399caf75770875114071"
+        },
+        {
+          "name": "line-1.mp3",
+          "path": "tools/field-missions/recordings/en-counter/line-1.mp3",
+          "bytes": 43392,
+          "sha": "20a59f77ecb6f7d6a4a658e44719899f8d7a7c6d314fa5d5e1cc8c42ff9f9d02"
+        },
+        {
+          "name": "line-2.mp3",
+          "path": "tools/field-missions/recordings/en-counter/line-2.mp3",
+          "bytes": 37632,
+          "sha": "0339f387818ce98175f6247a5362929a94763276c582b216b128b4f37387ef0d"
+        },
+        {
+          "name": "yoppo.png",
+          "path": "public/companion/travel/companion-travel-teacher-ready.png",
+          "bytes": 209002,
+          "sha": "ea6b9f317a2317c1fc5129d7168d04c0612957b9c7b843c4332d14aaa1bf875c"
+        }
+      ]
+    },
+    {
+      "id": "ja-workshop",
+      "entry": "field/ja-workshop",
+      "key": "yo.practice.ja-workshop.v1",
+      "title": "Rencontre à l’atelier",
+      "city": "東京 · Tokyo",
+      "revision": "1b2ff4368b653dfa",
+      "files": [
+        {
+          "name": "desk.webp",
+          "path": "apps/mobile/offline-media/ja-workshop-desk.webp",
+          "bytes": 11222,
+          "sha": "866dc0440620d033f00ef20a9fcca35a310640cce964bc6d4f794bea43cc9ddc"
+        },
+        {
+          "name": "happy.png",
+          "path": "public/companion/travel/companion-travel-celebrating.png",
+          "bytes": 226196,
+          "sha": "fd731143c0379705e58bb4a81b3979438d3778bc0be32ab9524e580920973e7e"
+        },
+        {
+          "name": "icon.png",
+          "path": "public/icon-192.png",
+          "bytes": 21981,
+          "sha": "76611b5e921e30e1163d328f2e402f1ef47238dcd9e9f3c588eb8c0b14031587"
+        },
+        {
+          "name": "inter.woff2",
+          "path": "public/fonts/inter.woff2",
+          "bytes": 48256,
+          "sha": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        {
+          "name": "line-0.mp3",
+          "path": "tools/field-missions/recordings/ja-workshop/line-0.mp3",
+          "bytes": 25728,
+          "sha": "6090b830ac1c68930afbf39a0d54f0f4f2ec76cde5ad9fd5a4bf5016f7fb5d8a"
+        },
+        {
+          "name": "line-1.mp3",
+          "path": "tools/field-missions/recordings/ja-workshop/line-1.mp3",
+          "bytes": 34560,
+          "sha": "757c831c4f1c7552b44ff906835951c001c7bf67d58d09dd27d600f540343003"
+        },
+        {
+          "name": "line-2.mp3",
+          "path": "tools/field-missions/recordings/ja-workshop/line-2.mp3",
+          "bytes": 22656,
+          "sha": "45052bf9f53cc8ecf8f752a3a67e27be0c4cf2899a1fe464f66868067e193278"
+        },
+        {
+          "name": "yoppo.png",
+          "path": "public/companion/travel/companion-travel-teacher-ready.png",
+          "bytes": 209002,
+          "sha": "ea6b9f317a2317c1fc5129d7168d04c0612957b9c7b843c4332d14aaa1bf875c"
+        }
+      ]
+    },
+    {
+      "id": "de-tandem",
+      "entry": "field/de-tandem",
+      "key": "yo.practice.de-tandem.v1",
+      "title": "Un tandem à Berlin",
+      "city": "Berlin",
+      "revision": "64449aa1dba87f20",
+      "files": [
+        {
+          "name": "desk.webp",
+          "path": "apps/mobile/offline-media/de-tandem-desk.webp",
+          "bytes": 55360,
+          "sha": "b9c45ad36c3a05de8dd7800f19a441537cc98633dd791635008bad966a4b233e"
+        },
+        {
+          "name": "happy.png",
+          "path": "public/companion/travel/companion-travel-celebrating.png",
+          "bytes": 226196,
+          "sha": "fd731143c0379705e58bb4a81b3979438d3778bc0be32ab9524e580920973e7e"
+        },
+        {
+          "name": "icon.png",
+          "path": "public/icon-192.png",
+          "bytes": 21981,
+          "sha": "76611b5e921e30e1163d328f2e402f1ef47238dcd9e9f3c588eb8c0b14031587"
+        },
+        {
+          "name": "inter.woff2",
+          "path": "public/fonts/inter.woff2",
+          "bytes": 48256,
+          "sha": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        {
+          "name": "line-0.mp3",
+          "path": "public/audio/yo/de/german-course-foundations/v1/german-standard/sentence/ich-hei-e-nora-025eab20a425.mp3",
+          "bytes": 15744,
+          "sha": "5d0235fa3c81bd8e6a69c0ea8fc2bc9f3ca969db6428d4bc8fde0632d8b4a397"
+        },
+        {
+          "name": "line-1.mp3",
+          "path": "public/audio/yo/de/german-course-foundations/v1/german-standard/sentence/langsamer-bitte-d9a312968b7a.mp3",
+          "bytes": 16512,
+          "sha": "4a21e94059c9acdce8ba8900b565352592d5d6e590769e2d15ab4d5f1712bc32"
+        },
+        {
+          "name": "line-2.mp3",
+          "path": "public/audio/yo/de/german-course-foundations/v1/german-standard/sentence/ich-hei-e-sami-ich-komme-aus-kanada-und-wohne-in-0eb42a58a95f.mp3",
+          "bytes": 56064,
+          "sha": "8d0f42bbdc97362c9aea6db9d210cb0aa79a36ea1826edfe5cc0f21eee079e9c"
+        },
+        {
+          "name": "yoppo.png",
+          "path": "public/companion/travel/companion-travel-teacher-ready.png",
+          "bytes": 209002,
+          "sha": "ea6b9f317a2317c1fc5129d7168d04c0612957b9c7b843c4332d14aaa1bf875c"
+        }
+      ]
+    },
+    {
+      "id": "pt-cafe",
+      "entry": "field/pt-cafe",
+      "key": "yo.practice.pt-cafe.v1",
+      "title": "Au comptoir à Salvador",
+      "city": "Salvador",
+      "revision": "9a6d1337573fe8f6",
+      "files": [
+        {
+          "name": "desk.webp",
+          "path": "apps/mobile/offline-media/pt-cafe-desk.webp",
+          "bytes": 123804,
+          "sha": "193728d5770a862caa45688083efaa03229501d9cb22adebb5dd10865dc539d4"
+        },
+        {
+          "name": "happy.png",
+          "path": "public/companion/travel/companion-travel-celebrating.png",
+          "bytes": 226196,
+          "sha": "fd731143c0379705e58bb4a81b3979438d3778bc0be32ab9524e580920973e7e"
+        },
+        {
+          "name": "icon.png",
+          "path": "public/icon-192.png",
+          "bytes": 21981,
+          "sha": "76611b5e921e30e1163d328f2e402f1ef47238dcd9e9f3c588eb8c0b14031587"
+        },
+        {
+          "name": "inter.woff2",
+          "path": "public/fonts/inter.woff2",
+          "bytes": 48256,
+          "sha": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        {
+          "name": "line-0.mp3",
+          "path": "public/audio/yo/pt-br/portuguese-course-foundations/v1/brazilian-portuguese/sentence/queria-um-cafe-por-favor-8d0b4e6b6663.mp3",
+          "bytes": 24576,
+          "sha": "1df9c0a21831f09fd93d99552dcebe7d9d895b9a902490c21b61841ab15a7296"
+        },
+        {
+          "name": "line-1.mp3",
+          "path": "public/audio/yo/pt-br/portuguese-course-foundations/v1/brazilian-portuguese/sentence/com-leite-sem-acucar-dab549045e15.mp3",
+          "bytes": 19584,
+          "sha": "cccbe91771d2e46d3f0602c64689715a40fccd96e63b51f3947b12fd7fc0162b"
+        },
+        {
+          "name": "line-2.mp3",
+          "path": "public/audio/yo/pt-br/portuguese-course-foundations/v1/brazilian-portuguese/sentence/o-cafe-custa-seis-reais-e-a-agua-custa-quatro-re-ac850bf95b78.mp3",
+          "bytes": 68736,
+          "sha": "9d8da3ba95d7ebbba30e969e01a574870348047cb9228a008c029ffe361a15b4"
+        },
+        {
+          "name": "yoppo.png",
+          "path": "public/companion/travel/companion-travel-teacher-ready.png",
+          "bytes": 209002,
+          "sha": "ea6b9f317a2317c1fc5129d7168d04c0612957b9c7b843c4332d14aaa1bf875c"
+        }
+      ]
+    },
+    {
+      "id": "zh-teahouse",
+      "entry": "field/zh-teahouse",
+      "key": "yo.practice.zh-teahouse.v1",
+      "title": "À la maison de thé",
+      "city": "北京 · Běijīng",
+      "revision": "23168e2125be3b12",
+      "files": [
+        {
+          "name": "desk.webp",
+          "path": "apps/mobile/offline-media/zh-teahouse-desk.webp",
+          "bytes": 114946,
+          "sha": "69de685d34262d77a273ef5c4ee7f1285e5f7f4a18d48114c8f662c953bbb75e"
+        },
+        {
+          "name": "happy.png",
+          "path": "public/companion/travel/companion-travel-celebrating.png",
+          "bytes": 226196,
+          "sha": "fd731143c0379705e58bb4a81b3979438d3778bc0be32ab9524e580920973e7e"
+        },
+        {
+          "name": "icon.png",
+          "path": "public/icon-192.png",
+          "bytes": 21981,
+          "sha": "76611b5e921e30e1163d328f2e402f1ef47238dcd9e9f3c588eb8c0b14031587"
+        },
+        {
+          "name": "inter.woff2",
+          "path": "public/fonts/inter.woff2",
+          "bytes": 48256,
+          "sha": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        {
+          "name": "line-0.mp3",
+          "path": "public/audio/yo/zh/mandarin-foundations/v2/mandarin-standard/sentence/8e5e6cc0926f848e.mp3",
+          "bytes": 30285,
+          "sha": "fa83e89b64a76f12ba7f7ee19e7a764da67655120d226569d5d9ecccf0f601cc"
+        },
+        {
+          "name": "line-1.mp3",
+          "path": "public/audio/yo/zh/mandarin-foundations/v2/mandarin-standard/sentence/f7a20115b398e6ce.mp3",
+          "bytes": 30861,
+          "sha": "29ec905f951842be2b4dd1e40b759ee91ece4d4cf7078e69e9e49e40eeb95022"
+        },
+        {
+          "name": "line-2.mp3",
+          "path": "public/audio/yo/zh/mandarin-foundations/v2/mandarin-standard/sentence/6652cdeacf57dc98.mp3",
+          "bytes": 36621,
+          "sha": "c1587dacfc0598cd5b55c4e5e2dbd4e427c47db51e708ad429b9c149ee8eda7f"
+        },
+        {
+          "name": "yoppo.png",
+          "path": "public/companion/travel/companion-travel-teacher-ready.png",
+          "bytes": 209002,
+          "sha": "ea6b9f317a2317c1fc5129d7168d04c0612957b9c7b843c4332d14aaa1bf875c"
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import { ItalianWorldAtlas, italianWorldGuideId } from "./ItalianWorldAtlas";
 import type { LearningJourney } from "@/lib/yo/learningJourney";
 import type { YoLocale } from "@/lib/yo/types";
 import { canUseItalianFlute, italianWorldForUnit, projectItalianWorlds } from "@/lib/yo/italian/worlds";
+import { TravelAtlas } from "../../journey/map/TravelAtlas";
 import { useLearningFeedback } from "../../feedback/LearningFeedback";
 import { primary } from "./copy";
 
@@ -80,6 +81,7 @@ export function ItalianWorldNavigator({
         </select>
       </div>
       <p className="yo-world-stamps">{completed} / 4 {copy.stamps}</p>
+      <TravelAtlas world="italian" locale={locale} italianCity={destination?.name ?? world.cities[0].name}/>
     </header>
     <ItalianWorldAtlas world={world} locale={locale} currentUnitId={currentUnitId} hrefForUnit={hrefForUnit} canReview={canReview} onPlayCurrentCity={currentWorld ? onPlayCurrentCity : undefined} selectedUnitId={selectedCity?.unitId} guideUnitId={guideUnitId} motionActive={motionActive} onSelectCity={unitId => setInspection({ unitId, worldId: world.id, guideId, travel: true })} travelerUnitId={travelerUnitId}/>
     <div className="yo-world-action">

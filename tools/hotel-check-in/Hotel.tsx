@@ -6,6 +6,7 @@ import {practiceRecap} from "../../lib/yo/scenarios/recap";
 import {PracticeRecap} from "./PracticeRecap";
 import {ProductionTransfer} from "./ProductionTransfer";
 import "./hotel.css";
+import { installedOnDevice, practiceMedia } from "../../lib/yo/scenarios/practiceMedia";
 
 const locales:Locale[]=["fr","en","es"];
 function initialLocale(key:string):Locale {
@@ -48,6 +49,7 @@ export function mountPractice(scenario:Practice){
   useEffect(()=>{
     let alive=true;const timeout=setTimeout(()=>alive&&setPack("failed"),45000);
     async function save(){
+      if(installedOnDevice)return;
       if(!("serviceWorker"in navigator))throw Error("offline unavailable");
       await navigator.serviceWorker.register("./sw.js",{scope:"./"});
       const reg=await navigator.serviceWorker.ready;
@@ -67,7 +69,7 @@ export function mountPractice(scenario:Practice){
   function play(id:string){
     player.current?.pause();player.current=null;
     if(playing===id){setPlaying("");return;}
-    const a=new Audio("./"+id+".mp3");player.current=a;setPlaying(id);setAudioError("");
+    const a=new Audio(practiceMedia(id+".mp3"));player.current=a;setPlaying(id);setAudioError("");
     const failed=()=>{if(player.current!==a)return;setPlaying("");setAudioError(id);if(id===voice?.id){markHelp();setTextFor(question);}};
     a.onerror=failed;a.onended=()=>{if(player.current===a){setPlaying("");if(id===voice?.id)setHeardFor(question);}};
     void a.play().catch(failed);
@@ -105,8 +107,8 @@ export function mountPractice(scenario:Practice){
   const recap=practiceRecap(memory,visits,mode);
   const listen=(id:string,label:string)=><button type="button" className="listen" aria-pressed={playing===id} onClick={()=>play(id)}>{playing===id?<Pause size={16}/>:<Volume2 size={16}/>} {playing===id?t("Pause","Pause","Pausa"):label}</button>;
   return <main>
-    <header><span className="brand"><img src="./icon.png" width="26" height="26" alt=""/>YoPratiqo</span><label><Languages size={17}/><select aria-label={t("Langue de l’interface","Interface language","Idioma de la interfaz")} value={lang} onChange={e=>setLang(e.target.value as Locale)}>{locales.map(l=><option key={l} value={l}>{l.toUpperCase()}</option>)}</select></label></header>
-    <section className="cover"><img className="scene" src="./desk.webp" alt=""/><div className="cover-text"><span><MapPin size={14}/> {visit.city}</span><h1>{scenario.title[lang]}</h1></div></section>
+    <header><span className="brand"><img src={practiceMedia("icon.png")} width="26" height="26" alt=""/>YoPratiqo</span><label><Languages size={17}/><select aria-label={t("Langue de l’interface","Interface language","Idioma de la interfaz")} value={lang} onChange={e=>setLang(e.target.value as Locale)}>{locales.map(l=><option key={l} value={l}>{l.toUpperCase()}</option>)}</select></label></header>
+    <section className="cover"><img className="scene" src={practiceMedia("desk.webp")} alt=""/><div className="cover-text"><span><MapPin size={14}/> {visit.city}</span><h1>{scenario.title[lang]}</h1></div></section>
     <div className="paper">
     <div className="stub"><Ticket size={20}/><div><small>{scenario.slip[lang]}</small><b>{visit.guest}</b></div><span>{scenario.badge}</span></div>
     <div className="progress"><b>{mode==="guided"?t("Mission avec Yoppo","Guided mission","Misión guiada"):t("Défi du lendemain","Next-day challenge","Reto del día siguiente")}</b><span>{Math.min(step+1,visit.beats.length)} / {visit.beats.length}</span></div>
@@ -118,10 +120,10 @@ export function mountPractice(scenario:Practice){
           {text&&<p lang={targetLang}>{voice.speechText}</p>}</>:prompt&&"text"in prompt?<p lang={targetLang}>{prompt.text}</p>:null}
       </div>
       <div className={/^\d+$/.test(beat.answer)?"choices keys":"choices"}>{beat.choices.map(v=><button type="button" key={v} disabled={!!voice&&!heard&&!text} className={bad===v?"miss":""} onClick={()=>choose(v)} lang={targetLang}>{/^\d+$/.test(v)?<KeyRound size={19}/>:null}{v}{!/^\d+$/.test(v)&&<ChevronRight size={17}/>}</button>)}</div>
-      <div className="coach"><img src="./yoppo.png" alt="Yoppo" width="50" height="50"/><div>{mode==="guided"?<button className="link" onClick={()=>{if(!hint)markHelp();setHintFor(hint?"":question);}} aria-expanded={hint}>{t("Un indice, Yoppo ?","A hint, Yoppo?","¿Una pista, Yoppo?")}</button>:<b>Yoppo</b>}
+      <div className="coach"><img src={practiceMedia("yoppo.png")} alt="Yoppo" width="50" height="50"/><div>{mode==="guided"?<button className="link" onClick={()=>{if(!hint)markHelp();setHintFor(hint?"":question);}} aria-expanded={hint}>{t("Un indice, Yoppo ?","A hint, Yoppo?","¿Una pista, Yoppo?")}</button>:<b>Yoppo</b>}
       <p role="status">{bad?mode==="guided"?beat.hint[lang]:t("Vérifie la situation et réessaie.","Check the situation and try again.","Revisa la situación y vuelve a intentarlo."):hint?beat.hint[lang]:""}</p></div></div>
     </section>:<section className="finish">
-      <img src="./happy.png" width="78" height="78" alt="Yoppo"/><h2 ref={head} tabIndex={-1}>{mode==="guided"?scenario.finish[lang]:isHotel?t("Malentendu résolu !","Mix-up resolved!","¡Malentendido resuelto!"):t("Défi relevé !","Challenge complete!","¡Reto superado!")}</h2>
+      <img src={practiceMedia("happy.png")} width="78" height="78" alt="Yoppo"/><h2 ref={head} tabIndex={-1}>{mode==="guided"?scenario.finish[lang]:isHotel?t("Malentendu résolu !","Mix-up resolved!","¡Malentendido resuelto!"):t("Défi relevé !","Challenge complete!","¡Reto superado!")}</h2>
       <p>{mode==="guided"?scenario.outcome[lang]:memory.corrected?t("Défi réussi après correction.","Completed after a correction.","Completado tras una corrección."):recap.known===recap.total&&recap.items.length===0?t("Toutes tes premières réponses étaient correctes.","All your first choices were correct.","Todas tus primeras elecciones fueron correctas."):t("Défi terminé.","Challenge complete.","Reto terminado.")}</p>
       <PracticeRecap key={mode} locale={lang} targetLang={targetLang} recap={recap} onRetry={review}/>
       <ProductionTransfer key={"production:"+mode} language={targetLang} locale={lang} mode={mode}/>

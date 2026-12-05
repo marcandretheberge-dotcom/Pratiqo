@@ -6,6 +6,7 @@ import { italianInterestAllUnits } from "../lib/yo/italian/interests/unitOne";
 import { ITALIAN_INTEREST_SELECTION_KEY, reconcileItalianInterestSelection, selectedItalianUnitOne } from "../lib/yo/italian/interests/selection";
 import { emptyCourseProgress } from "../lib/yo/italian/course/courseProgress";
 import type { CourseUnit } from "../lib/yo/italian/course/courseTypes";
+import { GUIDED_PROGRESS_KEY } from "../lib/yo/personalized/profile";
 import { guidedSteps } from "../lib/yo/italian/course/guidedItalian";
 import { guidedMissionOrder } from "../lib/yo/italian/course/guidedMissionOrder";
 import { introCourses } from "../lib/yo/shared/course";
@@ -76,11 +77,12 @@ async function main() {
    const visuals = moduleVisuals(unit);
    const words = visuals[lesson.id] ?? lesson.vocabulary.slice(0, 8);
    const steps = guidedSteps(unit, Object.keys(visuals));
-   return { title: lesson.title.en, firstWord: words[0].it, wordCount: words.length,
+   const nextFirst = guidedMissionOrder(steps).map(i=>steps[i]).find(s=>s.lesson===1);
+   return { lessonId: lesson.id, nextTitle: (nextFirst?.stage==="prepare"?"Prepare: ":"")+unit.lessons[1].title.en, vocabulary: words.map(w=>w.it), title: lesson.title.en,
      steps: guidedMissionOrder(steps).map(index => steps[index]).filter(step => step.lesson === 0) };
  }
  await writeFile(join(out,"first-italian-mission.json"), JSON.stringify({
-   art: firstMission(art), legacy: firstMission(legacyUnit), selectionKey: ITALIAN_INTEREST_SELECTION_KEY, legacySelection,
+   art: firstMission(art), legacy: firstMission(legacyUnit), progressKey: GUIDED_PROGRESS_KEY, selectionKey: ITALIAN_INTEREST_SELECTION_KEY, legacySelection,
  }));
  await writeFile(join(out,"courses.json"),JSON.stringify(introCourses.map(course=>({course,steps:courseSteps(course)}))));
  await writeFile(join(out,"audio-inventory.json"),JSON.stringify(introCourses.map(c=>({language:c.language,phrases:c.phrases.length,existingPaths:Object.keys(introAudioPaths(c)).length,missing:c.phrases.filter(p=>!introAudioPaths(c)[p.text]).map(p=>p.text)})),null,2));

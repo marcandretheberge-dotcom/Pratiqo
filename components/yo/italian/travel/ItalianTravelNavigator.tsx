@@ -11,6 +11,7 @@ import { canPlayItalianTrivia } from "@/lib/yo/italian/trivia";
 import { GEOGRAPHIC_ROADS, WORLD_BOUNDS, project, parseTravelMemory, scooterEarned, type TravelMemory } from "@/lib/yo/italian/travel/journey";
 import outline from "@/lib/yo/italian/travel/italy-outline.json";
 import { MapTraveler } from "../../journey/map/MapTraveler";
+import { TravelAtlas } from "../../journey/map/TravelAtlas";
 import { approvedRoad, roadPath, roadPoint } from "../../journey/map/roadGeometry";
 import { FeedbackSettings, useLearningFeedback } from "../../feedback/LearningFeedback";
 import { TravelFilm } from "../../travel/TravelFilm";
@@ -20,6 +21,8 @@ import { FlorenceDiscovery } from "./FlorenceDiscovery";
 import { MapScooter } from "./MapScooter";
 import { travelStyles } from "./styles";
 import { scenariosAt } from "@/lib/yo/scenarios/catalog";
+
+const sicilyModes = ["walk","walk","flight"] as const;
 
 export function ItalianTravelNavigator({ journey, progress, active, openCurrentMission, openTrivia, locale, unit, florence, storageKey, openUnit, canReview, triviaAvailable, illustrated = false }: ItalianNavigatorContext & {
   illustrated?: boolean;
@@ -71,6 +74,8 @@ export function ItalianTravelNavigator({ journey, progress, active, openCurrentM
   }, [guide, commit]);
   const worldIndex = Math.max(0, ITALIAN_WORLDS.findIndex(w => w.cities.some(c => c.unitId === memory.selected)));
   const world = worlds[worldIndex], road = illustrated ? approvedRoad : GEOGRAPHIC_ROADS[worldIndex], bounds = WORLD_BOUNDS[worldIndex];
+  const viaSicily = world.cities.at(-1)?.name === "Palermo";
+  const landPath = roadPath(viaSicily ? {...road,segments:road.segments.slice(0,2)} : road);
   const index = Math.max(0, world.cities.findIndex(c => c.unitId === memory.selected));
   const city = world.citiesWithProgress[index];
   const canVisit = (id: string) => Boolean(journey.steps.find(s => s.unit.id === id)?.unlocked || canReview?.(id));
@@ -100,6 +105,7 @@ export function ItalianTravelNavigator({ journey, progress, active, openCurrentM
       <Dialog.Trigger asChild><button className="reward-atlas-index" type="button"><Route size={18}/><strong>{t("Carte","Map","Mapa")[locale]} {worldIndex+1}/{worlds.length}</strong><span>{world.title[locale]}</span><small>{worlds.reduce((n,w)=>n+w.cities.length,0)} {t("villes","cities","ciudades")[locale]}</small><ChevronDown size={16}/></button></Dialog.Trigger>
       <Dialog.Portal><Dialog.Overlay className="travel-overlay"/><Dialog.Content aria-describedby={undefined} className="travel-tool-sheet reward-atlas-sheet">
         <Dialog.Title>{t("Mon itinéraire en Italie","My Italian itinerary","Mi itinerario por Italia")[locale]}</Dialog.Title>
+        <TravelAtlas world="italian" locale={locale} italianCity={city.name}/>
         <Dialog.Close aria-label={t("Fermer","Close","Cerrar")[locale]} className="travel-close"><X/></Dialog.Close>
         <ol>{worlds.map((w,i)=>{const visit=w.citiesWithProgress.find(c=>canVisit(c.unitId)&&!c.mastered)??w.citiesWithProgress.find(c=>canVisit(c.unitId));
           return <li key={w.id}><span className="reward-atlas-thumb" aria-hidden style={{backgroundImage:`url(/images/yo/italian/worlds/${w.id}.webp)`}}/><div><strong>{i+1}. {w.title[locale]}</strong><p>{w.cities.map(c=>c.name).join(" · ")}</p></div><button type="button" disabled={!visit} aria-label={w.title[locale]} onClick={()=>{if(visit){if(i!==worldIndex)commit({selected:visit.unitId});setAtlasOpen(false);}}}>{visit?<ArrowRight size={18}/>:<LockKeyhole size={16}/>}</button></li>;
@@ -119,15 +125,19 @@ export function ItalianTravelNavigator({ journey, progress, active, openCurrentM
           {outline.coordinates.map((polygon, i) => <path key={i} d={polygon.map(ring => ring.map((p, j) => (j ? "L" : "M") + project([p[0], p[1]], bounds).join(" ")).join(" ") + "Z").join(" ")} fill="#edf1d7" stroke="#7b9c80" strokeWidth="2"/>)}
           {outline.coordinates.map((polygon, i) => <path key={i} d={polygon.map(ring => ring.map((p, j) => (j ? "L" : "M") + project([p[0], p[1]], bounds).join(" ")).join(" ") + "Z").join(" ")} fill="url(#land-dots)"/>)}
           </>}
-          {illustrated && <path d={roadPath(road)} fill="none" stroke="#6a4b29" strokeOpacity=".65" strokeWidth="14" strokeLinecap="round"/>}
-          <path d={roadPath(road)} fill="none" stroke="#fffdf5" strokeWidth="10" strokeLinecap="round"/>
-          <path data-travel-road d={roadPath(road)} fill="none" stroke={illustrated ? "#a87736" : "#b38455"} strokeWidth="3" strokeDasharray="4 7" strokeLinecap="round"/>
+          {illustrated && <path d={landPath} fill="none" stroke="#6a4b29" strokeOpacity=".65" strokeWidth="14" strokeLinecap="round"/>}
+          <path d={landPath} fill="none" stroke="#fffdf5" strokeWidth="10" strokeLinecap="round"/>
+          <path data-travel-road d={landPath} fill="none" stroke={illustrated ? "#a87736" : "#b38455"} strokeWidth="3" strokeDasharray="4 7" strokeLinecap="round"/>
+          {viaSicily && <g data-leg-mode="flight" fill="none" strokeLinecap="round" strokeDasharray="2 8">
+            <path d={roadPath({...road,segments:road.segments.slice(2)})} stroke="#fff5da" strokeWidth="6"/>
+            <path d={roadPath({...road,segments:road.segments.slice(2)})} stroke="#31697d" strokeWidth="3"/>
+          </g>}
           {world.citiesWithProgress.map((c, i) => { const [x, y] = roadPoint(i, road); return <g key={c.unitId}><circle cx={x} cy={y} r={memory.selected === c.unitId ? 12 : 8} fill={canVisit(c.unitId) ? "#25796c" : "#a2aaa2"} stroke="white" strokeWidth="3"/></g>; })}
           {!illustrated && <g><text x="24" y="565" fill="#46757b" fontSize="12" fontStyle="italic">ITALIA</text><path d="M445 55 L445 25 M438 34 L445 25 L452 34" fill="none" stroke="#4b7069" strokeWidth="2"/><text x="440" y="19" fontSize="11" fill="#4b7069">N</text></g>}
         </svg>
         {world.citiesWithProgress.map((c, i) => { const [x,y] = roadPoint(i, road); return <button type="button" key={c.unitId} className="travel-city" data-city={c.unitId} data-side={x < 160 || i % 2 ? "right" : "left"} aria-pressed={memory.selected === c.unitId} aria-disabled={!canVisit(c.unitId)} style={{ left: x / 480 * 100 + "%", top: y / 600 * 100 + "%" }}
           onClick={() => { if (!canVisit(c.unitId) || memory.selected === c.unitId) return; feedback.step(); commit({ selected: c.unitId }); }}><span>{c.name}</span>{!canVisit(c.unitId) ? <LockKeyhole size={13}/> : <span className="travel-city-number">{i + worldIndex * 4 + 1}</span>}</button>; })}
-        <MapTraveler key={world.id} index={index} locale={locale} road={road} initialPosition={memory.positions[world.id] ?? index} onPosition={positionChanged} active={active && memory.arrived && !leg && !discovery && !toolsOpen} pose={equipped ? "riding" : "walking"} accessory={equipped ? <MapScooter/> : undefined}/>
+        <MapTraveler key={world.id} index={index} locale={locale} road={road} modes={viaSicily?sicilyModes:undefined} initialPosition={memory.positions[world.id] ?? index} onPosition={positionChanged} active={active && memory.arrived && !leg && !discovery && !toolsOpen} pose={equipped ? "riding" : "walking"} accessory={equipped ? <MapScooter/> : undefined}/>
         {!illustrated && <span className="travel-map-credit">Natural Earth · WGS84</span>}
       </div>
       </div>

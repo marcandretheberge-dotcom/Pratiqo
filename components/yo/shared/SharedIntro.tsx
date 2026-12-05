@@ -29,6 +29,7 @@ import { IntroQuestion } from "./IntroQuestion";
 import { IntroWelcome } from "./IntroWelcome";
 import { IntroNotebook } from "./IntroNotebook";
 import { WorldJourneyMap } from "../journey/map/WorldJourneyMap";
+import { MontevideoArrival } from "../spanish/MontevideoArrival";
 import { introStageMap } from "@/lib/yo/worldMap";
 import { adventureWorld } from "@/lib/yo/adventure";
 import { SpanishRegionalPractice } from "../SpanishRegionalPractice";
@@ -146,6 +147,7 @@ function IntroPlayer({course,locale,audio}:Props){
    </section>}
    {state.view==='map'&&showPassPilot&&<SharedPassBalance locale={locale}/>}
    {state.view==='map'&&<div hidden={regionalOpen}>
+    {course.language==="es"&&!regionalOpen&&!leg&&!scene&&panel===null&&<MontevideoArrival locale={locale} interests={state.profile.interests} returning={Boolean(state.resume||state.visited.length||state.completed.length)}/>}
     <div className="mb-6 flex items-center gap-4"><CompanionAvatar visualId="travel" state="teacher_ready" locale={locale} size="md" compact/><div className="min-w-0"><p className="text-sm font-semibold text-emerald-700">{course.city} · {say('Premières rencontres','First meetings','Primeros encuentros')}</p><h1 ref={heading} tabIndex={-1} className="mt-2 text-2xl font-black outline-none">{passed?say('Ton premier tampon est gagné !','You earned your first stamp!','¡Ganaste tu primer sello!'):say('On fait connaissance ?','Shall we get acquainted?','¿Vamos a conocernos?')}</h1></div></div>
     {passed && <IntroContinuationCard destination={continuation} locale={locale}/>}
     {map && <WorldJourneyMap model={map} locale={locale} active={!regionalOpen && !leg && !scene} onContinue={id => {

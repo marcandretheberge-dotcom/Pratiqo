@@ -1,0 +1,24 @@
+# The native app is standalone. Do not upload the web backend, secrets, QA
+# data, recordings or unrelated workspaces to a native signing worker.
+/*
+!/.easignore
+!/apps
+/apps/*
+!/apps/mobile
+/apps/mobile/*
+!/apps/mobile/App.tsx
+!/apps/mobile/OfflineApp.tsx
+!/apps/mobile/index.js
+!/apps/mobile/metro.config.mjs
+!/apps/mobile/app.config.ts
+!/apps/mobile/eas.json
+!/apps/mobile/tsconfig.json
+!/apps/mobile/package.json
+!/apps/mobile/package-lock.json
+!/apps/mobile/src
+!/public
+/public/*
+!/public/icons
+/public/icons/*
+!/public/icons/icon-512.png
+**/.env*

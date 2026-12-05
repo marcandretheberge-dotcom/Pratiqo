@@ -17,7 +17,11 @@ const labels = {
 
 type Connection = { saveData?: boolean; addEventListener?: (name: string, callback: () => void) => void; removeEventListener?: (name: string, callback: () => void) => void };
 function connection() { return (navigator as Navigator & { connection?: Connection }).connection; }
-function networkSnapshot() { return navigator.onLine === false ? "offline" : connection()?.saveData ? "save-data" : "online"; }
+function networkSnapshot() {
+  // The signed offline player opens local media from the same file directory.
+  if (window.location.protocol === "file:") return "save-data";
+  return navigator.onLine === false ? "offline" : connection()?.saveData ? "save-data" : "online";
+}
 function subscribeNetwork(changed: () => void) {
   window.addEventListener("online", changed); window.addEventListener("offline", changed);
   const value = connection(); value?.addEventListener?.("change", changed);

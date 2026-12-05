@@ -150,13 +150,17 @@ def italian_exercise(page, activity):
 
 
 def italian(page, legacy):
-    fixture = json.loads((CATALOGUE.parent / "first-italian-mission.json").read_text())
+    fixture = json.loads((CATALOGUE.parent / "first-italian-mission.json").read_text(encoding="utf-8"))
     authored = fixture["legacy" if legacy else "art"]
     if legacy:
         # A stored edition selects the old material without manufacturing answers or rewards.
         page.goto(BASE + "/companion/travel/films/departure.webp")
         page.evaluate("([key, plan]) => localStorage.setItem(key, JSON.stringify(plan))",
                       [fixture["selectionKey"], fixture["legacySelection"]])
+    words = authored["vocabulary"]
+    assert authored["steps"][0]["stage"] == ("prepare" if legacy else "words") and len(words) >= 2
+    def saved(key):
+        return page.evaluate("key => JSON.parse(localStorage.getItem(key))", fixture[key])
     path = "/yo/langues/italien/parcours"
     welcome(page, path)
     expect(page.locator("[data-guided-italian]")).to_be_visible()
@@ -174,24 +178,33 @@ def italian(page, legacy):
     expect(progress).to_be_visible()
     study_title = "Expressions before the mission" if legacy else "Word notebook"
     expect(page.get_by_role("heading", name=study_title, exact=True)).to_be_visible()
-    expect(page.locator(".yo-mission-body h1")).to_contain_text(authored["title"])
-    expect(page.locator(".yo-expression-text")).to_have_text(authored["firstWord"])
-    next_count = f'Expression 2 / {authored["wordCount"]}'
+    heading = page.locator(".yo-mission-body h1")
+    title = ("Prepare: " if legacy else "") + authored["title"]
+    expect(heading).to_have_text(title)
+    def selected_lesson():
+        edition = saved("selectionKey")
+        return edition["legacyUnitKey"] if legacy else edition["pinned"][0]["lessonId"]
+    assert selected_lesson() == authored["lessonId"]
+    expect(page.locator(".yo-expression-text")).to_have_text(words[0])
     button(page, "Next expression").click()
-    expect(page.get_by_text(next_count, exact=True)).to_be_visible()
-    heading = page.locator(".yo-mission-body h1").inner_text()
+    def expect_word(index):
+        expect(page.get_by_text(f"Expression {index + 1} / {len(words)}", exact=True)).to_be_visible()
+        expect(page.locator(".yo-expression-text")).to_have_text(words[index])
+    expect_word(1)
     counter = progress.get_attribute("aria-valuenow")
     button(page, "Leave and save my place").click()
     page.reload(wait_until="domcontentloaded")
     expect(travel).to_be_visible(timeout=30000)
     travel.click()
     expect(progress).to_have_attribute("aria-valuenow", counter)
-    expect(page.locator(".yo-mission-body h1")).to_have_text(heading)
-    expect(page.get_by_text(next_count, exact=True)).to_be_visible()
+    expect(heading).to_have_text(title)
+    assert selected_lesson() == authored["lessonId"]
+    expect_word(1)
     expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
 
-    while button(page, "Next expression").is_visible():
+    for index in range(2, len(words)):
         button(page, "Next expression").click()
+        expect_word(index)
     if legacy:
         button(page, "Let’s practise").click()
         ready = page.locator("[data-visual-ready]")
@@ -215,10 +228,16 @@ def italian(page, legacy):
     close_cinema(page, '[data-mission-film="mission-success"]', "Continue")
     close_cinema(page, '[data-mission-film="mission-start"]', "Continue")
     expect(page.get_by_role("progressbar", name="Mission 2", exact=True)).to_be_visible()
+    expect(heading).to_have_text(authored["nextTitle"])
+    evidence = saved("progressKey")
+    assert all(evidence["activities"][s["activity"]["id"]]["completed"] for s in authored["steps"] if s.get("activity"))
+    assert not evidence["assessments"], "Completing a lesson is not passing the unit assessment"
     button(page, "Leave and save my place").click()
     page.reload(wait_until="domcontentloaded")
     travel.click()
     expect(page.get_by_role("progressbar", name="Mission 2", exact=True)).to_be_visible()
+    expect(heading).to_have_text(authored["nextTitle"])
+    assert saved("progressKey")["activities"] == evidence["activities"]
     expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
 
 
@@ -247,7 +266,7 @@ def verify(browser, engine, item, width, legacy=False):
 
 
 if __name__ == "__main__":
-    items = json.loads(CATALOGUE.read_text())
+    items = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     selected = set(os.environ.get("YO_FIRST_MISSION_LANGUAGES", "").split(",")) - {""}
     assert len(items) == 7
     with sync_playwright() as playwright:

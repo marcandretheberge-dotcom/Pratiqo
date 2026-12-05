@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, Check, CheckCheck, ChevronRight, CircleHelp, Download, Headphones, Languages, MapPin, Ticket, TrainFront, Volume2 } from "lucide-react";
 import { answer, eligible, fresh, key, restore, submit, trips, type Memory, type Mode } from "../../lib/yo/train/mission";
 import "./train.css";
+import { installedOnDevice, practiceMedia } from "../../lib/yo/scenarios/practiceMedia";
 import {ProductionTransfer} from "../hotel-check-in/ProductionTransfer";
 import { italianCulturePhotos } from "../../lib/yo/italian/course/courseCulture";
 import { italianCourseHref } from "../../lib/yo/italian/course/courseLinks";
@@ -27,6 +28,7 @@ function App(){
   useEffect(()=>{
     let alive=true;
     async function save(){
+      if(installedOnDevice)return;
       if(!("serviceWorker" in navigator)) throw Error("unsupported");
       const reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
       // navigator.serviceWorker.ready may refer to the broader Pratiqo worker.
@@ -58,7 +60,7 @@ function App(){
   },[mode,step]);
   function play(file:string){
     if(spoken===file){player.current?.pause();setSpoken("");return;}
-    player.current?.pause();const a=new Audio("./"+file+".mp3");player.current=a;setSoundProblem(false);setSpoken(file);
+    player.current?.pause();const a=new Audio(practiceMedia(file+".mp3"));player.current=a;setSoundProblem(false);setSpoken(file);
     const end=()=>{if(player.current===a)setSpoken("");};
     a.onended=()=>{end();if(player.current===a&&file==="platform")setReadAnnouncement(true);};
     const unavailable=()=>{if(player.current===a){end();setSoundProblem(true);setText(true);if(file==="platform")setReadAnnouncement(true);}};
@@ -84,8 +86,8 @@ function App(){
   const station="Bologna Centrale";
   const cityPhoto = italianCulturePhotos.bologna;
   return <main>
-    <header><span className="brand"><img src="./icon.png" width="28" height="28" alt=""/>YoPratiqo</span><label><Languages size={15}/><select aria-label={t("Langue de l’interface","Interface language","Idioma de la interfaz")} value={lang} onChange={e=>setLang(e.target.value as Lang)}><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select></label></header>
-    <section className="cover"><img className="city" src="./bologna.webp" alt={cityPhoto.alt[lang]}/><div><span><MapPin size={14}/>{station}</span><h1>{t("L’Italie en train","Italy by train","Italia en tren")}</h1></div><img className="hero-yoppo" src={done?"./happy.webp":"./map.webp"} alt="Yoppo" width="140" height="140"/></section>
+    <header><span className="brand"><img src={practiceMedia("icon.png")} width="28" height="28" alt=""/>YoPratiqo</span><label><Languages size={15}/><select aria-label={t("Langue de l’interface","Interface language","Idioma de la interfaz")} value={lang} onChange={e=>setLang(e.target.value as Lang)}><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select></label></header>
+    <section className="cover"><img className="city" src={practiceMedia("bologna.webp")} alt={cityPhoto.alt[lang]}/><div><span><MapPin size={14}/>{station}</span><h1>{t("L’Italie en train","Italy by train","Italia en tren")}</h1></div><img className="hero-yoppo" src={practiceMedia(done?"happy.webp":"map.webp")} alt="Yoppo" width="140" height="140"/></section>
     <div className="paper">
       <div className="kicker"><span>{mode==="rehearsal"?t("Répétition · sans score","Rehearsal · unscored","Ensayo · sin puntuación"):mode==="tomorrow"?t("Jour 2 · Défi sans indice","Day 2 · No-hint challenge","Día 2 · Reto sin pistas"):t("Jour 1 · Mission guidée","Day 1 · Guided mission","Día 1 · Misión guiada")}</span><span>{Math.min(step+1,3)} / 3</span></div>
       <div className="progress" aria-hidden="true">{[0,1,2].map(i=><i key={i} className={step>=i?"filled":""}/>)}</div>
@@ -107,7 +109,7 @@ function App(){
            {mode==="guided"?<>{listen("platform",t("Écouter l’annonce","Play announcement","Escuchar el aviso"))}<button className="transcript" onClick={()=>{setText(!text);setReadAnnouncement(true);}} aria-expanded={text}>{t("Lire l’annonce","Read announcement","Leer el aviso")}</button>{text&&<p lang="it">Il treno parte dal binario tre.</p>}</>:<p lang="it">Il treno per {trip.to} parte dal binario <strong>{numbers[trip.changed]}</strong>, non dal binario {numbers[train[3]]}.</p>}</section>
            <div className="platforms">{trip.platforms.map(n=><button key={n} disabled={mode==="guided"&&!readAnnouncement} className={wrong===String(n)?"miss":""} onClick={()=>choose(String(n))}><small lang="it">Binario</small><b>{n}</b></button>)}</div></>}
         <p className="feedback" role="status">{wrong?(mode==="guided"?hints[step]:t("Pas cette fois. Vérifie le billet et réessaie.","Not quite. Check your ticket and try again.","Todavía no. Revisa el billete e inténtalo de nuevo.")):""}</p>
-        {mode==="guided"&&<aside><div className="coach"><img src="./idle.webp" width="44" height="44" alt=""/><b>Yoppo</b><button onClick={()=>setHint(!hint)} aria-expanded={hint}><CircleHelp size={15}/>{t("Un indice","Hint","Una pista")}</button></div>
+        {mode==="guided"&&<aside><div className="coach"><img src={practiceMedia("idle.webp")} width="44" height="44" alt=""/><b>Yoppo</b><button onClick={()=>setHint(!hint)} aria-expanded={hint}><CircleHelp size={15}/>{t("Un indice","Hint","Una pista")}</button></div>
         {hint&&<p>{hints[step]}</p>}
         {step===1&&<div className="phrase"><span lang="it">Da quale binario parte il treno?</span>{listen("ask",t("Écouter","Listen","Escuchar"))}</div>}
         {step===2&&<details><summary>{t("Les numéros de voie","Platform numbers","Los números de vía")}</summary><p lang="it">1 · uno　2 · due　3 · tre　4 · quattro　5 · cinque　6 · sei</p></details>}
