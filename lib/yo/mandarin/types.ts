@@ -1,4 +1,4 @@
-import type { YoLocale } from "../types";
+import type { YoContentMeta, YoLocale, YoScopeMeta } from "../types";
 
 export type Localized = Record<YoLocale, string>;
 export const L = (fr: string, en: string, es: string): Localized => ({
@@ -27,6 +27,7 @@ export interface Choice {
   feedback: Localized;
 }
 interface ExerciseBase {
+  meta?: YoContentMeta;
   id: string;
   prompt: Localized;
   hint: Localized;
@@ -50,6 +51,7 @@ export type Exercise = ExerciseBase &
     | { kind: "match"; pairs: (Phrase & { image?: string })[] }
   );
 export interface Unit {
+  meta?: YoScopeMeta;
   id: string;
   number: number;
   title: Localized;
@@ -58,11 +60,11 @@ export interface Unit {
   scene: string;
   dialogue: (Phrase & { speaker: string })[];
   vocabulary: Phrase[];
-  grammar: { title: Localized; text: Localized; example: Phrase }[];
+  grammar: { meta?: YoContentMeta; title: Localized; text: Localized; example: Phrase }[];
   pronunciation: Localized;
-  culture: { title: Localized; text: Localized; source: string };
+  culture: { meta?: YoContentMeta; title: Localized; text: Localized; source: string };
   character: string;
-  reading?: Phrase;
+  reading?: Phrase & { meta?: YoContentMeta };
   exercises: Exercise[];
   canDos: Localized[];
 }
