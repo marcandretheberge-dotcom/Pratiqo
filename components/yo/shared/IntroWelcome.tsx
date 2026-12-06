@@ -12,6 +12,7 @@ import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
 import { FeedbackSettings } from "../feedback/LearningFeedback";
 import { primary, secondary } from "../italian/guided/copy";
 import { IntroQuestion } from "./IntroQuestion";
+import { StudyLinks } from "../study/StudyLinks";
 import { InterestChoices } from "../interests/InterestChoices";
 import { interestLanguage, interestLabels, writeInterestPreferences } from "@/lib/yo/interests/preferences";
 import { createSharedWelcomeStore, type SharedWelcomeDraft } from "@/lib/yo/onboarding/draftAdapters";
@@ -70,6 +71,7 @@ export function IntroWelcome({course,locale,audio,initial,onComplete,onCancel}:{
   <div ref={guide} data-shared-guide className="scroll-mt-3">
     <YoppoWelcomeGuide title={titles[step]} language={course.nativeName} locale={locale} step={step} entry={journal.entry} headingRef={heading}/>
   </div>
+  {step === "experience" && <StudyLinks language={course.speechLocale} locale={locale}/>}
   <OnboardingDraftNotice snapshot={snapshot} locale={locale}/>
   {step === 'experience' && <div className="yj-options">{(['new','some','confident'] as const).map((v,i) =>
     <JournalChoice key={v} kind={v} label={experienceLabels[i]} onPick={() => {

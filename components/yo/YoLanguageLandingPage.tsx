@@ -67,6 +67,7 @@ import {
   canInjectYoPratiqoCourseSchema,
   type YoPratiqoModuleConfig,
 } from "@/lib/yo/yopratiqoProductConfig";
+import { StudyLinks } from "./study/StudyLinks";
 import { YoAdaptiveStepShell } from "@/components/yo/YoAdaptiveStepShell";
 import { YoAppHeader } from "@/components/yo/YoAppHeader";
 import { YoLegalDisclaimer } from "@/components/yo/YoLegalDisclaimer";
@@ -290,9 +291,11 @@ export function YoLanguageLandingPage({
   ) : null;
 
   // ─── Mobile steps ─────────────────────────────────────────────
+  const studyLinks = <StudyLinks language={moduleConfig.inLanguage} locale={locale}/>;
   const stepHero = (
     <div className="flex w-full flex-col gap-4 px-4 py-4">
       {heroBlock}
+      {studyLinks}
       {audienceBlock}
       {practiceCardBlock}
     </div>
@@ -412,6 +415,7 @@ export function YoLanguageLandingPage({
           ),
           center: (
             <div className="flex flex-col gap-5">
+              {studyLinks}
               {practiceCardBlock}
               {introCardBlock}
               {learnBlock}

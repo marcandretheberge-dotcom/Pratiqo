@@ -13,6 +13,7 @@ import { primary, secondary } from "../italian/guided/copy";
 import { ItalianAudioProvider } from "../italian/ItalianAudioProvider";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
 import { FeedbackSettings } from "../feedback/LearningFeedback";
+import { StudyLinks } from "../study/StudyLinks";
 import { InterestChoices } from "../interests/InterestChoices";
 import { interestLabels, writeInterestPreferences } from "@/lib/yo/interests/preferences";
 
@@ -114,6 +115,7 @@ export function ItalianOnboarding({ locale, catalog, checks, audioPaths, initial
           <YoppoWelcomeGuide title={titles[screen]} language="Italiano" locale={locale} step={screen} entry={journal.entry} headingRef={heading}/>
         </div>
 
+        {screen === "experience" && <StudyLinks language="it" locale={locale}/>}
         <OnboardingDraftNotice snapshot={snapshot} locale={locale}/>
 
         {screen === "experience" && <div className="yj-options">{experienceOptions.map((v, i) =>

@@ -12,6 +12,7 @@ import { t } from "@/lib/yo/localize";
 import type { YoLocale } from "@/lib/yo/types";
 import { useReviewQueue } from "../review/useReviewQueue";
 import { LearningFeedbackProvider } from "../feedback/LearningFeedback";
+import { StudyLinks } from "../study/StudyLinks";
 import { TodayAccountProgress } from "./TodayAccountProgress";
 import { AccountReviewPilot } from "./AccountReviewPilot";
 import styles from "./learningToday.module.css";
@@ -79,6 +80,7 @@ export function YoLearningToday({ course, locale, restoreLanguage = false }: { c
             : <Link className={styles.primary} prefetch={false} href={navigation?.href ?? dailyCourseHref(course.language, locale)}>{c.continue}<ArrowRight size={20} aria-hidden /></Link>}
           <Link className={styles.courseLink} href={dailyCourseHref(course.language, locale)} prefetch={false}><BookOpen size={15} aria-hidden />{c.course}</Link>
         </article>
+        <StudyLinks language={course.language} locale={locale}/>
         <div className={styles.mission}>
           <p className={styles.eyebrow}><Sparkles size={16} aria-hidden />{c.mission}</p>
           <p className={styles.note}>{c.missionBody}</p>
