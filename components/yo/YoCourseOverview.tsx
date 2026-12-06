@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { StudyLinks } from "./study/StudyLinks";
 import { YoAppHeader } from "./YoAppHeader";
 import { YoDocumentLanguage } from "./YoDocumentLanguage";
 import { CompanionAvatar } from "@/components/companion/CompanionAvatar";
@@ -54,6 +55,7 @@ export function YoCourseOverview({ slug, locale }: {
           </Link>
         </div>
       </div>
+      <div className="mt-6"><StudyLinks language={course.inLanguage} locale={locale}/></div>
       <section className="mt-8 border-t border-emerald-100 pt-6">
         <h2 className="text-xl font-bold">{t(lstr("Le programme", "The program", "El programa"), locale)}</h2>
         <ol className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">

@@ -60,6 +60,7 @@ import { YoLanguageBadge } from "@/components/yo/YoLanguageBadge";
 import { YoAppShell as _YoAppShell, YoAppShellScroller as _YoAppShellScroller } from "@/components/yo/YoAppShell";
 import { YoAppHeader } from "@/components/yo/YoAppHeader";
 import { YoDesktopAppWorkspace as _YoDesktopAppWorkspace } from "@/components/yo/YoDesktopAppWorkspace";
+import { StudyLinks } from "@/components/yo/study/StudyLinks";
 import { YoAdaptiveStepShell } from "@/components/yo/YoAdaptiveStepShell";
 import { YoAppBottomBar } from "@/components/yo/YoAppBottomBar";
 
@@ -615,7 +616,7 @@ export default async function YoSpanishLandingPage({
                 : locale === "es"
                   ? "Ruta principal"
                   : "Parcours principal",
-            content: renderMobilePrimaryScreen(locale),
+            content: <div className="space-y-4"><StudyLinks language="es" locale={locale}/>{renderMobilePrimaryScreen(locale)}</div>,
           },
           {
             id: "spanish-secondary",
@@ -647,7 +648,7 @@ export default async function YoSpanishLandingPage({
         background:
           "bg-[linear-gradient(180deg,#FAFCFB_0%,#F4EFE6_55%,#FBF7EE_100%)]",
         leftRail: <PromiseRail locale={locale} />,
-        center: <PrimaryStage locale={locale} />,
+        center: <div className="space-y-4"><StudyLinks language="es" locale={locale}/><PrimaryStage locale={locale}/></div>,
         // No rightRail: a 3-pane 280px/1fr/300px workspace squeezed
         // the two primary cards into a ~470px center track on every
         // desktop breakpoint (the cards never had room to breathe,
