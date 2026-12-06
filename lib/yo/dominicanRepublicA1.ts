@@ -23,6 +23,7 @@
  * focused.
  */
 
+import { roles } from "./fourStrands";
 import { lstr } from "@/lib/yo/localize";
 import type {
   YoDialogueScenarioData,
@@ -139,6 +140,7 @@ const introCards: YoLessonCard[] = [
   {
     id: "intro_card_first_phrases",
     kind: "phrases",
+    meta: roles.vocabulary,
     title: lstr(
       "Tes premières phrases utiles",
       "Your first useful phrases",
@@ -508,6 +510,8 @@ const foodSection: YoIntroDetailedSection = {
 };
 
 const hotelCheckinDialogue: YoDialogueScenarioData = {
+  // This panel displays complete lines; no response is submitted.
+  meta: roles.reading,
   title: lstr(
     "Ta première interaction au resort",
     "Your first interaction at the resort",
@@ -547,6 +551,7 @@ const hotelCheckinDialogue: YoDialogueScenarioData = {
 };
 
 const firstPhrasesSection: YoIntroDetailedSection = {
+  meta: roles.vocabulary,
   id: "intro_card_first_phrases",
   emoji: "👋",
   title: lstr(
@@ -745,8 +750,14 @@ const dominicanDictionary: YoDominicanExpression[] = [
 // and Modules 4-5 remain coming-soon placeholders with no fake route.
 // ─────────────────────────────────────────────────────────────────────────
 
+const pendingDominicanDescriptors = {
+  canDoIds: [],
+  canDoEmptyReason: "Le référentiel des situations du parcours dominicain sera validé en C1.",
+} as const;
+
 const lessons: YoLesson[] = [
   {
+    meta: pendingDominicanDescriptors,
     id: "voyage_es_do_intro",
     position: 1,
     title: lstr("Intro", "Intro"),
@@ -759,6 +770,7 @@ const lessons: YoLesson[] = [
     cards: introCards,
   },
   {
+    meta: pendingDominicanDescriptors,
     id: "voyage_es_do_arrival",
     position: 2,
     title: lstr("Arrivée et hôtel", "Arrival and hotel"),
@@ -771,6 +783,7 @@ const lessons: YoLesson[] = [
     cards: [],
   },
   {
+    meta: pendingDominicanDescriptors,
     id: "voyage_es_do_food",
     position: 3,
     title: lstr("Manger et commander", "Eating and ordering"),
@@ -783,6 +796,7 @@ const lessons: YoLesson[] = [
     cards: [],
   },
   {
+    meta: pendingDominicanDescriptors,
     id: "voyage_es_do_navigation",
     position: 4,
     title: lstr(
@@ -798,6 +812,7 @@ const lessons: YoLesson[] = [
     cards: [],
   },
   {
+    meta: { ...pendingDominicanDescriptors, cefr: "A2", cefrNote: "Capstone voyage A2, module 5." },
     id: "voyage_es_do_conversation",
     position: 5,
     title: lstr(
@@ -995,6 +1010,7 @@ const flashcardDeck: YoFlashcard[] = ([
   },
 ] satisfies YoFlashcard[]).map((card) => ({
   ...card,
+  meta: roles.flashcard,
   imagePath: YO_DO_IMAGES.flashcard,
   imageAlt: YO_DO_IMAGE_ALT.flashcard,
 }));
@@ -1008,6 +1024,7 @@ const flashcardDeck: YoFlashcard[] = ([
 
 const quizQuestions: YoQuizQuestion[] = [
   {
+    meta: roles.choice,
     id: "quiz_capital",
     prompt: lstr(
       "Pourquoi Santo Domingo est-elle importante dans l’histoire des Amériques ?",
@@ -1031,6 +1048,7 @@ const quizQuestions: YoQuizQuestion[] = [
     ),
   },
   {
+    meta: roles.choice,
     id: "quiz_morning_greeting",
     prompt: lstr(
       "Quel est le meilleur début de réponse si quelqu’un te dit : « Buenas tardes, ¿cómo está? »",
@@ -1048,6 +1066,7 @@ const quizQuestions: YoQuizQuestion[] = [
     ),
   },
   {
+    meta: roles.choice,
     id: "quiz_mucho_gusto",
     prompt: lstr(
       "« Mucho gusto » veut dire…",
@@ -1065,6 +1084,7 @@ const quizQuestions: YoQuizQuestion[] = [
     ),
   },
   {
+    meta: roles.choice,
     id: "quiz_bandera",
     prompt: lstr(
       "Le plat « La Bandera Dominicana » contient souvent…",
@@ -1097,6 +1117,7 @@ const quizQuestions: YoQuizQuestion[] = [
     ),
   },
   {
+    meta: roles.choice,
     id: "quiz_que_lo_que",
     prompt: lstr(
       "Pourquoi « ¿Qué lo qué? » n’est-il pas exactement comme l’espagnol de manuel ?",

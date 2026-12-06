@@ -1,4 +1,4 @@
-import type { YoLocale } from "../types";
+import type { YoContentMeta, YoLocale } from "../types";
 
 export type LocaleText = Record<YoLocale, string>;
 export type ItalianCategory = "greetings" | "cafe" | "city";
@@ -13,6 +13,7 @@ export interface ItalianVocabularyItem {
 }
 
 export interface ItalianActivityBase {
+  meta?: YoContentMeta;
   id: string;
   title: LocaleText;
   prompt: LocaleText;
