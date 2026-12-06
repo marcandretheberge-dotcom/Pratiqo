@@ -18,6 +18,7 @@ import { TravelFilm } from "../../travel/TravelFilm";
 import { useTravelCinema } from "../../travel/useTravelCinema";
 import { italianPlace, lastPlace, rememberPlace, travelLocationKey } from "@/lib/yo/travelCinema";
 import { FlorenceDiscovery } from "./FlorenceDiscovery";
+import { ItalianJournalPlate } from "./ItalianJournalPlate";
 import { MapScooter } from "./MapScooter";
 import { travelStyles } from "./styles";
 import { scenariosAt } from "@/lib/yo/scenarios/catalog";
@@ -97,7 +98,7 @@ export function ItalianTravelNavigator({ journey, progress, active, openCurrentM
     });
   }
   if (!ready) return <p role="status">{t("Ton voyage se prépare…", "Preparing your journey…", "Preparando tu viaje…")[locale]}</p>;
-  return <section className="italian-travel" data-travel-review data-scene-active={active && !toolsOpen && !discovery && !leg && memory.arrived}>
+  return <section className="italian-travel" data-travel-review data-journal={illustrated || undefined} data-scene-active={active && !toolsOpen && !discovery && !leg && memory.arrived}>
     <style>{travelStyles}</style>
     <header className="travel-heading"><h1>{t("Mon voyage en Italie", "My Italian journey", "Mi viaje por Italia")[locale]}</h1><div className="travel-heading-tools"><button type="button" className="travel-icon" title={t("Revoir l’arrivée", "Replay arrival", "Repetir la llegada")[locale]} onClick={() => { const to = italianPlace(city.unitId); if (to) depart(to, undefined, true); }}><Plane size={21}/></button><button type="button" className="travel-icon" aria-label={t("Voyage et équipement", "Journey and equipment", "Viaje y equipo")[locale]} title={t("Voyage et équipement", "Journey and equipment", "Viaje y equipo")[locale]} onClick={() => setToolsOpen(true)}><Backpack size={21}/></button></div></header>
     {!stored && <p role="status">{t("La reprise est limitée à cette session : le stockage est indisponible.", "Resume is limited to this session: storage is unavailable.", "La reanudación se limita a esta sesión: el almacenamiento no está disponible.")[locale]}</p>}
@@ -105,7 +106,6 @@ export function ItalianTravelNavigator({ journey, progress, active, openCurrentM
       <Dialog.Trigger asChild><button className="reward-atlas-index" type="button"><Route size={18}/><strong>{t("Carte","Map","Mapa")[locale]} {worldIndex+1}/{worlds.length}</strong><span>{world.title[locale]}</span><small>{worlds.reduce((n,w)=>n+w.cities.length,0)} {t("villes","cities","ciudades")[locale]}</small><ChevronDown size={16}/></button></Dialog.Trigger>
       <Dialog.Portal><Dialog.Overlay className="travel-overlay"/><Dialog.Content aria-describedby={undefined} className="travel-tool-sheet reward-atlas-sheet">
         <Dialog.Title>{t("Mon itinéraire en Italie","My Italian itinerary","Mi itinerario por Italia")[locale]}</Dialog.Title>
-        <TravelAtlas world="italian" locale={locale} italianCity={city.name}/>
         <Dialog.Close aria-label={t("Fermer","Close","Cerrar")[locale]} className="travel-close"><X/></Dialog.Close>
         <ol>{worlds.map((w,i)=>{const visit=w.citiesWithProgress.find(c=>canVisit(c.unitId)&&!c.mastered)??w.citiesWithProgress.find(c=>canVisit(c.unitId));
           return <li key={w.id}><span className="reward-atlas-thumb" aria-hidden style={{backgroundImage:`url(/images/yo/italian/worlds/${w.id}.webp)`}}/><div><strong>{i+1}. {w.title[locale]}</strong><p>{w.cities.map(c=>c.name).join(" · ")}</p></div><button type="button" disabled={!visit} aria-label={w.title[locale]} onClick={()=>{if(visit){if(i!==worldIndex)commit({selected:visit.unitId});setAtlasOpen(false);}}}>{visit?<ArrowRight size={18}/>:<LockKeyhole size={16}/>}</button></li>;
@@ -114,11 +114,12 @@ export function ItalianTravelNavigator({ journey, progress, active, openCurrentM
     </Dialog.Root> : <nav className="travel-chapters" aria-label={t("Régions du voyage", "Journey regions", "Regiones del viaje")[locale]}>
       {worlds.map((w, i) => <button type="button" key={w.id} aria-pressed={i === worldIndex} disabled={!w.cities.some(c => canVisit(c.unitId))} onClick={() => { const destination = w.citiesWithProgress.find(c => c.unlocked && !c.mastered) ?? w.citiesWithProgress.find(c => canVisit(c.unitId)); if (destination) commit({ selected: destination.unitId }); }}><span>0{i + 1}</span>{w.title[locale]}{!w.cities.some(c => canVisit(c.unitId)) && <LockKeyhole size={14}/>}</button>)}
     </nav>}
+    {illustrated && <TravelAtlas initiallyOpen world="italian" locale={locale} italianCity={city.name}/>}
     <div className="travel-layout">
       <div className="travel-stage">
-      <div className="travel-map" data-geographic-map={illustrated ? undefined : world.id} data-illustrated-map={illustrated ? world.id : undefined}
-        style={illustrated ? { backgroundImage: `url(/images/yo/italian/worlds/${world.id}.webp)` } : undefined}>
+      <div className="travel-map" data-geographic-map={illustrated ? undefined : world.id} data-illustrated-map={illustrated ? world.id : undefined}>
         <svg viewBox="0 0 480 600" preserveAspectRatio={illustrated ? "none" : "xMidYMid meet"} aria-hidden className="travel-geography">
+          {illustrated && <ItalianJournalPlate chapter={worldIndex} locale={locale}/>}
           {!illustrated && <>
           <defs><pattern id="sea-lines" width="40" height="38" patternUnits="userSpaceOnUse"><path d="M4 18 Q10 13 16 18 T28 18" fill="none" stroke="#88b9bc" strokeWidth=".8" opacity=".5"/></pattern><pattern id="land-dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="8" r=".9" fill="#88a87d" opacity=".35"/></pattern></defs>
           <rect width="480" height="600" fill="#dceeee"/><rect width="480" height="600" fill="url(#sea-lines)"/>
