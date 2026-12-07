@@ -60,9 +60,9 @@ export const adventureCopy = {
     states: { locked: "Destination verrouillée", available: "Prête à explorer", progress: "Voyage en cours", completed: "Activités terminées · défi à valider", mastered: "Défi maîtrisé" },
     kinds: { unlock: "Un nouveau chemin s’ouvre", checkpoint: "Une belle étape franchie", recap: "Halte réussie", mastery: "Destination illuminée", finale: "Le voyage prend vie" },
     recapSuccess: "Tu as réussi le mini-bilan sans aide. La mission finale rassemble les situations de toute l’unité.", victory: "Mission accomplie !", victoryStory: "La petite tour de papier s’efface et le chemin s’illumine.", nextDestination: "Prochaine destination", visitDestination: "Rejoindre cette destination",
-    effects: "Effets sonores", replay: "Rejouer la célébration", skip: "Continuer", milestones: "Mes jalons", goal: "Ta prochaine mission", skills: "Objectifs évalués dans ce défi", half: "Tu as réussi au moins la moitié des exercices de cette étape sans aide affichée.",
-    proof: "Ce jalon reconnaît les exercices évalués, pas une certification ni la maîtrise de toute la langue.", access: "Ce chemin guide ton apprentissage. Il n’achète ni ne débloque de contenu payant.",
-    final: "Les défis du parcours et le bilan final sont réussis. Reprends les situations à revoir avant d’explorer une autre langue.", local: "Jalons issus de ta progression enregistrée sur cet appareil.", unavailable: "Son indisponible ici. La célébration reste visible.",
+    effects: "Effets sonores", replay: "Rejouer la célébration", skip: "Continuer", milestones: "Mes réussites", goal: "Ta prochaine mission", skills: "Objectifs évalués dans ce défi", half: "Tu as réussi au moins la moitié des exercices de cette étape sans aide affichée.",
+    proof: "Cette réussite correspond aux exercices de cette étape. Elle ne certifie pas ton niveau dans la langue.", access: "Ce chemin guide ton apprentissage. Il n’achète ni ne débloque de contenu payant.",
+    final: "Les défis du parcours et le bilan final sont réussis. Reprends les situations à revoir avant d’explorer une autre langue.", local: "Tes réussites sont enregistrées sur cet appareil.", unavailable: "Son indisponible ici. La célébration reste visible.",
     explore: "Explorer une autre langue", recap: "Mi-parcours", challenge: "Mission finale", retry: "Entraîne-toi et réessaie autant que nécessaire. Aucun pass supplémentaire.",
   },
   en: {
