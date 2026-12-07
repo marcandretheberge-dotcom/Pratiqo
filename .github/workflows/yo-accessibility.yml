@@ -1,0 +1,53 @@
+name: Yo accessibility audit
+# Roadmap item 8: axe (WCAG A/AA, serious + critical), 320 px and large-text
+# overflow, keyboard focus on the public YoPratiqo entry pages.
+on:
+  pull_request:
+    paths:
+      - 'app/yo/**'
+      - 'components/yo/**'
+      - 'lib/yo/**'
+      - 'app/globals.css'
+      - 'scripts/yo-accessibility-audit.ts'
+      - '.github/workflows/yo-accessibility.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: yo-accessibility-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      # Placeholder values: the audited pages are public and need no account.
+      NEXT_PUBLIC_SUPABASE_URL: https://audio.example.test
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: local-ui-test
+      YO_A11Y_BASE: http://127.0.0.1:3247
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Start Next and audit the YoPratiqo entry pages
+        run: |
+          set -eu
+          mkdir -p artifacts/yo-a11y
+          ./node_modules/.bin/next dev --hostname 127.0.0.1 --port 3247 > artifacts/yo-a11y/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          curl --retry 60 --retry-connrefused --retry-delay 2 --max-time 240 -fsS -o /dev/null "$YO_A11Y_BASE/yo"
+          npm run test:yo-a11y
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yo-accessibility-evidence
+          path: artifacts/yo-a11y
+          retention-days: 7

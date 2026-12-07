@@ -108,3 +108,6 @@ apps/mobile/src/offline/italian/prepared/
 /build/italian-offline/
 /apps/mobile/src/offline/courses/prepared/
 /build/courses-offline/
+
+# YoPratiqo accessibility audit output (scripts/yo-accessibility-audit.ts)
+artifacts/yo-a11y/
