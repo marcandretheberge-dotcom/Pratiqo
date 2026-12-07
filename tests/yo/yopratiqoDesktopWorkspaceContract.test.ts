@@ -21,8 +21,8 @@
  *      every desktop breakpoint (the QA-reported "cramped, awkward
  *      text wrap" bug). Its secondary "what's next" content now
  *      renders inside the wider `center` column instead.
- *   4. The catalog's direct selector has two desktop columns and
- *      shrinkable mobile tracks, with no side rails squeezing its tiles.
+ *   4. The catalog pairs its heading with one list on desktop. Both stack
+ *      vertically on mobile.
  *   5. `<YoDesktopAppWorkspace>` itself emits the standard
  *      three-pane data-attributes (`yo-desktop-workspace-rail` =
  *      left / right, `yo-desktop-workspace-pane` = center) so
@@ -221,10 +221,10 @@ test("desktop sub-trees declare leftRail + center, with rightRail only where it 
   }
 });
 
-// ─── 4. Catalog desktop centre uses a wider grid (not stretched mobile) ─
-test("catalog uses one shrinkable mobile column and two comfortable desktop columns", () => {
+// ─── 4. Desktop heading and language list share a responsive grid ─
+test("catalog keeps one language list at all widths and moves the heading beside it on desktop", () => {
   const src = read("components/yo/YoLanguageQuickStart.tsx");
-  assert.match(src, /<ul className="grid min-w-0 gap-3 md:grid-cols-2"/);
+  assert.match(src, /md:grid-cols-\[/);
   const cards = [...walk(YoLanguageQuickStart({ locale: "fr" }))].filter(element => element.type === "li");
   assert.ok(cards.length > 0);
   for (const card of cards) {
