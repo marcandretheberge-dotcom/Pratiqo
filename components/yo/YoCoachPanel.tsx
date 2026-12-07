@@ -38,7 +38,7 @@ import { GraduationCap, MessageCircle, Sparkles } from "lucide-react";
 import type {
   YoCoachDifficulty,
   YoCoachOption,
-  YoLocale,
+  YoInterfaceLocale,
 } from "@/lib/yo/types";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/yo/localize";
@@ -46,7 +46,7 @@ import { YO_COPY } from "@/lib/yo/copy";
 
 export interface YoCoachPanelProps {
   options: YoCoachOption[];
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   /**
    * Optional bridge CTA path. Defaults to `/trouver-un-prof`. Locale
    * suffix (`?lang=en`) is added by the parent page when needed.

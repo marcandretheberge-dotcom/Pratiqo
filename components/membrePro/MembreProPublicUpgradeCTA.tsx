@@ -70,7 +70,7 @@ import Link from "next/link";
 import { ShieldCheck, ArrowRight, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { Locale } from "@/lib/i18n/types";
+import { completeLocale, type CompleteLocale, type Locale } from "@/lib/i18n/types";
 import { getMembreProPublicCheckoutUrl } from "@/lib/config/membreProPublicCheckoutLink";
 
 // ── Copy table ────────────────────────────────────────────────────────
@@ -105,7 +105,7 @@ type Copy = {
   ariaCta: string;
 };
 
-const COPY: Record<Locale, Copy> = {
+const COPY: Record<CompleteLocale, Copy> = {
   fr: {
     eyebrow: "Membre Pro Pratiqo",
     title: "Devenir Membre Pro Pratiqo",
@@ -144,8 +144,9 @@ const COPY: Record<Locale, Copy> = {
   },
 };
 
-function safeLocale(locale: Locale | undefined): Locale {
+function safeLocale(locale: Locale | undefined): CompleteLocale {
   if (locale === "en" || locale === "es") return locale;
+  if (locale === "pt") return completeLocale(locale);
   return "fr";
 }
 

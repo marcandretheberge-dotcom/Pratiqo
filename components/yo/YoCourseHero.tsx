@@ -47,7 +47,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 type Copy = {
   title: string;
@@ -57,7 +57,7 @@ type Copy = {
   badges: readonly string[];
 };
 
-const COPY: Record<YoLocale, Copy> = {
+const COPY: Record<YoInterfaceLocale, Copy> = {
   fr: {
     title: "Espagnol pour ton voyage en République dominicaine",
     body: "Apprends les phrases utiles pour commander, te déplacer, arriver à l’hôtel et parler avec confiance sur place.",
@@ -79,10 +79,18 @@ const COPY: Record<YoLocale, Copy> = {
     ctaSecondary: "Saltar al Módulo 2",
     badges: ["A1 → A2", "Viaje", "Intro gratis", "Cultura local"],
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    title: "Espanhol para a sua viagem à República Dominicana",
+    body: "Aprenda frases úteis para pedir comida, se locomover, chegar ao hotel e falar com confiança na sua viagem.",
+    ctaPrimary: "Começar grátis",
+    ctaSecondary: "Ir direto para o Módulo 2",
+    badges: ["A1 → A2","Viagem","Introdução gratuita","Cultura local"],
+  },
 };
 
-function safeLocale(locale: YoLocale | undefined): YoLocale {
-  if (locale === "en" || locale === "es") return locale;
+function safeLocale(locale: YoInterfaceLocale | undefined): YoInterfaceLocale {
+  if (locale === "en" || locale === "es" || locale === "pt") return locale;
   return "fr";
 }
 
@@ -101,7 +109,7 @@ const HREFS = {
 } as const;
 
 export type YoCourseHeroProps = {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   /** Country hero image — typically `module.heroImagePath`. */
   heroImagePath: string;
   /** Localized alt text — typically `t(module.heroImageAlt, locale)`. */

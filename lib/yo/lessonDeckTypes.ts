@@ -22,7 +22,7 @@
  */
 
 import type { CompanionVisualState } from "@/lib/companion/companionVisuals";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 /**
  * Pedagogical kind of a lesson screen. Used to drive
@@ -102,7 +102,7 @@ export interface YoLessonDeckChromeLabels {
   toggleLanguage: string;
 }
 
-export const YO_LESSON_DECK_CHROME: Record<YoLocale, YoLessonDeckChromeLabels> = {
+export const YO_LESSON_DECK_CHROME: Record<YoInterfaceLocale, YoLessonDeckChromeLabels> = {
   fr: {
     back: "Retour",
     prev: "Précédent",
@@ -125,6 +125,15 @@ export const YO_LESSON_DECK_CHROME: Record<YoLocale, YoLessonDeckChromeLabels> =
     next: "Siguiente",
     finish: "Terminar",
     progressAnnouncement: (current, total) => `Paso ${current} de ${total}`,
+    toggleLanguage: "Voir en français",
+  },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    back: "Voltar",
+    prev: "Anterior",
+    next: "Próximo",
+    finish: "Concluir",
+    progressAnnouncement: (current, total) => `Etapa ${current} de ${total}`,
     toggleLanguage: "Voir en français",
   },
 };

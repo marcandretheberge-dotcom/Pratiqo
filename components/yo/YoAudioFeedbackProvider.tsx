@@ -13,7 +13,7 @@ import { Volume2, VolumeX } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { EFFECTS_KEY, listenForAdventureInterruptions, playAdventureSound, prepareAdventureSound, stopAdventureSound } from "@/lib/yo/adventureSound";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 type YoAudioFeedbackKind =
   | "correct"
@@ -39,7 +39,7 @@ const YoAudioFeedbackContext = createContext<YoAudioFeedbackContextValue>({
   playFeedback: async () => undefined,
 });
 
-const LABELS: Record<YoLocale, { soundOn: string; soundOff: string }> = {
+const LABELS: Record<YoInterfaceLocale, { soundOn: string; soundOff: string }> = {
   fr: {
     soundOn: "Effets sonores activés",
     soundOff: "Effets sonores coupés",
@@ -52,6 +52,11 @@ const LABELS: Record<YoLocale, { soundOn: string; soundOff: string }> = {
     soundOn: "Efectos de sonido activos",
     soundOff: "Efectos de sonido desactivados",
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    soundOn: "Efeitos sonoros ativados",
+    soundOff: "Efeitos sonoros desativados",
+  },
 };
 
 export function useYoAudioFeedback(): YoAudioFeedbackContextValue {
@@ -59,7 +64,7 @@ export function useYoAudioFeedback(): YoAudioFeedbackContextValue {
 }
 
 export interface YoAudioFeedbackProviderProps {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   children: ReactNode;
 }
 

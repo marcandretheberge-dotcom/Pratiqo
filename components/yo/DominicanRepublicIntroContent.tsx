@@ -1,3 +1,4 @@
+// pt-BR: strings in this file are machine-assisted drafts; native review pending (docs/i18n/pt-BR-native-review.md).
 import Link from "next/link";
 import type React from "react";
 import {
@@ -13,14 +14,14 @@ import {
   dominicanRepublicA1,
   dominicanRepublicA1ListeningDemo,
 } from "@/lib/yo/dominicanRepublicA1";
-import { lstr, t } from "@/lib/yo/localize";
+import { lstr, pickYoCopy, t, yoLegacyLocale } from "@/lib/yo/localize";
 import type {
   YoBulletGroup,
   YoDialogueScenarioData,
   YoDominicanExpression,
   YoFlashcard,
   YoIntroDetailedSection,
-  YoLocale,
+  YoInterfaceLocale,
   YoLocalizedString,
   YoTimelineEntry,
   YoVocabularyItem,
@@ -37,28 +38,32 @@ import { YoYoppoReward } from "@/components/yo/YoYoppoReward";
 import { YoSpanishAudioButton } from "@/components/yo/YoSpanishAudioButton";
 import { cn } from "@/lib/utils";
 
-const DECK_MODULE_LABEL = lstr("Intro · RD A1", "Intro · DR A1", "Intro · RD A1");
+const DECK_MODULE_LABEL = lstr("Intro · RD A1", "Intro · DR A1", "Intro · RD A1", "Introdução · RD A1");
 const WELCOME_TAGLINE = lstr(
   "Intro · République dominicaine · A1",
   "Intro · Dominican Republic · A1",
   "Intro · República Dominicana · A1",
+  "Introdução · República Dominicana · A1",
 );
 
 const READY_NEXT_HEADLINE = lstr(
   "Module 2 - Hôtel et aéroport",
   "Module 2 - Hotel & airport",
   "Módulo 2 - Hotel y aeropuerto",
+  "Módulo 2 - Hotel e aeroporto",
 );
 const READY_NEXT_BLURB = lstr(
   "Tu enchaînes avec les phrases concrètes pour passer la douane, prendre un taxi et faire ton check-in.",
   "Next up: the real phrases for clearing customs, grabbing a taxi, and checking into your hotel.",
   "Sigue con las frases reales para pasar la aduana, tomar un taxi y hacer tu check-in.",
+  "A seguir: as frases de verdade para passar pela alfândega, pegar um táxi e fazer o check-in no hotel.",
 );
-const READY_NEXT_CTA = lstr("Ouvrir le Module 2", "Open Module 2", "Abrir el Módulo 2");
+const READY_NEXT_CTA = lstr("Ouvrir le Module 2", "Open Module 2", "Abrir el Módulo 2", "Abrir o Módulo 2");
 const READY_BACK_TO_COURSE_HOME = lstr(
   "Retour à l'accueil du parcours",
   "Back to course home",
   "Volver al inicio del curso",
+  "Voltar para a página do curso",
 );
 
 const AUDIO_CONTEXT = {
@@ -73,31 +78,39 @@ const CULTURE_POINTS: Array<{
   body: YoLocalizedString;
 }> = [
   {
-    title: lstr("Merengue et bachata", "Merengue and bachata"),
+    title: lstr("Merengue et bachata", "Merengue and bachata", undefined, "Merengue e bachata"),
     body: lstr(
       "La musique fait partie des fêtes, de la rue, des familles et de la mémoire du pays.",
       "Music is part of celebrations, streets, families, and the country's memory.",
+      undefined,
+      "A música faz parte das festas, das ruas, das famílias e da memória do país.",
     ),
   },
   {
-    title: lstr("Baseball partout", "Baseball everywhere"),
+    title: lstr("Baseball partout", "Baseball everywhere", undefined, "Beisebol por toda parte"),
     body: lstr(
       "Le baseball est un langage social: on en parle au colmado, à la maison et avec fierté.",
       "Baseball is a social language: people talk about it at the colmado, at home, and with pride.",
+      undefined,
+      "O beisebol é uma linguagem social: as pessoas falam dele no colmado, em casa e com orgulho.",
     ),
   },
   {
-    title: lstr("Colmados et guaguas", "Colmados and guaguas"),
+    title: lstr("Colmados et guaguas", "Colmados and guaguas", undefined, "Colmados e guaguas"),
     body: lstr(
       "Les petits commerces et transports partagés montrent la vie quotidienne au-delà des zones touristiques.",
       "Small shops and shared transport show everyday life beyond tourist zones.",
+      undefined,
+      "As vendinhas e o transporte compartilhado mostram o dia a dia além das zonas turísticas.",
     ),
   },
   {
-    title: lstr("Famille et hospitalité", "Family and hospitality"),
+    title: lstr("Famille et hospitalité", "Family and hospitality", undefined, "Família e hospitalidade"),
     body: lstr(
       "Les repas, les réunions et l'accueil chaleureux donnent du sens aux mots que tu apprends.",
       "Meals, gatherings, and warm hospitality give meaning to the words you learn.",
+      undefined,
+      "As refeições, os encontros e a hospitalidade calorosa dão sentido às palavras que você aprende.",
     ),
   },
 ];
@@ -122,7 +135,7 @@ function companionStateFor(id: (typeof INTRO_COMPANION_AUDIT)[number]["id"]) {
   return INTRO_COMPANION_AUDIT.find((screen) => screen.id === id)?.companionState ?? "map";
 }
 
-function buildIntroDeckScreens(locale: YoLocale): YoLessonDeckScreen[] {
+function buildIntroDeckScreens(locale: YoInterfaceLocale): YoLessonDeckScreen[] {
   const data = dominicanRepublicA1;
   const geography = getSection("intro_card_geography");
   const history = getSection("intro_card_history");
@@ -133,7 +146,7 @@ function buildIntroDeckScreens(locale: YoLocale): YoLessonDeckScreen[] {
   const courseHomeHref = `/yo/langues/espagnol/pays/republique-dominicaine${langSuffix}`;
 
   const screens: YoLessonDeckScreen[] = [
-    screen("scene", "mission", t(lstr("Scène", "Scene", "Escena"), locale), t(lstr("Bienvenue dans le voyage", "Welcome to the journey", "Bienvenido al viaje"), locale), companionStateFor("scene"), (
+    screen("scene", "mission", t(lstr("Scène", "Scene", "Escena", "Cena"), locale), t(lstr("Bienvenue dans le voyage", "Welcome to the journey", "Bienvenido al viaje", "Bem-vindo à viagem"), locale), companionStateFor("scene"), (
       <HeroPage
         locale={locale}
         tagline={WELCOME_TAGLINE}
@@ -141,23 +154,23 @@ function buildIntroDeckScreens(locale: YoLocale): YoLessonDeckScreen[] {
         subtitle={data.module.heroSubtitle}
       />
     )),
-    screen("mission", "mission", t(lstr("Mission", "Mission", "Misión"), locale), t(lstr("Ce que tu vas valider", "What you will validate", "Lo que vas a validar"), locale), companionStateFor("mission"), (
+    screen("mission", "mission", t(lstr("Mission", "Mission", "Misión", "Missão"), locale), t(lstr("Ce que tu vas valider", "What you will validate", "Lo que vas a validar", "O que você vai conquistar"), locale), companionStateFor("mission"), (
       <MissionOverviewPage
         locale={locale}
         questions={[
-          lstr("Qu'est-ce qui rend la RD différente d'un simple resort ?", "What makes the DR more than just a resort?"),
-          lstr("Pourquoi Santo Domingo compte dans l'histoire des Amériques ?", "Why does Santo Domingo matter in the Americas?"),
-          lstr("Que faut-il comprendre pour parler avec respect ?", "What should you understand to speak with respect?"),
+          lstr("Qu'est-ce qui rend la RD différente d'un simple resort ?", "What makes the DR more than just a resort?", undefined, "O que faz da RD muito mais que um resort?"),
+          lstr("Pourquoi Santo Domingo compte dans l'histoire des Amériques ?", "Why does Santo Domingo matter in the Americas?", undefined, "Por que Santo Domingo é importante nas Américas?"),
+          lstr("Que faut-il comprendre pour parler avec respect ?", "What should you understand to speak with respect?", undefined, "O que é preciso entender para falar com respeito?"),
         ]}
         outcomes={[
-          lstr("situer la République dominicaine", "locate the Dominican Republic"),
-          lstr("reconnaître quelques éléments culturels", "recognize key cultural elements"),
-          lstr("saluer et me présenter simplement", "greet and introduce myself simply"),
-          lstr("expliquer à mon professeur quoi pratiquer", "tell my teacher what I want to practice"),
+          lstr("situer la République dominicaine", "locate the Dominican Republic", undefined, "localizar a República Dominicana"),
+          lstr("reconnaître quelques éléments culturels", "recognize key cultural elements", undefined, "reconhecer elementos culturais importantes"),
+          lstr("saluer et me présenter simplement", "greet and introduce myself simply", undefined, "cumprimentar e me apresentar de forma simples"),
+          lstr("expliquer à mon professeur quoi pratiquer", "tell my teacher what I want to practice", undefined, "dizer ao meu professor o que quero praticar"),
         ]}
       />
     )),
-    screen("country", "culture", t(lstr("Explorer", "Explore", "Explorar"), locale), t(lstr("Panorama du pays", "Country panorama", "Panorama del país"), locale), companionStateFor("country"), (
+    screen("country", "culture", t(lstr("Explorer", "Explore", "Explorar", "Explorar"), locale), t(lstr("Panorama du pays", "Country panorama", "Panorama del país", "Panorama do país"), locale), companionStateFor("country"), (
       <RichSectionPage
         locale={locale}
         section={geography}
@@ -167,14 +180,14 @@ function buildIntroDeckScreens(locale: YoLocale): YoLessonDeckScreen[] {
         phrases={geography.practicalPhrases}
       />
     )),
-    screen("history", "culture", t(lstr("Explorer", "Explore", "Explorar"), locale), t(lstr("Panorama historique", "Historical panorama", "Panorama histórico"), locale), companionStateFor("history"), (
+    screen("history", "culture", t(lstr("Explorer", "Explore", "Explorar", "Explorar"), locale), t(lstr("Panorama historique", "Historical panorama", "Panorama histórico", "Panorama histórico"), locale), companionStateFor("history"), (
       <HistoryPage
         locale={locale}
         section={history}
         culturePoints={CULTURE_POINTS}
       />
     )),
-    screen("food", "culture", t(lstr("Explorer", "Explore", "Explorar"), locale), t(lstr("Gastronomie dominicaine", "Dominican food", "Gastronomía dominicana"), locale), companionStateFor("food"), (
+    screen("food", "culture", t(lstr("Explorer", "Explore", "Explorar", "Explorar"), locale), t(lstr("Gastronomie dominicaine", "Dominican food", "Gastronomía dominicana", "Comida dominicana"), locale), companionStateFor("food"), (
       <RichSectionPage
         locale={locale}
         section={food}
@@ -184,28 +197,28 @@ function buildIntroDeckScreens(locale: YoLocale): YoLessonDeckScreen[] {
         icon="food"
       />
     )),
-    screen("phrases", "phrase", t(lstr("Écoute", "Listen", "Escucha"), locale), t(lstr("Premières phrases utiles", "First useful phrases", "Primeras frases útiles"), locale), companionStateFor("phrases"), (
+    screen("phrases", "phrase", t(lstr("Écoute", "Listen", "Escucha", "Ouvir"), locale), t(lstr("Premières phrases utiles", "First useful phrases", "Primeras frases útiles", "Primeiras frases úteis"), locale), companionStateFor("phrases"), (
       <PhrasesPracticePage
         locale={locale}
         section={phrases}
       />
     )),
-    screen("practice", "quiz", t(lstr("À toi", "Your turn", "Tu turno"), locale), t(lstr("Vérifie ton intro", "Check your intro", "Verifica tu intro"), locale), companionStateFor("practice"), (
+    screen("practice", "quiz", t(lstr("À toi", "Your turn", "Tu turno", "Sua vez"), locale), t(lstr("Vérifie ton intro", "Check your intro", "Verifica tu intro", "Teste sua introdução"), locale), companionStateFor("practice"), (
       <YoQuizPreview questions={data.quizQuestions} locale={locale} enableAudioFeedback compactDeck />
     )),
-    screen("review", "practice", t(lstr("Révision", "Review", "Repaso"), locale), t(lstr("Expressions dominicaines", "Dominican expressions", "Expresiones dominicanas"), locale), companionStateFor("review"), (
+    screen("review", "practice", t(lstr("Révision", "Review", "Repaso", "Revisar"), locale), t(lstr("Expressions dominicaines", "Dominican expressions", "Expresiones dominicanas", "Expressões dominicanas"), locale), companionStateFor("review"), (
       <ReviewPage
         locale={locale}
         expressions={data.dominicanDictionary}
       />
     )),
-    screen("flashcards", "practice", t(lstr("Révision", "Review", "Repaso"), locale), t(lstr("Flashcards essentielles", "Essential flashcards", "Flashcards esenciales"), locale), companionStateFor("flashcards"), (
+    screen("flashcards", "practice", t(lstr("Révision", "Review", "Repaso", "Revisar"), locale), t(lstr("Flashcards essentielles", "Essential flashcards", "Flashcards esenciales", "Flashcards essenciais"), locale), companionStateFor("flashcards"), (
       <FlashcardsStepPage
         locale={locale}
         cards={data.flashcardDeck}
       />
     )),
-    screen("ready", "completion", t(lstr("Récompense", "Reward", "Recompensa"), locale), t(lstr("Direction le Module 2", "On to Module 2", "Rumbo al Módulo 2"), locale), companionStateFor("ready"), (
+    screen("ready", "completion", t(lstr("Récompense", "Reward", "Recompensa", "Recompensa"), locale), t(lstr("Direction le Module 2", "On to Module 2", "Rumbo al Módulo 2", "Rumo ao Módulo 2"), locale), companionStateFor("ready"), (
       <ReadyPage
         locale={locale}
         module2Href={module2Href}
@@ -250,7 +263,7 @@ function HeroPage({
   title,
   subtitle,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   tagline: YoLocalizedString;
   title: YoLocalizedString;
   subtitle: YoLocalizedString;
@@ -261,7 +274,7 @@ function HeroPage({
         <YoImageVisual
           imagePath={dominicanRepublicA1.module.heroImagePath}
           alt={dominicanRepublicA1.module.heroImageAlt ?? title}
-          locale={locale}
+          locale={yoLegacyLocale(locale)}
           fallbackKind="hero-tropical"
           variant="panel"
           visualLayout="imageOnly"
@@ -290,7 +303,7 @@ function MissionOverviewPage({
   questions,
   outcomes,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   questions: YoLocalizedString[];
   outcomes: YoLocalizedString[];
 }) {
@@ -298,13 +311,13 @@ function MissionOverviewPage({
     <LessonStack>
       <StatsPanel locale={locale} />
       <CardBlock
-        label={lstr("Questions essentielles", "Essential questions", "Preguntas esenciales")}
+        label={lstr("Questions essentielles", "Essential questions", "Preguntas esenciales", "Perguntas essenciais")}
         locale={locale}
       >
         <Checklist locale={locale} items={questions} />
       </CardBlock>
       <CardBlock
-        label={lstr("À la fin de l'intro", "By the end of the intro", "Al final de la intro")}
+        label={lstr("À la fin de l'intro", "By the end of the intro", "Al final de la intro", "Ao final da introdução")}
         locale={locale}
         tint
       >
@@ -324,7 +337,7 @@ function RichSectionPage({
   phrases,
   icon = "phrase",
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   section: YoIntroDetailedSection;
   imageFit?: "cover" | "contain";
   bullets?: NonNullable<YoIntroDetailedSection["bullets"]>;
@@ -360,7 +373,7 @@ function HistoryPage({
   section,
   culturePoints,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   section: YoIntroDetailedSection;
   culturePoints: typeof CULTURE_POINTS;
 }) {
@@ -390,18 +403,20 @@ function PhrasesPracticePage({
   locale,
   section,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   section: YoIntroDetailedSection;
 }) {
   return (
     <LessonStack>
       <PhraseFocusPage
         locale={locale}
-        label={lstr("Première mission", "First mission")}
+        label={lstr("Première mission", "First mission", undefined, "Primeira missão")}
         phrase="Buenas tardes. Me llamo Marc. Quiero practicar la conversación."
         translation={lstr(
           "Tu salues, tu te présentes et tu dis quoi pratiquer.",
           "You greet, introduce yourself, and say what you want to practice.",
+          undefined,
+          "Você cumprimenta, se apresenta e diz o que quer praticar.",
         )}
       />
       <RichSectionPage
@@ -411,7 +426,7 @@ function PhrasesPracticePage({
         icon="phrase"
       />
       {section.dialogue ? <DialoguePage locale={locale} dialogue={section.dialogue} /> : null}
-      <CardBlock label={lstr("Exercice d'écoute", "Listening practice", "Práctica de escucha")} locale={locale}>
+      <CardBlock label={lstr("Exercice d'écoute", "Listening practice", "Práctica de escucha", "Exercício de escuta")} locale={locale}>
         <YoListeningExercisePreview data={dominicanRepublicA1ListeningDemo} locale={locale} />
       </CardBlock>
     </LessonStack>
@@ -422,7 +437,7 @@ function ReviewPage({
   locale,
   expressions,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   expressions: YoDominicanExpression[];
 }) {
   return (
@@ -436,7 +451,7 @@ function FlashcardsStepPage({
   locale,
   cards,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   cards: YoFlashcard[];
 }) {
   return (
@@ -455,7 +470,7 @@ function FlashcardsStepPage({
   );
 }
 
-function StatsPanel({ locale }: { locale: YoLocale }) {
+function StatsPanel({ locale }: { locale: YoInterfaceLocale }) {
   const data = dominicanRepublicA1;
   return (
     <CardBlock label={data.introProgress.title} locale={locale}>
@@ -481,7 +496,7 @@ function ImageCard({
   visualHint,
   imageFit = "cover",
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   imagePath?: string | null;
   imageAlt: YoLocalizedString;
   visualHint?: YoVisualHint;
@@ -500,7 +515,7 @@ function ImageCard({
       <YoImageVisual
         imagePath={imagePath}
         alt={imageAlt}
-        locale={locale}
+        locale={yoLegacyLocale(locale)}
         fallbackKind={visualHint}
         variant="panel"
         imageFit={resolvedFit}
@@ -518,7 +533,7 @@ function BulletList({
   locale,
   bullets,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   bullets: NonNullable<YoIntroDetailedSection["bullets"]>;
 }) {
   return (
@@ -535,12 +550,12 @@ function TimelinePage({
   entries,
   note,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   entries: YoTimelineEntry[];
   note?: YoLocalizedString;
 }) {
   return (
-    <CardBlock label={lstr("Ligne du temps", "Timeline", "Línea del tiempo")} locale={locale}>
+    <CardBlock label={lstr("Ligne du temps", "Timeline", "Línea del tiempo", "Linha do tempo")} locale={locale}>
       <ol role="list" className="grid gap-3">
         {entries.map((entry) => (
           <li key={`${entry.year.fr}-${entry.description.fr}`} className="rounded-[18px] border border-[var(--pq-line)] bg-[var(--pq-surface2)] p-4">
@@ -549,7 +564,7 @@ function TimelinePage({
           </li>
         ))}
       </ol>
-      {note ? <Notice title={lstr("Pourquoi ça compte", "Why it matters")} body={note} locale={locale} /> : null}
+      {note ? <Notice title={lstr("Pourquoi ça compte", "Why it matters", undefined, "Por que isso importa")} body={note} locale={locale} /> : null}
     </CardBlock>
   );
 }
@@ -559,7 +574,7 @@ function GroupsPage({
   groups,
   icon,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   groups: YoBulletGroup[];
   icon: "food" | "phrase";
 }) {
@@ -569,7 +584,7 @@ function GroupsPage({
       {groups.map((group, index) => (
         <CardBlock
           key={`${group.heading?.fr ?? "group"}-${index}`}
-          label={group.heading ?? lstr("À retenir", "Key ideas", "Ideas clave")}
+          label={group.heading ?? lstr("À retenir", "Key ideas", "Ideas clave", "Ideias-chave")}
           locale={locale}
           icon={<Icon className="size-4" aria-hidden />}
         >
@@ -588,7 +603,7 @@ function DialoguePage({
   locale,
   dialogue,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   dialogue?: YoDialogueScenarioData;
 }) {
   if (!dialogue) return null;
@@ -619,12 +634,12 @@ function CulturePointPage({
   locale,
   points,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   points: typeof CULTURE_POINTS;
 }) {
   return (
     <CardBlock
-      label={lstr("Ce qui rend la RD unique", "What makes the DR unique", "Lo que hace única a RD")}
+      label={lstr("Ce qui rend la RD unique", "What makes the DR unique", "Lo que hace única a RD", "O que torna a RD única")}
       locale={locale}
       icon={<Music2 className="size-4" aria-hidden />}
       tint
@@ -641,9 +656,9 @@ function CulturePointPage({
   );
 }
 
-function DictionaryPage({ locale, items }: { locale: YoLocale; items: YoDominicanExpression[] }) {
+function DictionaryPage({ locale, items }: { locale: YoInterfaceLocale; items: YoDominicanExpression[] }) {
   return (
-    <CardBlock label={lstr("Dictionnaire dominicain", "Dominican dictionary", "Diccionario dominicano")} locale={locale}>
+    <CardBlock label={lstr("Dictionnaire dominicain", "Dominican dictionary", "Diccionario dominicano", "Dicionário dominicano")} locale={locale}>
       <div className="grid gap-2.5 sm:grid-cols-2">
         {items.map((item) => (
           <div key={item.id} className="flex items-center justify-between gap-3 rounded-[18px] border border-[var(--pq-line)] bg-[var(--pq-surface2)] p-3">
@@ -674,7 +689,7 @@ function PhraseFocusPage({
   phrase,
   translation,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   label: YoLocalizedString;
   phrase: string;
   translation: YoLocalizedString;
@@ -711,12 +726,12 @@ function PhraseList({
   intro,
   phrases,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   intro?: YoLocalizedString;
   phrases: YoVocabularyItem[];
 }) {
   return (
-    <CardBlock label={intro ?? lstr("Phrases utiles", "Useful phrases", "Frases útiles")} locale={locale} tint>
+    <CardBlock label={intro ?? lstr("Phrases utiles", "Useful phrases", "Frases útiles", "Frases úteis")} locale={locale} tint>
       <div className="grid gap-2 sm:grid-cols-2">
         {phrases.map((phrase) => (
           <VocabChip key={`${phrase.target}-${phrase.translation.fr}`} item={phrase} locale={locale} />
@@ -726,7 +741,7 @@ function PhraseList({
   );
 }
 
-function VocabChip({ item, locale }: { item: YoVocabularyItem; locale: YoLocale }) {
+function VocabChip({ item, locale }: { item: YoVocabularyItem; locale: YoInterfaceLocale }) {
   return (
     <div className="flex min-w-0 items-center justify-between gap-2 rounded-[16px] border border-[var(--pq-line)] bg-[var(--pq-surface)] px-3 py-3">
       <div className="min-w-0">
@@ -754,7 +769,7 @@ function InfoRow({
 }: {
   title: YoLocalizedString;
   body?: YoLocalizedString;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
 }) {
   return (
     <div className="rounded-[18px] border border-[var(--pq-line)] bg-[var(--pq-surface)] p-4">
@@ -772,7 +787,7 @@ function CardBlock({
   tint = false,
 }: {
   label: YoLocalizedString;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   children: React.ReactNode;
   icon?: React.ReactNode;
   tint?: boolean;
@@ -795,7 +810,7 @@ function Notice({
 }: {
   title: YoLocalizedString;
   body?: YoLocalizedString;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
 }) {
   return (
     <div className="mt-4 rounded-[18px] border border-[#F4B400]/35 bg-[#FFF4D6] px-4 py-3 text-[#5a3f0f]">
@@ -805,7 +820,7 @@ function Notice({
   );
 }
 
-function Checklist({ locale, items }: { locale: YoLocale; items: YoLocalizedString[] }) {
+function Checklist({ locale, items }: { locale: YoInterfaceLocale; items: YoLocalizedString[] }) {
   return (
     <ul role="list" className="grid gap-2.5">
       {items.map((item) => (
@@ -835,7 +850,7 @@ function ReadyPage({
   module2Href,
   courseHomeHref,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   module2Href: string;
   courseHomeHref: string;
 }) {
@@ -846,7 +861,7 @@ function ReadyPage({
       </div>
       <div className="rounded-[24px] border border-[#F4B400]/35 bg-[#FFF4D6] p-5 text-[#5a3f0f] shadow-[0_18px_44px_rgba(15,58,52,0.08)]">
         <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#8a5a17]">
-          {locale === "fr" ? "Prêt" : "Ready"}
+          {pickYoCopy({ fr: "Prêt", en: "Ready", pt: "Pronto" }, locale)}
         </p>
         <h2
           className="mt-2 text-[clamp(1.65rem,5vw,2.35rem)] font-semibold leading-[1.08]"
@@ -879,7 +894,7 @@ function ReadyPage({
 }
 
 export interface DominicanRepublicIntroContentProps {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
 }
 
 export function DominicanRepublicIntroContent({

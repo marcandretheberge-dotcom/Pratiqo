@@ -30,45 +30,45 @@
 import Image from "next/image";
 
 import { cn } from "@/lib/utils";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 type Tile = {
   id: "travel" | "culture" | "talk" | "explore";
   src: string;
   /** Tiny tile labels keyed by locale. */
-  label: Record<YoLocale, string>;
+  label: Record<YoInterfaceLocale, string>;
 };
 
 const TILES: readonly Tile[] = [
   {
     id: "travel",
     src: "/images/yo/app/cat-travel.png",
-    label: { fr: "Voyage", en: "Travel", es: "Viaja" },
+    label: { fr: "Voyage", en: "Travel", es: "Viaja", pt: "Viaje" },
   },
   {
     id: "culture",
     src: "/images/yo/app/cat-culture.png",
-    label: { fr: "Culture", en: "Culture", es: "Cultura" },
+    label: { fr: "Culture", en: "Culture", es: "Cultura", pt: "Cultura" },
   },
   {
     id: "talk",
     src: "/images/yo/app/cat-talk.png",
-    label: { fr: "Parle", en: "Speak", es: "Habla" },
+    label: { fr: "Parle", en: "Speak", es: "Habla", pt: "Fale" },
   },
   {
     id: "explore",
     src: "/images/yo/app/cat-explore.png",
-    label: { fr: "Explore", en: "Explore", es: "Explora" },
+    label: { fr: "Explore", en: "Explore", es: "Explora", pt: "Explore" },
   },
 ] as const;
 
-function safeLocale(locale: YoLocale | undefined): YoLocale {
-  if (locale === "en" || locale === "es") return locale;
+function safeLocale(locale: YoInterfaceLocale | undefined): YoInterfaceLocale {
+  if (locale === "en" || locale === "es" || locale === "pt") return locale;
   return "fr";
 }
 
 export type YoAppValueStripProps = {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   className?: string;
 };
 
@@ -86,7 +86,9 @@ export function YoAppValueStrip({
           ? "Quatre piliers YoPratiqo"
           : l === "es"
             ? "Cuatro pilares de YoPratiqo"
-            : "Four YoPratiqo pillars"
+            : l === "pt"
+              ? "Quatro pilares do YoPratiqo"
+              : "Four YoPratiqo pillars"
       }
       className={cn(
         // Mobile-first 2×2 grid so all four tiles are visible on a

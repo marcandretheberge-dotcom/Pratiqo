@@ -87,7 +87,7 @@ export type DeriveDominicanRdCourseProgressOptions = {
   langSuffix?: string;
 };
 
-type ContinueLocale = "fr" | "en" | "es";
+type ContinueLocale = "fr" | "en" | "es" | "pt";
 
 const CONTINUE_LABELS: Record<
   ContinueLocale,
@@ -108,6 +108,12 @@ const CONTINUE_LABELS: Record<
     resume: "Continuar mi aprendizaje",
     complete: "Curso completado",
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    intro: "Começar grátis",
+    resume: "Continuar meu curso",
+    complete: "Curso concluído",
+  },
 };
 
 /** Localized Continue / primary CTA label for Course Home and student hub. */
@@ -115,7 +121,7 @@ export function dominicanRdContinueLabel(
   locale: ContinueLocale,
   progress: DominicanRdCourseProgress,
 ): string {
-  const l = locale === "en" || locale === "es" ? locale : "fr";
+  const l = locale === "en" || locale === "es" || locale === "pt" ? locale : "fr";
   const copy = CONTINUE_LABELS[l];
   if (progress.courseComplete) return copy.complete;
   if (progress.nextStepId === "intro") return copy.intro;

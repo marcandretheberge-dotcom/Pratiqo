@@ -61,7 +61,7 @@ import Link from "next/link";
 import { Lock, ShieldCheck, ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 import { getYopratiqoPremiumCheckoutUrl } from "@/lib/yo/yopratiqoPremiumCheckout";
 
 // ── Copy table ────────────────────────────────────────────────────────
@@ -80,7 +80,7 @@ type Copy = {
   ariaCta: string;
 };
 
-const COPY: Record<YoLocale, Copy> = {
+const COPY: Record<YoInterfaceLocale, Copy> = {
   fr: {
     eyebrow: "Module premium · YoPratiqo",
     title: "Continue avec le module complet",
@@ -108,10 +108,19 @@ const COPY: Record<YoLocale, Copy> = {
     ariaCta:
       "Desbloquear el módulo completo de YoPratiqo por 24,99 dólares canadienses. Pago seguro en Stripe.",
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    eyebrow: "Módulo premium · YoPratiqo",
+    title: "Continue com o módulo completo",
+    body: "Você terminou a introdução gratuita. O módulo completo do YoPratiqo libera todas as lições, os flashcards e os exercícios de pronúncia.",
+    cta: "Liberar o módulo — $24,99 CAD",
+    supporting: "Pagamento seguro via Stripe. Acesso imediato após a compra.",
+    ariaCta: "Liberar o módulo completo do YoPratiqo por 24,99 dólares canadenses. Pagamento seguro pela Stripe.",
+  },
 };
 
-function safeLocale(locale: YoLocale | undefined): YoLocale {
-  if (locale === "en" || locale === "es") return locale;
+function safeLocale(locale: YoInterfaceLocale | undefined): YoInterfaceLocale {
+  if (locale === "en" || locale === "es" || locale === "pt") return locale;
   return "fr";
 }
 
@@ -138,7 +147,7 @@ export type YoPremiumModuleUnlockCTAProps = {
    * known ids; unknown ids cause the card to render `null`.
    */
   moduleId: string;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   variant?: YoPremiumModuleUnlockCTAVariant;
   /**
    * Optional surface id used for analytics-style data attributes

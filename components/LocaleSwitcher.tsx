@@ -34,12 +34,15 @@ async function persistLocaleToServer(locale: Locale) {
   }
 }
 
-type FlagCountry = "CA" | "US" | "ES";
+type FlagCountry = "CA" | "US" | "ES" | "BR";
 
 const OPTIONS: { locale: Locale; flagCountry: FlagCountry; label: string; code: string }[] = [
   { locale: "fr", flagCountry: "CA", label: "Français", code: "FR" },
   { locale: "en", flagCountry: "US", label: "English", code: "EN" },
   { locale: "es", flagCountry: "ES", label: "Español", code: "ES" },
+  // Targeted locale: the Spanish-learning funnel is translated; other pages
+  // fall back to Spanish (pt → es → en).
+  { locale: "pt", flagCountry: "BR", label: "Português (Brasil)", code: "PT" },
 ];
 
 const CURRENCY_OPTIONS: { currency: Currency; label: string; symbol: string }[] = [
@@ -121,6 +124,16 @@ function FlagBadge({ country, size = 20 }: { country: FlagCountry; size?: number
         <circle cx="3.5" cy="8" r="0.6" fill="#FFFFFF" />
         <circle cx="6" cy="8" r="0.6" fill="#FFFFFF" />
         <circle cx="8.5" cy="8" r="0.6" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+
+  if (country === "BR") {
+    return (
+      <svg {...common}>
+        <rect width="30" height="20" fill="#009C3B" />
+        <path d="M15 2.5 L27 10 L15 17.5 L3 10 Z" fill="#FFDF00" />
+        <circle cx="15" cy="10" r="4.2" fill="#002776" />
       </svg>
     );
   }

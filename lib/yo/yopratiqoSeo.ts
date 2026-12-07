@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import type { YoLocale } from "./types";
+import type { YoInterfaceLocale, YoLocale } from "./types";
 
 import { SITE_URL } from "@/lib/seo/site";
-import { buildYoLocaleHref, t } from "./localize";
-import { getYoPublicLanguages, isYoPublicLanguageIndexable, yoPublicCatalog } from "./publicCatalog";
+import { buildYoLocaleHref, getYoInterfaceLocale, t } from "./localize";
+import { getYoPublicLanguages, isYoPublicLanguageIndexable, yoPresentationLocaleFor, yoPublicCatalog } from "./publicCatalog";
 import {
   isYoHubIndexable,
   isYoIntroPageIndexable,
@@ -12,7 +12,7 @@ import {
   type YoPratiqoPageType,
 } from "@/lib/yo/yopratiqoProductConfig";
 
-export function buildYoCatalogItemList(locale: YoLocale) {
+export function buildYoCatalogItemList(locale: YoInterfaceLocale) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -20,7 +20,7 @@ export function buildYoCatalogItemList(locale: YoLocale) {
       "@type": "ListItem",
       position: index + 1,
       name: t(item.name, locale),
-      url: SITE_URL + buildYoLocaleHref(item.landingRoute, item.presentationLocales.includes(locale) ? locale : "fr"),
+      url: SITE_URL + buildYoLocaleHref(item.landingRoute, yoPresentationLocaleFor(item, locale)),
     })),
   };
 }
@@ -53,7 +53,12 @@ export type YoPratiqoSeoCopy = {
 export type YoPratiqoSeoEntry = {
   route: string;
   defaultLocale: YoPratiqoSeoLocale;
-  copy: Record<YoPratiqoSeoLocale, YoPratiqoSeoCopy> & Partial<Record<"es", YoPratiqoSeoCopy>>;
+  /**
+   * `pt` (Brazilian Portuguese) is only authored on the targeted
+   * Spanish-learning funnel; its presence turns on `?lang=pt` and the
+   * `pt-BR` hreflang alternate for the route.
+   */
+  copy: Record<YoPratiqoSeoLocale, YoPratiqoSeoCopy> & Partial<Record<"es" | "pt", YoPratiqoSeoCopy>>;
   /**
    * Page taxonomy used by `buildYoPratiqoMetadata` to decide robots
    * `index/follow` (and by Course schema gating). Hub + landing pages
@@ -97,6 +102,8 @@ export const yopratiqoSeoEntries = {
     copy: {
       fr: { title: "YoPratiqo — Choisir une langue et pratiquer avec Yoppo", description: "Explore les langues de YoPratiqo : introductions gratuites et parcours avec Yoppo, dialogues, écoute, jeux de pratique et découvertes culturelles." },
       en: { title: "YoPratiqo — Choose a language and practise with Yoppo", description: "Explore YoPratiqo languages: free introductions and courses with Yoppo, dialogues, listening, practice games and cultural discoveries." },
+      // pt-BR: needs native review (docs/i18n/pt-BR-native-review.md).
+      pt: { title: "YoPratiqo — Escolha um idioma e pratique com o Yoppo", description: "Conheça os idiomas do YoPratiqo: introduções gratuitas e cursos com o Yoppo, diálogos, escuta, jogos de prática e descobertas culturais." },
     },
   },
   germanLanding: publishedLanding("allemand"),
@@ -174,6 +181,8 @@ export const yopratiqoSeoEntries = {
           "Explore a 12-unit Spanish course and Dominican immersion: listening, conversations, writing and travel situations.",
       },
       es: { title: "Español con YoPratiqo — viajes, cultura y primeras conversaciones", description: "Descubre un curso de español de 12 unidades y una inmersión dominicana: escucha, conversaciones, escritura y situaciones de viaje." },
+      // pt-BR: needs native review (docs/i18n/pt-BR-native-review.md).
+      pt: { title: "Espanhol com o YoPratiqo — viagem, cultura e primeiras conversas", description: "Conheça um curso de espanhol em 12 unidades e uma imersão na República Dominicana: escuta, conversas, escrita e situações de viagem." },
     },
   },
   japaneseLanding: {
@@ -232,6 +241,12 @@ export const yopratiqoSeoEntries = {
         title: "Spanish Intro — First words, culture and travel | YoPratiqo",
         description:
           "Start Spanish with an interactive YoPratiqo intro: first words, useful phrases, culture, audio, and a bridge to real teacher practice.",
+      },
+      // pt-BR: needs native review (docs/i18n/pt-BR-native-review.md).
+      pt: {
+        title: "Introdução ao espanhol — primeiras palavras, cultura e viagem | YoPratiqo",
+        description:
+          "Comece o espanhol com uma introdução interativa do YoPratiqo: primeiras palavras, frases úteis, cultura e áudio, e depois pratique com um professor de verdade.",
       },
     },
   },
@@ -383,7 +398,7 @@ export function buildYoPratiqoMetadata(
   lang?: string | string[],
 ): Metadata {
   const entry: YoPratiqoSeoEntry = yopratiqoSeoEntries[routeId];
-  const locale = resolveYoPratiqoPageLocale(routeId, lang);
+  const locale = resolveYoPratiqoInterfaceLocale(routeId, lang);
   const copy = entry.copy[locale] ?? entry.copy[entry.defaultLocale];
   const canonical = isYoPratiqoRouteIndexable(routeId)
     ? `${SITE_URL}${buildYoLocaleHref(entry.route, locale)}`
@@ -404,7 +419,7 @@ export function buildYoPratiqoMetadata(
       siteName: "Pratiqo",
       type: "website",
       url: canonical,
-      locale: locale === "fr" ? "fr_CA" : locale === "es" ? "es_ES" : "en_CA",
+      locale: locale === "fr" ? "fr_CA" : locale === "es" ? "es_ES" : locale === "pt" ? "pt_BR" : "en_CA",
       images: [
         {
           url: image,
@@ -436,11 +451,31 @@ export function resolveYoPratiqoPageLocale(
   return resolveYoPratiqoSeoLocale(input, entry.defaultLocale);
 }
 
+/**
+ * Like `resolveYoPratiqoPageLocale`, but also resolves Brazilian
+ * Portuguese (`?lang=pt`, `pt-BR`, `pt_BR`) on routes that author `pt`
+ * copy — the targeted Spanish-learning funnel. Other routes treat
+ * `?lang=pt` as Spanish when they have Spanish copy (pt → es fallback).
+ */
+export function resolveYoPratiqoInterfaceLocale(
+  routeId: YoPratiqoSeoRouteId,
+  input?: string | string[],
+): YoInterfaceLocale {
+  const entry: YoPratiqoSeoEntry = yopratiqoSeoEntries[routeId];
+  const raw = Array.isArray(input) ? input[0] : input;
+  if (raw && getYoInterfaceLocale(raw) === "pt") {
+    if (entry.copy.pt) return "pt";
+    if (entry.copy.es) return "es";
+  }
+  return resolveYoPratiqoPageLocale(routeId, input);
+}
+
 export function getYoPratiqoLanguageAlternates(routeId: YoPratiqoSeoRouteId): Record<string, string> {
   if (!isYoPratiqoRouteIndexable(routeId)) return {};
   const entry: YoPratiqoSeoEntry = yopratiqoSeoEntries[routeId];
-  return Object.fromEntries((["fr", "en", ...(entry.copy.es ? ["es"] : [])] as YoLocale[]).map(locale => [
-    locale === "fr" ? "fr-CA" : locale === "en" ? "en-CA" : "es",
+  const locales: YoInterfaceLocale[] = ["fr", "en", ...(entry.copy.es ? ["es" as const] : []), ...(entry.copy.pt ? ["pt" as const] : [])];
+  return Object.fromEntries(locales.map(locale => [
+    locale === "fr" ? "fr-CA" : locale === "en" ? "en-CA" : locale === "pt" ? "pt-BR" : "es",
     `${SITE_URL}${buildYoLocaleHref(entry.route, locale)}`,
   ]));
 }

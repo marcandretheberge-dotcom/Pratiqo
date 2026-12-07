@@ -32,8 +32,30 @@
  *          that haven't been authored with `es` strings will fall
  *          back to FR via the `t()` helper, so widening the union is
  *          backward-compatible: existing FR/EN data keeps working.
+ *
+ * `YoLocale` is the set of locales every Yo component has AUTHORED copy
+ * for (typed copy tables such as `Record<YoLocale, …>`). Brazilian
+ * Portuguese is deliberately NOT part of it — see `YoInterfaceLocale`.
  */
 export type YoLocale = "fr" | "en" | "es";
+
+/**
+ * Every locale the Yo interface can be displayed in.
+ *
+ * - "pt" — Brazilian Portuguese (pt-BR), TARGETED to the Spanish-learning
+ *          funnel (YoPratiqo home + Spanish course pages). Components on
+ *          that funnel accept `YoInterfaceLocale` and carry `pt` copy;
+ *          every other component keeps receiving a `YoLocale`, obtained
+ *          with `yoLegacyLocale()` (pt → es). Missing `pt` values in a
+ *          `YoLocalizedString` resolve pt → es → en → fr through `t()`.
+ *          New pt strings need native review: see
+ *          `docs/i18n/pt-BR-native-review.md`.
+ *
+ * Keeping `pt` out of `YoLocale` avoids forcing a `pt` entry into ~150
+ * untranslated components (Japanese, Italian, Dominican modules, …) while
+ * still letting the funnel speak Portuguese.
+ */
+export type YoInterfaceLocale = YoLocale | "pt";
 
 /**
  * A user-facing string available in FR / EN / ES.
@@ -52,6 +74,8 @@ export interface YoLocalizedString {
   fr: string;
   en: string;
   es?: string;
+  /** Brazilian Portuguese. Optional: missing values fall back pt → es → en → fr. */
+  pt?: string;
 }
 
 /**

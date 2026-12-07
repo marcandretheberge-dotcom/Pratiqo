@@ -5,6 +5,7 @@ import { MapPin, Search, Users } from "lucide-react";
 import type { Teacher } from "@/types";
 import { haversineDistance } from "@/lib/geo";
 import { useLocale } from "@/lib/locale-context";
+import { completeLocale } from "@/lib/i18n/types";
 import { cn } from "@/lib/utils";
 import type { City } from "@/lib/cities";
 import { CITIES } from "@/lib/cities";
@@ -156,7 +157,7 @@ export function SmartSearchInput({
     //    Mathématiques. Broad categories (Langues, Musique, Tuteurs
     //    académiques) are surfaced through the `*_general` buckets, which
     //    preserves the original 3-discipline dropdown behavior as a subset.
-    const subjectMatches = searchSubjectBuckets(debouncedQuery, { locale, limit: 6 });
+    const subjectMatches = searchSubjectBuckets(debouncedQuery, { locale: completeLocale(locale), limit: 6 });
     const subjectItems: SubjectSuggestion[] = subjectMatches.map((match) => ({
       kind: "subject",
       match,

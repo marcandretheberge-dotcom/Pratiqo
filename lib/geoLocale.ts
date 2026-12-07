@@ -30,6 +30,11 @@ export const GEO_CONFIGS: Record<string, GeoConfig> = {
   // French Canada
   CA: { locale: "fr", currency: "CAD", currencySymbol: "CA$", country: "Canada" },
 
+  // Brazil — Brazilian Portuguese interface (targeted to the Spanish-learning
+  // funnel; other pages fall back to Spanish). BRL is NOT a supported
+  // currency yet: prices stay in USD until BRL pricing is decided.
+  BR: { locale: "pt", currency: "USD", currencySymbol: "US$", country: "Brasil" },
+
   // English (USA + rest of Canada)
   US: { locale: "en", currency: "USD", currencySymbol: "US$", country: "United States" },
 

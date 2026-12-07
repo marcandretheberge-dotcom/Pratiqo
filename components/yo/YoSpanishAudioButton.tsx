@@ -40,6 +40,7 @@
  *     break — Web Speech keeps the lesson usable.
  */
 
+import { yoLegacyLocale } from "@/lib/yo/localize";
 import { useMemo } from "react";
 import { YoAudioPlayer } from "@/components/yo/YoAudioPlayer";
 import { YoPronunciationButton } from "@/components/yo/YoPronunciationButton";
@@ -48,7 +49,7 @@ import {
   type YoAudioItemType,
 } from "@/lib/yo/audio/audioManifest";
 import type { YoAudioAccentProfileId } from "@/lib/yo/audio/accentProfiles";
-import type { YoLocale, YoLocalizedString } from "@/lib/yo/types";
+import type { YoInterfaceLocale, YoLocalizedString } from "@/lib/yo/types";
 
 /**
  * Lesson context used by `YoSpanishAudioButton` to disambiguate a
@@ -70,7 +71,7 @@ export interface YoSpanishAudioButtonProps {
   /** Spanish target text rendered in the lesson UI. */
   text: string;
   /** UI locale — only used by the Web Speech fallback's ARIA label. */
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   /**
    * Optional context — when supplied, the wrapper picks the correct
    * accent variant for the current module instead of the first
@@ -134,7 +135,7 @@ export function YoSpanishAudioButton({
   return (
     <YoPronunciationButton
       text={text}
-      locale={locale}
+      locale={yoLegacyLocale(locale)}
       speechLang={speechLang}
       label={label}
       size={size}

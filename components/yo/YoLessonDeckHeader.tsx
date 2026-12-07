@@ -44,10 +44,10 @@ import {
   DECK_HEADER_CLASSES,
   DECK_HEADER_ROW_CLASSES,
 } from "@/lib/yo/lessonDeckVisualContract";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 export type YoLessonDeckHeaderProps = {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   /** Where the back arrow points — typically the country course home. */
   backHref: string;
   /**
@@ -66,7 +66,7 @@ export type YoLessonDeckHeaderProps = {
    * for. Defaults to all three — pass explicitly to dim ES when a
    * route only has FR/EN strings.
    */
-  availableLocales?: ReadonlyArray<YoLocale>;
+  availableLocales?: ReadonlyArray<YoInterfaceLocale>;
   /**
    * Explicit base pathname for the language selector. When omitted,
    * the selector uses `usePathname()`. Pass when the deck lives at a

@@ -52,7 +52,8 @@ import Link from "next/link";
 import { ArrowRight, GraduationCap, LogIn, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { YoLocale } from "@/lib/yo/types";
+import { buildYoLocaleHref, yoLegacyLocale } from "@/lib/yo/localize";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 import { useAuth } from "@/components/AuthProvider";
 import { CompanionAvatar } from "@/components/companion/CompanionAvatar";
 
@@ -68,7 +69,7 @@ type Copy = {
   fullPratiqoProgress: string;
 };
 
-const COPY: Record<YoLocale, Copy> = {
+const COPY: Record<YoInterfaceLocale, Copy> = {
   fr: {
     eyebrow: "Yoppo · compagnon",
     title: "Yoppo peut suivre tes progrès",
@@ -105,10 +106,23 @@ const COPY: Record<YoLocale, Copy> = {
     ctaFindTeacher: "Encontrar un profesor",
     fullPratiqoProgress: "Ver todo mi progreso Pratiqo",
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    eyebrow: "Yoppo · companheiro",
+    title: "O Yoppo pode acompanhar seu progresso",
+    body: "Entre na sua conta, conclua módulos e, ao reservar uma aula, escolha se quer compartilhar um resumo útil com o professor. O Yoppo viaja com você.",
+    privacy:
+      "Os professores só veem um resumo útil quando você decide compartilhá-lo. Suas respostas brutas dos quizzes não são compartilhadas.",
+    ctaSignIn: "Entrar para salvar meu progresso",
+    ctaProgress: "Ver o Yoppo, meu companheiro",
+    ctaDominicanRepublic: "Começar República Dominicana",
+    ctaFindTeacher: "Encontrar um professor",
+    fullPratiqoProgress: "Ver todo o meu progresso na Pratiqo",
+  },
 };
 
-function safeLocale(locale: YoLocale | undefined): YoLocale {
-  if (locale === "en" || locale === "es") return locale;
+function safeLocale(locale: YoInterfaceLocale | undefined): YoInterfaceLocale {
+  if (locale === "en" || locale === "es" || locale === "pt") return locale;
   return "fr";
 }
 
@@ -133,7 +147,7 @@ const HREFS = {
 } as const;
 
 export type YoPublicCompanionOnboardingCardProps = {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   className?: string;
 };
 
@@ -151,7 +165,7 @@ export function YoPublicCompanionOnboardingCard({
 
   const primary = isAuthenticated
     ? { label: copy.ctaProgress, href: HREFS.yopratiqoHub, Icon: ArrowRight }
-    : { label: copy.ctaSignIn, href: HREFS.signIn, Icon: LogIn };
+    : { label: copy.ctaSignIn, href: l === "pt" ? `${HREFS.signIn}&lang=pt` : HREFS.signIn, Icon: LogIn };
 
   return (
     <section
@@ -178,7 +192,7 @@ export function YoPublicCompanionOnboardingCard({
             <CompanionAvatar
               visualId="travel"
               state="map"
-              locale={l}
+              locale={yoLegacyLocale(l)}
               size="lg"
               className="relative"
             />
@@ -214,7 +228,7 @@ export function YoPublicCompanionOnboardingCard({
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Link
                   data-testid="yo-public-companion-onboarding-card-dr-cta"
-                  href={HREFS.dominicanRepublic}
+                  href={l === "pt" ? buildYoLocaleHref(HREFS.dominicanRepublic, l) : HREFS.dominicanRepublic}
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#0F6E56]/20 bg-white px-5 py-3 text-sm font-bold text-[#0F6E56] transition hover:bg-[#FFF4D6]"
                 >
                   <MapPin className="size-4 text-[#1D9E75]" aria-hidden />

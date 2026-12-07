@@ -1,7 +1,5 @@
 import { cookies } from "next/headers";
-import en from "./locales/en.json";
-import fr from "./locales/fr.json";
-import es from "./locales/es.json";
+import { getFallbackDictionary, translate } from "./dictionaries";
 import {
   DEFAULT_LOCALE,
   normalizeLocale,
@@ -10,19 +8,13 @@ import {
   type TranslationKey,
 } from "./types";
 
-const dictionaries: Record<Locale, Dictionary> = {
-  en,
-  fr,
-  es,
-};
-
+/** Complete dictionary for the locale; missing `pt` keys resolve pt → es → en. */
 export function getDictionary(locale: Locale | string | null | undefined = DEFAULT_LOCALE): Dictionary {
-  return dictionaries[normalizeLocale(locale)] ?? dictionaries.en;
+  return getFallbackDictionary(normalizeLocale(locale));
 }
 
 export function t(locale: Locale | string | null | undefined, key: TranslationKey): string {
-  const dictionary = getDictionary(locale);
-  return dictionary[key] ?? dictionaries.en[key] ?? String(key);
+  return translate(normalizeLocale(locale), key);
 }
 
 export async function getLocale(): Promise<Locale> {

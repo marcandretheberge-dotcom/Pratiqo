@@ -5,12 +5,13 @@ import { X } from "lucide-react";
 
 import { CompanionAvatar } from "@/components/companion/CompanionAvatar";
 import { cn } from "@/lib/utils";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
+import { yoLegacyLocale } from "@/lib/yo/localize";
 
 type YoYoppoRewardVariant = "step" | "intro-complete";
 
 const COPY: Record<
-  YoLocale,
+  YoInterfaceLocale,
   Record<YoYoppoRewardVariant, { label: string; skip: string }>
 > = {
   fr: {
@@ -34,11 +35,19 @@ const COPY: Record<
       skip: "Saltar",
     },
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    step: { label: "Mandou bem. O Yoppo acompanha o seu progresso.", skip: "Pular" },
+    "intro-complete": {
+      label: "Introdução concluída. O Yoppo está pronto para o que vem a seguir.",
+      skip: "Pular",
+    },
+  },
 };
 
 export interface YoYoppoRewardProps {
   show: boolean;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   variant?: YoYoppoRewardVariant;
   className?: string;
 }
@@ -84,7 +93,7 @@ export function YoYoppoReward({
       <CompanionAvatar
         visualId="travel"
         state="celebrating"
-        locale={locale}
+        locale={yoLegacyLocale(locale)}
         size={isLarge ? "md" : "sm"}
         className="shrink-0"
       />

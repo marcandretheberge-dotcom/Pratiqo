@@ -4,6 +4,7 @@ import { logAuthFlowDecision } from "@/lib/auth/authFlowDiagnostics";
 import { isProductionApexHost } from "@/lib/auth/oauthCallback";
 import { buildLoginHrefForProtectedReturn } from "@/lib/auth/preAuthOnboardingIntent";
 import { SITE_URL } from "@/lib/seo/site";
+import { resolveYoPtEntryRedirect } from "@/lib/yo/ptFunnel";
 
 const LOGIN_PATH = "/login";
 const CONNEXION_PATH = "/connexion";
@@ -83,6 +84,21 @@ export function proxy(req: NextRequest) {
       redirect: callbackUrl.pathname,
     });
     return NextResponse.redirect(callbackUrl);
+  }
+
+  // Brazilian visitors entering the Spanish-learning funnel from outside
+  // (e.g. an Instagram link) land on the pt-BR version. Same-site
+  // navigation and explicit `?lang=` are never redirected.
+  const ptEntryRedirect = resolveYoPtEntryRedirect({
+    pathname,
+    search: req.nextUrl.search,
+    acceptLanguage: req.headers.get("accept-language"),
+    localeCookie: req.cookies.get("pratiqo-locale")?.value ?? null,
+    secFetchDest: req.headers.get("sec-fetch-dest"),
+    secFetchSite: req.headers.get("sec-fetch-site"),
+  });
+  if (ptEntryRedirect) {
+    return NextResponse.redirect(new URL(ptEntryRedirect, req.url), 307);
   }
 
   if (pathname.startsWith(LOGIN_PATH) || pathname.startsWith(CONNEXION_PATH)) {

@@ -1,4 +1,5 @@
 "use client";
+// pt-BR: strings in this file are machine-assisted drafts; native review pending (docs/i18n/pt-BR-native-review.md).
 
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Headphones, XCircle } from "lucide-react";
@@ -9,8 +10,8 @@ import { publishedPremiumAudioPath } from "@/lib/yo/audio/premiumPublished";
 import { useYoAudioFeedback } from "@/components/yo/YoAudioFeedbackProvider";
 import { YoYoppoReward } from "@/components/yo/YoYoppoReward";
 import { cn } from "@/lib/utils";
-import { lstr, t } from "@/lib/yo/localize";
-import type { YoLocale, YoLocalizedString } from "@/lib/yo/types";
+import { lstr, pickYoCopy, t } from "@/lib/yo/localize";
+import type { YoInterfaceLocale, YoLocalizedString } from "@/lib/yo/types";
 
 export type YoListeningExerciseOption = {
   id: string;
@@ -36,18 +37,18 @@ export type YoListeningExerciseData = {
 
 export interface YoListeningExercisePreviewProps {
   data: YoListeningExerciseData;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
 }
 
 type Answer = { optionId: string; correct: boolean; readFirst: boolean };
 
 const copy = {
-  listen: lstr("Écouter la phrase", "Play the phrase", "Escuchar la frase"),
-  transcript: lstr("Lire la phrase", "Read the phrase", "Leer la frase"),
-  hide: lstr("Masquer la phrase", "Hide the phrase", "Ocultar la frase"),
-  complete: lstr("Exercice terminé", "Practice complete", "Práctica terminada"),
-  correct: lstr("Bonnes réponses", "Correct answers", "Respuestas correctas"),
-  unaided: lstr("Bonnes réponses sans ouvrir le texte", "Correct before opening the transcript", "Respuestas correctas sin abrir el texto"),
+  listen: lstr("Écouter la phrase", "Play the phrase", "Escuchar la frase", "Ouvir a frase"),
+  transcript: lstr("Lire la phrase", "Read the phrase", "Leer la frase", "Ler a frase"),
+  hide: lstr("Masquer la phrase", "Hide the phrase", "Ocultar la frase", "Esconder a frase"),
+  complete: lstr("Exercice terminé", "Practice complete", "Práctica terminada", "Exercício concluído"),
+  correct: lstr("Bonnes réponses", "Correct answers", "Respuestas correctas", "Respostas certas"),
+  unaided: lstr("Bonnes réponses sans ouvrir le texte", "Correct before opening the transcript", "Respuestas correctas sin abrir el texto", "Respostas certas sem abrir o texto"),
 };
 
 export function YoListeningExercisePreview({
@@ -126,13 +127,13 @@ export function YoListeningExercisePreview({
           <p className="mt-2 text-sm leading-relaxed text-[#566073]">
             {t(copy.unaided, locale)} · {unaidedCount} / {total}
           </p>
-          {data.id === "rd-intro-listening-demo" && <a className="mt-4 block font-semibold underline" href="/trouver-un-prof?q=espagnol&pilot=rd">{t(lstr("Pratiquer avec un professeur d’espagnol", "Practise with a Spanish tutor", "Practicar con un profesor de español"), locale)}</a>}
+          {data.id === "rd-intro-listening-demo" && <a className="mt-4 block font-semibold underline" href="/trouver-un-prof?q=espagnol&pilot=rd">{t(lstr("Pratiquer avec un professeur d’espagnol", "Practise with a Spanish tutor", "Practicar con un profesor de español", "Praticar com um professor de espanhol"), locale)}</a>}
           <button
             type="button"
             onClick={handleRestart}
             className="mt-4 rounded-full bg-[#0F6E56] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0b5b47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4B400]"
           >
-            {locale === "en" ? "Restart" : locale === "es" ? "Reiniciar" : "Recommencer"}
+            {pickYoCopy({ fr: "Recommencer", en: "Restart", es: "Reiniciar", pt: "Recomeçar" }, locale)}
           </button>
         </div>
       </section>
@@ -151,7 +152,7 @@ export function YoListeningExercisePreview({
       <div>
         <p className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#13A085]">
           <Headphones className="size-3.5" aria-hidden />
-          {locale === "en" ? "Listening" : locale === "es" ? "Escucha" : "Écoute"} · {index + 1} / {total}
+          {pickYoCopy({ fr: "Écoute", en: "Listening", es: "Escucha", pt: "Escuta" }, locale)} · {index + 1} / {total}
         </p>
         <h3
           id={`${data.id}-title`}
@@ -257,16 +258,8 @@ export function YoListeningExercisePreview({
               className="self-end rounded-full bg-[#0F6E56] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0b5b47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4B400]"
             >
               {index >= total - 1
-                ? locale === "en"
-                  ? "Finish"
-                  : locale === "es"
-                    ? "Terminar"
-                    : "Terminer"
-                : locale === "en"
-                  ? "Next"
-                  : locale === "es"
-                    ? "Siguiente"
-                    : "Suivant"}
+                ? pickYoCopy({ fr: "Terminer", en: "Finish", es: "Terminar", pt: "Concluir" }, locale)
+                : pickYoCopy({ fr: "Suivant", en: "Next", es: "Siguiente", pt: "Próximo" }, locale)}
             </button>
           </div>
         ) : null}

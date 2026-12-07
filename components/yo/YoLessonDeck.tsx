@@ -94,7 +94,8 @@ import {
   DECK_SCREEN_HOST_CLASSES,
   DECK_STAGE_CLASSES,
 } from "@/lib/yo/lessonDeckVisualContract";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
+import { yoLegacyLocale } from "@/lib/yo/localize";
 import type { SpeechLanguage, SpeechScenarioId } from "@/lib/yo/speech/catalog";
 import { YoSpeechPractice } from "./speech/YoSpeechPractice";
 import { MissionFilm } from "./travel/MissionFilm";
@@ -104,7 +105,8 @@ import { TravelFilm } from "./travel/TravelFilm";
 import type { TravelPlace } from "@/lib/yo/travelCinema";
 
 export type YoLessonDeckProps = {
-  locale: YoLocale;
+  /** Interface locale. Deck chrome speaks pt; untranslated inner widgets receive the es fallback. */
+  locale: YoInterfaceLocale;
   /** Visible compact module label, e.g. "Module 2 · RD A1". */
   moduleLabel: string;
   /** Where the back arrow points (typically the country course home). */
@@ -232,7 +234,7 @@ function isInsideInteractive(node: EventTarget | null): boolean {
 }
 
 export function YoLessonDeck({
-  locale,
+  locale: interfaceLocale,
   moduleLabel,
   backHref,
   toggleHref,
@@ -248,8 +250,10 @@ export function YoLessonDeck({
 }: YoLessonDeckProps): React.JSX.Element {
   const total = screens.length;
   const [phraseSpeed, setPhraseSpeed] = useState(1);
+  // Widgets below the deck chrome are not translated to pt yet: they get Spanish.
+  const locale = yoLegacyLocale(interfaceLocale);
   const speedControl = <LessonPhraseSpeed locale={locale} change={setPhraseSpeed}/>;
-  const labels = YO_LESSON_DECK_CHROME[locale];
+  const labels = YO_LESSON_DECK_CHROME[interfaceLocale];
   const safeInitial = useMemo(() => {
     if (total === 0) return 0;
     if (initialIndex < 0) return 0;
@@ -578,7 +582,7 @@ export function YoLessonDeck({
       className={cn(DECK_ROOT_CLASSES, className)}
     >
       <YoLessonDeckHeader
-        locale={locale}
+        locale={interfaceLocale}
         moduleLabel={moduleLabel}
         backHref={backHref}
         toggleHref={toggleHref}
@@ -680,7 +684,7 @@ export function YoLessonDeck({
 
       <DeckYoppoCoach locale={locale} screen={screens[currentIndex]} />
       <YoLessonDeckNav
-        locale={locale}
+        locale={interfaceLocale}
         currentIndex={currentIndex}
         total={total}
         onPrev={goPrev}

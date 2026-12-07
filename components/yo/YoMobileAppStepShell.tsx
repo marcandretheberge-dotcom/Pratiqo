@@ -40,7 +40,7 @@ import {
   YoStepNavigator,
   type YoStepNavigatorStep,
 } from "@/components/yo/YoStepNavigator";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 export type YoMobileAppStepShellProps = {
   /** Header — typically the mobile `<YoAppHeader appearance="mobile" />`. */
@@ -48,7 +48,7 @@ export type YoMobileAppStepShellProps = {
   /** Ordered, non-empty list of mobile steps. */
   steps: ReadonlyArray<YoStepNavigatorStep>;
   /** Locale drives the localized Back / Next / Done labels. */
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   /** Optional aria-label for the step region. */
   stepsAriaLabel?: string;
   /**

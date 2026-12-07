@@ -33,13 +33,13 @@
 import { useCallback, useState } from "react";
 import { BookOpenCheck, CheckCircle2, Languages, XCircle } from "lucide-react";
 import type {
-  YoLocale,
+  YoInterfaceLocale,
   YoQuizOption,
   YoQuizQuestion,
   YoReadingSection,
 } from "@/lib/yo/types";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/yo/localize";
+import { t, yoLegacyLocale } from "@/lib/yo/localize";
 import { YO_COPY } from "@/lib/yo/copy";
 import { YoSpanishAudioButton } from "@/components/yo/YoSpanishAudioButton";
 import { useYoAudioFeedback } from "@/components/yo/YoAudioFeedbackProvider";
@@ -47,7 +47,7 @@ import { YoYoppoReward } from "@/components/yo/YoYoppoReward";
 
 export interface YoReadingPreviewProps {
   section: YoReadingSection;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   enableAudioFeedback?: boolean;
 }
 
@@ -235,7 +235,7 @@ interface ReadingQuizProps {
   onPick: (option: YoQuizOption) => void;
   onNext: () => void;
   onRestart: () => void;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   enableAudioFeedback: boolean;
 }
 
@@ -260,7 +260,7 @@ function ReadingQuiz({
       >
         <YoYoppoReward
           show={enableAudioFeedback}
-          locale={locale}
+          locale={yoLegacyLocale(locale)}
           variant="step"
         />
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-teal-800 ring-1 ring-teal-100">

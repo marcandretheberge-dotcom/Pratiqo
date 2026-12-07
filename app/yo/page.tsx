@@ -1,3 +1,4 @@
+// pt-BR: strings in this file are machine-assisted drafts; native review pending (docs/i18n/pt-BR-native-review.md).
 /**
  * YoPratiqo hub.
  *
@@ -42,12 +43,12 @@ import { YoLanguageSelector } from "@/components/yo/YoLanguageSelector";
 import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
 import { TodayNavLink } from "@/components/yo/daily/TodayNavLink";
 import { YoPublicCompanionOnboardingCard } from "@/components/yo/YoPublicCompanionOnboardingCard";
-import { buildYoCatalogItemList, buildYoPratiqoMetadata, resolveYoPratiqoPageLocale } from "@/lib/yo/yopratiqoSeo";
+import { buildYoCatalogItemList, buildYoPratiqoMetadata, resolveYoPratiqoInterfaceLocale } from "@/lib/yo/yopratiqoSeo";
 import { serializeJsonLd } from "@/lib/seo/jsonLd";
 import { getYoPublicLanguages } from "@/lib/yo/publicCatalog";
 import { YoDocumentLanguage } from "@/components/yo/YoDocumentLanguage";
 import { dominicanRepublicA1 } from "@/lib/yo/dominicanRepublicA1";
-import { t } from "@/lib/yo/localize";
+import { htmlLangFor, pickYoCopy, t } from "@/lib/yo/localize";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -65,78 +66,97 @@ const HUB_COPY = {
   badge: {
     fr: "Nouveau pilier Pratiqo",
     en: "New Pratiqo pillar",
+    pt: "Novo pilar da Pratiqo",
   },
   navCta: {
     fr: "Voir le parcours",
     en: "View the course",
+    pt: "Ver o curso",
   },
   languageToggle: {
     fr: "View in English",
     en: "Voir en français",
+    pt: "Ver em francês",
   },
   title: {
     fr: "YoPratiqo te permet d’apprendre à ton rythme.",
     en: "YoPratiqo lets you learn at your own pace.",
+    pt: "Com o YoPratiqo, você aprende no seu ritmo.",
   },
   subtitle: {
     fr: "Choisis une langue et pratique à ton rythme avec Yoppo.",
     en: "Choose a language and practise at your own pace with Yoppo.",
+    pt: "Escolha um idioma e pratique no seu ritmo com o Yoppo.",
   },
   heroPrimary: {
     fr: "Choisir une langue",
     en: "Choose a language",
+    pt: "Escolher um idioma",
   },
   heroSecondary: {
     fr: "Explorer le produit",
     en: "Explore the product",
+    pt: "Conhecer o produto",
   },
   navCtaLangues: {
     fr: "Voir les langues",
     en: "Browse languages",
+    pt: "Ver os idiomas",
   },
   featuredCta: {
     fr: "Essayer l’introduction gratuite",
     en: "Try the free introduction",
+    pt: "Experimentar a introdução gratuita",
   },
   featuredEyebrow: {
     fr: "Espagnol en voyage",
     en: "Spanish for travel",
+    pt: "Espanhol para viajar",
   },
   featuredTitle: {
     fr: "En République dominicaine · pour débutants (A1)",
     en: "In the Dominican Republic · for beginners (A1)",
+    pt: "Na República Dominicana · para iniciantes (A1)",
   },
   featuredBody: {
     fr: "Écoute ou lis trois phrases de voyage. Trouve la sortie de l’aéroport, suis une indication dans la rue et demande à ton interlocuteur de répéter.",
     en: "Listen to or read three travel phrases. Find the airport exit, follow a street direction and ask someone to repeat what they said.",
+    pt: "Ouça ou leia três frases de viagem. Encontre a saída do aeroporto, siga uma indicação na rua e peça para a pessoa repetir o que disse.",
   },
   priceLabel: {
     fr: "Paiement unique",
     en: "One-time payment",
+    pt: "Pagamento único",
   },
   productTitle: {
     fr: "Une langue à pratiquer dans des situations du quotidien",
     en: "Language practice for everyday situations",
+    pt: "Prática de idiomas para situações do dia a dia",
   },
   productBody: {
     fr: "Choisis une langue, écoute un dialogue et essaie de répondre. Tu peux reprendre une leçon pour retravailler les phrases qui te manquent.",
     en: "Choose a language, listen to a dialogue and try answering. Come back to a lesson to practise the phrases you still need.",
+    pt: "Escolha um idioma, ouça um diálogo e tente responder. Volte a uma lição para praticar as frases que ainda faltam.",
   },
   sectionsTitle: {
     fr: "Ce que YoPratiqo apporte",
     en: "What YoPratiqo brings",
+    pt: "O que o YoPratiqo oferece",
   },
   finalTitle: {
     fr: "Quelle langue veux-tu pratiquer ?",
     en: "Which language would you like to practise?",
+    pt: "Qual idioma você quer praticar?",
   },
   finalBody: {
     fr: "Explore les introductions et les parcours de langues disponibles. Musique et Soutien scolaire restent en préparation.",
     en: "Explore the available language introductions and courses. Music and Academic support are still in preparation.",
+    pt: "Explore as introduções e os cursos de idiomas disponíveis. Música e Reforço escolar ainda estão em preparação.",
   },
   finalCta: {
     fr: "Découvrir les langues",
     en: "Discover the languages",
+    pt: "Descobrir os idiomas",
   },
   // ── Featured-program shortcut (Francisation) ─────────────────────────
   // Francisation is intentionally NOT a fourth top-level discipline. It
@@ -147,64 +167,75 @@ const HUB_COPY = {
   featuredProgramEyebrow: {
     fr: "Programme en vedette",
     en: "Featured program",
+    pt: "Programa em destaque",
   },
   featuredProgramTitle: {
     fr: "Français québécois / Francisation",
     en: "Quebec French / Francization",
+    pt: "Francês do Quebec / Francização",
   },
   featuredProgramBody: {
     fr: "Commence par l’introduction gratuite ou pratique le français du quotidien et du travail au Québec. Ce parcours autonome ne délivre pas de certification officielle.",
     en: "Start with the free introduction or practise French for daily life and work in Québec. This self-paced course does not award an official certification.",
+    pt: "Comece pela introdução gratuita ou pratique o francês do dia a dia e do trabalho no Quebec. Este curso autônomo não dá direito a certificação oficial.",
   },
   featuredProgramCta: {
     fr: "Voir Français québécois",
     en: "See Quebec French",
+    pt: "Ver Francês do Quebec",
   },
   twelveMonthAccessLabel: {
     fr: "Accès 12 mois",
     en: "12-month access",
+    pt: "Acesso por 12 meses",
   },
   moneyBackLabel: {
     fr: "30 jours satisfait ou remboursé",
     en: "30-day money-back",
+    pt: "Satisfação garantida ou seu dinheiro de volta em 30 dias",
   },
   legalLinkLabel: {
     fr: "Voir les conditions",
     en: "See the terms",
+    pt: "Ver as condições",
   },
 };
 
 const pillars = [
   {
     icon: Compass,
-    title: { fr: "Contexte réel", en: "Real context" },
+    title: { fr: "Contexte réel", en: "Real context", pt: "Contexto real" },
     body: {
       fr: "On apprend pour une situation précise, pas dans le vide.",
       en: "You learn for a precise situation, not in a vacuum.",
+      pt: "Você aprende para uma situação concreta, não no vazio.",
     },
   },
   {
     icon: Brain,
-    title: { fr: "Quiz actifs", en: "Active quizzes" },
+    title: { fr: "Quiz actifs", en: "Active quizzes", pt: "Quizzes ativos" },
     body: {
       fr: "Des questions courtes pour retenir sans lourdeur.",
       en: "Short questions that help memory without feeling heavy.",
+      pt: "Perguntas curtas que ajudam a memorizar sem pesar.",
     },
   },
   {
     icon: Layers,
-    title: { fr: "Flashcards utiles", en: "Useful flashcards" },
+    title: { fr: "Flashcards utiles", en: "Useful flashcards", pt: "Flashcards úteis" },
     body: {
       fr: "Du vocabulaire prêt pour le moment où tu en as besoin.",
       en: "Vocabulary ready for the moment you need it.",
+      pt: "Vocabulário pronto para a hora em que você precisar.",
     },
   },
   {
     icon: Headphones,
-    title: { fr: "Écoute et pratique", en: "Listen and practise" },
+    title: { fr: "Écoute et pratique", en: "Listen and practise", pt: "Ouça e pratique" },
     body: {
       fr: "Des dialogues à écouter et à retravailler. Les voix de pratique sont synthétiques.",
       en: "Listen to dialogues and practise them again. Practice voices are synthetic.",
+      pt: "Ouça diálogos e pratique de novo. As vozes de prática são sintéticas.",
     },
   },
 ];
@@ -223,28 +254,31 @@ const pillars = [
 const productLines = [
   {
     status: "available" as const,
-    title: { fr: "Langues", en: "Languages" },
+    title: { fr: "Langues", en: "Languages", pt: "Idiomas" },
     body: {
       fr: "Introductions et parcours avec Yoppo : écoute, dialogues, jeux utiles et culture.",
       en: "Introductions and courses with Yoppo: listening, dialogues, useful games and culture.",
+      pt: "Introduções e cursos com o Yoppo: escuta, diálogos, jogos úteis e cultura.",
     },
     href: "/yo/langues",
   },
   {
     status: "planned" as const,
-    title: { fr: "Musique", en: "Music" },
+    title: { fr: "Musique", en: "Music", pt: "Música" },
     body: {
       fr: "Théorie, rythme, écoute et pratique entre les cours. Bientôt disponible.",
       en: "Theory, rhythm, listening, and practice between lessons. Coming soon.",
+      pt: "Teoria, ritmo, escuta e prática entre as aulas. Em breve.",
     },
     href: null,
   },
   {
     status: "planned" as const,
-    title: { fr: "Soutien scolaire", en: "Academic support" },
+    title: { fr: "Soutien scolaire", en: "Academic support", pt: "Reforço escolar" },
     body: {
       fr: "Révisions courtes et exercices ciblés entre les séances avec un prof. Bientôt disponible.",
       en: "Short reviews and targeted exercises between sessions with a teacher. Coming soon.",
+      pt: "Revisões curtas e exercícios direcionados entre as sessões com um professor. Em breve.",
     },
     href: null,
   },
@@ -252,7 +286,8 @@ const productLines = [
 
 export default async function YoHubPage({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
-  const locale = resolveYoPratiqoPageLocale("hub", resolvedSearchParams.lang);
+  // `?lang=pt` renders the Brazilian Portuguese hub (targeted Spanish funnel).
+  const locale = resolveYoPratiqoInterfaceLocale("hub", resolvedSearchParams.lang);
   const yoModule = dominicanRepublicA1.module;
   const langSuffix = locale === "fr" ? "" : `?lang=${locale}`;
   // Primary path: nudge users into the new IA tree.
@@ -264,7 +299,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
   const francisationHref = `/yo/langues/francais-quebec${langSuffix}`;
 
   return (
-    <div lang={locale} className="min-h-[100dvh] bg-[#f5f8f7] text-[#172642]">
+    <div lang={locale === "pt" ? htmlLangFor(locale) : locale} className="min-h-[100dvh] bg-[#f5f8f7] text-[#172642]">
       <YoDocumentLanguage locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildYoCatalogItemList(locale)) }} />
       {/* The direct language list replaces the redundant mobile header shortcut. */}
@@ -275,7 +310,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
           </Link>
           <nav aria-label="YoPratiqo" className="flex items-center gap-2">
             <RankingNavLink locale={locale} compact />
-            <YoLanguageSelector locale={locale} pathname="/yo" availableLocales={["fr", "en"]} />
+            <YoLanguageSelector locale={locale} pathname="/yo" availableLocales={["fr", "en", "pt"]} />
             <Link
               href={languesHref}
               className="hidden items-center rounded-full border border-[#13A085]/30 bg-[#E3F1EB] px-4 py-2 text-sm font-bold text-[#172642] shadow-[0_1px_0_rgba(19,160,133,0.18)] transition hover:bg-[#d8ecdf] sm:inline-flex"
@@ -292,12 +327,12 @@ export default async function YoHubPage({ searchParams }: PageProps) {
           <TodayNavLink locale={locale} />
           <YoLanguageQuickStart locale={locale} />
           <Link href="/" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-900 underline underline-offset-4">
-            {{fr: "Retour à Pratiqo", en: "Back to Pratiqo", es: "Volver a Pratiqo"}[locale]}
+            {pickYoCopy({fr: "Retour à Pratiqo", en: "Back to Pratiqo", pt: "Voltar para a Pratiqo", es: "Volver a Pratiqo"}, locale)}
           </Link>
         </div>
         <details className="border-t border-emerald-100">
           <summary className="mx-auto max-w-5xl cursor-pointer px-5 py-5 text-sm font-semibold text-emerald-900">
-            {{fr: "Découvrir YoPratiqo", en: "About YoPratiqo", es: "Descubrir YoPratiqo"}[locale]}
+            {pickYoCopy({fr: "Découvrir YoPratiqo", en: "About YoPratiqo", pt: "Conhecer o YoPratiqo", es: "Descubrir YoPratiqo"}, locale)}
           </summary>
         {/*
          * App-like onboarding screen. Below `lg`: mobile-first,
@@ -398,7 +433,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
                 {t(HUB_COPY.sectionsTitle, locale)}
               </h2>
               <span className="rounded-full border border-[#F4B400]/50 bg-[#FFF4D6] px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]">
-                {locale === "fr" ? "Méthode" : "Method"}
+                {pickYoCopy({ fr: "Méthode", en: "Method", pt: "Método" }, locale)}
               </span>
             </div>
             <div className="grid gap-4 lg:grid-cols-3">
@@ -420,14 +455,16 @@ export default async function YoHubPage({ searchParams }: PageProps) {
                         {isAvailable ? <CheckCircle2 className="size-5" aria-hidden /> : <Lock className="size-5" aria-hidden />}
                       </div>
                       <span className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/60">
-                        {isAvailable ? (locale === "fr" ? "Disponible" : "Available") : (locale === "fr" ? "À venir" : "Coming")}
+                        {isAvailable
+                          ? pickYoCopy({ fr: "Disponible", en: "Available", pt: "Disponível" }, locale)
+                          : pickYoCopy({ fr: "À venir", en: "Coming", pt: "Em breve" }, locale)}
                       </span>
                     </div>
                     <h3 className="text-lg font-bold text-[#0F6E56]">{t(line.title, locale)}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/72">{t(line.body, locale)}</p>
                     {href ? (
                       <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-bold text-[#0F6E56]">
-                        {locale === "fr" ? "Ouvrir" : "Open"} <span aria-hidden>→</span>
+                        {pickYoCopy({ fr: "Ouvrir", en: "Open", pt: "Abrir" }, locale)} <span aria-hidden>→</span>
                       </span>
                     ) : null}
                   </>
@@ -490,7 +527,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
             <div>
               <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-[#FFF4D6]">
                 <Globe2 className="size-3.5" aria-hidden />
-                {locale === "fr" ? "Langues" : "Languages"}
+                {pickYoCopy({ fr: "Langues", en: "Languages", pt: "Idiomas" }, locale)}
               </div>
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 {t(HUB_COPY.finalTitle, locale)}
@@ -512,7 +549,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
                   hub so it reads as a discipline-level entry point,
                   with the featured free introduction linked above. */}
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#FFF4D6]/72">
-                {getYoPublicLanguages().length} {locale === "fr" ? "langues à explorer" : "languages to explore"}
+                {getYoPublicLanguages().length} {pickYoCopy({ fr: "langues à explorer", en: "languages to explore", pt: "idiomas para explorar" }, locale)}
               </p>
             </div>
           </div>

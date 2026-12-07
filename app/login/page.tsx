@@ -27,6 +27,7 @@ import { clearOAuthReturnPending } from "../../lib/auth/oauthReturnHandoff";
 import { AppLoadingFallback } from "../../components/AppLoadingFallback";
 import { SkeletonBar } from "@/components/loading/AppSkeletons";
 import { useLocale } from "../../lib/locale-context";
+import { isLocale } from "../../lib/i18n/types";
 import { cn } from "../../lib/utils";
 import { getPratiqoNativePlatform } from "@/lib/mobile/nativeBridge";
 
@@ -36,7 +37,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user, loading, profile, profileHydrated, profileSyncError, retryProfileSync } = useAuth();
-  const { t, locale } = useLocale();
+  const { t, locale, setLocale } = useLocale();
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -57,6 +58,15 @@ function LoginForm() {
   useEffect(() => {
     setNativePlatform(getPratiqoNativePlatform());
   }, []);
+
+  // A YoPratiqo page shown in Brazilian Portuguese links here with `lang=pt`
+  // so sign-up and consent stay in the learner's language.
+  const langParam = searchParams.get("lang");
+  useEffect(() => {
+    if (langParam && isLocale(langParam) && langParam !== locale) setLocale(langParam);
+    // Only react to the query param, not to later manual locale changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [langParam]);
 
   useEffect(() => {
     if (loading || user || authError || preAuthIntent || product) return;
@@ -324,7 +334,9 @@ function LoginForm() {
                       ? "Continuer avec Apple"
                       : locale === "es"
                         ? "Continuar con Apple"
-                        : "Continue with Apple"}
+                        : locale === "pt"
+                          ? "Continuar com a Apple"
+                          : "Continue with Apple"}
                 </button>
               ) : null}
 

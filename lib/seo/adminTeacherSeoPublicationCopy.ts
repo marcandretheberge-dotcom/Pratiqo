@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n/types";
+import { completeLocale, type CompleteLocale, type Locale } from "@/lib/i18n/types";
 import type { TeacherGoogleSeoPublicationStatus, TeacherSeoMissingReasonKey } from "@/lib/seo/teacherSeoPublication";
 
 type AdminTeacherSeoPublicationCopy = {
@@ -45,7 +45,7 @@ type AdminTeacherSeoPublicationCopy = {
   payoutBlockerNote: string;
 };
 
-const COPY: Record<Locale, AdminTeacherSeoPublicationCopy> = {
+const COPY: Record<CompleteLocale, AdminTeacherSeoPublicationCopy> = {
   fr: {
     sectionTitle: "Publication SEO Google",
     sectionDescription:
@@ -259,5 +259,5 @@ const COPY: Record<Locale, AdminTeacherSeoPublicationCopy> = {
 };
 
 export function getAdminTeacherSeoPublicationCopy(locale: Locale = "fr"): AdminTeacherSeoPublicationCopy {
-  return COPY[locale] ?? COPY.fr;
+  return COPY[completeLocale(locale)] ?? COPY.fr;
 }

@@ -1,28 +1,31 @@
+// pt-BR: strings in this file are machine-assisted drafts; native review pending (docs/i18n/pt-BR-native-review.md).
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CompanionAvatar } from "@/components/companion/CompanionAvatar";
 import { YoLanguageBadge } from "@/components/yo/YoLanguageBadge";
-import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
-import { getYoPublicLanguages } from "@/lib/yo/publicCatalog";
+import { buildYoLocaleHref, lstr, t, yoLegacyLocale } from "@/lib/yo/localize";
+import { getYoPublicLanguages, yoPresentationLocaleFor } from "@/lib/yo/publicCatalog";
 import { learningLanguageId } from "@/lib/yo/config/languages";
 import { studyHref } from "@/lib/yo/study/navigation";
 import { fieldMissions } from "@/lib/yo/scenarios/fieldMissions";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 /** Direct learning links stay primary; the program is an optional discovery link. */
-export function YoLanguageQuickStart({ locale }: { locale: YoLocale }) {
+export function YoLanguageQuickStart({ locale }: { locale: YoInterfaceLocale }) {
   const languages = getYoPublicLanguages();
+  // Destinations without pt copy (practice, other courses) receive Spanish.
+  const contentLocale = yoLegacyLocale(locale);
   return <section data-testid="yo-language-quick-start" className="w-full min-w-0">
     <div className="mb-5 flex items-center gap-4">
-      <CompanionAvatar visualId="travel" state="map" locale={locale} size="sm" compact />
+      <CompanionAvatar visualId="travel" state="map" locale={contentLocale} size="sm" compact />
       <div className="min-w-0">
-        <h2 className="text-2xl font-bold text-emerald-950">{t(lstr("Quelle langue veux-tu vivre ?", "Which language will you explore?", "¿Qué idioma quieres vivir?"), locale)}</h2>
-        <p className="mt-1 text-sm text-emerald-900">{t(lstr("Je suis Yoppo. On fait le premier pas ensemble ?", "I’m Yoppo. Shall we take the first step together?", "Soy Yoppo. ¿Damos el primer paso juntos?"), locale)}</p>
+        <h2 className="text-2xl font-bold text-emerald-950">{t(lstr("Quelle langue veux-tu vivre ?", "Which language will you explore?", "¿Qué idioma quieres vivir?", "Qual idioma você quer viver?"), locale)}</h2>
+        <p className="mt-1 text-sm text-emerald-900">{t(lstr("Je suis Yoppo. On fait le premier pas ensemble ?", "I’m Yoppo. Shall we take the first step together?", "Soy Yoppo. ¿Damos el primer paso juntos?", "Eu sou o Yoppo. Vamos dar o primeiro passo juntos?"), locale)}</p>
       </div>
     </div>
-    <ul className="grid min-w-0 gap-3 md:grid-cols-2" aria-label={t(lstr("Choisis ta langue", "Pick your language", "Elige tu idioma"), locale)}>
+    <ul className="grid min-w-0 gap-3 md:grid-cols-2" aria-label={t(lstr("Choisis ta langue", "Pick your language", "Elige tu idioma", "Escolha seu idioma"), locale)}>
       {languages.map(item => {
-        const presentationLocale = item.presentationLocales.includes(locale) ? locale : "fr";
+        const presentationLocale = yoPresentationLocaleFor(item, locale);
         const target = learningLanguageId(item.inLanguage);
         const practice = fieldMissions.find(mission => mission.targetLang === item.inLanguage);
         return <li key={item.slug} className="min-w-0 rounded-lg border border-emerald-100 bg-white text-emerald-950 shadow-sm">
@@ -32,15 +35,15 @@ export function YoLanguageQuickStart({ locale }: { locale: YoLocale }) {
             <ArrowRight size={18} className="shrink-0 text-emerald-700" aria-hidden />
           </Link>
           <Link href={buildYoLocaleHref(item.landingRoute, presentationLocale)} hrefLang={presentationLocale} className="mx-4 mb-2 inline-flex min-h-11 items-center text-xs font-semibold text-emerald-800 underline underline-offset-4">
-            {t(lstr("Voir le programme", "View the program", "Ver el programa"), locale)}
-            {presentationLocale !== locale ? " (FR)" : ""}
+            {t(lstr("Voir le programme", "View the program", "Ver el programa", "Ver o programa"), locale)}
+            {presentationLocale !== locale ? ` (${presentationLocale.toUpperCase()})` : ""}
             <span className="sr-only"> : {t(item.name, locale)}</span>
           </Link>
-          {target && <Link href={studyHref(target, "intermediate", locale)} className="mx-4 inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline underline-offset-4">
-            {t(lstr("Passer à la conversation intermédiaire", "Skip to intermediate conversation", "Ir a conversación intermedia"), locale)}<span className="sr-only"> · {t(item.name, locale)}</span>
+          {target && <Link href={studyHref(target, "intermediate", contentLocale)} className="mx-4 inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline underline-offset-4">
+            {t(lstr("Passer à la conversation intermédiaire", "Skip to intermediate conversation", "Ir a conversación intermedia", "Ir direto para a conversa intermediária"), locale)}<span className="sr-only"> · {t(item.name, locale)}</span>
           </Link>}
           {practice && <a className="mx-4 mb-2 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 underline underline-offset-4"
-            href={`/practice/field/${practice.id}/index.html?lang=${locale}`}>{practice.title[locale]}</a>}
+            href={`/practice/field/${practice.id}/index.html?lang=${contentLocale}`}>{practice.title[contentLocale]}</a>}
         </li>;
       })}
     </ul>

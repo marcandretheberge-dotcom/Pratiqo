@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Search, UserPlus } from "lucide-react";
 import { LegalFooterLinks } from "@/components/LegalFooterLinks";
 import { BreadcrumbSchema } from "@/components/seo/BreadcrumbSchema";
 import { getLocale } from "@/lib/i18n/server";
+import { completeLocale } from "@/lib/i18n/types";
 import {
   SUBJECT_LANDING_PAGES,
   buildSubjectLandingMetadata,
@@ -41,7 +42,7 @@ export default async function SubjectLandingPage({
   if (!page) notFound();
 
   const locale = await getLocale();
-  const content = page.content[locale];
+  const content = page.content[completeLocale(locale)];
   const searchHref = buildSubjectSearchHref(page);
   const signupHref = locale === "fr" ? "/devenir-enseignant" : "/become-teacher";
   const resourceGuide = getResourceArticleForDisciplineSlug(page.slug);

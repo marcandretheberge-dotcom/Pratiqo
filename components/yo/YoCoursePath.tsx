@@ -36,7 +36,7 @@ import Link from "next/link";
 import { Check, Lock, MapPin, PlayCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 export type YoCoursePathStatus = "next" | "available" | "completed" | "locked";
 
@@ -63,7 +63,7 @@ type Copy = {
   statusLocked: string;
 };
 
-const COPY: Record<YoLocale, Copy> = {
+const COPY: Record<YoInterfaceLocale, Copy> = {
   fr: {
     sectionEyebrow: "Parcours",
     sectionTitle: "Ton parcours",
@@ -94,15 +94,25 @@ const COPY: Record<YoLocale, Copy> = {
     statusCompleted: "Terminado",
     statusLocked: "Bloqueado",
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    sectionEyebrow: "Caminho",
+    sectionTitle: "Seu caminho",
+    sectionBody: "Cinco etapas curtas, das primeiras frases a uma missão final A2.",
+    statusNext: "A seguir",
+    statusAvailable: "Disponível",
+    statusCompleted: "Concluído",
+    statusLocked: "Bloqueado",
+  },
 };
 
-function safeLocale(locale: YoLocale | undefined): YoLocale {
-  if (locale === "en" || locale === "es") return locale;
+function safeLocale(locale: YoInterfaceLocale | undefined): YoInterfaceLocale {
+  if (locale === "en" || locale === "es" || locale === "pt") return locale;
   return "fr";
 }
 
 export type YoCoursePathProps = {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   steps: readonly YoCoursePathStep[];
   className?: string;
 };

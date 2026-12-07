@@ -25,7 +25,7 @@ import { formatEmailTeachingLocation } from "@/lib/email/messages/booking";
 import { SuccessCleaner } from "./SuccessCleaner";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import type { Dictionary, Locale } from "@/lib/i18n/types";
-import { localeToBcp47 } from "@/lib/i18n/types";
+import { completeLocale, localeToBcp47 } from "@/lib/i18n/types";
 import { getPlatformFeeRate } from "@/lib/payments/amounts";
 import { loadActiveFounderPromo, rowToSnapshot } from "@/lib/admin/founderPromo";
 import {
@@ -280,7 +280,7 @@ async function verifyAndConfirm(sessionId: string, locale: Locale): Promise<Veri
         resolveEmailLocaleForUser(admin, booking.student_id as string),
         teacherData.data?.user_id
           ? resolveEmailLocaleForUser(admin, teacherData.data.user_id as string)
-          : Promise.resolve(locale),
+          : Promise.resolve(completeLocale(locale)),
       ]);
       const studentLocationLabel = formatEmailTeachingLocation(studentLocale, bookingMode, meetingUrl);
       const teacherLocationLabel = formatEmailTeachingLocation(teacherLocale, bookingMode, meetingUrl);

@@ -17,7 +17,7 @@
  *   guarantee, ranking caveats, refund rules, …) lives in the canonical
  *   /legal/* markdown documents, not in this config.
  */
-import type { Locale } from "@/lib/i18n/types";
+import { completeLocale, type CompleteLocale, type Locale } from "@/lib/i18n/types";
 
 /** Canonical legal routes referenced from the upgrade and booking flows. */
 export const LEGAL_ROUTES = {
@@ -244,7 +244,7 @@ type UpgradePageCopy = {
 const COMMON_PRO_BADGE = "Membre Pro";
 
 /** Locale-aware copy for `app/(app)/upgrade/page.tsx`. */
-export const UPGRADE_PAGE_COPY: Record<Locale, UpgradePageCopy> = {
+export const UPGRADE_PAGE_COPY: Record<CompleteLocale, UpgradePageCopy> = {
   fr: {
     eyebrow: "Monétisation",
     heading: "Devenir Membre Pro",
@@ -432,7 +432,7 @@ export const UPGRADE_PAGE_COPY: Record<Locale, UpgradePageCopy> = {
 
 /** Convenience: resolve the upgrade-page copy for a given locale. */
 export function getUpgradeCopy(locale: Locale): UpgradePageCopy {
-  return UPGRADE_PAGE_COPY[locale] ?? UPGRADE_PAGE_COPY.fr;
+  return UPGRADE_PAGE_COPY[completeLocale(locale)] ?? UPGRADE_PAGE_COPY.fr;
 }
 
 export function getMembreProRenewalConsentText(locale: Locale): string {
@@ -443,7 +443,7 @@ export function getMembreProRenewalConsentText(locale: Locale): string {
  * The locale-aware brand label for the Membre Pro product, useful in places
  * that need a one-line reference (badges, nav, footer fallback).
  */
-export const MEMBRE_PRO_BRAND_BY_LOCALE: Record<Locale, string> = {
+export const MEMBRE_PRO_BRAND_BY_LOCALE: Record<CompleteLocale, string> = {
   fr: "Membre Pro",
   en: "Pro Member",
   es: "Miembro Pro",

@@ -30,7 +30,7 @@
 import type { Metadata } from "next";
 
 import { SITE_URL } from "@/lib/seo/site";
-import { getYoLocale } from "@/lib/yo/localize";
+import { getYoInterfaceLocale } from "@/lib/yo/localize";
 import { DominicanRepublicIntroContent } from "@/components/yo/DominicanRepublicIntroContent";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +62,8 @@ export default async function YoEspagnolRepubliqueDominicaineIntroPage({
   searchParams,
 }: PageProps) {
   const resolvedSearchParams = await searchParams;
-  const locale = getYoLocale(resolvedSearchParams.lang);
+  // `?lang=pt` renders Brazilian Portuguese (targeted Spanish funnel).
+  const locale = getYoInterfaceLocale(resolvedSearchParams.lang);
 
   return <>
     <DominicanRepublicIntroContent locale={locale} />

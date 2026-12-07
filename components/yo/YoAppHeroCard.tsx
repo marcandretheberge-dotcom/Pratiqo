@@ -44,7 +44,8 @@ import { ArrowRight, LogIn } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { YoPratiqoLogo } from "@/components/yo/YoPratiqoLogo";
-import type { YoLocale } from "@/lib/yo/types";
+import { buildYoLocaleHref } from "@/lib/yo/localize";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 type AppHeroCopy = {
   tagline: string;
@@ -58,7 +59,7 @@ type AppHeroCopy = {
   loginLink: string;
 };
 
-const COPY: Record<YoLocale, AppHeroCopy> = {
+const COPY: Record<YoInterfaceLocale, AppHeroCopy> = {
   fr: {
     tagline: "Apprends · Pratique · Explore",
     headline: "Ton prochain voyage commence aujourd’hui.",
@@ -92,10 +93,22 @@ const COPY: Record<YoLocale, AppHeroCopy> = {
     loginPre: "Ya tengo una cuenta",
     loginLink: "Iniciar sesión",
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    tagline: "Aprenda · Pratique · Explore",
+    headline: "Sua próxima viagem começa hoje.",
+    script: "para mentes curiosas",
+    body: "Aprenda idiomas por meio da cultura, de conversas reais e de situações do dia a dia.",
+    quote: "Explore o mundo por meio do idioma e da cultura.",
+    ctaPrimary: "Começar grátis",
+    freeNote: "Introduções grátis — sem cartão",
+    loginPre: "Já tenho uma conta",
+    loginLink: "Entrar",
+  },
 };
 
-function safeLocale(locale: YoLocale | undefined): YoLocale {
-  if (locale === "en" || locale === "es") return locale;
+function safeLocale(locale: YoInterfaceLocale | undefined): YoInterfaceLocale {
+  if (locale === "en" || locale === "es" || locale === "pt") return locale;
   return "fr";
 }
 
@@ -110,7 +123,7 @@ const HREFS = {
 } as const;
 
 export type YoAppHeroCardProps = {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   className?: string;
   headingLevel?: "h1" | "h2";
 };
@@ -210,7 +223,7 @@ export function YoAppHeroCard({
       {/* 8. Primary CTA pill */}
       <Link
         data-testid="yo-app-hero-primary-cta"
-        href={HREFS.startFree}
+        href={l === "pt" ? buildYoLocaleHref(HREFS.startFree, l) : HREFS.startFree}
         className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#13A085] px-6 py-4 text-base font-bold text-white shadow-[0_18px_36px_rgba(19,160,133,0.28)] transition hover:bg-[#16B597]"
       >
         {copy.ctaPrimary}
@@ -236,7 +249,7 @@ export function YoAppHeroCard({
         </span>{" "}
         <Link
           data-testid="yo-app-hero-login-link"
-          href={HREFS.login}
+          href={l === "pt" ? `${HREFS.login}&lang=pt` : HREFS.login}
           className="inline-flex items-center gap-1 font-bold text-[#13A085] underline-offset-2 hover:underline"
         >
           <LogIn className="size-3.5" aria-hidden />

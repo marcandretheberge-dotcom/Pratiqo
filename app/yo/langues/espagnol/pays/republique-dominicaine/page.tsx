@@ -1,3 +1,4 @@
+// pt-BR: strings in this file are machine-assisted drafts; native review pending (docs/i18n/pt-BR-native-review.md).
 /**
  * YoPratiqo — Espagnol · Pays · République dominicaine A1 (Course Home)
  *
@@ -70,7 +71,9 @@ import { BookOpenCheck, ChevronRight } from "lucide-react";
 
 import { SITE_URL } from "@/lib/seo/site";
 import { dominicanRepublicA1 } from "@/lib/yo/dominicanRepublicA1";
-import { buildYoLocaleHref, getYoLocale, t } from "@/lib/yo/localize";
+import { buildYoLocaleHref, getYoInterfaceLocale, pickYoCopy, t } from "@/lib/yo/localize";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
+import { YO_PT_FUNNEL_LOCALES } from "@/lib/yo/ptFunnel";
 import { YoCourseAppHeader } from "@/components/yo/YoCourseAppHeader";
 import { YoCourseCompanionPanel } from "@/components/yo/YoCourseCompanionPanel";
 import { YoCourseHero } from "@/components/yo/YoCourseHero";
@@ -241,6 +244,34 @@ const ROADMAP_COPY = {
       cta: "Misión final",
     },
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    intro: {
+      title: "Introdução",
+      outcome: "Primeiras frases úteis, cultura e expressões do dia a dia.",
+      cta: "Começar",
+    },
+    module2: {
+      title: "Hotel e aeroporto",
+      outcome: "Alfândega, táxi, check-in no hotel: os primeiros 30 minutos por lá.",
+      cta: "Abrir",
+    },
+    module3: {
+      title: "Comida e cultura local",
+      outcome: "Ler um cardápio, fazer o pedido, pagar e pedir a conta.",
+      cta: "Abrir",
+    },
+    module4: {
+      title: "Circular e explorar",
+      outcome: "Pedir informações, pegar a guagua, contar como foi o seu dia.",
+      cta: "Abrir",
+    },
+    module5: {
+      title: "Missão final A2",
+      outcome: "Desafio final da viagem: resolver imprevistos e fechar o seu percurso.",
+      cta: "Missão final",
+    },
+  },
 } as const;
 
 const DISCOVER_COPY = {
@@ -256,10 +287,14 @@ const DISCOVER_COPY = {
     label: "Descubrir el curso",
     hint: "Contenido detallado: intro libre, diccionario, flashcards, cuestionarios, imprimibles.",
   },
+  pt: {
+    label: "Conhecer o curso",
+    hint: "Conteúdo detalhado: introdução gratuita, dicionário, flashcards, quizzes, materiais para imprimir.",
+  },
 } as const;
 
 function buildRoadmap(
-  locale: "fr" | "en" | "es",
+  locale: YoInterfaceLocale,
   progress: DominicanRdCourseProgress,
 ): YoCoursePathStep[] {
   const copy = ROADMAP_COPY[locale];
@@ -291,7 +326,7 @@ function DiscoverLink({
   locale,
 }: {
   href: string;
-  locale: "fr" | "en" | "es";
+  locale: YoInterfaceLocale;
 }): React.JSX.Element {
   const copy = DISCOVER_COPY[locale];
   return (
@@ -320,7 +355,8 @@ export default async function YoEspagnolRepubliqueDominicainePage({
   searchParams,
 }: PageProps) {
   const resolvedSearchParams = await searchParams;
-  const locale = getYoLocale(resolvedSearchParams.lang);
+  // `?lang=pt` renders Brazilian Portuguese (targeted Spanish funnel).
+  const locale = getYoInterfaceLocale(resolvedSearchParams.lang);
   const langSuffix = locale === "fr" ? "" : `?lang=${locale}`;
 
   const { module } = dominicanRepublicA1;
@@ -411,16 +447,8 @@ export default async function YoEspagnolRepubliqueDominicainePage({
   // primary affordance.
   const startLabel = continueLabel;
   const startHint = courseProgress.courseComplete
-    ? locale === "en"
-      ? "Modules 2–5 complete · replay any step from your path"
-      : locale === "es"
-        ? "Módulos 2–5 completos · repite cualquier paso desde tu ruta"
-        : "Modules 2–5 terminés · rejoue n’importe quelle étape depuis ton parcours"
-    : locale === "en"
-      ? "Free intro · ~10 min · audio + flashcards"
-      : locale === "es"
-        ? "Intro gratis · ~10 min · audio + flashcards"
-        : "Intro gratuite · ~10 min · audio + flashcards";
+    ? pickYoCopy({ fr: "Modules 2–5 terminés · rejoue n’importe quelle étape depuis ton parcours", en: "Modules 2–5 complete · replay any step from your path", es: "Módulos 2–5 completos · repite cualquier paso desde tu ruta", pt: "Módulos 2–5 concluídos · refaça qualquer etapa pelo seu caminho" }, locale)
+    : pickYoCopy({ fr: "Intro gratuite · ~10 min · audio + flashcards", en: "Free intro · ~10 min · audio + flashcards", es: "Intro gratis · ~10 min · audio + flashcards", pt: "Introdução gratuita · ~10 min · áudio + flashcards" }, locale);
 
   // Each mobile screen is `flex flex-col gap-4` (no `flex-1` on the
   // inner blocks). Previously `flex h-full w-full flex-col gap-4` plus
@@ -439,11 +467,7 @@ export default async function YoEspagnolRepubliqueDominicainePage({
   const mobilePathScreen = (
     <div className="flex w-full flex-col gap-4 px-4 py-4">
       <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#0F6E56]/70">
-        {locale === "en"
-          ? "Your path · Intro → Modules 2-5"
-          : locale === "es"
-            ? "Tu ruta · Intro → Módulos 2-5"
-            : "Ton parcours · Intro → Modules 2-5"}
+        {pickYoCopy({ fr: "Ton parcours · Intro → Modules 2-5", en: "Your path · Intro → Modules 2-5", es: "Tu ruta · Intro → Módulos 2-5", pt: "Seu caminho · Introdução → Módulos 2-5" }, locale)}
       </p>
       {pathBlock}
       {/* Gated "locked module" tile — renders null today. */}
@@ -453,27 +477,15 @@ export default async function YoEspagnolRepubliqueDominicainePage({
   const mobileDetailsScreen = (
     <div className="flex w-full flex-col gap-4 px-4 py-4">
       <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#0F6E56]/70">
-        {locale === "en"
-          ? "Want more details?"
-          : locale === "es"
-            ? "¿Quieres más detalles?"
-            : "Plus de détails ?"}
+        {pickYoCopy({ fr: "Plus de détails ?", en: "Want more details?", es: "¿Quieres más detalles?", pt: "Quer mais detalhes?" }, locale)}
       </p>
       {discoverBlock}
       <section className="rounded-3xl border border-[#DDF4F1] bg-white/90 p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
         <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1D9E75]">
-          {locale === "en"
-            ? "Teacher bridge"
-            : locale === "es"
-              ? "Puente con profesores"
-              : "Pont vers les profs"}
+          {pickYoCopy({ fr: "Pont vers les profs", en: "Teacher bridge", es: "Puente con profesores", pt: "Ponte com os professores" }, locale)}
         </p>
         <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/82">
-          {locale === "en"
-            ? "Practice on your own here; when you're ready, book a real Pratiqo teacher — no auto-routing, no recording, no data forwarding."
-            : locale === "es"
-              ? "Practica por tu cuenta aquí; cuando estés listo, reserva un profesor Pratiqo real — sin enrutado automático, sin grabación, sin envío de datos."
-              : "Tu pratiques en autonomie ici ; quand tu es prêt·e, réserve un vrai prof Pratiqo — pas d’auto-routage, pas d’enregistrement, pas de transfert de données."}
+          {pickYoCopy({ fr: "Tu pratiques en autonomie ici ; quand tu es prêt·e, réserve un vrai prof Pratiqo — pas d’auto-routage, pas d’enregistrement, pas de transfert de données.", en: "Practice on your own here; when you're ready, book a real Pratiqo teacher — no auto-routing, no recording, no data forwarding.", es: "Practica por tu cuenta aquí; cuando estés listo, reserva un profesor Pratiqo real — sin enrutado automático, sin grabación, sin envío de datos.", pt: "Aqui você pratica por conta própria; quando se sentir pronto, reserve um professor de verdade da Pratiqo — sem direcionamento automático, sem gravação, sem repasse de dados." }, locale)}
         </p>
       </section>
     </div>
@@ -488,16 +500,13 @@ export default async function YoEspagnolRepubliqueDominicainePage({
             locale={locale}
             backHref={backHref}
             toggleHref={toggleHref}
+            availableLocales={YO_PT_FUNNEL_LOCALES}
           />
         ),
         locale,
         background: "bg-[#F4EFE6]",
         stepsAriaLabel:
-          locale === "en"
-            ? "Dominican Republic course home steps"
-            : locale === "es"
-              ? "Pasos del curso de República Dominicana"
-              : "Étapes du cours de République dominicaine",
+          pickYoCopy({ fr: "Étapes du cours de République dominicaine", en: "Dominican Republic course home steps", es: "Pasos del curso de República Dominicana", pt: "Etapas da página do curso República Dominicana" }, locale),
         rootBackHref: backHref,
         // The "Done" CTA on the last step IS the primary affordance
         // out of the Course Home: start the free intro deck.
@@ -507,31 +516,19 @@ export default async function YoEspagnolRepubliqueDominicainePage({
           {
             id: "hero",
             label:
-              locale === "en"
-                ? "Course identity"
-                : locale === "es"
-                  ? "Identidad del curso"
-                  : "Identité du cours",
+              pickYoCopy({ fr: "Identité du cours", en: "Course identity", es: "Identidad del curso", pt: "Sobre o curso" }, locale),
             content: mobileHeroScreen,
           },
           {
             id: "path",
             label:
-              locale === "en"
-                ? "Path"
-                : locale === "es"
-                  ? "Ruta"
-                  : "Parcours",
+              pickYoCopy({ fr: "Parcours", en: "Path", es: "Ruta", pt: "Caminho" }, locale),
             content: mobilePathScreen,
           },
           {
             id: "details",
             label:
-              locale === "en"
-                ? "Details"
-                : locale === "es"
-                  ? "Detalles"
-                  : "Détails",
+              pickYoCopy({ fr: "Détails", en: "Details", es: "Detalles", pt: "Detalhes" }, locale),
             content: mobileDetailsScreen,
           },
         ],
@@ -554,6 +551,7 @@ export default async function YoEspagnolRepubliqueDominicainePage({
             locale={locale}
             backHref={backHref}
             toggleHref={toggleHref}
+            availableLocales={YO_PT_FUNNEL_LOCALES}
           />
         ),
         background: "bg-[#F4EFE6]",
@@ -577,18 +575,10 @@ export default async function YoEspagnolRepubliqueDominicainePage({
           <div className="flex flex-col gap-4">
             <section className="rounded-3xl border border-[#DDF4F1] bg-white/90 p-5 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
               <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1D9E75]">
-                {locale === "en"
-                  ? "Teacher bridge"
-                  : locale === "es"
-                    ? "Puente con profesores"
-                    : "Pont vers les profs"}
+                {pickYoCopy({ fr: "Pont vers les profs", en: "Teacher bridge", es: "Puente con profesores", pt: "Ponte com os professores" }, locale)}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/82">
-                {locale === "en"
-                  ? "Practice solo here; when you're ready, book a real Pratiqo teacher — no auto-routing, no recording, no data forwarding."
-                  : locale === "es"
-                    ? "Practica solo aquí; cuando estés listo, reserva un profesor Pratiqo real — sin enrutado automático, sin grabación, sin envío de datos."
-                    : "Pratique en autonomie ici ; quand tu es prêt·e, réserve un vrai prof Pratiqo — pas d’auto-routage, pas d’enregistrement, pas de transfert de données."}
+                {pickYoCopy({ fr: "Pratique en autonomie ici ; quand tu es prêt·e, réserve un vrai prof Pratiqo — pas d’auto-routage, pas d’enregistrement, pas de transfert de données.", en: "Practice solo here; when you're ready, book a real Pratiqo teacher — no auto-routing, no recording, no data forwarding.", es: "Practica solo aquí; cuando estés listo, reserva un profesor Pratiqo real — sin enrutado automático, sin grabación, sin envío de datos.", pt: "Aqui você pratica sozinho; quando se sentir pronto, reserve um professor de verdade da Pratiqo — sem direcionamento automático, sem gravação, sem repasse de dados." }, locale)}
               </p>
             </section>
           </div>

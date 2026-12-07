@@ -6,14 +6,14 @@ import PratiqoLogo from "@/components/PratiqoLogo";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { useLocale } from "@/lib/locale-context";
 import { useAuth } from "@/components/AuthProvider";
-import type { Locale } from "@/lib/i18n/types";
+import { completeLocale, type CompleteLocale } from "@/lib/i18n/types";
 import { buildTeacherSignupLoginHref } from "@/lib/auth/teacherOnboardingIntent";
 
 const TEACHER_SIGNUP_LOGIN_HREF = buildTeacherSignupLoginHref();
 
 // ── Locale-keyed copy ─────────────────────────────────────────────────────────
 
-const COPY: Record<Locale, {
+const COPY: Record<CompleteLocale, {
   badge: string;
   h1: string;
   h1sub: string;
@@ -170,7 +170,7 @@ export default function DevenirEnseignantContent() {
   const { locale, t } = useLocale();
   const { user } = useAuth();
   const studentSearchHref = user ? "/student/search" : "/login?next=/student/search";
-  const c = COPY[locale] ?? COPY["fr"];
+  const c = COPY[completeLocale(locale)] ?? COPY["fr"];
 
   return (
     <div className="min-h-[100dvh] bg-[#0f0f0f] text-white">

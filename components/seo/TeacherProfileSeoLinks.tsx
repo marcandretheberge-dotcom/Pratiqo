@@ -1,12 +1,12 @@
 import Link from "next/link";
-import type { Locale } from "@/lib/i18n/types";
+import { completeLocale, type Locale } from "@/lib/i18n/types";
 import { getResourceArticleForDisciplineLabel } from "@/lib/marketing/resourceGuideHub";
 import { resolveTeacherDisciplineHubHref, resolveTeacherLocalDiscoveryLinkLabel } from "@/lib/seo/resolveTeacherDisciplineLink";
 import { normalizeTeacherSubjectIds } from "@/lib/taxonomy/teacherSubjectNormalization";
 import { getDisciplineLabel } from "@/lib/taxonomy/disciplines";
 
 export function TeacherProfileSeoLinks({
-  locale,
+  locale: interfaceLocale,
   discipline,
   city,
   region,
@@ -18,6 +18,8 @@ export function TeacherProfileSeoLinks({
   region?: string | null;
   additionalDisciplines?: Array<{ disciplineId: string; specialite?: string | null }>;
 }) {
+  // Untranslated for pt: Brazilian visitors get the Spanish labels.
+  const locale = completeLocale(interfaceLocale);
   const href = resolveTeacherDisciplineHubHref({ discipline, city, region });
   const resourceGuide = getResourceArticleForDisciplineLabel(discipline);
   const label = resolveTeacherLocalDiscoveryLinkLabel({ discipline, city, region, locale });

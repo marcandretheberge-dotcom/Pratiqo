@@ -8,7 +8,7 @@ import fs from "fs";
 import path from "path";
 import { LegalLayout } from "../../../../components/LegalLayout";
 import { LegalMarkdownBody } from "../../../../components/LegalMarkdownBody";
-import { normalizeLocale, type Locale } from "../../../../lib/i18n/types";
+import { completeLocale, normalizeLocale, type CompleteLocale } from "../../../../lib/i18n/types";
 
 export const metadata: Metadata = {
   title:
@@ -32,7 +32,7 @@ const SECTION_IDS = [
   "contact",
 ] as const;
 
-const TOC: Record<Locale, { id: string; label: string }[]> = {
+const TOC: Record<CompleteLocale, { id: string; label: string }[]> = {
   fr: [
     { id: "what-you-buy", label: "1. Ce que vous achetez" },
     { id: "access", label: "2. Accès 12 mois — définition" },
@@ -68,7 +68,7 @@ const TOC: Record<Locale, { id: string; label: string }[]> = {
   ],
 };
 
-const TITLES: Record<Locale, string> = {
+const TITLES: Record<CompleteLocale, string> = {
   fr: "YoPratiqo — Remboursement et accès 12 mois",
   en: "YoPratiqo — Refund and 12-Month Access",
   es: "YoPratiqo — Reembolso y acceso de 12 meses",
@@ -77,7 +77,9 @@ const TITLES: Record<Locale, string> = {
 export default async function YoRemboursementPage() {
   const cookieStore = await cookies();
   const localeCookie = cookieStore.get("pratiqo-locale")?.value;
-  const lang = normalizeLocale(localeCookie);
+  // Legal text is binding: pt visitors read the Spanish version, with a
+  // "Portuguese version coming" notice rendered by LegalLayout.
+  const lang = completeLocale(normalizeLocale(localeCookie));
 
   const mdPath = path.join(process.cwd(), "content", "legal", `yo-refund.${lang}.md`);
   let mdContent: string;

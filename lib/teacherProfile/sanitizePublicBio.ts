@@ -134,13 +134,14 @@ function applyUrlPattern(
  */
 export function sanitizePublicTeacherBio(
   content: string | null | undefined,
-  locale: SanitizePublicBioLocale = "fr",
+  locale: SanitizePublicBioLocale | "pt" = "fr",
 ): SanitizePublicBioResult {
   if (typeof content !== "string" || content.length === 0) {
     return { content: "", masked: false, reasons: [] };
   }
 
-  const placeholder = PLACEHOLDER_BY_LOCALE[locale] ?? PLACEHOLDER_BY_LOCALE.fr;
+  // Brazilian Portuguese (targeted locale) falls back to the Spanish placeholder.
+  const placeholder = PLACEHOLDER_BY_LOCALE[locale === "pt" ? "es" : locale] ?? PLACEHOLDER_BY_LOCALE.fr;
   const reasons: SanitizePublicBioReason[] = [];
   let working = content;
 
