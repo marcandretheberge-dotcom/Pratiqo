@@ -32,8 +32,7 @@ import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { YoPratiqoLogo } from "@/components/yo/YoPratiqoLogo";
 import { YoLanguageSelector } from "@/components/yo/YoLanguageSelector";
-import { CafeNavLink } from "@/components/cafe/community/CafeNavLink";
-import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
+import { YoNavigationMenu } from "./YoNavigationMenu";
 import {
   YO_LESSON_DECK_CHROME,
   type YoLessonDeckChromeLabels,
@@ -117,7 +116,7 @@ export function YoLessonDeckHeader({
           data-testid="yo-lesson-deck-header-back"
           href={backHref}
           aria-label={labels.back}
-          className="inline-flex items-center gap-2 rounded-full border border-[#E7DFCF] bg-white/70 px-2.5 py-1.5 text-sm font-semibold text-[#172642] transition hover:bg-white sm:px-3"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#E7DFCF] bg-white/70 px-2.5 py-1.5 text-sm font-semibold text-[#172642] transition hover:bg-white sm:px-3"
         >
           <ArrowLeft className="size-4" aria-hidden />
           <span className="hidden sm:inline">{labels.back}</span>
@@ -135,16 +134,16 @@ export function YoLessonDeckHeader({
           </span>
         </div>
 
-        <RankingNavLink locale={locale} compact />
-        <CafeNavLink preserveCourse />
-        <div data-testid="yo-lesson-deck-header-lang-toggle">
-          <YoLanguageSelector
-            locale={locale}
-            pathname={baseSelectorPath}
-            availableLocales={availableLocales}
-            size="sm"
-          />
-        </div>
+        <YoNavigationMenu locale={locale} path={baseSelectorPath}>
+          <div data-testid="yo-lesson-deck-header-lang-toggle">
+            <YoLanguageSelector
+              locale={locale}
+              pathname={baseSelectorPath}
+              availableLocales={availableLocales}
+              size="sm"
+            />
+          </div>
+        </YoNavigationMenu>
       </div>
     </header>
   );

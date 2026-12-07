@@ -30,13 +30,8 @@ export default async function YoEnglishLandingPage({
       locale={locale}
       moduleConfig={getYoPratiqoModuleBySlug("anglais")}
       content={yopratiqoLandingContent.anglais}
-      practiceEntry={{
-        href: `/yo/langues/anglais/parcours?lang=${locale}`,
-        eyebrow: lstr("12 unités", "12 units", "12 unidades"),
-        title: lstr("Anglais — le parcours complet", "English — the full course", "Inglés — el curso completo"),
-        body: lstr("Pratique les conversations, l’écoute et l’écriture dans des situations canadiennes.", "Practise conversation, listening and writing in Canadian situations.", "Practica conversación, escucha y escritura en situaciones canadienses."),
-        cta: lstr("Ouvrir le parcours", "Open the course", "Abrir el curso"),
-      }}
+      entryHref="/yo/langues/anglais/parcours"
+      entryBadge={lstr("12 unités", "12 units", "12 unidades")}
     />
   );
 }

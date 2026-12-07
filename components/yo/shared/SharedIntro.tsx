@@ -131,7 +131,7 @@ function IntroPlayer({course,locale,audio}:Props){
  }
  const example=(id:string)=>{const p=phrase(id);return <div key={id} className="rounded-2xl bg-emerald-50 p-4"><p lang={course.language} className="text-xl font-semibold leading-relaxed">{p.text}</p>{p.reading&&<p className="mt-1 text-base text-stone-600">{p.reading}</p>}{p.meaning[locale]!==p.text&&<p className="my-2 leading-7">{p.meaning[locale]}</p>}<IntroAudio text={p.text} speechLocale={course.speechLocale} path={audio[p.text]} locale={locale}/></div>;};
  return <div lang={locale} data-shared-course={course.language} className="min-h-screen bg-[#fbf9f3] text-stone-800">
-  <header className="border-b border-stone-200 bg-white"><div className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+  <header className="product-safe-header border-b border-stone-200 bg-white"><div className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
    {state.view==='map'?<Link prefetch={false} className="text-lg font-black text-emerald-900" href={`/yo/langues?lang=${locale}`}>YoPratiqo</Link>:<button type="button" className={secondary} aria-label={say('Quitter et garder ma place','Leave and save my place','Salir y guardar mi lugar')} onClick={leave}><X size={21}/></button>}
    <span lang={course.language} className="col-span-2 row-start-2 min-w-0 text-sm font-bold sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:text-center">{course.nativeName}</span>
    <div className="col-start-2 row-start-1 flex justify-end sm:col-start-3">{state.view === "map" && <button type="button" className={secondary}
@@ -157,6 +157,9 @@ function IntroPlayer({course,locale,audio}:Props){
       if (place) depart(place, () => openStop(id, stop));
       else openStop(id, stop);
     }}/>}
+    <button type="button" className={`${secondary} mt-3 underline`} onClick={startFinal}>{say('Déjà à l’aise ? Essayer le défi','Already comfortable? Try the challenge','¿Ya dominas esto? Probar el reto')}</button>
+    <details className="product-disclosure">
+     <summary>{say("Mon carnet et ma séance", "My notebook and session", "Mi cuaderno y mi sesión")}</summary>
     <section data-intro-session-plan className="mb-5 rounded-2xl border border-stone-200 bg-white px-4 py-4 text-sm leading-6">
      <h2 className="font-bold text-emerald-900">{say("Pour ta prochaine séance", "For your next session", "Para tu próxima sesión")}</h2>
      <p className="mt-2">{introGoalFocus[state.profile.goal][locale]}</p>
@@ -171,8 +174,8 @@ function IntroPlayer({course,locale,audio}:Props){
     <InterestPracticeCard language={course.language} locale={locale} interests={state.profile.interests} city={course.city}/>
     <Link prefetch={false} href={`/yo/langues/${course.slug}/demarrer/vocabulaire?lang=${locale}`} target="_blank" rel="noopener" className={`${secondary} mt-3 underline`}>{say('Voir / imprimer les mots et verbes','View / print words and verbs','Ver / imprimir palabras y verbos')}</Link>
     <p className="text-sm text-emerald-800">{introPoints(course,state)} {say('points d’apprentissage','learning points','puntos de aprendizaje')}{passed&&<Stamp className="ml-3 inline" aria-label={say('Tampon obtenu','Stamp earned','Sello obtenido')}/>}</p>
-    <button type="button" className={`${secondary} mt-3 underline`} onClick={startFinal}>{say('Déjà à l’aise ? Essayer le défi','Already comfortable? Try the challenge','¿Ya dominas esto? Probar el reto')}</button>
     <Link prefetch={false} href={`${course.legacyPath}?lang=${locale}`} className={`${secondary} mt-2 block underline`}>{say('Retrouver mon parcours existant','Return to my existing course','Volver a mi curso existente')}</Link>
+    </details>
    </div>}
    {state.view==='lesson'&&<>
     <p className="text-sm font-semibold text-emerald-800">{say('Mission','Mission','Misión')} {step.mission+1} · {position+1}/{missionSteps.length}</p><div className="my-3 h-2 overflow-hidden rounded-full bg-stone-200" role="progressbar" aria-valuenow={position} aria-valuemin={0} aria-valuemax={missionSteps.length} aria-label={mission.title[locale]}><div className="h-full bg-emerald-700" style={{width:`${position/missionSteps.length*100}%`}}/></div>

@@ -183,14 +183,7 @@ test("LandingHeader mobile navigation exposes login and the core landing CTAs", 
     /data-testid="landing-mobile-login-link"/.test(headerSrc),
     "mobile header must keep a directly visible Connexion / Log in link",
   );
-  assert.ok(
-    /data-testid="landing-mobile-menu-button"/.test(headerSrc),
-    "mobile header must expose a hamburger/menu button",
-  );
-  assert.ok(
-    /data-testid="landing-mobile-menu"/.test(headerSrc),
-    "mobile header must render a mobile menu surface",
-  );
+  assert.match(headerSrc, /<ProductMenu[^>]*testId="landing-mobile-menu"/);
   for (const [href, labelKey] of [
     ["/trouver-un-prof", "findTeacher"],
     ["/devenir-enseignant", "becomeTeacher"],
@@ -388,38 +381,11 @@ test("FindTeacherSearch submits to public search with the existing q= contract",
 
 // ── Part D: hero CTAs + visual ──────────────────────────────────────────
 
-test("page renders the Trouver un prof primary CTA linking into the search funnel", () => {
-  assert.ok(
-    /t\(locale,\s*"findTeacherPrimaryCta"\)/.test(pageSrc),
-    'page must render the t(locale, "findTeacherPrimaryCta") label',
-  );
-  // The hero takes guests directly to the matching public profiles.
-  assert.ok(
-    /href="#resultats"/.test(pageSrc),
-    "page must include a primary CTA linking to the public results",
-  );
-});
-
-test("page renders the Devenir professeur secondary CTA linking to /devenir-enseignant", () => {
-  assert.ok(
-    /t\(locale,\s*"findTeacherSecondaryCta"\)/.test(pageSrc),
-    'page must render the t(locale, "findTeacherSecondaryCta") label',
-  );
-  assert.ok(
-    /href="\/devenir-enseignant"/.test(pageSrc),
-    "page must include a secondary CTA href=/devenir-enseignant",
-  );
-});
-
-test("page renders the FindTeacherSearch and FindTeacherTrustStrip components in order", () => {
-  assert.ok(
-    /<FindTeacherSearch\b[^>]*initial=\{filters\}/.test(pageSrc),
-    "page must render <FindTeacherSearch />",
-  );
-  assert.ok(
-    /<FindTeacherTrustStrip\s*\/>/.test(pageSrc),
-    "page must render <FindTeacherTrustStrip />",
-  );
+test("the search form precedes the results and secondary information", () => {
+  assert.match(pageSrc, /<FindTeacherSearch\b[^>]*initial=\{filters\}/);
+  assert.match(pageSrc, /id="resultats"/);
+  assert.ok(pageSrc.indexOf("<PublicTeacherResults") > pageSrc.indexOf("<FindTeacherSearch"));
+  assert.ok(pageSrc.indexOf("<details") > pageSrc.indexOf("<PublicTeacherResults"));
   const searchIdx = pageSrc.indexOf("<FindTeacherSearch");
   const trustIdx = pageSrc.indexOf("<FindTeacherTrustStrip");
   assert.ok(

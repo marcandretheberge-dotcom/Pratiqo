@@ -108,6 +108,7 @@ const teachers = ["Piano", "Espagnol", "Mathématiques"].map((discipline, i) => 
           await place.fill("Saint-Georges");
           await page.getByRole("option", { name: /Saint-Georges.*QC/ }).first().click();
           await expect(place).toHaveValue(/Saint-Georges.*QC/);
+          await page.locator("details.product-search-format > summary").click();
           await page.locator("#landing-format").selectOption("online");
           await expect(map).toContainText(dict.landingHomepageMapEmpty);
           await expect(subject).toHaveValue("Piano");

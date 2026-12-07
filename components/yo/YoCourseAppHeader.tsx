@@ -31,8 +31,7 @@ import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { YoPratiqoLogo } from "@/components/yo/YoPratiqoLogo";
 import { YoLanguageSelector } from "@/components/yo/YoLanguageSelector";
-import { CafeNavLink } from "@/components/cafe/community/CafeNavLink";
-import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
+import { YoNavigationMenu } from "./YoNavigationMenu";
 import { extractBasePathFromToggleHref } from "@/components/yo/YoLessonDeckHeader";
 import type { YoLocale } from "@/lib/yo/types";
 
@@ -124,7 +123,7 @@ export function YoCourseAppHeader({
           data-testid="yo-course-app-header-back"
           href={backHref}
           aria-label={copy.backAria}
-          className="inline-flex items-center gap-2 rounded-full border border-[#E7DFCF] bg-white/70 px-2.5 py-1.5 text-sm font-semibold text-[#172642] transition hover:bg-white sm:px-3"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#E7DFCF] bg-white/70 px-2.5 py-1.5 text-sm font-semibold text-[#172642] transition hover:bg-white sm:px-3"
         >
           <ArrowLeft className="size-4" aria-hidden />
           <span className="hidden sm:inline">{copy.backLabel}</span>
@@ -148,16 +147,16 @@ export function YoCourseAppHeader({
         {/* Right: real FR/EN/ES language selector. Replaces the
             one-off "View in English" pill so the user can hop to any
             supported locale without leaving the screen. */}
-        <RankingNavLink locale={l} compact />
-        <CafeNavLink preserveCourse />
-        <div data-testid="yo-course-app-header-lang-toggle">
-          <YoLanguageSelector
-            locale={l}
-            pathname={selectorPath}
-            availableLocales={availableLocales}
-            size="sm"
-          />
-        </div>
+        <YoNavigationMenu locale={l} path={selectorPath}>
+          <div data-testid="yo-course-app-header-lang-toggle">
+            <YoLanguageSelector
+              locale={l}
+              pathname={selectorPath}
+              availableLocales={availableLocales}
+              size="sm"
+            />
+          </div>
+        </YoNavigationMenu>
       </div>
     </header>
   );

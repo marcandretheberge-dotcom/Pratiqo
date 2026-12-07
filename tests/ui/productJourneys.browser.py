@@ -1,0 +1,65 @@
+"""Check public task priority and disclosure navigation on the real routes."""
+import os
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+base = os.environ.get("PRODUCT_QA_URL", "http://127.0.0.1:3482")
+with sync_playwright() as playwright:
+    engine = getattr(playwright, os.getenv("PRODUCT_QA_BROWSER", "chromium"))
+    browser = engine.launch(executable_path=os.getenv("PRODUCT_QA_EXECUTABLE"))
+    for width, height in [(320, 568), (393, 852), (1440, 900)]:
+        page = browser.new_page(viewport={"width": width, "height": height}, has_touch=True)
+        page.set_default_timeout(15000)
+        page.goto(base + "/yo/langues/italien?lang=fr")
+        main = page.locator("main#main-content")
+        start = main.locator(".yo-course-primary")
+        expect(start).to_have_count(1)
+        assert urlsplit(start.get_attribute("href")).path == "/yo/langues/italien/parcours"
+        expect(start).to_be_in_viewport()
+        about = main.get_by_text("À propos du cours", exact=True)
+        teachers = main.locator('a[href*="trouver-un-prof"]')
+        expect(teachers).to_have_count(1)
+        expect(teachers).to_be_hidden()
+        menu = page.locator("header button[popovertarget]:visible")
+        expect(menu).to_have_count(1)
+        menu.click()
+        nav = page.locator("nav:popover-open")
+        expect(nav.locator('a[href*="/yo/classement"]')).to_be_visible()
+        rect = nav.bounding_box()
+        assert rect and rect["x"] >= 0 and rect["x"] + rect["width"] <= width + 1
+        page.keyboard.press("Escape")
+        expect(menu).to_be_focused()
+        about.click()
+        expect(teachers).to_be_visible()
+        main.get_by_text("Pratiquer par objectif", exact=True).click()
+        assert main.locator('a[href^="/yo/pratique/it/"]').count() == 4
+        page.evaluate("localStorage.setItem('yo.study.last.it.v1','grammar/hotel')")
+        page.reload()
+        expect(start).to_contain_text("Reprendre ma pratique")
+        assert urlsplit(start.get_attribute("href")).path == "/yo/pratique/it/grammar"
+
+        page.goto(base + "/trouver-un-prof")
+        form = page.get_by_role("search").first
+        expect(form.get_by_role("button", name="Rechercher")).to_be_visible()
+        filters = form.locator("details")
+        expect(filters.locator("select")).to_be_hidden()
+        filters.locator("summary").click()
+        filters.locator("select").select_option("online")
+        form.locator('input[type="text"]').first.fill("piano")
+        form.locator('[type="submit"]').click()
+        page.wait_for_url("**/trouver-un-prof?**#resultats")
+        query = parse_qs(urlsplit(page.url).query)
+        assert query["q"] == ["piano"] and query["format"] == ["online"]
+
+        page.goto(base + "/cafe")
+        more = page.get_by_role("button", name="Menu du Café")
+        more.click()
+        cafe_menu = page.locator("nav:popover-open")
+        expect(cafe_menu.locator('a[href="/yo"]')).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(more).to_be_focused()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print(width, "passed", flush=True)
+        page.close()
+    browser.close()

@@ -57,3 +57,6 @@
 .exchange{margin:0;color:#125b4e;font-size:13px;font-weight:650}
 .paging{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:20px;font-size:14px}
 .paging button:disabled{cursor:default;opacity:.6}
+
+.filterDisclosure { border-block-end: 1px solid var(--line); margin-block: .4rem 1rem; }
+.filterDisclosure > summary { min-height: 44px; padding: .65rem .2rem; font-weight: 600; cursor: pointer; }

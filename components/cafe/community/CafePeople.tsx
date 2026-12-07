@@ -98,11 +98,14 @@ export function CafePeople({ snapshot, tab, locale, execute, disabled, onBlock, 
         </div>
         <button className={styles.secondary} type="button" onClick={onShowRooms}><Coffee size={18} />{t("Voir les tables", "See the tables", "Ver las mesas")}</button>
       </div>
-      <div className={styles.filters}>
+      <details className={styles.filterDisclosure}>
+        <summary>{t("Filtres", "Filters", "Filtros")}{filtersActive && " · " + [language && cafeLanguageLabel(language, locale), match === "native" && t("Langue maternelle", "Native language", "Lengua materna"), match === "learning" && t("Apprend", "Is learning", "Aprende"), onlineOnly && t("En ligne", "Online", "En línea")].filter(Boolean).join(" · ")}</summary>
+        <div className={styles.filters}>
         <label>{t("Langue", "Language", "Idioma")}<select value={language} onChange={event => { setLanguage(event.target.value); setPage(0); }}><option value="">{t("Toutes les langues", "All languages", "Todos los idiomas")}</option>{languageOptions.map(option => <option key={option.code} value={option.code}>{option.label}</option>)}</select></label>
         <label>{t("La personne", "The person", "La persona")}<select value={match} onChange={event => { setMatch(event.target.value as typeof match); setPage(0); }}><option value="either">{t("Parle ou apprend", "Speaks or learns", "Habla o aprende")}</option><option value="native">{t("Langue maternelle", "Native language", "Lengua materna")}</option><option value="learning">{t("Apprend", "Is learning", "Aprende")}</option></select></label>
         <label className={styles.check}><input type="checkbox" checked={onlineOnly} onChange={event => { setOnlineOnly(event.target.checked); setPage(0); }} />{t("En ligne maintenant", "Online now", "En línea ahora")}</label>
-      </div>
+        </div>
+      </details>
       <div className={styles.grid}>{visiblePeople.map(({ person, mutual }) => {
         const friend = friends.find(item => item.member.id === person.id);
         return <article className={styles.person} key={person.id}>

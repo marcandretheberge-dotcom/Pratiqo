@@ -127,7 +127,7 @@ test("landing pages have a clear primary intro CTA and secondary teacher CTA", (
   assert.match(landingComponent, /Commencer l.intro gratuite/);
   assert.match(landingComponent, /Find a teacher on Pratiqo/);
   assert.match(landingComponent, /Trouver un professeur sur Pratiqo/);
-  assert.match(landingComponent, /bg-\[#0F6E56\]/);
+  assert.match(landingComponent, /<CourseStartAction\b/);
   assert.match(teacherBridge, /Find a teacher on Pratiqo/);
   assert.match(teacherBridge, /border border-\[#0F6E56\]/);
 });

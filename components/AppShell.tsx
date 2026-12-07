@@ -11,6 +11,7 @@ import { getSupabaseClient } from "../lib/supabase";
 import { fetchUnreadMessageCount } from "../lib/messaging";
 import PratiqoLogo from "./PratiqoLogo";
 import { useLocale } from "../lib/locale-context";
+import { ProductMenu } from "@/components/ui/ProductMenu";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { TeacherTopNav } from "./TeacherTopNav";
 import { TeacherSidebarNav } from "@/components/teacher/TeacherSidebarNav";
@@ -205,6 +206,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={tab.href}
                 href={tab.href}
+                aria-current={active ? "page" : undefined}
                 style={{
                   flex: 1,
                   position: "relative",
@@ -271,12 +273,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="sm:hidden"><PratiqoLogo variant="icon" size="sm" /></span>
             <span className="hidden sm:inline"><PratiqoLogo variant="full" size="md" /></span>
           </Link>
-          <div className="flex shrink-0 flex-wrap items-center gap-2 origin-right scale-[0.98]">
-            <CafeNavLink />
-            <YoNavButton className="hidden sm:inline-flex" />
-            <YoNavButton variant="mobile" className="sm:hidden" />
-            <LocaleSwitcher variant="light" />
-          </div>
+          <ProductMenu label={t("navOpenMenu")}>
+            <YoNavButton />
+            <CafeNavLink full />
+            <div className="product-menu-setting"><LocaleSwitcher variant="light" compact /></div>
+          </ProductMenu>
         </header>
       ) : null}
 
@@ -302,8 +303,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <PratiqoLogo variant="full" size="md" />
               </Link>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <CafeNavLink />
-                <YoNavButton />
+
                 <Link
                   href="/messages"
                   className={cn(
@@ -321,9 +321,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </span>
                   ) : null}
                 </Link>
-                <div className="w-[min(200px,42vw)] shrink-0">
-                  <LocaleSwitcher variant="light" />
-                </div>
+                <ProductMenu label={t("navOpenMenu")}>
+                  <YoNavButton />
+                  <CafeNavLink full />
+                  <div className="product-menu-setting"><LocaleSwitcher variant="light" compact /></div>
+                </ProductMenu>
                 <Link
                   href="/profile"
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-xs font-bold text-teal-800"
@@ -381,20 +383,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="sticky top-0 z-50 md:hidden shrink-0 flex flex-wrap items-center justify-between gap-y-2 bg-white py-2"
             style={{
               borderBottom: "0.5px solid #D3D1C7",
-              padding: "0 16px",
-              minHeight: 52,
+              padding: "env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left))",
+              minHeight: "calc(52px + env(safe-area-inset-top, 0px))",
             }}
           >
             <Link href="/student/search" className="shrink-0" aria-label={t("ariaHome")}>
               <PratiqoLogo variant="icon" size="sm" />
             </Link>
-            <YoNavButton variant="mobile" className="mx-2" />
-            <CafeNavLink />
-            <div className="flex w-full items-center justify-end gap-2.5 min-[420px]:w-auto">
+            <div className="flex items-center justify-end gap-2.5">
               <Link
                 href="/messages"
                 className={cn(
-                  "relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors",
+                  "relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors",
                   pathname?.startsWith("/messages")
                     ? "bg-teal-500/20 text-teal-700"
                     : "text-teal-700 hover:bg-teal-500/15",
@@ -408,9 +408,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </span>
                 ) : null}
               </Link>
-              <div className="w-[140px] shrink-0 origin-right sm:scale-100 scale-[0.94]">
-                <LocaleSwitcher variant="light" compact />
-              </div>
+              <ProductMenu label={t("navOpenMenu")}>
+                <YoNavButton />
+                <CafeNavLink full />
+                <div className="product-menu-setting"><LocaleSwitcher variant="light" compact /></div>
+              </ProductMenu>
             </div>
           </header>
         </>
@@ -475,6 +477,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={tab.href}
                 href={tab.href}
+                aria-current={active ? "page" : undefined}
                 style={{
                   flex: 1,
                   position: "relative",

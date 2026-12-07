@@ -47,36 +47,13 @@ export default async function YoFrenchQuebecLandingPage({
         locale={locale}
         moduleConfig={getYoPratiqoModuleBySlug("francais-quebec")}
         content={yopratiqoLandingContent["francais-quebec"]}
-        practiceEntry={{
-        href: `/yo/langues/francais-quebec/parcours?lang=${locale}`,
-        eyebrow: lstr("12 unités", "12 units", "12 unidades"),
-        title: lstr("Français québécois — le parcours complet", "Québec French — the full course", "Francés de Quebec — el curso completo"),
-        body: lstr("Pratique le français du quotidien et du travail au Québec. Ce parcours autonome ne délivre pas de certification officielle.", "Practise everyday and workplace French in Québec. This self-paced course does not award official certification.", "Practica el francés cotidiano y laboral de Quebec. Este curso autónomo no otorga una certificación oficial."),
-        cta: lstr("Ouvrir le parcours", "Open the course", "Abrir el curso"),
-      }}
+        entryHref="/yo/langues/francais-quebec/parcours"
+        entryBadge={lstr("12 unités", "12 units", "12 unidades")}
       />
-      {/*
-       * Upcoming-module entry-point. Rendered as a sibling section so the
-       * shared YoLanguageLandingPage stays untouched and no other module's
-       * hub picks up this Quebec-specific pitch by accident. The teacher
-       * search link is intentionally omitted here because the landing
-       * page above already exposes one in both the hero and the teacher
-       * bridge card.
-       */}
-      <section
-        aria-label={
-          locale === "es"
-            ? "Módulo próximamente"
-            : locale === "en"
-              ? "Upcoming module"
-              : "Module à venir"
-        }
-        className="bg-[#FAFCFB] text-[#0F6E56]"
-      >
-        <div className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8">
-          <YoUpcomingModuleCard locale={locale} href={moduleHref} />
-        </div>
-      </section>
+      <details className="product-disclosure mx-auto mb-12 w-full max-w-xl px-5">
+        <summary>{lstr("Aperçu du module de travail", "Workplace module preview", "Vista previa del módulo laboral")[locale]}</summary>
+        <YoUpcomingModuleCard locale={locale} href={moduleHref} />
+      </details>
     </>
   );
 }

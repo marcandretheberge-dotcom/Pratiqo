@@ -38,15 +38,8 @@ const sitemapSrc = read("app/sitemap.ts");
 const disciplinePageSrc = read("app/cours/[disciplineSlug]/page.tsx");
 const teacherLinksSrc = read("components/seo/TeacherProfileSeoLinks.tsx");
 
-test("desktop nav Ressources links to /ressources not /blog", () => {
-  assert.match(headerSrc, /href="\/ressources"[\s\S]*?t\("navResources"\)/);
-  assert.doesNotMatch(
-    headerSrc,
-    /hidden sm:inline-flex[\s\S]*?href="\/blog"[\s\S]*?navResources/,
-  );
-});
-
-test("mobile nav Ressources links to /ressources", () => {
+test("the shared navigation exposes separate resources and blog destinations at every width", () => {
+  assert.match(headerSrc, /<ProductMenu/);
   assert.match(headerSrc, /href: "\/ressources", label: t\("navResources"\)/);
   assert.match(headerSrc, /href: "\/blog", label: t\("navBlog"\)/);
 });
@@ -108,7 +101,7 @@ test("teacher profile SEO links include /ressources and optional related guide",
 });
 
 test("no main nav resource label points only to /blog", () => {
-  assert.match(headerSrc, /href="\/ressources"[\s\S]*?t\("navResources"\)/);
+  assert.match(headerSrc, /href: "\/ressources", label: t\("navResources"\)/);
   assert.doesNotMatch(headerSrc, /<Link[\s\S]*?href="\/blog"[\s\S]*?t\("navResources"\)/);
   assert.match(blogHeaderSrc, /href="\/blog"[\s\S]*?t\("navBlog"\)/);
   assert.match(blogHeaderSrc, /href="\/ressources"[\s\S]*?t\("navResources"\)/);

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ProductMenu } from "@/components/ui/ProductMenu";
 import { CafeHeroMedia } from "@/components/cafe/CafeHeroMedia";
 import { resolveCafeRoomCourseReturn } from "@/lib/cafe/roomCourseReturn";
 import { CafePraktikosAnimation } from "./CafePraktikosAnimation";
@@ -18,10 +19,13 @@ export function CommunityFrame({ locale, courseReturnHref, children, compact = f
       {/* Full-document entry resets this private room view and tears down its presence lease. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a className={styles.brand} href="/cafe">Café des langues <small>{t("par Pratiqo", "by Pratiqo", "por Pratiqo")}</small></a>
-      <nav className={styles.topLinks} aria-label={t("Navigation Café", "Café navigation", "Navegación del Café")}>
+      <div className={styles.topLinks}>
         {back && <a href={back}>{t("Retour à mon parcours", "Back to my learning", "Volver a mi curso")}</a>}
-        <Link href="/" prefetch={false}>Pratiqo</Link><Link href="/yo" prefetch={false}>YoPratiqo</Link>
-      </nav>
+        <ProductMenu label={t("Menu du Café", "Café menu", "Menú del Café")}>
+          <Link href="/" prefetch={false}>Pratiqo</Link>
+          <Link href="/yo" prefetch={false}>YoPratiqo</Link>
+        </ProductMenu>
+      </div>
     </div></header>
     <div className={`${styles.wrap} ${compact ? styles.activeWrap : ""} ${cinematic ? styles.wrapCinematic : ""}`}>{children}</div>
   </main>;

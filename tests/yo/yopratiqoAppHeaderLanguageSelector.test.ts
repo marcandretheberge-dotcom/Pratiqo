@@ -93,7 +93,7 @@ test("<YoAppHeader /> exposes a mobile / desktop / auto appearance API and mount
   for (const re of [
     /data-yo-app-header-appearance=["']mobile["']/,
     /data-yo-app-header-appearance=["']desktop["']/,
-    /variant=["']desktop-dropdown["']/,
+    /<YoNavigationMenu\b/,
   ]) {
     assert.match(
       stripped,
