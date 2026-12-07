@@ -50,7 +50,7 @@ export function YoPurchaseTermsStrip({
           <Gift className="size-3.5" aria-hidden />
           {t(freeIntroLabel, locale)}
         </span>
-        <span className="text-xs text-[#0F6E56]/75">{t(notOnSaleLabel, locale)}</span>
+        <span className="text-xs text-[#0F6E56]">{t(notOnSaleLabel, locale)}</span>
       </div>
     );
   }
@@ -67,7 +67,7 @@ export function YoPurchaseTermsStrip({
       </span>
       <Link
         href="/legal/yo-remboursement"
-        className="text-xs font-medium text-[#0F6E56]/75 underline-offset-2 hover:underline"
+        className="text-xs font-medium text-[#0F6E56] underline-offset-2 hover:underline"
       >
         {t(legalLinkLabel, locale)}
       </Link>
