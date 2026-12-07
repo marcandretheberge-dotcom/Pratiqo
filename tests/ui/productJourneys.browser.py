@@ -41,6 +41,21 @@ with sync_playwright() as playwright:
         expect(start).to_contain_text("Reprendre ma pratique")
         assert urlsplit(start.get_attribute("href")).path == "/yo/pratique/it/grammar"
 
+        page.goto(base + "/yo/langues/espagnol")
+        primary = page.locator("a.yo-course-primary:visible")
+        expect(primary).to_have_count(1)
+        expect(primary).to_be_in_viewport()
+        assert urlsplit(primary.get_attribute("href")).path.endswith("/pays/republique-dominicaine")
+        alternatives = page.locator("summary:visible, button:visible").filter(has_text="Autres parcours")
+        if width < 1024:
+            consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
+            if consent.is_visible():
+                consent.click()
+        alternatives.click()
+        expect(page.locator('a[href="/yo/langues/espagnol/intro"]:visible')).to_have_count(1)
+        expect(page.locator('a[href="/yo/langues/espagnol/parcours"]:visible')).to_have_count(1)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
         page.goto(base + "/trouver-un-prof")
         form = page.get_by_role("search").first
         expect(form.get_by_role("button", name="Rechercher")).to_be_visible()

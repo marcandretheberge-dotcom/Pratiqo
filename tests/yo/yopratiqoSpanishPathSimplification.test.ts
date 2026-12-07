@@ -101,56 +101,16 @@ test("Spanish hub no longer renders the long-scroll YoLanguageLandingPage as pri
     !/<YoLanguageLandingPage\b/.test(hubCode),
     "Spanish hub must not render <YoLanguageLandingPage /> as a JSX element on the primary view",
   );
-  // Back-compat reference: the import (or comment) must stay so
-  // `tests/yo/yopratiqoLandingPages.test.ts` keeps grep-matching.
-  assert.match(
-    hubSrc,
-    /YoLanguageLandingPage/,
-    "Spanish hub must keep a reference (import or comment) to YoLanguageLandingPage for back-compat",
-  );
 });
 
-// ─── 3. Two clear primary CTAs + DR is the primary ──────────────
-test("Spanish hub surfaces two CTAs and the DR course is the obvious primary", () => {
-  assert.match(
-    hubCode,
-    /variant=["']intro["']/,
-    "Spanish hub must mount a primary card with variant=\"intro\"",
-  );
-  assert.match(
-    hubCode,
-    /variant=["']course["']/,
-    "Spanish hub must mount a primary card with variant=\"course\"",
-  );
-  assert.match(
-    hubCode,
-    /data-testid=["']yo-spanish-hub-card-grid["']/,
-    "Spanish hub must expose the primary card grid via a stable data-testid",
-  );
-  // The mobile bottom bar must reference the DR Course Home as its
-  // primary CTA (the obvious single action). We assert the chain:
-  //
-  //   const primaryHref = localizedHref(
-  //     "/yo/langues/espagnol/pays/republique-dominicaine",
-  //     locale,
-  //   );
-  //   ...
-  //   <YoAppBottomBar primaryHref={primaryHref} ... />
-  assert.match(
-    hubCode,
-    /<YoAppBottomBar\b/,
-    "Spanish hub must mount <YoAppBottomBar /> on mobile",
-  );
-  assert.match(
-    hubCode,
-    /primaryHref\s*=\s*localizedHref\(\s*["']\/yo\/langues\/espagnol\/pays\/republique-dominicaine["']/,
-    "Spanish hub must compute the bottom-bar primaryHref from the Dominican Republic Course Home URL",
-  );
-  assert.match(
-    hubCode,
-    /<YoAppBottomBar[\s\S]*?primaryHref=\{primaryHref\}/,
-    "Spanish hub bottom bar's primary CTA must consume that primaryHref",
-  );
+test("the Dominican course starts from a single button and offers both alternate paths", () => {
+  assert.match(hubCode, /primaryHref = buildYoLocaleHref\("\/yo\/langues\/espagnol\/pays\/republique-dominicaine", locale\)/);
+  assert.match(hubCode, /<ImmersionEntry locale=\{locale\} href=\{primaryHref\}/);
+  assert.match(hubCode, /<CourseStartAction[^>]+entryHref=\{href\}/);
+  assert.match(hubCode, /lastStepNextHref: primaryHref/);
+  assert.doesNotMatch(hubCode, /<YoAppBottomBar\b/);
+  assert.match(hubCode, /<OtherCourses\b/);
+  assert.match(hubCode, /"\/yo\/langues\/espagnol\/parcours"/);
 });
 
 // ─── 4. Honest routing ───────────────────────────────────────────
@@ -202,8 +162,8 @@ test("Spanish hub uses the real YoLanguageSelector (no one-off View in English p
   const headerSrc = read("components/yo/YoAppHeader.tsx");
   assert.match(
     headerSrc,
-    /<YoLanguageSelector\b/,
-    "YoAppHeader (used by the Spanish hub) must mount <YoLanguageSelector />",
+    /<YoNavigationMenu\b/,
+    "Header must offer the shared navigation menu containing the language selector",
   );
   assert.ok(
     !/"View in English"/.test(hubCode),
@@ -232,33 +192,9 @@ test("Spanish hub names Yoppo on its companion card", () => {
 
 // ─── 8. Desktop workspace pattern (via adaptive shell) ───────────
 test("Spanish hub uses the desktop workspace pattern via the adaptive shell", () => {
-  // The desktop sub-tree owns leftRail/center props on the adaptive
-  // shell mount (legacy YoAdaptiveShell or new YoAdaptiveStepShell).
-  // No rightRail: a 280px/1fr/300px three-pane split squeezed the
-  // two primary cards into a ~470px center track on every desktop
-  // breakpoint (the QA-reported "cramped, awkward text wrap" bug).
-  // Its secondary "what's next" content now renders inside the
-  // wider `center` column (with `centerMaxWidth: "4xl"`) instead.
-  assert.match(
-    hubCode,
-    /desktop=\{[\s\S]*leftRail:/,
-    "Spanish hub must declare a desktop leftRail on the adaptive shell",
-  );
-  assert.match(
-    hubCode,
-    /desktop=\{[\s\S]*center:/,
-    "Spanish hub must declare a desktop center on the adaptive shell",
-  );
-  assert.match(
-    hubCode,
-    /desktop=\{[\s\S]*centerMaxWidth:\s*["']4xl["']/,
-    "Spanish hub must widen the desktop center column past the default 2xl prose width",
-  );
-  assert.doesNotMatch(
-    hubCode,
-    /desktop=\{[\s\S]*rightRail:/,
-    "Spanish hub must NOT declare a desktop rightRail (it squeezed the two primary cards)",
-  );
+  assert.match(hubCode, /desktop=\{[\s\S]*center:/);
+  assert.doesNotMatch(hubCode, /(?:leftRail|rightRail):/);
+  assert.match(hubCode, /<summary>\{otherLabel\}<\/summary>/);
 });
 
 // ─── 9. SEO metadata ─────────────────────────────────────────────

@@ -93,7 +93,7 @@ test("all five YoPratiqo language landing routes exist", () => {
 test("landing pages use the shared landing component and central metadata helper", () => {
   for (const route of LANDING_ROUTES) {
     const src = read(route.file);
-    assert.match(src, /YoLanguageLandingPage/);
+    assert.match(src, route.slug === "espagnol" ? /YoAdaptiveStepShell/ : /YoLanguageLandingPage/);
     assert.match(src, /generateMetadata/);
     assert.ok(
       src.includes(`buildYoPratiqoMetadata("${route.seoId}", params.lang)`),

@@ -218,43 +218,12 @@ test("/yo/langues header lives in the shell shrink-0 slot (no body-overlap)", ()
   );
 });
 
-// ─── 7. Spanish hub is a thin no-scroll surface with two primary CTAs ──
-test("/yo/langues/espagnol is a no-scroll Spanish hub with intro + DR primary CTAs", () => {
-  assert.match(
-    spanishHubSrc,
-    /from\s+["']@\/components\/yo\/YoAppShell["']/,
-    "Spanish hub must keep the YoAppShell import (composed via YoAdaptiveShell)",
-  );
-  assert.ok(
-    /<YoAppShell\b/.test(spanishHubCode) ||
-      /<YoAdaptiveShell\b/.test(spanishHubCode) ||
-      /<YoAdaptiveStepShell\b/.test(spanishHubCode),
-    "Spanish hub must mount <YoAppShell />, <YoAdaptiveShell />, or <YoAdaptiveStepShell /> (which all compose YoAppShell)",
-  );
-  assert.match(
-    spanishHubSrc,
-    /from\s+["']@\/components\/yo\/YoAppHeader["']/,
-    "Spanish hub must import YoAppHeader",
-  );
-  // The hub renders two `<PrimaryCard variant="intro" />` and
-  // `variant="course"` instances; the variant string is then echoed
-  // into the `data-yo-spanish-hub-card={variant}` attribute. We
-  // grep both forms so the contract is unambiguous.
-  assert.match(
-    spanishHubCode,
-    /variant=["']intro["']/,
-    "Spanish hub must mount a primary card with variant=\"intro\"",
-  );
-  assert.match(
-    spanishHubCode,
-    /variant=["']course["']/,
-    "Spanish hub must mount a primary card with variant=\"course\"",
-  );
-  assert.match(
-    spanishHubCode,
-    /data-yo-spanish-hub-card=\{variant\}/,
-    "Spanish hub must echo the variant into a stable data-yo-spanish-hub-card attribute",
-  );
+test("Spanish hub offers a course start, focused practice and optional paths", () => {
+  assert.match(spanishHubCode, /<YoAdaptiveStepShell\b/);
+  assert.match(spanishHubCode, /<YoAppHeader\b/);
+  assert.match(spanishHubCode, /<CourseStartAction\b/);
+  assert.match(spanishHubCode, /<StudyLinks\b/);
+  assert.match(spanishHubCode, /<OtherCourses\b/);
   // Honest routing: the cards must point at routes that actually exist.
   assert.match(
     spanishHubSrc,

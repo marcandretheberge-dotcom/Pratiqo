@@ -92,6 +92,8 @@ export type YoStepNavigatorStep = {
   id: string;
   /** Optional aria label for the step (otherwise "Step N of M"). */
   label?: string;
+  /** Label a choice that opens a specific destination on the next step. */
+  secondaryNextLabel?: string;
   /** The step's content. Wrapped by the navigator in a host element. */
   content: React.ReactNode;
   /** Optional strategy only; never include an assessment answer. */
@@ -311,7 +313,7 @@ export function YoStepNavigator({
 
   const atFirst = currentIndex <= 0;
   const atLast = currentIndex >= total - 1;
-  const nextLabel = atLast ? labels.finish : labels.next;
+  const nextLabel = atLast ? labels.finish : (steps[currentIndex]?.secondaryNextLabel ?? labels.next);
   const NextIcon = atLast ? Check : ArrowRight;
 
   // ─── Layout classes ─────────────────────────────────────────
@@ -494,6 +496,7 @@ export function YoStepNavigator({
               className={cn(
                 "inline-flex items-center gap-2 rounded-full bg-[#13A085] px-4 py-2 text-sm font-bold text-white shadow-[0_10px_24px_rgba(19,160,133,0.22)] transition",
                 atLast ? "cursor-not-allowed opacity-60" : "hover:bg-[#16B597]",
+                steps[currentIndex]?.secondaryNextLabel && "min-h-11 border border-[var(--product-line)] bg-white text-[var(--product-ink)] shadow-none hover:bg-[var(--product-soft)]",
               )}
             >
               <span>{nextLabel}</span>
