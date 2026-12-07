@@ -23,7 +23,7 @@ export default async function YoLanguesPage({ searchParams }: PageProps) {
   return <div data-testid="yo-langues-catalog" data-yo-langues-catalog="true" lang={locale}>
     <YoDocumentLanguage locale={locale} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildYoCatalogItemList(locale)) }} />
-    <YoAppShell surfaceId="langues" background="bg-[#FAFCFB]" header={
+    <YoAppShell surfaceId="langues" background="bg-[#F8FAF9]" className="pt-[env(safe-area-inset-top,0px)] [--yo-picker-safe-top:0px]" header={
       <div data-testid="yo-langues-catalog-header"><YoAppHeader locale={locale}
         backHref={`/yo${langSuffix}`}
         backLabel={t(lstr("Retour à YoPratiqo", "Back to YoPratiqo", "Volver a YoPratiqo"), locale)}

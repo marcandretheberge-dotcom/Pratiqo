@@ -25,7 +25,7 @@ for (const locale of ["fr", "en", "es"] as const) test(`${locale}: all available
  const hrefs = cards.map(card => card.querySelector("a")!.getAttribute("href")!);
  assert.equal(hrefs.length, getYoPublicLanguages().length);
  for (const [index, card] of cards.entries()) {
-   const program = card.querySelectorAll("a")[1];
+   const program = card.querySelector('a[data-yo-action="program"]');
    assert.ok(program, "optional program link must not replace direct learning");
    assert.equal(program.getAttribute("href")!.split("?")[0], getYoPublicLanguages()[index].landingRoute);
  }
