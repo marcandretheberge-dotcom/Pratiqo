@@ -106,8 +106,8 @@ export function DominicanRepublicModule5Quiz({
       data-yo-module5-quiz
     >
       <div className="mb-5">
-        <p className="flex items-center gap-2 text-[0.74rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-          <Eye className="size-4 text-[#1D9E75]" aria-hidden />
+        <p className="flex items-center gap-2 text-[0.74rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+          <Eye className="size-4 text-[#0B7E68]" aria-hidden />
           {t(eyebrow, locale)}
         </p>
         <h2
@@ -116,7 +116,7 @@ export function DominicanRepublicModule5Quiz({
         >
           {t(title, locale)}
         </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#0F6E56]/70">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#0F6E56]">
           {t(subtitle, locale)}
         </p>
       </div>
@@ -176,7 +176,7 @@ export function DominicanRepublicModule5Quiz({
                   comprehension instead of pattern-matching the gloss.
                 */}
                 {isRevealed ? (
-                  <span className="mt-1 block text-xs font-semibold text-[#0F6E56]/70">
+                  <span className="mt-1 block text-xs font-semibold text-[#0F6E56]">
                     {t(option.translation, locale)}
                   </span>
                 ) : null}
@@ -251,7 +251,7 @@ export function DominicanRepublicModule5Quiz({
               />
               <div>
                 {pickedOption && !isCorrect ? (
-                  <p className="text-[0.68rem] font-black uppercase tracking-[0.12em] text-[#0F6E56]/60">
+                  <p className="text-[0.68rem] font-black uppercase tracking-[0.12em] text-[#0F6E56]">
                     {pickLabel(locale, QUIZ_LABELS.yourAnswer)}:{" "}
                     <span lang="es">{pickedOption.target}</span>
                   </p>
@@ -265,11 +265,11 @@ export function DominicanRepublicModule5Quiz({
                   </p>
                   <YoSpeechButton text={correctOption.target} locale={locale} compact />
                 </div>
-                <p className="mt-1 text-xs font-semibold text-[#0F6E56]/80">
+                <p className="mt-1 text-xs font-semibold text-[#0F6E56]">
                   {t(correctOption.translation, locale)}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-[#0B3040]/80">
-                  <span className="font-black uppercase tracking-[0.12em] text-[0.65rem] text-[#0F6E56]/70">
+                  <span className="font-black uppercase tracking-[0.12em] text-[0.65rem] text-[#0F6E56]">
                     {pickLabel(locale, QUIZ_LABELS.explanation)} ·{" "}
                   </span>
                   {t(current.explanation, locale)}
@@ -311,7 +311,7 @@ export function DominicanRepublicModule5ReadingQuestions({
             className="rounded-2xl border border-[#0F6E56]/15 bg-white/85 p-4"
           >
             <p className="text-sm font-semibold leading-relaxed text-[#0B3040]">
-              <span className="mr-1 font-black text-[#0F6E56]/80">
+              <span className="mr-1 font-black text-[#0F6E56]">
                 {i + 1}.
               </span>
               {t(q.prompt, locale)}
@@ -327,7 +327,7 @@ export function DominicanRepublicModule5ReadingQuestions({
               {pickLabel(locale, isOpen ? READING_LABELS.hide : READING_LABELS.reveal)}
             </button>
             {isOpen ? (
-              <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/85">
+              <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
                 {t(q.answer, locale)}
               </p>
             ) : null}
@@ -377,7 +377,7 @@ export function DominicanRepublicModule5WritingReveal({
             </p>
             <YoSpeechButton text={task.sampleAnswer} locale={locale} compact />
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/90" lang="es">
+          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]" lang="es">
             {task.sampleAnswer}
           </p>
         </div>

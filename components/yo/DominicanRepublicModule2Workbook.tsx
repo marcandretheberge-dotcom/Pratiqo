@@ -76,7 +76,7 @@ export function DominicanRepublicModule2Workbook({
         data-yo-rd-m2-workbook-overview="true"
         className="rounded-[28px] border border-[#D8ECE6] bg-[#F8FCFB] p-4 print:break-inside-avoid print:border-[#B8CFC6] print:bg-white sm:p-5"
       >
-        <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]/65">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]">
           <span>{workbook.pages.length} {PAGE_LABEL[locale].toLowerCase()}s</span>
           <span aria-hidden>•</span>
           <span>{totalResponses} {RESPONSE_LABEL[locale]}</span>
@@ -84,11 +84,11 @@ export function DominicanRepublicModule2Workbook({
         <h2 className="mt-3 text-2xl font-black leading-tight text-[#0F6E56]">
           {t(workbook.title, locale)}
         </h2>
-        <p className="mt-2 text-sm font-semibold leading-relaxed text-[#0F6E56]/75">
+        <p className="mt-2 text-sm font-semibold leading-relaxed text-[#0F6E56]">
           {t(workbook.subtitle, locale)}
         </p>
         <div className="mt-4">
-          <p className="text-xs font-black uppercase tracking-[0.14em] text-[#1D9E75]">
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-[#0B7E68]">
             {MECHANICS_LABEL[locale]}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -135,13 +135,13 @@ function WorkbookPage({
       style={{ breakAfter: isLast ? "auto" : "page" }}
     >
       <header className="border-b border-[#D8ECE6] pb-4">
-        <p className="text-xs font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+        <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0B7E68]">
           {PAGE_LABEL[locale]} {page.pageNumber}
         </p>
         <h2 className="mt-2 text-2xl font-black leading-tight text-[#0F6E56]">
           {t(page.title, locale)}
         </h2>
-        <p className="mt-2 text-sm font-semibold leading-relaxed text-[#0F6E56]/72">
+        <p className="mt-2 text-sm font-semibold leading-relaxed text-[#0F6E56]">
           {t(page.purpose, locale)}
         </p>
       </header>
@@ -170,7 +170,7 @@ function WorkbookActivityCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/55">
+          <p className="text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
             {activity.kind.replace(/-/g, " ")}
           </p>
           <h3 className="mt-1 text-lg font-black leading-tight text-[#0F6E56]">
@@ -179,7 +179,7 @@ function WorkbookActivityCard({
         </div>
       </div>
 
-      <p className="mt-3 text-sm font-semibold leading-relaxed text-[#0F6E56]/78">
+      <p className="mt-3 text-sm font-semibold leading-relaxed text-[#0F6E56]">
         {t(activity.instructions, locale)}
       </p>
 
@@ -188,7 +188,7 @@ function WorkbookActivityCard({
           data-yo-rd-m2-workbook-digital-bridge="true"
           className="mt-4 rounded-2xl border border-[#1D9E75]/40 bg-white p-3"
         >
-          <p className="text-xs font-black uppercase tracking-[0.12em] text-[#1D9E75]">
+          <p className="text-xs font-black uppercase tracking-[0.12em] text-[#0B7E68]">
             {DIGITAL_LABEL[locale]}
           </p>
           <p className="mt-1 break-all font-mono text-[0.78rem] font-bold text-[#12372f]">
@@ -199,7 +199,7 @@ function WorkbookActivityCard({
 
       {activity.steps?.length ? (
         <div className="mt-4 rounded-2xl border border-[#D8ECE6] bg-white p-4">
-          <p className="text-xs font-black uppercase tracking-[0.12em] text-[#1D9E75]">
+          <p className="text-xs font-black uppercase tracking-[0.12em] text-[#0B7E68]">
             {STEPS_LABEL[locale]}
           </p>
           <ol className="mt-2 grid list-decimal gap-1 pl-5 text-sm font-semibold leading-relaxed text-[#12372f]">
@@ -213,7 +213,7 @@ function WorkbookActivityCard({
       {activity.inputLines?.length ? (
         <div className="mt-4 rounded-2xl border border-[#D8ECE6] bg-white p-4">
           {activity.inputTitle ? (
-            <p className="mb-2 text-xs font-black uppercase tracking-[0.12em] text-[#1D9E75]">
+            <p className="mb-2 text-xs font-black uppercase tracking-[0.12em] text-[#0B7E68]">
               {t(activity.inputTitle, locale)}
             </p>
           ) : null}
@@ -291,7 +291,7 @@ function WorkbookAnswerKeySection({
           key={`${section}-${group.pageNumber}`}
           className="break-inside-avoid rounded-2xl border border-[#D8ECE6] bg-white p-3"
         >
-          <p className="text-xs font-black uppercase tracking-[0.12em] text-[#1D9E75]">
+          <p className="text-xs font-black uppercase tracking-[0.12em] text-[#0B7E68]">
             {KEY_PAGE_LABEL[locale]} {group.pageNumber} · {t(group.pageTitle, locale)}
           </p>
           <ul className="mt-2 grid gap-1.5">
@@ -310,7 +310,7 @@ function WorkbookAnswerKeySection({
                   </span>
                 ) : null}
                 {entry.answerNote ? (
-                  <span className="font-semibold text-[#0F6E56]/80">
+                  <span className="font-semibold text-[#0F6E56]">
                     {t(entry.answerNote, locale)}
                   </span>
                 ) : null}

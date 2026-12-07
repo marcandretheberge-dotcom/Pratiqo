@@ -45,7 +45,7 @@ export default async function DominicanModule5A2WorkbookPage({
           <ol className="grid gap-3">
             {sheet.items.map((item, index) => (
               <li key={item.id} className="rounded-2xl bg-white p-3 print:border print:border-[#D8ECE6]">
-                <p className="text-xs font-black uppercase tracking-[0.12em] text-[#1D9E75]">
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-[#0B7E68]">
                   {index + 1}
                 </p>
                 {item.target ? (
@@ -54,10 +54,10 @@ export default async function DominicanModule5A2WorkbookPage({
                   </p>
                 ) : null}
                 <p className="mt-1">{t(item.prompt, locale)}</p>
-                <p className="mt-2 text-xs font-black uppercase tracking-[0.12em] text-[#0F6E56]/55">
+                <p className="mt-2 text-xs font-black uppercase tracking-[0.12em] text-[#0F6E56]">
                   {locale === "en" ? "Answer key" : locale === "es" ? "Respuestas" : "Corrige"}
                 </p>
-                <p className="mt-1 text-[#0F6E56]/75">{t(item.answer, locale)}</p>
+                <p className="mt-1 text-[#0F6E56]">{t(item.answer, locale)}</p>
               </li>
             ))}
           </ol>

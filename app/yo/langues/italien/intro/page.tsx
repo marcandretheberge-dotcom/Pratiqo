@@ -211,15 +211,15 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
             {t(PAGE_TITLE, locale)}
           </h1>
           <p
-            className="mt-2 text-sm leading-relaxed text-[#0F6E56]/78 sm:text-base"
+            className="mt-2 text-sm leading-relaxed text-[#0F6E56] sm:text-base"
             lang="it"
           >
             {t(PAGE_SUBTITLE, locale)}
           </p>
-          <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             <p>{t(welcomeIntro, locale)}</p>
             <p>{t(welcomePromise, locale)}</p>
-            <p className="rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56]/75 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
+            <p className="rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56] shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
               {t(welcomeCulturalNote, locale)}
             </p>
           </div>
@@ -237,7 +237,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
           data-yo-italian-intro-deck-screen="stats"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="text-sm leading-relaxed text-[#0F6E56]">
             {t(italianStatsLeadIn, locale)}
           </p>
           <ul role="list" className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -246,13 +246,13 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
                 key={stat.id}
                 className="rounded-2xl border border-teal-100 bg-white p-5 shadow-[0_1px_2px_rgba(15,58,52,0.04)]"
               >
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0B7E68]">
                   {t(stat.label, locale)}
                 </p>
                 <p className="mt-2 text-xl font-semibold text-[#0F6E56]">
                   {t(stat.value, locale)}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/75">
+                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
                   {t(stat.description, locale)}
                 </p>
               </li>
@@ -272,7 +272,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
           data-yo-italian-intro-deck-screen="origin"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <p className="text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             {t(originIntro, locale)}
           </p>
           <ol role="list" className="mt-6 space-y-3">
@@ -288,10 +288,10 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
                   {index + 1}
                 </span>
                 <div className="flex flex-col gap-1">
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0B7E68]">
                     {t(beat.era, locale)}
                   </p>
-                  <p className="text-sm leading-relaxed text-[#0F6E56]/85">
+                  <p className="text-sm leading-relaxed text-[#0F6E56]">
                     {t(beat.body, locale)}
                   </p>
                 </div>
@@ -312,7 +312,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
           data-yo-italian-intro-deck-screen="regions"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="text-sm leading-relaxed text-[#0F6E56]">
             {t(regionsLeadIn, locale)}
           </p>
           <ul role="list" className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -322,14 +322,14 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
                 className="rounded-2xl border border-teal-100 bg-white p-5 shadow-[0_1px_2px_rgba(15,58,52,0.04)]"
               >
                 <p className="text-base font-semibold text-[#0F6E56]">
-                  <MapPin className="mr-1 inline size-4 text-[#1D9E75]" aria-hidden />
+                  <MapPin className="mr-1 inline size-4 text-[#0B7E68]" aria-hidden />
                   {t(group.name, locale)}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/80">
+                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
                   {t(group.description, locale)}
                 </p>
                 <p
-                  className="mt-3 text-xs font-medium leading-relaxed text-[#0F6E56]/65"
+                  className="mt-3 text-xs font-medium leading-relaxed text-[#0F6E56]"
                   lang="it"
                 >
                   {t(group.examples, locale)}
@@ -351,10 +351,10 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
           data-yo-italian-intro-deck-screen="dialects"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <div className="space-y-4 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <div className="space-y-4 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             <p className="flex items-start gap-2">
               <Languages
-                className="mt-0.5 size-5 shrink-0 text-[#1D9E75]"
+                className="mt-0.5 size-5 shrink-0 text-[#0B7E68]"
                 aria-hidden
               />
               <span>{t(dialectIntro, locale)}</span>
@@ -366,7 +366,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
               {t(dialectStrategicNote, locale)}
             </p>
           </div>
-          <p className="mt-6 text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="mt-6 text-sm leading-relaxed text-[#0F6E56]">
             {t(dialectExamplesIntro, locale)}
           </p>
           <ul role="list" className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -375,7 +375,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
                 key={example.id}
                 className="rounded-2xl border border-teal-100 bg-white p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)]"
               >
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0B7E68]">
                   {t(example.meaning, locale)}
                 </p>
                 <p
@@ -384,7 +384,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
                 >
                   {example.standard}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/70">
+                <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]">
                   {t(example.regional, locale)}
                 </p>
               </li>
@@ -405,7 +405,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
           data-yo-italian-intro-deck-screen="first-words"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="text-sm leading-relaxed text-[#0F6E56]">
             {t(firstWordsIntro, locale)}
           </p>
           {(["greetings", "courtesy", "useful"] as const).map((groupId) => {
@@ -413,7 +413,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
             if (items.length === 0) return null;
             return (
               <div key={groupId} className="mt-6">
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#1D9E75]">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#0B7E68]">
                   {t(firstWordsGroupLabels[groupId], locale)}
                 </p>
                 <ul role="list" className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -439,11 +439,11 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
                           size="xs"
                         />
                       </div>
-                      <p className="mt-1 text-sm text-[#0F6E56]/80">
+                      <p className="mt-1 text-sm text-[#0F6E56]">
                         {t(word.translation, locale)}
                       </p>
                       {word.hint ? (
-                        <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/60">
+                        <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
                           {t(word.hint, locale)}
                         </p>
                       ) : null}
@@ -483,7 +483,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
           data-yo-italian-intro-deck-screen="flashcards"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="text-sm leading-relaxed text-[#0F6E56]">
             {locale === "fr"
               ? "Six paquets thématiques : la langue dans le monde, l’histoire, les régions, la politesse, les mots-outils, le voyage. Audio inclus, prononciation italienne standard."
               : "Six thematic decks: the language in the world, history, regions, courtesy, useful expressions, travel. Audio included, standard Italian pronunciation."}
@@ -497,7 +497,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
                 <p className="text-sm font-semibold text-[#0F6E56]">
                   {t(group.title, locale)}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/70">
+                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
                   {t(group.description, locale)}
                 </p>
               </li>
@@ -535,7 +535,7 @@ export default async function YoItalianIntroPage({ searchParams }: PageProps) {
               <GraduationCap className="size-3.5 text-[#F4B400]" aria-hidden />
               {t(DECK_LABEL_TEACHER, locale)}
             </span>
-            <p className="mt-4 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+            <p className="mt-4 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
               {t(teacherBody, locale)}
             </p>
             <div className="mt-5 flex flex-wrap gap-3">

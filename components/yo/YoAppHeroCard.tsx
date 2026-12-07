@@ -180,7 +180,7 @@ export function YoAppHeroCard({
          warm onboarding screen, not a cold marketing hero. */}
       <p
         data-testid="yo-app-hero-script"
-        className="font-yo-app-script text-2xl font-medium text-[#13A085]"
+        className="font-yo-app-script text-2xl font-medium text-[#0B7E68]"
       >
         {copy.script}
       </p>
@@ -211,7 +211,7 @@ export function YoAppHeroCard({
       <Link
         data-testid="yo-app-hero-primary-cta"
         href={HREFS.startFree}
-        className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#13A085] px-6 py-4 text-base font-bold text-white shadow-[0_18px_36px_rgba(19,160,133,0.28)] transition hover:bg-[#16B597]"
+        className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0B7E68] px-6 py-4 text-base font-bold text-white shadow-[0_18px_36px_rgba(19,160,133,0.28)] transition hover:bg-[#0F6E56]"
       >
         {copy.ctaPrimary}
         <ArrowRight
@@ -237,7 +237,7 @@ export function YoAppHeroCard({
         <Link
           data-testid="yo-app-hero-login-link"
           href={HREFS.login}
-          className="inline-flex items-center gap-1 font-bold text-[#13A085] underline-offset-2 hover:underline"
+          className="inline-flex items-center gap-1 font-bold text-[#0B7E68] underline-offset-2 hover:underline"
         >
           <LogIn className="size-3.5" aria-hidden />
           {copy.loginLink}

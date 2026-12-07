@@ -26,7 +26,7 @@ export function DominicanRepublicModule5SelfAssessment({
 
   return (
     <div>
-      <p role="status" aria-live="polite" className="mb-3 text-sm font-semibold text-[#0F6E56]/80">
+      <p role="status" aria-live="polite" className="mb-3 text-sm font-semibold text-[#0F6E56]">
         {t(SELECTED_LABEL, locale)} : {selectedCount}/{items.length}
       </p>
       <ul className="grid gap-3 md:grid-cols-2">

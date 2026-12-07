@@ -177,7 +177,7 @@ export function YoPremiumModuleUnlockCTA({
       data-yo-premium-unlock-cta-button={moduleId}
       className={cn(
         "group inline-flex w-full items-center justify-between gap-3 rounded-full px-5 py-3 text-center text-[15px] font-extrabold tracking-tight text-white shadow-[0_10px_24px_rgba(19,160,133,0.28)] transition-transform",
-        "bg-[#13A085] hover:bg-[#0F8973] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F8973] focus-visible:ring-offset-2",
+        "bg-[#0B7E68] hover:bg-[#0F6E56] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F8973] focus-visible:ring-offset-2",
         "active:scale-[0.99] sm:text-base",
       )}
     >
@@ -196,7 +196,7 @@ export function YoPremiumModuleUnlockCTA({
     >
       <ShieldCheck
         aria-hidden
-        className="mt-[1px] h-4 w-4 shrink-0 text-[#13A085]"
+        className="mt-[1px] h-4 w-4 shrink-0 text-[#0B7E68]"
       />
       <span>{copy.supporting}</span>
     </p>

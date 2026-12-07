@@ -163,7 +163,7 @@ export function YoLanguageLandingPage({
         <Sparkles className="size-3.5 text-[#F4B400]" aria-hidden />
         {t(entryBadge, locale)}
       </span>
-      <p className="text-xs font-black uppercase tracking-[0.22em] text-[#1D9E75]">
+      <p className="text-xs font-black uppercase tracking-[0.22em] text-[#0B7E68]">
         {languageLabel}
       </p>
       <h2
@@ -172,7 +172,7 @@ export function YoLanguageLandingPage({
       >
         {t(content.heroTitle, locale)}
       </h2>
-      <p className="text-sm leading-relaxed text-[#0F6E56]/82 sm:text-base">
+      <p className="text-sm leading-relaxed text-[#0F6E56] sm:text-base">
         {t(content.heroSubtitle, locale)}
       </p>
     </section>
@@ -180,10 +180,10 @@ export function YoLanguageLandingPage({
 
   const audienceBlock = (
     <section className="rounded-2xl border border-[#DDF4F1] bg-white/90 p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
-      <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+      <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#0B7E68]">
         {t(AUDIENCE_LABEL, locale)}
       </p>
-      <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/82">
+      <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
         {t(content.audience, locale)}
       </p>
     </section>
@@ -198,10 +198,10 @@ export function YoLanguageLandingPage({
         {content.learnBullets.map((item) => (
           <li
             key={item.fr}
-            className="flex gap-3 text-sm leading-relaxed text-[#0F6E56]/82"
+            className="flex gap-3 text-sm leading-relaxed text-[#0F6E56]"
           >
             <CheckCircle2
-              className="mt-0.5 size-4 shrink-0 text-[#1D9E75]"
+              className="mt-0.5 size-4 shrink-0 text-[#0B7E68]"
               aria-hidden
             />
             <span>{t(item, locale)}</span>
@@ -220,7 +220,7 @@ export function YoLanguageLandingPage({
         {content.whyBullets.map((item) => (
           <li
             key={item.fr}
-            className="flex gap-3 text-sm leading-relaxed text-[#0F6E56]/82"
+            className="flex gap-3 text-sm leading-relaxed text-[#0F6E56]"
           >
             <Sparkles
               className="mt-0.5 size-4 shrink-0 text-[#F4B400]"
@@ -241,7 +241,7 @@ export function YoLanguageLandingPage({
       <h2 className="mt-2 text-lg font-semibold tracking-tight text-[#0F6E56] sm:text-xl">
         {t(content.introCardTitle, locale)}
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/82">
+      <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
         {t(content.introCardBody, locale)}
       </p>
       <Link
@@ -274,7 +274,7 @@ export function YoLanguageLandingPage({
 
   const legalBlock = (
     <section>
-      <p className="mb-2 text-[10px] font-black uppercase tracking-[0.14em] text-[#1D9E75]">
+      <p className="mb-2 text-[10px] font-black uppercase tracking-[0.14em] text-[#0B7E68]">
         {t(BRIDGE_LABEL, locale)}
       </p>
       <YoLegalDisclaimer locale={locale} />
@@ -283,7 +283,7 @@ export function YoLanguageLandingPage({
 
   const practiceCardBlock = practiceEntry ? (
     <article className="rounded-3xl border border-[#d9b48b] bg-[#fff1df] p-5 shadow-sm sm:p-6">
-      <span className="text-[10px] font-black uppercase tracking-[.18em] text-[#a95c37]">{t(practiceEntry.eyebrow ?? lstr("Module pratique · A1", "Practice module · A1", "Módulo práctico · A1"), locale)}</span>
+      <span className="text-[10px] font-black uppercase tracking-[.18em] text-[#8A4527]">{t(practiceEntry.eyebrow ?? lstr("Module pratique · A1", "Practice module · A1", "Módulo práctico · A1"), locale)}</span>
       <h2 className="mt-2 font-serif text-2xl text-[#245a46]">{t(practiceEntry.title, locale)}</h2>
       <p className="mt-3 text-sm leading-relaxed text-[#68553e]">{t(practiceEntry.body, locale)}</p>
       <Link href={practiceEntry.href} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[#245a46] px-5 py-3 text-sm font-bold text-white hover:bg-[#173d2e]"><Sparkles size={17} aria-hidden />{t(practiceEntry.cta, locale)}</Link>

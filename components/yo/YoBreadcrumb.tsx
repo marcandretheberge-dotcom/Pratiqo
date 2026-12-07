@@ -47,7 +47,7 @@ export function YoBreadcrumb({ items, locale, className }: YoBreadcrumbProps) {
       }
       className={
         className ??
-        "mx-auto w-full max-w-5xl px-5 pt-6 text-xs text-[#0F6E56]/72 sm:px-8 sm:text-sm"
+        "mx-auto w-full max-w-5xl px-5 pt-6 text-xs text-[#0F6E56] sm:px-8 sm:text-sm"
       }
     >
       <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -67,7 +67,7 @@ export function YoBreadcrumb({ items, locale, className }: YoBreadcrumbProps) {
                 <span
                   aria-current={isLast ? "page" : undefined}
                   className={
-                    isLast ? "font-semibold text-[#0F6E56]" : "text-[#0F6E56]/72"
+                    isLast ? "font-semibold text-[#0F6E56]" : "text-[#0F6E56]"
                   }
                 >
                   {label}

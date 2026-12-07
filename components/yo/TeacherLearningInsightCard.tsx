@@ -93,22 +93,22 @@ export function TeacherLearningInsightCard({
                 <Lock className="size-4" aria-hidden />
               </span>
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0F6E56]/65">YoPratiqo</p>
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0F6E56]">YoPratiqo</p>
                 <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#0F6E56]">
                   {lockedCopy.lockedTitle}
                 </h2>
               </div>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#0F6E56]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#0F6E56]/75">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#0F6E56]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#0F6E56]">
               <ShieldCheck className="size-3.5" aria-hidden />
               {t(COPY.noConsent, locale)}
             </span>
           </div>
         </header>
         <div className="p-5">
-          <p className="text-sm leading-relaxed text-[#0F6E56]/74">{lockedCopy.lockedBody}</p>
+          <p className="text-sm leading-relaxed text-[#0F6E56]">{lockedCopy.lockedBody}</p>
         </div>
-        <footer className="border-t border-[#DDF4F1] bg-[#FFF4D6]/55 p-5 text-xs leading-relaxed text-[#0F6E56]/68">
+        <footer className="border-t border-[#DDF4F1] bg-[#FFF4D6]/55 p-5 text-xs leading-relaxed text-[#0F6E56]">
           {t(TEACHER_BRIDGE_SAFE_SUMMARY_NOTICE, locale)}
         </footer>
       </article>
@@ -126,13 +126,13 @@ export function TeacherLearningInsightCard({
       <header className="border-b border-[#DDF4F1] bg-[#FAFCFB] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0B7E68]">
               {summary.product}
             </p>
             <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#0F6E56]">
               {t(COPY.title, locale)}
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/72">
+            <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]">
               {summary.courseTitle}{summary.currentLevel ? ` · ${summary.currentLevel}` : ""}
             </p>
           </div>
@@ -175,12 +175,12 @@ export function TeacherLearningInsightCard({
             state="teacher_ready"
             compact
           />
-          <p className="text-xs leading-relaxed text-[#0F6E56]/68">
+          <p className="text-xs leading-relaxed text-[#0F6E56]">
             {t(TEACHER_BRIDGE_SAFE_SUMMARY_NOTICE, locale)}
           </p>
         </footer>
       ) : (
-        <footer className="border-t border-[#DDF4F1] bg-[#FFF4D6]/55 p-5 text-xs leading-relaxed text-[#0F6E56]/68">
+        <footer className="border-t border-[#DDF4F1] bg-[#FFF4D6]/55 p-5 text-xs leading-relaxed text-[#0F6E56]">
           {t(TEACHER_BRIDGE_SAFE_SUMMARY_NOTICE, locale)}
         </footer>
       )}
@@ -214,7 +214,7 @@ function InsightList({
       </div>
       <ul className="space-y-2">
         {items.map((item) => (
-          <li key={item} className="text-sm leading-relaxed text-[#0F6E56]/74">
+          <li key={item} className="text-sm leading-relaxed text-[#0F6E56]">
             {item}
           </li>
         ))}

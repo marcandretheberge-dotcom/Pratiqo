@@ -108,7 +108,9 @@ function MobileBar({
     <div
       data-testid="yo-app-header-mobile-bar"
       data-yo-app-header-appearance="mobile"
-      className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-3"
+      // min-h + wrap: with large system text the controls move to a second
+      // row instead of pushing the language selector off screen.
+      className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-1.5"
     >
       <Link
         data-testid="yo-app-header-back"

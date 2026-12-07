@@ -56,18 +56,18 @@ export function YoPrintPageShell({
         </nav>
 
         <article className="rounded-[28px] border border-[#D8ECE6] bg-white p-6 shadow-[0_18px_48px_rgba(15,58,52,0.10)] print:rounded-none print:border-0 print:p-0">
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+          <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0B7E68]">
             {moduleLabel}
           </p>
           {lessonLabel ? (
-            <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-[#0F6E56]/60">
+            <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-[#0F6E56]">
               {lessonLabel}
             </p>
           ) : null}
           <h1 className="mt-2 text-3xl font-black leading-tight text-[#0F6E56]">
             {title}
           </h1>
-          <p className="mt-3 text-sm font-semibold leading-relaxed text-[#0F6E56]/75">
+          <p className="mt-3 text-sm font-semibold leading-relaxed text-[#0F6E56]">
             {description}
           </p>
 
@@ -91,7 +91,7 @@ export function YoPrintCard({
       className="break-inside-avoid rounded-3xl border border-[#D8ECE6] bg-[#F8FCFB] p-4 print:border-[#B8CFC6] print:bg-white"
     >
       <h2 className="text-lg font-black text-[#0F6E56]">{title}</h2>
-      <div className="mt-3 text-sm font-semibold leading-relaxed text-[#0F6E56]/82">
+      <div className="mt-3 text-sm font-semibold leading-relaxed text-[#0F6E56]">
         {children}
       </div>
     </section>

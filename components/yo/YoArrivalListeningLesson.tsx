@@ -263,7 +263,7 @@ export function YoArrivalListeningLesson({ sceneId, locale }: { sceneId: Arrival
 
   return (
     <div ref={rootRef} data-testid={`arrival-lesson-${sceneId}`} data-yo-arrival-listening={sceneId} data-no-deck-swipe data-no-deck-tap className="mt-3 space-y-3">
-      <p className="text-sm leading-relaxed text-[#0F6E56]/80">{t(scene.scenario, locale)}</p>
+      <p className="text-sm leading-relaxed text-[#0F6E56]">{t(scene.scenario, locale)}</p>
       <p className="rounded-xl bg-[#DDF4F1]/65 px-3 py-2 text-sm text-[#0F6E56]"><strong>{text("goal")} : </strong>{t(scene.goal, locale)}</p>
       <nav aria-label={text("navigation")} className="grid grid-cols-2 gap-1 sm:grid-cols-4">
         {STAGES.map((item, index) => <button key={item} type="button" onClick={() => changeStage(item)} aria-current={stage === item ? "step" : undefined} className={`min-w-0 rounded-lg px-1 py-2 text-xs font-bold ${stage === item ? "bg-[#0F6E56] text-white" : "bg-[#F4FBF9] text-[#0F6E56]"}`}>
@@ -281,7 +281,7 @@ export function YoArrivalListeningLesson({ sceneId, locale }: { sceneId: Arrival
         {playback !== "idle" ? <button type="button" onClick={() => stopPlayback()} className={secondary}>{text("stop")}</button> : null}
       </div>}
       {scene.audioReady ? <p className="text-xs text-[#566073]">{text("synthetic")}</p> : null}
-      <p role="status" aria-live="polite" className={playback === "idle" ? "sr-only" : "text-xs text-[#0F6E56]/70"}>{playback === "loading" ? text("loading") : playback === "playing" ? text("playing") : ""}</p>
+      <p role="status" aria-live="polite" className={playback === "idle" ? "sr-only" : "text-xs text-[#0F6E56]"}>{playback === "loading" ? text("loading") : playback === "playing" ? text("playing") : ""}</p>
       {audioError ? <div role="alert" className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
         <p>{text("error")}</p>
         <div className="flex flex-wrap gap-2">
@@ -353,7 +353,7 @@ export function YoArrivalListeningLesson({ sceneId, locale }: { sceneId: Arrival
             <button type="button" onClick={() => changeItem(() => setRoleplayPhase("model"), "model")} className={secondary}>{text("revealModel")}</button>
           </div> : null}
           {roleplayPhase === "model" ? <div data-testid="arrival-roleplay-model" className="space-y-2 rounded-xl bg-[#DDF4F1]/65 p-3">
-            <h3 ref={(node) => { focusTargetsRef.current.model = node; }} tabIndex={-1} className="text-xs font-bold uppercase tracking-wide text-[#0F6E56]/70">{text("model")}</h3>
+            <h3 ref={(node) => { focusTargetsRef.current.model = node; }} tabIndex={-1} className="text-xs font-bold uppercase tracking-wide text-[#0F6E56]">{text("model")}</h3>
             {turn.modelLineIds.map((id) => { const model = allLines.find((item) => item.id === id)!; return <div key={id}><p lang="es" className="font-semibold text-[#0F6E56]">{model.target}</p>{locale !== "es" ? <p className="text-sm text-[#566073]">{t(model.translation, locale)}</p> : null}</div>; })}
             <button type="button" disabled={!scene.audioReady} onClick={() => void playLines(turn.modelLineIds)} className={secondary}>{text("playModel")}</button>
           </div> : null}

@@ -245,8 +245,8 @@ function PrimaryCard({
           <BookOpen className="size-5 text-[#8a5a17]" aria-hidden />
         )}
       </div>
-      <p className="text-sm leading-relaxed text-[#0F6E56]/82">{body}</p>
-      <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F6E56]/72">
+      <p className="text-sm leading-relaxed text-[#0F6E56]">{body}</p>
+      <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F6E56]">
         <Clock className="size-3.5" aria-hidden />
         {hint}
       </p>
@@ -268,12 +268,12 @@ function ComingSoonCard({
       data-testid="yo-spanish-hub-coming-soon"
       className="flex items-start gap-3 rounded-2xl border border-dashed border-teal-300 bg-white/80 p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)] sm:p-5"
     >
-      <Globe2 className="mt-0.5 size-5 shrink-0 text-[#0F6E56]/70" aria-hidden />
+      <Globe2 className="mt-0.5 size-5 shrink-0 text-[#0F6E56]" aria-hidden />
       <div>
-        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#0F6E56]/70">
+        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#0F6E56]">
           {t(COMING_SOON_EYEBROW, locale)}
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/75 sm:text-sm">
+        <p className="mt-1 text-xs leading-relaxed text-[#0F6E56] sm:text-sm">
           {t(COMING_SOON_BODY, locale)}
         </p>
       </div>
@@ -294,22 +294,22 @@ function PromiseRail({ locale }: { locale: YoLocale }): React.JSX.Element {
       >
         {t(PAGE_TITLE, locale)}
       </h2>
-      <p className="text-sm leading-relaxed text-[#0F6E56]/80 sm:text-base">
+      <p className="text-sm leading-relaxed text-[#0F6E56] sm:text-base">
         {t(PAGE_SUBTITLE, locale)}
       </p>
       <section
         data-testid="yo-spanish-hub-promise"
         className="rounded-2xl border border-[#DDF4F1] bg-white/90 p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)] sm:p-5"
       >
-        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#0B7E68]">
           {t(PROMISE_EYEBROW, locale)}
         </p>
-        <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/82">
+        <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
           {t(PROMISE_BODY, locale)}
         </p>
-        <ul role="list" className="mt-3 grid gap-1.5 text-xs font-semibold text-[#0F6E56]/82">
+        <ul role="list" className="mt-3 grid gap-1.5 text-xs font-semibold text-[#0F6E56]">
           <li className="inline-flex items-center gap-2">
-            <CheckCircle2 className="size-3.5 text-[#1D9E75]" aria-hidden />
+            <CheckCircle2 className="size-3.5 text-[#0B7E68]" aria-hidden />
             {locale === "en"
               ? "Free intro"
               : locale === "es"
@@ -317,7 +317,7 @@ function PromiseRail({ locale }: { locale: YoLocale }): React.JSX.Element {
                 : "Intro gratuite"}
           </li>
           <li className="inline-flex items-center gap-2">
-            <CheckCircle2 className="size-3.5 text-[#1D9E75]" aria-hidden />
+            <CheckCircle2 className="size-3.5 text-[#0B7E68]" aria-hidden />
             {locale === "en"
               ? "Audio + flashcards"
               : locale === "es"
@@ -325,7 +325,7 @@ function PromiseRail({ locale }: { locale: YoLocale }): React.JSX.Element {
                 : "Audio + flashcards"}
           </li>
           <li className="inline-flex items-center gap-2">
-            <CheckCircle2 className="size-3.5 text-[#1D9E75]" aria-hidden />
+            <CheckCircle2 className="size-3.5 text-[#0B7E68]" aria-hidden />
             {locale === "en"
               ? "Optional real teacher"
               : locale === "es"
@@ -347,10 +347,10 @@ function PromiseRail({ locale }: { locale: YoLocale }): React.JSX.Element {
           compact
         />
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#0B7E68]">
             {t(COMPANION_HEADING, locale)}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/80 sm:text-sm">
+          <p className="mt-1 text-xs leading-relaxed text-[#0F6E56] sm:text-sm">
             {t(COMPANION_HINT, locale)}
           </p>
         </div>
@@ -426,10 +426,10 @@ function PrimaryStage({
        * breathe in instead.
        */}
       <section className="rounded-3xl border border-[#DDF4F1] bg-white/90 p-5 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
-        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#0B7E68]">
           {t(WHATS_NEXT_EYEBROW, locale)}
         </p>
-        <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/82">
+        <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
           {t(WHATS_NEXT_BODY, locale)}
         </p>
       </section>
@@ -461,7 +461,7 @@ function renderMobilePrimaryScreen(
       >
         {t(PAGE_TITLE, locale)}
       </h2>
-      <p className="text-sm leading-relaxed text-[#0F6E56]/80">
+      <p className="text-sm leading-relaxed text-[#0F6E56]">
         {t(PAGE_SUBTITLE, locale)}
       </p>
       <section
@@ -477,10 +477,10 @@ function renderMobilePrimaryScreen(
           compact
         />
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#0B7E68]">
             {t(COMPANION_HEADING, locale)}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/80">
+          <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]">
             {t(COMPANION_HINT, locale)}
           </p>
         </div>
@@ -524,7 +524,7 @@ function renderMobileSecondaryScreen(
 ): React.JSX.Element {
   return (
     <div className="flex h-full w-full flex-col gap-3 px-4 py-4">
-      <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#0F6E56]/70">
+      <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#0F6E56]">
         {locale === "en"
           ? "Or warm up with the global intro"
           : locale === "es"

@@ -52,8 +52,8 @@ export function DominicanModulePrintables({
       {...{ [pack.dataAttribute]: pack.exercises.length }}
     >
       <div className="flex flex-col gap-3 sm:gap-4">
-        <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-          <ClipboardCheck className="size-4 text-[#1D9E75]" aria-hidden />
+        <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+          <ClipboardCheck className="size-4 text-[#0B7E68]" aria-hidden />
           {t(pack.sectionEyebrow, locale)}
         </p>
         <h2
@@ -62,7 +62,7 @@ export function DominicanModulePrintables({
         >
           {t(pack.sectionTitle, locale)}
         </h2>
-        <p className="max-w-2xl text-sm leading-relaxed text-[#0F6E56]/75 sm:text-base">
+        <p className="max-w-2xl text-sm leading-relaxed text-[#0F6E56] sm:text-base">
           {t(pack.sectionBlurb, locale)}
         </p>
       </div>
@@ -99,7 +99,7 @@ function PrintableCard({
     >
       <header className="flex items-start justify-between gap-3 border-b border-dashed border-[#0F6E56]/20 pb-3">
         <div className="flex flex-col">
-          <span className="text-[0.62rem] font-black uppercase tracking-[0.14em] text-[#1D9E75]">
+          <span className="text-[0.62rem] font-black uppercase tracking-[0.14em] text-[#0B7E68]">
             {t(exercise.eyebrow, locale)}
           </span>
           <h3 className="mt-1 text-lg font-black leading-snug text-[#0F6E56]">
@@ -112,7 +112,7 @@ function PrintableCard({
         </span>
       </header>
 
-      <p className="mt-3 text-sm leading-relaxed text-[#0F6E56]/75">
+      <p className="mt-3 text-sm leading-relaxed text-[#0F6E56]">
         {t(exercise.instructions, locale)}
       </p>
 
@@ -130,12 +130,12 @@ function PrintableCard({
               },
               locale,
             )}
-            <span className="text-[#1D9E75] transition group-open:rotate-180">
+            <span className="text-[#0B7E68] transition group-open:rotate-180">
               ▾
             </span>
           </span>
         </summary>
-        <div className="mt-3 text-sm leading-relaxed text-[#0F6E56]/85">
+        <div className="mt-3 text-sm leading-relaxed text-[#0F6E56]">
           {renderAnswerKey(exercise, locale)}
         </div>
       </details>
@@ -195,14 +195,14 @@ function MatchBody({
       <ol className="space-y-1.5 text-sm">
         {exercise.pairs.map((pair, idx) => (
           <li key={pair.id} className="flex items-baseline gap-2">
-            <span className="w-6 shrink-0 text-[0.7rem] font-black text-[#1D9E75]">
+            <span className="w-6 shrink-0 text-[0.7rem] font-black text-[#0B7E68]">
               {idx + 1}.
             </span>
             <span className="text-base font-black text-[#0F6E56]" lang="es">
               {pair.spanish}
             </span>
             <span
-              className="ml-auto inline-block min-w-[2rem] border-b border-dashed border-[#0F6E56]/40 pb-0.5 text-center text-xs text-[#0F6E56]/60"
+              className="ml-auto inline-block min-w-[2rem] border-b border-dashed border-[#0F6E56]/40 pb-0.5 text-center text-xs text-[#0F6E56]"
               aria-hidden
             >
               ___
@@ -216,7 +216,7 @@ function MatchBody({
             <span className="w-6 shrink-0 text-[0.7rem] font-black text-[#8a5a17]">
               {entry.letter}.
             </span>
-            <span className="text-[#0F6E56]/85">{entry.label}</span>
+            <span className="text-[#0F6E56]">{entry.label}</span>
           </li>
         ))}
       </ol>
@@ -235,7 +235,7 @@ function FillBlankBody({
     <ol className="space-y-3 text-sm">
       {exercise.items.map((item, idx) => (
         <li key={item.id} className="flex flex-col gap-1.5">
-          <p className="text-xs font-semibold text-[#0F6E56]/65">
+          <p className="text-xs font-semibold text-[#0F6E56]">
             {idx + 1}. {t(item.scenario, locale)}
           </p>
           <p
@@ -261,7 +261,7 @@ function MultipleChoiceBody({
     <ol className="space-y-3 text-sm">
       {exercise.items.map((item, idx) => (
         <li key={item.id} className="flex flex-col gap-2">
-          <p className="text-xs font-semibold text-[#0F6E56]/65">
+          <p className="text-xs font-semibold text-[#0F6E56]">
             {idx + 1}. {t(item.scenario, locale)}
           </p>
           <ul className="grid gap-1.5">
@@ -272,7 +272,7 @@ function MultipleChoiceBody({
               >
                 <span
                   aria-hidden
-                  className="grid size-5 shrink-0 place-items-center rounded-full border border-[#0F6E56]/30 text-[0.6rem] font-black uppercase text-[#0F6E56]/60"
+                  className="grid size-5 shrink-0 place-items-center rounded-full border border-[#0F6E56]/30 text-[0.6rem] font-black uppercase text-[#0F6E56]"
                 >
                   {option.id}
                 </span>
@@ -299,7 +299,7 @@ function ProductionBody({
     <ol className="space-y-3 text-sm">
       {exercise.items.map((item, idx) => (
         <li key={item.id} className="flex flex-col gap-2">
-          <p className="text-xs font-semibold text-[#0F6E56]/65">
+          <p className="text-xs font-semibold text-[#0F6E56]">
             {idx + 1}. {t(item.situation, locale)}
           </p>
           <p
@@ -324,7 +324,7 @@ function VerbFormBody({
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="text-left text-[0.65rem] font-black uppercase tracking-[0.12em] text-[#1D9E75]">
+        <tr className="text-left text-[0.65rem] font-black uppercase tracking-[0.12em] text-[#0B7E68]">
           <th className="py-1 pr-2">
             {t(
               { fr: "Infinitif", en: "Infinitive", es: "Infinitivo" },
@@ -348,10 +348,10 @@ function VerbFormBody({
             <td className="py-2 pr-2 text-base font-black text-[#0F6E56]" lang="es">
               {item.infinitive}
             </td>
-            <td className="py-2 pr-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#0F6E56]/65">
+            <td className="py-2 pr-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#0F6E56]">
               {item.person}
             </td>
-            <td className="py-2 pr-2 text-xs text-[#0F6E56]/75">
+            <td className="py-2 pr-2 text-xs text-[#0F6E56]">
               {t(item.meaning, locale)}
             </td>
             <td
@@ -405,14 +405,14 @@ function MatchAnswerKey({
     <ol className="space-y-1">
       {exercise.pairs.map((pair, idx) => (
         <li key={pair.id} className="flex items-baseline gap-2">
-          <span className="w-6 shrink-0 text-[0.7rem] font-black text-[#1D9E75]">
+          <span className="w-6 shrink-0 text-[0.7rem] font-black text-[#0B7E68]">
             {idx + 1}.
           </span>
           <span className="text-sm font-black text-[#0F6E56]" lang="es">
             {pair.spanish}
           </span>
-          <span className="text-[#0F6E56]/65">→ {letterByPair.get(pair.id)}</span>
-          <span className="text-[#0F6E56]/65">· {t(pair.meaning, locale)}</span>
+          <span className="text-[#0F6E56]">→ {letterByPair.get(pair.id)}</span>
+          <span className="text-[#0F6E56]">· {t(pair.meaning, locale)}</span>
         </li>
       ))}
     </ol>
@@ -431,13 +431,13 @@ function FillBlankAnswerKey({
       {exercise.items.map((item, idx) => (
         <li key={item.id} className="flex flex-col gap-0.5">
           <p>
-            <span className="font-black text-[#1D9E75]">{idx + 1}.</span>{" "}
+            <span className="font-black text-[#0B7E68]">{idx + 1}.</span>{" "}
             <span lang="es" className="font-black text-[#0F6E56]">
               {item.answer}
             </span>
           </p>
           {item.gloss ? (
-            <p className="text-xs text-[#0F6E56]/65">{t(item.gloss, locale)}</p>
+            <p className="text-xs text-[#0F6E56]">{t(item.gloss, locale)}</p>
           ) : null}
         </li>
       ))}
@@ -459,7 +459,7 @@ function MultipleChoiceAnswerKey({
         return (
           <li key={item.id} className="flex flex-col gap-0.5">
             <p>
-              <span className="font-black text-[#1D9E75]">{idx + 1}.</span>{" "}
+              <span className="font-black text-[#0B7E68]">{idx + 1}.</span>{" "}
               <span className="font-black uppercase text-[#0F6E56]">
                 {item.correctOptionId}
               </span>{" "}
@@ -470,7 +470,7 @@ function MultipleChoiceAnswerKey({
                 </span>
               ) : null}
             </p>
-            <p className="text-xs text-[#0F6E56]/65">
+            <p className="text-xs text-[#0F6E56]">
               {t(item.rationale, locale)}
             </p>
           </li>
@@ -492,12 +492,12 @@ function ProductionAnswerKey({
       {exercise.items.map((item, idx) => (
         <li key={item.id} className="flex flex-col gap-0.5">
           <p>
-            <span className="font-black text-[#1D9E75]">{idx + 1}.</span>{" "}
+            <span className="font-black text-[#0B7E68]">{idx + 1}.</span>{" "}
             <span lang="es" className="font-black text-[#0F6E56]">
               {item.modelAnswer}
             </span>
           </p>
-          <p className="text-xs text-[#0F6E56]/65">{t(item.modelGloss, locale)}</p>
+          <p className="text-xs text-[#0F6E56]">{t(item.modelGloss, locale)}</p>
         </li>
       ))}
     </ol>
@@ -516,12 +516,12 @@ function VerbFormAnswerKey({
       {exercise.items.map((item, idx) => (
         <li key={item.id} className="flex flex-col gap-0.5">
           <p>
-            <span className="font-black text-[#1D9E75]">{idx + 1}.</span>{" "}
+            <span className="font-black text-[#0B7E68]">{idx + 1}.</span>{" "}
             <span lang="es" className="font-black text-[#0F6E56]">
               {item.infinitive} ({item.person}) → {item.answer}
             </span>
           </p>
-          <p className="text-xs text-[#0F6E56]/65" lang="es">
+          <p className="text-xs text-[#0F6E56]" lang="es">
             {t(item.exampleSentence, locale)}
           </p>
         </li>

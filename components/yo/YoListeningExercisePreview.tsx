@@ -112,7 +112,7 @@ export function YoListeningExercisePreview({
       >
         <YoYoppoReward show={correctCount > 0} locale={locale} variant="step" />
         <div className="rounded-[1.75rem] border border-teal-100 bg-white p-5 shadow-[0_14px_34px_rgba(23,38,66,0.08)]">
-          <p className="text-xs font-black uppercase tracking-[0.14em] text-[#13A085]">
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-[#0B7E68]">
             {t(copy.correct, locale)} · {correctCount} / {total}
           </p>
           <h3
@@ -149,7 +149,7 @@ export function YoListeningExercisePreview({
       className="mx-auto flex w-full max-w-xl flex-col gap-4 px-2"
     >
       <div>
-        <p className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#13A085]">
+        <p className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#0B7E68]">
           <Headphones className="size-3.5" aria-hidden />
           {locale === "en" ? "Listening" : locale === "es" ? "Escucha" : "Écoute"} · {index + 1} / {total}
         </p>

@@ -206,7 +206,7 @@ export function YoWorkspaceStepList({
       {heading ? (
         <p
           data-testid="yo-workspace-step-list-heading"
-          className="px-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#0F6E56]/70"
+          className="px-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#0F6E56]"
         >
           {heading}
         </p>
@@ -241,7 +241,7 @@ export function YoWorkspaceStepList({
                       ? "border-[#0F6E56] bg-[#0F6E56] text-white"
                       : isPast
                         ? "border-[#0F6E56]/70 bg-[#0F6E56]/15 text-[#0F6E56]"
-                        : "border-[#E7DFCF] bg-white text-[#0F6E56]/70",
+                        : "border-[#E7DFCF] bg-white text-[#0F6E56]",
                   )}
                   aria-hidden
                 >
@@ -259,7 +259,7 @@ export function YoWorkspaceStepList({
                     {step.label}
                   </span>
                   {step.hint ? (
-                    <span className="mt-0.5 block text-xs leading-snug text-[#0F6E56]/70">
+                    <span className="mt-0.5 block text-xs leading-snug text-[#0F6E56]">
                       {step.hint}
                     </span>
                   ) : null}

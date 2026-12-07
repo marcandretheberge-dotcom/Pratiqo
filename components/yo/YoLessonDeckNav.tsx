@@ -118,7 +118,7 @@ export function YoLessonDeckNav({
           aria-disabled={atLast}
           className={cn(
             DECK_NAV_NEXT_BUTTON_CLASSES,
-            atLast ? "cursor-not-allowed opacity-60" : "hover:bg-[#16B597]",
+            atLast ? "cursor-not-allowed opacity-60" : "hover:bg-[#0F6E56]",
           )}
         >
           {nextLabel}

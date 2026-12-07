@@ -109,18 +109,18 @@ export function YoBookingTeacherBridgeConsent(
         data-testid="yo-booking-teacher-bridge-empty"
         data-yo-teacher-bridge="booking-empty"
         className={cn(
-          "rounded-2xl border border-[#DDF4F1] bg-[#FAFCFB] px-4 py-3 text-sm text-[#0F6E56]/85",
+          "rounded-2xl border border-[#DDF4F1] bg-[#FAFCFB] px-4 py-3 text-sm text-[#0F6E56]",
           props.className,
         )}
       >
         <div className="flex items-start gap-2">
           <Sparkles className="mt-0.5 size-4 shrink-0 text-[#0F6E56]" aria-hidden />
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+            <p className="text-[11px] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
               {copy.title}
             </p>
             <p className="mt-1 leading-relaxed">{copy.body}</p>
-            <p className="mt-2 text-[11px] font-semibold text-[#0F6E56]/65">{copy.status}</p>
+            <p className="mt-2 text-[11px] font-semibold text-[#0F6E56]">{copy.status}</p>
           </div>
         </div>
       </section>
@@ -157,9 +157,9 @@ export function YoBookingTeacherBridgeConsent(
       <p
         data-testid="yo-booking-teacher-bridge-share-recap"
         data-yo-teacher-bridge-share={props.checked ? "true" : "false"}
-        className="rounded-2xl border border-[#DDF4F1] bg-white px-4 py-3 text-xs leading-relaxed text-[#0F6E56]/80"
+        className="rounded-2xl border border-[#DDF4F1] bg-white px-4 py-3 text-xs leading-relaxed text-[#0F6E56]"
       >
-        <span className="block text-[11px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+        <span className="block text-[11px] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
           {recap.title}
         </span>
         <span className="mt-1 block">

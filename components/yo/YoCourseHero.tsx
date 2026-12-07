@@ -188,7 +188,7 @@ export function YoCourseHero({
         data-testid="yo-course-hero-primary-cta"
         data-yo-course-hero-primary-href={resolvedPrimaryHref}
         href={resolvedPrimaryHref}
-        className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#13A085] px-6 py-4 text-base font-bold text-white shadow-[0_14px_30px_rgba(19,160,133,0.26)] transition hover:bg-[#16B597]"
+        className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0B7E68] px-6 py-4 text-base font-bold text-white shadow-[0_14px_30px_rgba(19,160,133,0.26)] transition hover:bg-[#0F6E56]"
       >
         {resolvedPrimaryLabel}
         <ArrowRight
@@ -201,7 +201,7 @@ export function YoCourseHero({
       <Link
         data-testid="yo-course-hero-secondary-cta"
         href={HREFS.module2}
-        className="inline-flex items-center justify-center gap-1 self-center text-sm font-semibold text-[#13A085] underline-offset-2 hover:underline"
+        className="inline-flex items-center justify-center gap-1 self-center text-sm font-semibold text-[#0B7E68] underline-offset-2 hover:underline"
       >
         {copy.ctaSecondary}
         <ChevronRight className="size-4" aria-hidden />

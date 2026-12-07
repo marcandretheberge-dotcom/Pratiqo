@@ -123,7 +123,7 @@ export function YoTeacherBridgeConsentCard(props: YoTeacherBridgeConsentCardProp
         {comingSoon ? (
           <span
             data-testid="yo-teacher-bridge-consent-coming-soon-badge"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#0F6E56]/15 bg-white/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F6E56]/70"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#0F6E56]/15 bg-white/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F6E56]"
           >
             <Sparkles className="size-3" aria-hidden />
             {statusCopy.comingSoon}
@@ -139,7 +139,7 @@ export function YoTeacherBridgeConsentCard(props: YoTeacherBridgeConsentCardProp
         >
           {typeof completedModulesCount === "number" && completedModulesCount >= 0 ? (
             <div>
-              <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/65">
+              <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                 {statsCopy.modules}
               </dt>
               <dd className="mt-0.5 text-lg font-bold text-[#0F6E56]">{completedModulesCount}</dd>
@@ -147,7 +147,7 @@ export function YoTeacherBridgeConsentCard(props: YoTeacherBridgeConsentCardProp
           ) : null}
           {typeof currentLevelLabel === "string" && currentLevelLabel.trim() ? (
             <div>
-              <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/65">
+              <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                 {statsCopy.level}
               </dt>
               <dd className="mt-0.5 text-lg font-bold text-[#0F6E56]">{currentLevelLabel.trim()}</dd>
@@ -159,7 +159,7 @@ export function YoTeacherBridgeConsentCard(props: YoTeacherBridgeConsentCardProp
       <div className="mt-4 rounded-2xl border border-[#DDF4F1] bg-[#FAFCFB] p-4">
         <p
           data-testid="yo-teacher-bridge-consent-companion-teaser"
-          className="text-sm leading-relaxed text-[#0F6E56]/80"
+          className="text-sm leading-relaxed text-[#0F6E56]"
         >
           <span className="mr-2 inline-flex items-center gap-1.5 rounded-full bg-[#FFF4D6] px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] text-[#8a5a17]">
             {copy.companionLabel}
@@ -189,9 +189,9 @@ export function YoTeacherBridgeConsentCard(props: YoTeacherBridgeConsentCardProp
       <p
         id={noteId}
         data-testid="yo-teacher-bridge-consent-privacy-note"
-        className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[#0F6E56]/72"
+        className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[#0F6E56]"
       >
-        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#1D9E75]" aria-hidden />
+        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#0B7E68]" aria-hidden />
         <span>{copy.privacyNote}</span>
       </p>
 

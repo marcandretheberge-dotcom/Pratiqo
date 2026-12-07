@@ -74,7 +74,7 @@ function LessonCard({
       <div className="flex min-w-0 items-start gap-3">
         <CompanionAvatar state={state} locale="fr" size="sm" />
         <div className="min-w-0">
-          <p className="text-[0.68rem] font-black uppercase tracking-[0.14em] text-[#1D9E75]">{eyebrow}</p>
+          <p className="text-[0.68rem] font-black uppercase tracking-[0.14em] text-[#0B7E68]">{eyebrow}</p>
           <h1 className="mt-1 text-[clamp(1.55rem,6vw,2.15rem)] font-black leading-[1.05] tracking-tight text-[#0F6E56]">
             {title}
           </h1>
@@ -202,7 +202,7 @@ function buildSteps(locale: YoLocale) {
       companionHint: "Observe la personne avant de parler : est-elle occupée ? Prépare une seule question courte, puis laisse-lui le temps de répondre.",
       content: (
         <LessonCard eyebrow="Situation" title="Tu as une vraie question… et tu bloques." state="confused">
-          <p className="text-base font-semibold leading-relaxed text-[#0F6E56]/80">
+          <p className="text-base font-semibold leading-relaxed text-[#0F6E56]">
             Tu veux demander où aller, quoi faire ou comment continuer. Le but ici: ouvrir la question sans casser le rythme.
           </p>
           <YoppoNote state="confused">{feedback.blocked}</YoppoNote>
@@ -249,7 +249,7 @@ function buildSteps(locale: YoLocale) {
       companionHint: "Une amorce prépare l’échange sans raconter toute l’histoire. Par exemple, « Aurais-tu deux minutes ? » permet de vérifier si le moment convient.",
       content: (
         <LessonCard eyebrow="Mini-explication" title="Pourquoi ça fonctionne" state="teacher_ready">
-          <p className="text-base font-semibold leading-relaxed text-[#0F6E56]/80">
+          <p className="text-base font-semibold leading-relaxed text-[#0F6E56]">
             « Aurais-tu deux minutes? » respecte le temps de l’autre. « J’aurais une question » annonce clairement ton besoin.
           </p>
           <YoppoNote state="teacher_ready">{feedback.good}</YoppoNote>
@@ -442,7 +442,7 @@ function buildSteps(locale: YoLocale) {
           <div className="grid gap-2">
             {["amorcer", "poser court", "reformuler"].map((item) => (
               <p key={item} className="flex items-center gap-2 rounded-2xl bg-[#F8FCFB] px-4 py-3 text-sm font-black text-[#0F6E56]">
-                <CheckCircle2 className="size-4 text-[#1D9E75]" aria-hidden />
+                <CheckCircle2 className="size-4 text-[#0B7E68]" aria-hidden />
                 {item}
               </p>
             ))}
@@ -455,12 +455,12 @@ function buildSteps(locale: YoLocale) {
       label: "Prof + kit",
       content: (
         <LessonCard eyebrow="Prochaine pratique" title="Pratique avec un prof Pratiqo" state="teacher_ready">
-          <p className="text-base font-bold leading-relaxed text-[#0F6E56]/82">
+          <p className="text-base font-bold leading-relaxed text-[#0F6E56]">
             YoPratiqo te prépare. Un vrai prof t’aide à rendre le rythme naturel.
           </p>
           <div className="rounded-[24px] border border-[#D8ECE6] bg-[#F8FCFB] p-4">
             <p className="font-black text-[#0F6E56]">Demandez à votre prof de simuler trois situations :</p>
-            <ol className="mt-2 grid gap-1 text-sm font-semibold leading-snug text-[#0F6E56]/80">
+            <ol className="mt-2 grid gap-1 text-sm font-semibold leading-snug text-[#0F6E56]">
               <li>1. poser une question simple;</li>
               <li>2. reformuler après un “hein?”;</li>
               <li>3. corriger votre rythme et votre intonation.</li>
@@ -529,7 +529,7 @@ export default async function FrenchQuebecLesson3Page({ searchParams }: PageProp
         header,
         center: (
           <div className="min-w-0 overflow-x-hidden">
-            <div className="mb-3 rounded-full border border-[#D8ECE6] bg-white/80 px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+            <div className="mb-3 rounded-full border border-[#D8ECE6] bg-white/80 px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]">
               {MODULE_TITLE} · Leçon 3
             </div>
             <div data-yo-desktop-controlled-step-model="true">
@@ -550,15 +550,15 @@ export default async function FrenchQuebecLesson3Page({ searchParams }: PageProp
           <RailCard>
             <CompanionAvatar state="teacher_ready" locale={locale} size="md" />
             <p className="mt-3 text-lg font-black text-[#0F6E56]">Yoppo</p>
-            <p className="mt-1 text-sm font-semibold leading-relaxed text-[#0F6E56]/75">
+            <p className="mt-1 text-sm font-semibold leading-relaxed text-[#0F6E56]">
               Objectif: amorce, question courte, reformulation.
             </p>
           </RailCard>
         ),
         rightRail: (
           <RailCard>
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-[#1D9E75]">Progression</p>
-            <ol className="mt-3 grid gap-2 text-sm font-semibold text-[#0F6E56]/78">
+            <p className="text-xs font-black uppercase tracking-[0.14em] text-[#0B7E68]">Progression</p>
+            <ol className="mt-3 grid gap-2 text-sm font-semibold text-[#0F6E56]">
               <li>1. Amorcer</li>
               <li>2. Questionner</li>
               <li>3. Reformuler</li>

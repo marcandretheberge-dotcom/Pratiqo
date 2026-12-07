@@ -196,7 +196,7 @@ export function YoPublicCompanionOnboardingCard({
               >
                 {copy.title}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#0F6E56]/78 sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
                 {copy.body}
               </p>
             </div>
@@ -217,7 +217,7 @@ export function YoPublicCompanionOnboardingCard({
                   href={HREFS.dominicanRepublic}
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#0F6E56]/20 bg-white px-5 py-3 text-sm font-bold text-[#0F6E56] transition hover:bg-[#FFF4D6]"
                 >
-                  <MapPin className="size-4 text-[#1D9E75]" aria-hidden />
+                  <MapPin className="size-4 text-[#0B7E68]" aria-hidden />
                   {copy.ctaDominicanRepublic}
                 </Link>
                 <Link
@@ -225,7 +225,7 @@ export function YoPublicCompanionOnboardingCard({
                   href={HREFS.findTeacher}
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#0F6E56]/20 bg-white px-5 py-3 text-sm font-bold text-[#0F6E56] transition hover:bg-[#DDF4F1]"
                 >
-                  <GraduationCap className="size-4 text-[#1D9E75]" aria-hidden />
+                  <GraduationCap className="size-4 text-[#0B7E68]" aria-hidden />
                   {copy.ctaFindTeacher}
                 </Link>
               </div>
@@ -233,9 +233,9 @@ export function YoPublicCompanionOnboardingCard({
 
             <p
               data-testid="yo-public-companion-onboarding-card-privacy"
-              className="flex items-start gap-2 text-xs leading-relaxed text-[#0F6E56]/72"
+              className="flex items-start gap-2 text-xs leading-relaxed text-[#0F6E56]"
             >
-              <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#1D9E75]" aria-hidden />
+              <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#0B7E68]" aria-hidden />
               <span>{copy.privacy}</span>
             </p>
 
@@ -247,7 +247,7 @@ export function YoPublicCompanionOnboardingCard({
             <Link
               data-testid="yo-public-companion-onboarding-card-full-progress-link"
               href={HREFS.fullPratiqoProgress}
-              className="inline-flex items-center gap-1.5 self-start text-xs font-bold text-[#0F6E56]/82 underline-offset-2 hover:underline"
+              className="inline-flex items-center gap-1.5 self-start text-xs font-bold text-[#0F6E56] underline-offset-2 hover:underline"
             >
               <ArrowRight className="size-3.5" aria-hidden />
               {copy.fullPratiqoProgress}

@@ -34,7 +34,7 @@ export function YoTeacherBridgeCard({
           <h2 className="text-xl font-semibold tracking-tight text-[#0F6E56]">
             {t(title, locale)}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/76">
+          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
             {t(body, locale)}
           </p>
         </div>

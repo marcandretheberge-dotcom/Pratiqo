@@ -67,7 +67,7 @@ export function YoStickyCourseCta({
       />
       <Link
         href={href}
-        className="pointer-events-auto relative flex w-full items-center justify-center gap-2 rounded-full bg-[#13A085] px-6 py-4 text-base font-bold text-white shadow-[0_14px_30px_rgba(19,160,133,0.34)] transition hover:bg-[#16B597]"
+        className="pointer-events-auto relative flex w-full items-center justify-center gap-2 rounded-full bg-[#0B7E68] px-6 py-4 text-base font-bold text-white shadow-[0_14px_30px_rgba(19,160,133,0.34)] transition hover:bg-[#0F6E56]"
       >
         {label}
         <ArrowRight className="size-4" aria-hidden />

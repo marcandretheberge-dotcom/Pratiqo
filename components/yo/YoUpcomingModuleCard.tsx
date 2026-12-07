@@ -93,7 +93,7 @@ export function YoUpcomingModuleCard({
           >
             {t(EYEBROW, locale)}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/78 sm:text-[0.95rem]">
+          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56] sm:text-[0.95rem]">
             {t(BODY, locale)}
           </p>
         </div>

@@ -436,7 +436,7 @@ export function YoStepNavigator({
           {/* Dots — clickable to jump to a specific step. */}
           <ol
             data-testid="yo-step-navigator-dots"
-            className="flex flex-1 items-center justify-center gap-1.5"
+            className="flex flex-1 items-center justify-center gap-0.5"
           >
             {steps.map((step, idx) => {
               const isActive = idx === currentIndex;
@@ -455,15 +455,22 @@ export function YoStepNavigator({
                     aria-label={
                       step.label ?? labels.progressAnnouncement(idx + 1, total)
                     }
-                    className={cn(
-                      "block h-1.5 rounded-full transition-all hover:opacity-90",
-                      isActive
-                        ? "w-6 bg-[#0F6E56]"
-                        : isPast
-                          ? "w-3 bg-[#0F6E56]/70"
-                          : "w-3 bg-[#0F6E56]/25",
-                    )}
-                  />
+                    // 24 px tall hit area (WCAG 2.5.8) around the thin visual
+                    // bar, with a focus outline keyboard users can see.
+                    className="group flex h-6 items-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0F6E56]"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "block h-1.5 rounded-full transition-all group-hover:opacity-90",
+                        isActive
+                          ? "w-6 bg-[#0F6E56]"
+                          : isPast
+                            ? "w-3 bg-[#0F6E56]/70"
+                            : "w-3 bg-[#0F6E56]/25",
+                      )}
+                    />
+                  </button>
                 </li>
               );
             })}
@@ -478,7 +485,7 @@ export function YoStepNavigator({
               data-testid="yo-step-navigator-next-link"
               data-yo-step-navigator-next-href={lastStepNextHref}
               aria-label={lastStepNextLabel ?? labels.finish}
-              className="inline-flex items-center gap-2 rounded-full bg-[#13A085] px-4 py-2 text-sm font-bold text-white shadow-[0_10px_24px_rgba(19,160,133,0.22)] transition hover:bg-[#16B597]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0B7E68] px-4 py-2 text-sm font-bold text-white shadow-[0_10px_24px_rgba(19,160,133,0.22)] transition hover:bg-[#0F6E56]"
             >
               <span>{lastStepNextLabel ?? labels.finish}</span>
               <Check className="size-4" aria-hidden />
@@ -492,8 +499,8 @@ export function YoStepNavigator({
               aria-disabled={atLast}
               aria-controls={stageId}
               className={cn(
-                "inline-flex items-center gap-2 rounded-full bg-[#13A085] px-4 py-2 text-sm font-bold text-white shadow-[0_10px_24px_rgba(19,160,133,0.22)] transition",
-                atLast ? "cursor-not-allowed opacity-60" : "hover:bg-[#16B597]",
+                "inline-flex items-center gap-2 rounded-full bg-[#0B7E68] px-4 py-2 text-sm font-bold text-white shadow-[0_10px_24px_rgba(19,160,133,0.22)] transition",
+                atLast ? "cursor-not-allowed opacity-60" : "hover:bg-[#0F6E56]",
               )}
             >
               <span>{nextLabel}</span>
