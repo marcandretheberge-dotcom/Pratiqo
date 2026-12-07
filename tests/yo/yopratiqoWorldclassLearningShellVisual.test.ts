@@ -63,12 +63,12 @@ test("Dominican intro image cards are image-only or map cards with stable full-w
   );
 });
 
-test("language catalogue keeps a compact list beside the heading on desktop and stacks them on mobile", () => {
+test("language catalogue keeps compact course rows and a sheet for the selected language", () => {
   const page = stripComments(read("app/yo/langues/page.tsx"));
   const cards = stripComments(read("components/yo/YoLanguageQuickStart.tsx"));
   assert.match(page, /<YoLanguageQuickStart locale=\{locale\}/);
   assert.match(page, /<YoAppShellScroller/);
-  assert.match(cards, /<details name="yo-quick-start-language"/);
+  assert.match(cards, /<YoCourseSheet /);
   assert.match(cards, /<li\b[^>]*className="min-w-0(?:\s|")/);
   assert.match(cards, /min-w-0 flex-1/);
   assert.match(cards, /break-words/);
