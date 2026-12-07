@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { Locale } from "@/lib/i18n/types";
 import { ProductMenu } from "@/components/ui/ProductMenu";
 import PratiqoLogo from "@/components/PratiqoLogo";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
@@ -11,13 +13,21 @@ import { CafeNavLink } from "@/components/cafe/community/CafeNavLink";
 import { resolveLoginHrefWithPendingTeacherIntent } from "@/lib/auth/pendingTeacherIntent";
 import { CONNEXION_PATH } from "@/lib/auth/preAuthOnboardingIntent";
 
-export function LandingHeader() {
-  const { t } = useLocale();
+export function LandingHeader({ serverLocale }: { serverLocale?: Locale } = {}) {
+  const { locale, t } = useLocale();
+  const router = useRouter();
   const [loginHref, setLoginHref] = useState(CONNEXION_PATH);
 
   useEffect(() => {
     setLoginHref(resolveLoginHrefWithPendingTeacherIntent(CONNEXION_PATH));
   }, []);
+
+  // A first visit can resolve the interface language after the server has rendered.
+  useEffect(() => {
+    if (serverLocale && locale !== serverLocale && document.cookie.split("; ").includes("pratiqo-locale=" + locale)) {
+      router.refresh();
+    }
+  }, [locale, serverLocale, router]);
 
   const loginLabel = t("navLogin");
   const links = [

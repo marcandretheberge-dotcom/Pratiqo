@@ -60,8 +60,7 @@ with sync_playwright() as playwright:
         page.goto(base + "/cafe")
         more = page.get_by_role("button", name="Menu du Café")
         # The primary entrance control precedes supplemental media in the viewport.
-        expect(page.locator('[data-cafe-step="entrance"]').get_by_role("button", name="Entrer", exact=True).or_(
-            page.locator('[data-cafe-step="entrance"]').get_by_role("link").first)).to_be_in_viewport()
+        expect(page.locator('[data-cafe-step="entrance"] h1 + :is(a,button)')).to_be_in_viewport()
         more.click()
         cafe_menu = page.locator("nav:popover-open")
         expect(cafe_menu.locator('a[href="/yo"]')).to_be_visible()

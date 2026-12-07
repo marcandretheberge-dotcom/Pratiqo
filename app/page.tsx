@@ -58,7 +58,7 @@ export default async function LandingPage() {
     <LandingAuthGate>
       <div lang={locale} className="relative flex min-h-[100dvh] flex-col bg-[#FAFCFB]">
         <LandingOrgJsonLd />
-        <LandingHeader />
+        <LandingHeader serverLocale={locale} />
         <LandingSkipLink locale={locale} />
         <main id="main-content">
           <LandingPageClient>

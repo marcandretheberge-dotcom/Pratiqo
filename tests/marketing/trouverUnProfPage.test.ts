@@ -115,7 +115,7 @@ test("/trouver-un-prof renders the shared LandingHeader (no homemade header)", (
     "page must import the shared LandingHeader component",
   );
   assert.ok(
-    /<LandingHeader\s*\/>/.test(pageSrc),
+    /<LandingHeader serverLocale=\{locale\}\s*\/>/.test(pageSrc),
     "page must render <LandingHeader /> instead of a custom header",
   );
   // Forbid resurrecting the legacy text-only "Pratiqo" wordmark inside a

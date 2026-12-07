@@ -16,7 +16,7 @@ export function ProductMenu({ label, children, id, testId }: {
     </button>
     <nav popover="auto" id={menuId} aria-label={label} className="product-menu-panel" data-testid={testId}
       onClick={event => {
-        if (event.target instanceof Element && event.target.closest("a[href]")) event.currentTarget.hidePopover?.();
+        if ((event.target as Element).closest?.("a[href]")) event.currentTarget.hidePopover?.();
       }}>
       {children}
     </nav>

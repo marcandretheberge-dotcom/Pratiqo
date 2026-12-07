@@ -141,8 +141,8 @@ export default async function TrouverUnProfPage({ searchParams }: { searchParams
       />
       <FAQSchema items={FAQ_ITEMS} />
 
-      <div className="relative flex min-h-[100dvh] flex-col bg-[#FAFCFB]">
-        <LandingHeader />
+      <div lang={locale} className="relative flex min-h-[100dvh] flex-col bg-[#FAFCFB]">
+        <LandingHeader serverLocale={locale} />
         <LandingSkipLink locale={locale} />
 
         <main id="main-content" className="flex-1">
