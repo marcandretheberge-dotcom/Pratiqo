@@ -277,7 +277,8 @@ export default async function YoHubPage({ searchParams }: PageProps) {
 
       <main>
         <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
-          <h1 className="mb-4 text-sm font-semibold text-emerald-900">YoPratiqo</h1>
+          {/* Page heading for screen readers; the visible hierarchy starts with Today and the language question. */}
+          <h1 className="sr-only">YoPratiqo</h1>
           <TodayNavLink locale={locale} />
           <YoLanguageQuickStart locale={locale} />
           <Link href="/" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-900 underline underline-offset-4">
