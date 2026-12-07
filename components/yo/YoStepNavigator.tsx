@@ -82,7 +82,8 @@ import {
   YO_LESSON_DECK_CHROME,
   type YoLessonDeckChromeLabels,
 } from "@/lib/yo/lessonDeckTypes";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
+import { yoLegacyLocale } from "@/lib/yo/localize";
 import { DeckYoppoCoach } from "@/components/yo/companion/DeckYoppoCoach";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
 import { useYoLessonDraftState } from "@/components/yo/YoLessonDraftProvider";
@@ -106,7 +107,7 @@ export type YoStepNavigatorProps = {
   /** Stable per-route slug for tests + analytics. */
   surfaceId: string;
   /** Locale drives the localized Back / Next / Done / progress labels. */
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   /** Optional aria label for the whole step region. */
   ariaLabel?: string;
   /** Optional initial step index. Clamped to `[0, steps.length - 1]`. */
@@ -390,7 +391,7 @@ export function YoStepNavigator({
         })}
       </div>
 
-      {companion ? <DeckYoppoCoach locale={locale} screen={{ kind: "practice", title: steps[currentIndex].label ?? ariaLabel ?? labels.progressAnnouncement(currentIndex + 1, total), helperText: steps[currentIndex].companionHint }} /> : null}
+      {companion ? <DeckYoppoCoach locale={yoLegacyLocale(locale)} screen={{ kind: "practice", title: steps[currentIndex].label ?? ariaLabel ?? labels.progressAnnouncement(currentIndex + 1, total), helperText: steps[currentIndex].companionHint }} /> : null}
       {/* Bottom chrome — explicit Back / dots / Next. */}
       <nav
         data-testid="yo-step-navigator-nav"

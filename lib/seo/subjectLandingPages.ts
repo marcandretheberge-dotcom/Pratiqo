@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import type { Locale } from "@/lib/i18n/types";
+import { completeLocale, type CompleteLocale, type Locale } from "@/lib/i18n/types";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export type SubjectLandingKey = "coach_trainer" | "cooking" | "martial_arts" | "dance" | "photography";
@@ -25,7 +25,7 @@ export interface SubjectLandingPage {
   key: SubjectLandingKey;
   slug: string;
   searchQuery: string;
-  content: Record<Locale, SubjectLandingContent>;
+  content: Record<CompleteLocale, SubjectLandingContent>;
 }
 
 export const SUBJECT_LANDING_PAGES: SubjectLandingPage[] = [
@@ -482,11 +482,11 @@ export function buildSubjectSearchHref(page: SubjectLandingPage): string {
 }
 
 export function buildSubjectLandingMetadata(page: SubjectLandingPage, locale: Locale): Metadata {
-  const content = page.content[locale];
+  const content = page.content[completeLocale(locale)];
   return buildPageMetadata({
     title: content.title,
     description: content.description,
     pathname: `/cours/${page.slug}`,
-    locale,
+    locale: completeLocale(locale),
   });
 }

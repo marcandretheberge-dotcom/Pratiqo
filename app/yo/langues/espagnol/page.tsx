@@ -1,3 +1,4 @@
+// pt-BR: strings in this file are machine-assisted drafts; native review pending (docs/i18n/pt-BR-native-review.md).
 /**
  * YoPratiqo — Espagnol (no-scroll Spanish hub)
  *
@@ -52,9 +53,10 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { getYoLocale, lstr, t } from "@/lib/yo/localize";
+import { getYoInterfaceLocale, htmlLangFor, lstr, pickYoCopy, t, yoLegacyLocale } from "@/lib/yo/localize";
 import { buildYoPratiqoMetadata } from "@/lib/yo/yopratiqoSeo";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
+import { YO_PT_FUNNEL_LOCALES } from "@/lib/yo/ptFunnel";
 import { CompanionAvatar } from "@/components/companion/CompanionAvatar";
 import { YoLanguageBadge } from "@/components/yo/YoLanguageBadge";
 import { YoAppShell as _YoAppShell, YoAppShellScroller as _YoAppShellScroller } from "@/components/yo/YoAppShell";
@@ -88,109 +90,127 @@ export async function generateMetadata({
   return buildYoPratiqoMetadata("spanishLanding", params.lang);
 }
 
-const PAGE_TITLE = lstr("Espagnol", "Spanish", "Español");
+const PAGE_TITLE = lstr("Espagnol", "Spanish", "Español", "Espanhol");
 const PAGE_SUBTITLE = lstr(
   "Une langue, plusieurs voix. Apprends l’espagnol et découvre ses cultures au fil des modules.",
   "One language, many voices. Learn Spanish and explore its cultures throughout the modules.",
   "Un idioma, muchas voces. Aprende español y descubre sus culturas a lo largo de los módulos.",
+  "Um idioma, muitas vozes. Aprenda espanhol e descubra as culturas hispânicas ao longo dos módulos.",
 );
 
-const BACK_LABEL = lstr("Langues", "Languages", "Idiomas");
+const BACK_LABEL = lstr("Langues", "Languages", "Idiomas", "Idiomas");
 
-const INTRO_CARD_EYEBROW = lstr("Intro globale · A1", "Global intro · A1", "Intro global · A1");
+const INTRO_CARD_EYEBROW = lstr("Intro globale · A1", "Global intro · A1", "Intro global · A1", "Introdução geral · A1");
 const INTRO_CARD_TITLE = lstr(
   "L’espagnol dans le monde",
   "Spanish in the world",
   "El español en el mundo",
+  "O espanhol no mundo",
 );
 const INTRO_CARD_BODY = lstr(
   "Une introduction aux bases communes de l’espagnol, à ses voix et à ses cultures.",
   "An introduction to shared Spanish foundations, its voices and its cultures.",
   "Una introducción a las bases compartidas del español, sus voces y sus culturas.",
+  "Uma introdução às bases comuns do espanhol, às suas vozes e às suas culturas.",
 );
 const INTRO_CARD_CTA = lstr(
   "Commencer l’intro gratuite",
   "Start the free intro",
   "Empezar la intro gratis",
+  "Começar a introdução gratuita",
 );
 const INTRO_CARD_HINT = lstr(
   "~10 min · audio + flashcards · sans inscription",
   "~10 min · audio + flashcards · no sign-up",
   "~10 min · audio + flashcards · sin registro",
+  "~10 min · áudio + flashcards · sem cadastro",
 );
 
 const RD_CARD_EYEBROW = lstr(
   "Immersion culturelle · 5 modules",
   "Cultural immersion · 5 modules",
   "Inmersión cultural · 5 módulos",
+  "Imersão cultural · 5 módulos",
 );
 const RD_CARD_TITLE = lstr(
   "République dominicaine — voyage et culture",
   "Dominican Republic — travel & culture",
   "República Dominicana — viaje y cultura",
+  "República Dominicana — viagem e cultura",
 );
 const RD_CARD_BODY = lstr(
   "Cinq modules pour parler sur place : hôtel, bouffe, transport et mission finale A2.",
   "Five modules to actually speak on the ground: hotel, food, transit, A2 final mission.",
   "Cinco módulos para hablar de verdad allá: hotel, comida, transporte, misión final A2.",
+  "Cinco módulos para falar de verdade por lá: hotel, comida, transporte e missão final A2.",
 );
 const RD_CARD_CTA = lstr(
   "Ouvrir le parcours",
   "Open the course",
   "Abrir la ruta",
+  "Abrir o curso",
 );
 const RD_CARD_HINT = lstr(
   "5 modules · audio + flashcards + missions",
   "5 modules · audio + flashcards + missions",
   "5 módulos · audio + flashcards + misiones",
+  "5 módulos · áudio + flashcards + missões",
 );
 const RD_FLAG_ARIA = lstr(
   "Drapeau de la République dominicaine",
   "Flag of the Dominican Republic",
   "Bandera de República Dominicana",
+  "Bandeira da República Dominicana",
 );
 
 const COMING_SOON_EYEBROW = lstr(
   "Des cultures au fil du parcours",
   "Cultures throughout the journey",
   "Culturas a lo largo del recorrido",
+  "Culturas ao longo do caminho",
 );
 const COMING_SOON_BODY = lstr(
   "Le parcours de 12 unités est disponible : pratique les situations du quotidien et découvre les variétés de l’espagnol.",
   "The 12-unit course is available: practise everyday situations and discover varieties of Spanish.",
   "El curso de 12 unidades está disponible: practica situaciones cotidianas y descubre las variedades del español.",
+  "O curso de 12 unidades está disponível: pratique situações do dia a dia e descubra as variedades do espanhol.",
 );
 
 const PROMISE_EYEBROW = lstr(
   "Promesse d’apprentissage",
   "Learning promise",
   "Promesa de aprendizaje",
+  "Nossa proposta",
 );
 const PROMISE_BODY = lstr(
   "Tu apprends en autonomie, puis tu pratiques avec un vrai prof Pratiqo quand tu es prêt·e.",
   "You learn on your own, then practice with a real Pratiqo teacher when you’re ready.",
   "Aprendes por tu cuenta y practicas con un profesor Pratiqo real cuando estás listo.",
+  "Você aprende no seu ritmo e, quando se sentir pronto, pratica com um professor de verdade da Pratiqo.",
 );
 
-const WHATS_NEXT_EYEBROW = lstr("La suite", "What's next", "Lo que sigue");
+const WHATS_NEXT_EYEBROW = lstr("La suite", "What's next", "Lo que sigue", "Próximos passos");
 const WHATS_NEXT_BODY = lstr(
   "Choisis le parcours de 12 unités pour progresser, ou l’immersion dominicaine pour pratiquer en contexte de voyage.",
   "Choose the 12-unit course to build your skills, or Dominican immersion to practise in a travel context.",
   "Elige el curso de 12 unidades para progresar o la inmersión dominicana para practicar en situaciones de viaje.",
+  "Escolha o curso de 12 unidades para evoluir, ou a imersão dominicana para praticar em situações de viagem.",
 );
 
 const COMPANION_HEADING = lstr(
   "Yoppo · ton compagnon",
   "Yoppo · your companion",
   "Yoppo · tu compañero",
+  "Yoppo · seu companheiro",
 );
 const COMPANION_HINT = lstr(
   "Yoppo t’accompagne : bases communes, pratique, puis immersion culturelle.",
   "Yoppo is by your side: common foundations, practice, then cultural immersion.",
   "Yoppo te acompaña: bases comunes, práctica e inmersión cultural.",
+  "O Yoppo acompanha você: bases comuns, prática e depois imersão cultural.",
 );
 
-function localizedHref(base: string, locale: YoLocale): string {
+function localizedHref(base: string, locale: YoInterfaceLocale): string {
   return locale === "fr" ? base : `${base}?lang=${locale}`;
 }
 
@@ -205,7 +225,7 @@ function PrimaryCard({
   hint,
   badge,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   variant: "intro" | "course";
   href: string;
   eyebrow: string;
@@ -261,7 +281,7 @@ function PrimaryCard({
 function ComingSoonCard({
   locale,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
 }): React.JSX.Element {
   return (
     <section
@@ -281,7 +301,7 @@ function ComingSoonCard({
   );
 }
 
-function PromiseRail({ locale }: { locale: YoLocale }): React.JSX.Element {
+function PromiseRail({ locale }: { locale: YoInterfaceLocale }): React.JSX.Element {
   return (
     <div data-testid="yo-spanish-hub-rail" className="flex flex-col gap-4">
       <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#F4B400]/45 bg-white/85 px-3 py-1.5 text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]">
@@ -310,27 +330,15 @@ function PromiseRail({ locale }: { locale: YoLocale }): React.JSX.Element {
         <ul role="list" className="mt-3 grid gap-1.5 text-xs font-semibold text-[#0F6E56]/82">
           <li className="inline-flex items-center gap-2">
             <CheckCircle2 className="size-3.5 text-[#1D9E75]" aria-hidden />
-            {locale === "en"
-              ? "Free intro"
-              : locale === "es"
-                ? "Intro gratis"
-                : "Intro gratuite"}
+            {pickYoCopy({ fr: "Intro gratuite", en: "Free intro", es: "Intro gratis", pt: "Introdução gratuita" }, locale)}
           </li>
           <li className="inline-flex items-center gap-2">
             <CheckCircle2 className="size-3.5 text-[#1D9E75]" aria-hidden />
-            {locale === "en"
-              ? "Audio + flashcards"
-              : locale === "es"
-                ? "Audio + flashcards"
-                : "Audio + flashcards"}
+            {pickYoCopy({ fr: "Audio + flashcards", en: "Audio + flashcards", es: "Audio + flashcards", pt: "Áudio + flashcards" }, locale)}
           </li>
           <li className="inline-flex items-center gap-2">
             <CheckCircle2 className="size-3.5 text-[#1D9E75]" aria-hidden />
-            {locale === "en"
-              ? "Optional real teacher"
-              : locale === "es"
-                ? "Profesor real opcional"
-                : "Vrai prof en option"}
+            {pickYoCopy({ fr: "Vrai prof en option", en: "Optional real teacher", es: "Profesor real opcional", pt: "Professor de verdade, se quiser" }, locale)}
           </li>
         </ul>
       </section>
@@ -342,7 +350,7 @@ function PromiseRail({ locale }: { locale: YoLocale }): React.JSX.Element {
         <CompanionAvatar
           visualId="travel"
           state="map"
-          locale={locale}
+          locale={yoLegacyLocale(locale)}
           size="sm"
           compact
         />
@@ -362,7 +370,7 @@ function PromiseRail({ locale }: { locale: YoLocale }): React.JSX.Element {
 function PrimaryStage({
   locale,
 }: {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
 }): React.JSX.Element {
   const introHref = localizedHref("/yo/langues/espagnol/intro", locale);
   const rdHref = localizedHref(
@@ -380,11 +388,7 @@ function PrimaryStage({
         id="yo-spanish-hub-primary-heading"
         className="text-base font-semibold text-[#0F6E56] sm:text-lg"
       >
-        {locale === "en"
-          ? "Where do you want to start?"
-          : locale === "es"
-            ? "¿Por dónde quieres empezar?"
-            : "Par où veux-tu commencer ?"}
+        {pickYoCopy({ fr: "Par où veux-tu commencer ?", en: "Where do you want to start?", es: "¿Por dónde quieres empezar?", pt: "Por onde você quer começar?" }, locale)}
       </h2>
       <div
         data-testid="yo-spanish-hub-card-grid"
@@ -433,7 +437,7 @@ function PrimaryStage({
           {t(WHATS_NEXT_BODY, locale)}
         </p>
       </section>
-      <Link href={localizedHref("/yo/langues/espagnol/parcours", locale)} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F6E56] px-3 py-2 text-sm font-semibold text-white">{locale==="fr"?"Parcours espagnol · 12 unités":locale==="en"?"Spanish course · 12 units":"Curso de español · 12 unidades"}<ArrowRight size={16} aria-hidden /></Link>
+      <Link href={localizedHref("/yo/langues/espagnol/parcours", locale)} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F6E56] px-3 py-2 text-sm font-semibold text-white">{pickYoCopy({ fr: "Parcours espagnol · 12 unités", en: "Spanish course · 12 units", es: "Curso de español · 12 unidades", pt: "Curso de espanhol · 12 unidades" }, locale)}<ArrowRight size={16} aria-hidden /></Link>
       <ComingSoonCard locale={locale} />
     </section>
   );
@@ -447,7 +451,7 @@ function PrimaryStage({
  * screen 2.
  */
 function renderMobilePrimaryScreen(
-  locale: YoLocale,
+  locale: YoInterfaceLocale,
 ): React.JSX.Element {
   return (
     <div className="flex h-full w-full flex-col gap-3 px-4 py-4">
@@ -472,7 +476,7 @@ function renderMobilePrimaryScreen(
         <CompanionAvatar
           visualId="travel"
           state="map"
-          locale={locale}
+          locale={yoLegacyLocale(locale)}
           size="sm"
           compact
         />
@@ -520,16 +524,12 @@ function renderMobilePrimaryScreen(
 }
 
 function renderMobileSecondaryScreen(
-  locale: YoLocale,
+  locale: YoInterfaceLocale,
 ): React.JSX.Element {
   return (
     <div className="flex h-full w-full flex-col gap-3 px-4 py-4">
       <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#0F6E56]/70">
-        {locale === "en"
-          ? "Or warm up with the global intro"
-          : locale === "es"
-            ? "O calienta con la intro global"
-            : "Ou tu peux d’abord essayer l’intro globale"}
+        {pickYoCopy({ fr: "Ou tu peux d’abord essayer l’intro globale", en: "Or warm up with the global intro", es: "O calienta con la intro global", pt: "Ou aqueça antes com a introdução geral" }, locale)}
       </p>
       <PrimaryCard
         locale={locale}
@@ -541,7 +541,7 @@ function renderMobileSecondaryScreen(
         cta={t(INTRO_CARD_CTA, locale)}
         hint={t(INTRO_CARD_HINT, locale)}
       />
-      <Link href={localizedHref("/yo/langues/espagnol/parcours", locale)} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F6E56] px-3 py-2 text-sm font-semibold text-white">{locale==="fr"?"Parcours espagnol · 12 unités":locale==="en"?"Spanish course · 12 units":"Curso de español · 12 unidades"}<ArrowRight size={16} aria-hidden /></Link>
+      <Link href={localizedHref("/yo/langues/espagnol/parcours", locale)} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F6E56] px-3 py-2 text-sm font-semibold text-white">{pickYoCopy({ fr: "Parcours espagnol · 12 unités", en: "Spanish course · 12 units", es: "Curso de español · 12 unidades", pt: "Curso de espanhol · 12 unidades" }, locale)}<ArrowRight size={16} aria-hidden /></Link>
       <ComingSoonCard locale={locale} />
     </div>
   );
@@ -553,7 +553,8 @@ export default async function YoSpanishLandingPage({
   searchParams: Promise<{ lang?: string | string[] }>;
 }) {
   const params = await searchParams;
-  const locale = getYoLocale(params.lang);
+  // `?lang=pt` renders Brazilian Portuguese (targeted Spanish funnel).
+  const locale = getYoInterfaceLocale(params.lang);
   const langSuffix = locale === "fr" ? "" : `?lang=${locale}`;
 
   const mobileHeader = (
@@ -564,6 +565,7 @@ export default async function YoSpanishLandingPage({
       title={t(PAGE_TITLE, locale)}
       selectorPath="/yo/langues/espagnol"
       surfaceId="spanish-hub"
+      availableLocales={YO_PT_FUNNEL_LOCALES}
       appearance="mobile"
     />
   );
@@ -575,6 +577,7 @@ export default async function YoSpanishLandingPage({
       title={t(PAGE_TITLE, locale)}
       selectorPath="/yo/langues/espagnol"
       surfaceId="spanish-hub"
+      availableLocales={YO_PT_FUNNEL_LOCALES}
       appearance="desktop"
     />
   );
@@ -585,7 +588,7 @@ export default async function YoSpanishLandingPage({
   );
 
   return (
-    <div lang={locale}>
+    <div lang={locale === "pt" ? htmlLangFor(locale) : locale}>
       <YoDocumentLanguage locale={locale} />
       <h1 className="sr-only">{t(PAGE_TITLE, locale)}</h1>
     <YoAdaptiveStepShell
@@ -596,11 +599,7 @@ export default async function YoSpanishLandingPage({
         background:
           "bg-[linear-gradient(180deg,#FAFCFB_0%,#F4EFE6_55%,#FBF7EE_100%)]",
         stepsAriaLabel:
-          locale === "en"
-            ? "YoPratiqo Spanish hub"
-            : locale === "es"
-              ? "Hub español YoPratiqo"
-              : "Espace espagnol YoPratiqo",
+          pickYoCopy({ fr: "Espace espagnol YoPratiqo", en: "YoPratiqo Spanish hub", es: "Hub español YoPratiqo", pt: "Espaço de espanhol do YoPratiqo" }, locale),
         rootBackHref: `/yo/langues${langSuffix}`,
         rootBackLabel: t(BACK_LABEL, locale),
         // The "Done" CTA on the last step is the canonical primary
@@ -611,21 +610,13 @@ export default async function YoSpanishLandingPage({
           {
             id: "spanish-primary",
             label:
-              locale === "en"
-                ? "Primary path"
-                : locale === "es"
-                  ? "Ruta principal"
-                  : "Parcours principal",
+              pickYoCopy({ fr: "Parcours principal", en: "Primary path", es: "Ruta principal", pt: "Caminho principal" }, locale),
             content: <div className="space-y-4"><StudyLinks language="es" locale={locale}/>{renderMobilePrimaryScreen(locale)}</div>,
           },
           {
             id: "spanish-secondary",
             label:
-              locale === "en"
-                ? "Global intro"
-                : locale === "es"
-                  ? "Intro global"
-                  : "Intro globale",
+              pickYoCopy({ fr: "Intro globale", en: "Global intro", es: "Intro global", pt: "Introdução geral" }, locale),
             content: renderMobileSecondaryScreen(locale),
           },
         ],

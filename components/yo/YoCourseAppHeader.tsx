@@ -34,7 +34,7 @@ import { YoLanguageSelector } from "@/components/yo/YoLanguageSelector";
 import { CafeNavLink } from "@/components/cafe/community/CafeNavLink";
 import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
 import { extractBasePathFromToggleHref } from "@/components/yo/YoLessonDeckHeader";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 type Copy = {
   backLabel: string;
@@ -44,7 +44,7 @@ type Copy = {
   backAria: string;
 };
 
-const COPY: Record<YoLocale, Copy> = {
+const COPY: Record<YoInterfaceLocale, Copy> = {
   fr: {
     backLabel: "Langues",
     courseLabel: "République dominicaine",
@@ -60,15 +60,21 @@ const COPY: Record<YoLocale, Copy> = {
     courseLabel: "República Dominicana",
     backAria: "Volver a Idiomas",
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    backLabel: "Idiomas",
+    courseLabel: "República Dominicana",
+    backAria: "Voltar para Idiomas",
+  },
 };
 
-function safeLocale(locale: YoLocale | undefined): YoLocale {
-  if (locale === "en" || locale === "es") return locale;
+function safeLocale(locale: YoInterfaceLocale | undefined): YoInterfaceLocale {
+  if (locale === "en" || locale === "es" || locale === "pt") return locale;
   return "fr";
 }
 
 export type YoCourseAppHeaderProps = {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   /** Where the back arrow / back link points. */
   backHref: string;
   /**
@@ -81,7 +87,7 @@ export type YoCourseAppHeaderProps = {
    * Optional whitelist of locales the screen ships copy for.
    * Defaults to all three.
    */
-  availableLocales?: ReadonlyArray<YoLocale>;
+  availableLocales?: ReadonlyArray<YoInterfaceLocale>;
   className?: string;
 };
 

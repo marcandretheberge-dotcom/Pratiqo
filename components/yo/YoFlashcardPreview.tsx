@@ -51,10 +51,10 @@ import {
 import type {
   YoFlashcard,
   YoFlashcardQuality,
-  YoLocale,
+  YoInterfaceLocale,
 } from "@/lib/yo/types";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/yo/localize";
+import { t, yoLegacyLocale } from "@/lib/yo/localize";
 import { YO_COPY } from "@/lib/yo/copy";
 import { YoImageVisual } from "@/components/yo/YoImageVisual";
 import { YoExpressionLocaleBadge } from "@/components/yo/YoVisuals";
@@ -78,7 +78,7 @@ export type YoFlashcardGradedState = {
 
 export interface YoFlashcardPreviewProps {
   cards: YoFlashcard[];
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   mode?: YoFlashcardPreviewMode;
   showHeader?: boolean;
   onCurrentCardRatedChange?: (rated: boolean) => void;
@@ -489,7 +489,7 @@ interface DeckCardProps {
   onPrev: () => void;
   onResetCurrent: () => void;
   onToggleAutoplay: () => void;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   speechLang: string;
   audioContext?: YoSpanishAudioContext;
   audioMode: "spanish-default" | "browser-speech";
@@ -601,7 +601,7 @@ function DeckCard({
           <YoImageVisual
             imagePath={card.imagePath}
             alt={card.imageAlt ?? card.back}
-            locale={locale}
+            locale={yoLegacyLocale(locale)}
             fallbackKind={card.visualHint ?? "tropical-flashcard"}
             variant="flashcard"
             className="rounded-none border-0 shadow-none"
@@ -618,7 +618,7 @@ function DeckCard({
                 {tag ? ` · ${tag}` : ""}
               </span>
               {card.isLocalExpression ? (
-                <YoExpressionLocaleBadge locale={locale} />
+                <YoExpressionLocaleBadge locale={yoLegacyLocale(locale)} />
               ) : null}
             </div>
             <span className="inline-flex items-center gap-1 text-xs text-teal-700/70 opacity-0 transition group-hover:opacity-100">
@@ -652,7 +652,7 @@ function DeckCard({
                     <span className="mt-1 inline-flex">
                       <YoSpeechButton
                         text={card.front}
-                        locale={locale}
+                        locale={yoLegacyLocale(locale)}
                         compact
                       />
                     </span>
@@ -828,7 +828,7 @@ function DeckCard({
 interface ProgressBarProps {
   current: number;
   total: number;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
 }
 
 function ProgressBar({ current, total, locale }: ProgressBarProps) {
@@ -879,7 +879,7 @@ function RatingButton({ quality, label, onRate, selected }: RatingButtonProps) {
 interface CompletionPanelProps {
   total: number;
   onRestart: () => void;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   enableAudioFeedback: boolean;
   compactDeck: boolean;
   viewportDeck: boolean;
@@ -905,7 +905,7 @@ function CompletionPanel({
     >
       <YoYoppoReward
         show={enableAudioFeedback}
-        locale={locale}
+        locale={yoLegacyLocale(locale)}
         variant="step"
       />
       <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-teal-800 ring-1 ring-teal-100">

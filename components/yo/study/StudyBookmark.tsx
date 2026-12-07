@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import type { YoLearningLanguage } from "@/lib/yo/config/languages";
-import { t } from "@/lib/yo/localize";
+import { pickYoCopy, t, yoLegacyLocale } from "@/lib/yo/localize";
 import { sceneTitles, studyFocuses, studyHref, studyScenes, studyTracks, type StudyFocus, type StudyScene } from "@/lib/yo/study/navigation";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 const eventName = "yo-study-bookmark";
 const key = (language: YoLearningLanguage) => `yo.study.last.${language}.v1`;
@@ -34,13 +34,13 @@ export function RememberStudy({ language, focus, scene }: { language: YoLearning
   return null;
 }
 
-export function ResumeStudy({ language, locale }: { language: YoLearningLanguage; locale: YoLocale }) {
+export function ResumeStudy({ language, locale }: { language: YoLearningLanguage; locale: YoInterfaceLocale }) {
   const bookmark = useSyncExternalStore(subscribe, () => read(language), empty);
   const [savedFocus, savedScene] = bookmark?.split("/") ?? [];
   const focus = studyFocuses.find(value => value === savedFocus);
   const scene = studyScenes.find(value => value === savedScene);
   if (!focus || !scene) return null;
-  return <Link href={studyHref(language, focus, locale, scene)} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 underline underline-offset-4">
-    {{ fr: "Reprendre", en: "Resume", es: "Retomar" }[locale]} · {t(studyTracks[focus], locale)} · {t(sceneTitles[scene], locale)}
+  return <Link href={studyHref(language, focus, yoLegacyLocale(locale), scene)} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 underline underline-offset-4">
+    {pickYoCopy({ fr: "Reprendre", en: "Resume", es: "Retomar", pt: "Retomar" }, locale)} · {t(studyTracks[focus], locale)} · {t(sceneTitles[scene], locale)}
   </Link>;
 }

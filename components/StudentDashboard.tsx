@@ -17,7 +17,7 @@ import { RescheduleModal, type RescheduleModalBooking } from "@/components/Resch
 import { STUDENT_CANCEL_STATUSES, isBookingLessonDateOnOrAfterToday, isLateCancellation, bookingLessonStartDate } from "@/lib/bookingCancellation";
 import { postCancelBooking } from "@/lib/bookingCancellationClient";
 import type { TranslationKey } from "@/lib/translations";
-import { localeToBcp47 } from "@/lib/i18n/types";
+import { completeLocale, localeToBcp47 } from "@/lib/i18n/types";
 import {
   bookingWallTimeRangeToUtc,
   formatBookingTimeForBothZones,
@@ -530,7 +530,7 @@ export function StudentDashboard() {
                 <BookingSummarySharing
                   key={nextLesson.bookingId}
                   bookingId={nextLesson.bookingId}
-                  locale={locale}
+                  locale={completeLocale(locale)}
                 />
               </div>
               {canStudentCancelBooking(nextLesson.status) ? (
@@ -681,7 +681,7 @@ export function StudentDashboard() {
                           >
                             {t("viewCancellationPolicy")}
                           </Link>
-                          <BookingSummarySharing bookingId={b.bookingId} locale={locale} />
+                          <BookingSummarySharing bookingId={b.bookingId} locale={completeLocale(locale)} />
                           {canStudentCancelBooking(b.status) ? (
                             <button
                               type="button"

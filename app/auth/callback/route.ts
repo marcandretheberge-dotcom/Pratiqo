@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { awardCredit } from "@/lib/credits";
 import { sendWelcomeStudent } from "@/lib/email";
-import { normalizeLocale } from "@/lib/i18n/types";
+import { completeLocale, normalizeLocale } from "@/lib/i18n/types";
 import {
   parseAdminLoginEmails,
   resolveProfileRoleOnAuth,
@@ -39,7 +39,8 @@ async function trySendStudentWelcomeOnce(
   locale: ReturnType<typeof normalizeLocale>,
 ) {
   try {
-    await sendWelcomeStudent(email, displayName, locale);
+    // Emails are authored in fr/en/es only: pt recipients get the Spanish email.
+    await sendWelcomeStudent(email, displayName, completeLocale(locale));
     const { error } = await admin
       .from("profiles")
       .update({ welcome_student_email_sent_at: new Date().toISOString() })

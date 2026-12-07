@@ -54,6 +54,8 @@ export const YOPRATIQO_INTERNATIONAL_NOTICE_COPY: Record<Locale, string> = {
   fr: "Les ventes internationales de modules YoPratiqo payants seront activées progressivement après validation des exigences applicables en matière de contenu numérique et de droit de rétractation.",
   en: "International sales of paid YoPratiqo modules will be enabled progressively after validation of applicable digital-content and withdrawal-right requirements.",
   es: "Las ventas internacionales de módulos pagos de YoPratiqo se activarán progresivamente después de validar los requisitos aplicables sobre contenido digital y derecho de desistimiento.",
+  // pt-BR: needs native review (docs/i18n/pt-BR-native-review.md).
+  pt: "As vendas internacionais dos módulos pagos do YoPratiqo serão liberadas aos poucos, depois da validação das exigências aplicáveis sobre conteúdo digital e direito de arrependimento.",
 };
 
 export function getYopratiqoInternationalNotice(locale: Locale): string {

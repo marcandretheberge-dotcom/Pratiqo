@@ -5,6 +5,7 @@ import { Building2, Star } from "lucide-react";
 import { cn } from "../lib/utils";
 import { useLocale } from "@/lib/locale-context";
 import { MEMBRE_PRO_BRAND_BY_LOCALE } from "@/lib/config/membrePro";
+import { completeLocale } from "@/lib/i18n/types";
 
 export function PlanBadge({ plan }: { plan: "free" | "pro" | "enterprise" | string | null | undefined }) {
   const { locale, t } = useLocale();
@@ -26,7 +27,7 @@ export function PlanBadge({ plan }: { plan: "free" | "pro" | "enterprise" | stri
     );
   }
   if (normalized === "pro") {
-    const proLabel = MEMBRE_PRO_BRAND_BY_LOCALE[locale];
+    const proLabel = MEMBRE_PRO_BRAND_BY_LOCALE[completeLocale(locale)];
     return (
       <span
         className={cn(

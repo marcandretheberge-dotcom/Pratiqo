@@ -32,10 +32,17 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { buildYoLocaleHref } from "@/lib/yo/localize";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 /** Locale codes the selector knows about. Mirrors `YO_LOCALES`. */
 export const YO_LANGUAGE_SELECTOR_LOCALES = ["fr", "en", "es"] as const;
+
+/**
+ * Brazilian Portuguese is a targeted locale: its pill only appears on
+ * routes that list "pt" in `availableLocales` (the Spanish-learning
+ * funnel), so untranslated screens never show a dimmed PT pill.
+ */
+const OPT_IN_LOCALES = ["pt"] as const;
 
 type Copy = {
   ariaLabel: string;
@@ -49,25 +56,27 @@ type Copy = {
  * accessible name so screen readers always announce the full
  * language.
  */
-const COPY: Record<(typeof YO_LANGUAGE_SELECTOR_LOCALES)[number], Copy> = {
+const COPY: Record<YoInterfaceLocale, Copy> = {
   fr: { ariaLabel: "Français", short: "FR", long: "Français" },
   en: { ariaLabel: "English", short: "EN", long: "English" },
   es: { ariaLabel: "Español", short: "ES", long: "Español" },
+  pt: { ariaLabel: "Português (Brasil)", short: "PT", long: "Português (Brasil)" },
 };
 
 /**
  * Screen-reader-only group label per active locale. Kept tiny —
  * the visible UI is the three pills.
  */
-const GROUP_ARIA_LABEL: Record<YoLocale, string> = {
+const GROUP_ARIA_LABEL: Record<YoInterfaceLocale, string> = {
   fr: "Sélecteur de langue YoPratiqo",
   en: "YoPratiqo language selector",
   es: "Selector de idioma YoPratiqo",
+  pt: "Seletor de idioma do YoPratiqo",
 };
 
 export type YoLanguageSelectorProps = {
   /** Active locale — the matching pill is rendered as the current page. */
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   /**
    * Optional override of the path used to build locale-flipped URLs.
    * Defaults to `usePathname()` so callers don't need to thread the
@@ -81,7 +90,7 @@ export type YoLanguageSelectorProps = {
    * copy so ES dims honestly instead of taking the user to a
    * fallback page.
    */
-  availableLocales?: ReadonlyArray<YoLocale>;
+  availableLocales?: ReadonlyArray<YoInterfaceLocale>;
   /** Visual size — `sm` for in-header use, `md` for stand-alone use. */
   size?: "sm" | "md";
   /**
@@ -112,8 +121,12 @@ export function YoLanguageSelector({
   const basePath = pathname ?? fallbackPath ?? "/yo/langues";
   // This legacy introduction defaults to English and only has FR/EN copy.
   const isQuebecIntro = basePath === "/yo/langues/francais-quebec/intro";
-  const available = availableLocales ?? (isQuebecIntro ? ["fr", "en"] : YO_LANGUAGE_SELECTOR_LOCALES);
-  const localeHref = (target: YoLocale) => isQuebecIntro && target === "fr"
+  const available: ReadonlyArray<YoInterfaceLocale> = availableLocales ?? (isQuebecIntro ? ["fr", "en"] : YO_LANGUAGE_SELECTOR_LOCALES);
+  const selectorLocales: ReadonlyArray<YoInterfaceLocale> = [
+    ...YO_LANGUAGE_SELECTOR_LOCALES,
+    ...OPT_IN_LOCALES.filter((target) => target === locale || available.includes(target)),
+  ];
+  const localeHref = (target: YoInterfaceLocale) => isQuebecIntro && target === "fr"
     ? `${basePath}?lang=fr`
     : buildYoLocaleHref(basePath, target);
   const groupAria = GROUP_ARIA_LABEL[locale] ?? GROUP_ARIA_LABEL.fr;
@@ -149,7 +162,7 @@ export function YoLanguageSelector({
           </span>
         </span>
         <span className="inline-flex items-center gap-1 border-l border-[#E7DFCF] pl-2">
-          {YO_LANGUAGE_SELECTOR_LOCALES.filter((target) => target !== locale).map(
+          {selectorLocales.filter((target) => target !== locale).map(
             (target) => {
               const copy = COPY[target];
               const isAvailable = available.includes(target);
@@ -205,7 +218,7 @@ export function YoLanguageSelector({
         className,
       )}
     >
-      {YO_LANGUAGE_SELECTOR_LOCALES.map((target) => {
+      {selectorLocales.map((target) => {
         const copy = COPY[target];
         const isActive = target === locale;
         const isAvailable = available.includes(target);

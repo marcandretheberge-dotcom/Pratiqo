@@ -51,10 +51,10 @@ import {
   DECK_NAV_ROW_CLASSES,
   DECK_NAV_TOP_FADE_CLASSES,
 } from "@/lib/yo/lessonDeckVisualContract";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
 export type YoLessonDeckNavProps = {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   currentIndex: number;
   total: number;
   onPrev: () => void;

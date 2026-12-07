@@ -18,19 +18,19 @@
 import { useCallback, useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import type {
-  YoLocale,
+  YoInterfaceLocale,
   YoQuizOption,
   YoQuizQuestion,
 } from "@/lib/yo/types";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/yo/localize";
+import { t, yoLegacyLocale } from "@/lib/yo/localize";
 import { YO_COPY } from "@/lib/yo/copy";
 import { useYoAudioFeedback } from "@/components/yo/YoAudioFeedbackProvider";
 import { YoYoppoReward } from "@/components/yo/YoYoppoReward";
 
 export interface YoQuizPreviewProps {
   questions: YoQuizQuestion[];
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   enableAudioFeedback?: boolean;
   compactDeck?: boolean;
   viewportDeck?: boolean;
@@ -184,7 +184,7 @@ interface QuestionCardProps {
   state: Extract<QuizState, { mode: "question" }>;
   onPick: (option: YoQuizOption) => void;
   onNext: () => void;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   compactDeck: boolean;
   viewportDeck: boolean;
 }
@@ -328,7 +328,7 @@ function QuestionCard({
 interface ProgressBarProps {
   current: number;
   total: number;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
 }
 
 function ProgressBar({ current, total, locale }: ProgressBarProps) {
@@ -355,7 +355,7 @@ interface CompletionPanelProps {
   correct: number;
   total: number;
   onRestart: () => void;
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   enableAudioFeedback: boolean;
   compactDeck: boolean;
   viewportDeck: boolean;
@@ -383,7 +383,7 @@ function CompletionPanel({
     >
       <YoYoppoReward
         show={enableAudioFeedback}
-        locale={locale}
+        locale={yoLegacyLocale(locale)}
         variant="step"
       />
       <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-teal-800 ring-1 ring-teal-100">

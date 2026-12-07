@@ -13,7 +13,7 @@
  *   getSchemaEntityType("Musique")           → "MusicSchool"
  */
 
-import type { Locale } from "../i18n/types";
+import { completeLocale, type CompleteLocale, type Locale } from "../i18n/types";
 
 // ── Category groups ───────────────────────────────────────────────────────────
 
@@ -47,7 +47,7 @@ export function categoryToGroup(category: string): CategoryGroup {
  * Academics   → Tuteur / Tutor / Tutor
  * Sports      → Entraîneur / Entrenador / Coach
  */
-const TEACHER_TERM: Record<CategoryGroup, Record<Locale, string>> = {
+const TEACHER_TERM: Record<CategoryGroup, Record<CompleteLocale, string>> = {
   music_arts:     { fr: "Professeur",  en: "Teacher",    es: "Maestro"     },
   languages:      { fr: "Professeur",  en: "Teacher",    es: "Profesor"    },
   academics:      { fr: "Tuteur",      en: "Tutor",      es: "Tutor"       },
@@ -77,12 +77,12 @@ export function getTeacherTerm(
     const group = categoryToGroup(category);
     return UY_TEACHER_TERM[group] ?? "Profesor Particular";
   }
-  return TEACHER_TERM[categoryToGroup(category)][locale];
+  return TEACHER_TERM[categoryToGroup(category)][completeLocale(locale)];
 }
 
 // ── "Find a …" CTA ────────────────────────────────────────────────────────────
 
-const FIND_CTA: Record<CategoryGroup, Record<Locale, string>> = {
+const FIND_CTA: Record<CategoryGroup, Record<CompleteLocale, string>> = {
   music_arts:     { fr: "Trouver un professeur",   en: "Find a Teacher",      es: "Encontrar un maestro"    },
   languages:      { fr: "Trouver un professeur",   en: "Find a Teacher",      es: "Encontrar un profesor"   },
   academics:      { fr: "Trouver un tuteur",       en: "Find a Tutor",        es: "Encontrar un tutor"      },
@@ -91,12 +91,12 @@ const FIND_CTA: Record<CategoryGroup, Record<Locale, string>> = {
 };
 
 export function getFindCta(category: string, locale: Locale = "fr"): string {
-  return FIND_CTA[categoryToGroup(category)][locale];
+  return FIND_CTA[categoryToGroup(category)][completeLocale(locale)];
 }
 
 // ── "Learn …" phrasing ────────────────────────────────────────────────────────
 
-const LEARN_PHRASE: Record<CategoryGroup, Record<Locale, string>> = {
+const LEARN_PHRASE: Record<CategoryGroup, Record<CompleteLocale, string>> = {
   music_arts:     { fr: "Apprendre la musique",        en: "Learn Music",           es: "Aprender música"         },
   languages:      { fr: "Apprendre une langue",        en: "Learn a Language",      es: "Aprender un idioma"      },
   academics:      { fr: "Progresser en cours",         en: "Improve Academically",  es: "Mejorar en la escuela"   },
@@ -105,7 +105,7 @@ const LEARN_PHRASE: Record<CategoryGroup, Record<Locale, string>> = {
 };
 
 export function getLearnPhrase(category: string, locale: Locale = "fr"): string {
-  return LEARN_PHRASE[categoryToGroup(category)][locale];
+  return LEARN_PHRASE[categoryToGroup(category)][completeLocale(locale)];
 }
 
 // ── SEO title template ────────────────────────────────────────────────────────

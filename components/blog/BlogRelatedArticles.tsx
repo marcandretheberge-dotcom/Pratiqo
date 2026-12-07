@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { BlogPostMeta } from "@/lib/seo/types";
-import type { Locale } from "@/lib/i18n/types";
+import { completeLocale, type CompleteLocale, type Locale } from "@/lib/i18n/types";
 import { getBlogLocaleBundle } from "@/lib/seo/blogLocaleOverrides";
 
 function audienceLabel(locale: Locale, audience: BlogPostMeta["audience"][number]): string {
-  const map: Record<string, Record<Locale, string>> = {
+  const map: Record<string, Record<CompleteLocale, string>> = {
     parent: { fr: "Parents", en: "Parents", es: "Padres y madres" },
     student: { fr: "Élèves", en: "Students", es: "Estudiantes" },
     teacher: { fr: "Professeurs", en: "Teachers", es: "Profesores" },
     business: { fr: "Organisations", en: "Organizations", es: "Organizaciones" },
   };
-  return map[audience]?.[locale] ?? audience;
+  return map[audience]?.[completeLocale(locale)] ?? audience;
 }
 
 export function BlogRelatedArticles({

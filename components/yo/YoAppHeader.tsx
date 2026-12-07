@@ -34,16 +34,17 @@ import { YoPratiqoLogo } from "@/components/yo/YoPratiqoLogo";
 import { YoLanguageSelector } from "@/components/yo/YoLanguageSelector";
 import { CafeNavLink } from "@/components/cafe/community/CafeNavLink";
 import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
-const BACK_ARIA: Record<YoLocale, string> = {
+const BACK_ARIA: Record<YoInterfaceLocale, string> = {
   fr: "Retour",
   en: "Back",
   es: "Atrás",
+  pt: "Voltar",
 };
 
 export type YoAppHeaderProps = {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   /** Where the back arrow points. Required — never `null`. */
   backHref: string;
   /** Optional visible back label (e.g. "Langues"). Hidden on mobile. */
@@ -64,7 +65,7 @@ export type YoAppHeaderProps = {
    * not ready so the ES pill renders as disabled instead of linking
    * to a fallback.
    */
-  availableLocales?: ReadonlyArray<YoLocale>;
+  availableLocales?: ReadonlyArray<YoInterfaceLocale>;
   /** Hide the logo cluster on very narrow viewports — defaults to false. */
   hideLogoOnMobile?: boolean;
   /**
@@ -99,7 +100,7 @@ function MobileBar({
   backLabel?: string;
   compactTitle?: string;
   selectorPath?: string;
-  availableLocales?: ReadonlyArray<YoLocale>;
+  availableLocales?: ReadonlyArray<YoInterfaceLocale>;
   hideLogoOnMobile?: boolean;
 }): React.JSX.Element {
   const ariaBack = BACK_ARIA[locale] ?? BACK_ARIA.fr;
@@ -157,7 +158,7 @@ function DesktopBar({
 }: Required<Pick<YoAppHeaderProps, "locale" | "backHref" | "title">> & {
   backLabel?: string;
   selectorPath?: string;
-  availableLocales?: ReadonlyArray<YoLocale>;
+  availableLocales?: ReadonlyArray<YoInterfaceLocale>;
 }): React.JSX.Element {
   const ariaBack = BACK_ARIA[locale] ?? BACK_ARIA.fr;
   return (

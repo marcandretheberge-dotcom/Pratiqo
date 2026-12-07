@@ -4,9 +4,9 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { spanishRegionalPractice } from "@/lib/yo/spanishRegionalPractice";
 import { lstr, t } from "@/lib/yo/localize";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
 
-export function SpanishRegionalPractice({ locale, selectedIndex, onIndexChange }: { locale: YoLocale; selectedIndex?: number; onIndexChange?: (index: number) => void }) {
+export function SpanishRegionalPractice({ locale, selectedIndex, onIndexChange }: { locale: YoInterfaceLocale; selectedIndex?: number; onIndexChange?: (index: number) => void }) {
   const [localIndex, setLocalIndex] = useState(0);
   const index = selectedIndex ?? localIndex;
   const setIndex = (next: number) => { setLocalIndex(next); onIndexChange?.(next); };

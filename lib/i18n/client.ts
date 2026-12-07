@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import en from "./locales/en.json";
-import fr from "./locales/fr.json";
-import es from "./locales/es.json";
+import { translate } from "./dictionaries";
 import {
   DEFAULT_LOCALE,
+  LOCALE_LABELS,
   SUPPORTED_LOCALES,
   detectLocale,
   isLocale,
+  localeFromAcceptLanguage,
   localeToBcp47,
   normalizeLocale,
   type Dictionary,
@@ -16,15 +16,9 @@ import {
   type TranslationKey,
 } from "./types";
 
-const dictionaries: Record<Locale, Dictionary> = {
-  en,
-  fr,
-  es,
-};
-
 export function t(locale: Locale | string | null | undefined, key: TranslationKey): string {
-  const normalized = normalizeLocale(locale);
-  return dictionaries[normalized][key] ?? dictionaries.en[key] ?? String(key);
+  // Missing keys resolve through LOCALE_FALLBACKS (pt → es → en), never to a raw key.
+  return translate(normalizeLocale(locale), key);
 }
 
 export function useTranslation(initialLocale: Locale | string | null | undefined = DEFAULT_LOCALE) {
@@ -44,9 +38,11 @@ export function useTranslation(initialLocale: Locale | string | null | undefined
 
 export {
   DEFAULT_LOCALE,
+  LOCALE_LABELS,
   SUPPORTED_LOCALES,
   detectLocale,
   isLocale,
+  localeFromAcceptLanguage,
   localeToBcp47,
   normalizeLocale,
 };

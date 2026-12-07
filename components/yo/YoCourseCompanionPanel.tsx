@@ -46,7 +46,8 @@ import { ArrowRight, LogIn, ShieldCheck, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CompanionAvatar } from "@/components/companion/CompanionAvatar";
 import { useAuth } from "@/components/AuthProvider";
-import type { YoLocale } from "@/lib/yo/types";
+import type { YoInterfaceLocale } from "@/lib/yo/types";
+import { yoLegacyLocale } from "@/lib/yo/localize";
 
 type Copy = {
   eyebrow: string;
@@ -58,7 +59,7 @@ type Copy = {
   fullPratiqoProgress: string;
 };
 
-const COPY: Record<YoLocale, Copy> = {
+const COPY: Record<YoInterfaceLocale, Copy> = {
   fr: {
     eyebrow: "Yoppo · compagnon",
     title: "Yoppo suit ton parcours",
@@ -89,10 +90,20 @@ const COPY: Record<YoLocale, Copy> = {
     ctaProgress: "Ver a Yoppo",
     fullPratiqoProgress: "Ver todo mi progreso Pratiqo",
   },
+  // pt-BR: native review pending (docs/i18n/pt-BR-native-review.md).
+  pt: {
+    eyebrow: "Yoppo · companheiro",
+    title: "O Yoppo acompanha o seu caminho",
+    body: "Quando você reservar um professor, poderá compartilhar um resumo útil do seu progresso.",
+    privacy: "Os professores só veem um resumo útil quando você decide compartilhá-lo. Suas respostas brutas dos quizzes não são compartilhadas.",
+    ctaSignIn: "Entrar para salvar seu progresso",
+    ctaProgress: "Ver o Yoppo",
+    fullPratiqoProgress: "Ver todo o meu progresso na Pratiqo",
+  },
 };
 
-function safeLocale(locale: YoLocale | undefined): YoLocale {
-  if (locale === "en" || locale === "es") return locale;
+function safeLocale(locale: YoInterfaceLocale | undefined): YoInterfaceLocale {
+  if (locale === "en" || locale === "es" || locale === "pt") return locale;
   return "fr";
 }
 
@@ -102,7 +113,7 @@ const HREFS = {
 } as const;
 
 export type YoCourseCompanionPanelProps = {
-  locale: YoLocale;
+  locale: YoInterfaceLocale;
   className?: string;
 };
 
@@ -138,7 +149,7 @@ export function YoCourseCompanionPanel({
         <CompanionAvatar
           visualId="travel"
           state="map"
-          locale={l}
+          locale={yoLegacyLocale(l)}
           size="md"
           className="relative"
         />

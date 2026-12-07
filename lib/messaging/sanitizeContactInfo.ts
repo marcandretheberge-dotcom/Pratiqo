@@ -20,7 +20,7 @@
  *     false negatives just cost a couple of dollars of GMV per pair.
  */
 
-import type { Locale } from "@/lib/i18n/types";
+import { completeLocale, type CompleteLocale, type Locale } from "@/lib/i18n/types";
 
 export type SanitizeReason =
   | "email"
@@ -38,7 +38,7 @@ export type SanitizeResult = {
   reasons: SanitizeReason[];
 };
 
-const PLACEHOLDER_BY_LOCALE: Record<Locale, string> = {
+const PLACEHOLDER_BY_LOCALE: Record<CompleteLocale, string> = {
   fr: "[masqué — info de contact]",
   en: "[hidden — contact info]",
   es: "[oculto — datos de contacto]",
@@ -113,7 +113,7 @@ export function sanitizeContactInfo(
     return { content, masked: false, reasons: [] };
   }
 
-  const placeholder = PLACEHOLDER_BY_LOCALE[locale] ?? PLACEHOLDER_BY_LOCALE.fr;
+  const placeholder = PLACEHOLDER_BY_LOCALE[completeLocale(locale)] ?? PLACEHOLDER_BY_LOCALE.fr;
   const reasons: SanitizeReason[] = [];
   let working = content;
 

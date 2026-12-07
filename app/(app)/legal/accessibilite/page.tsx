@@ -4,7 +4,7 @@ import fs from "fs";
 import path from "path";
 import { LegalLayout } from "../../../../components/LegalLayout";
 import { LegalMarkdownBody } from "../../../../components/LegalMarkdownBody";
-import { normalizeLocale } from "../../../../lib/i18n/types";
+import { completeLocale, normalizeLocale } from "../../../../lib/i18n/types";
 
 export const metadata: Metadata = {
   title: "Accessibilité | Accessibility | Pratiqo",
@@ -48,7 +48,9 @@ const TITLES: Record<"fr" | "en" | "es", string> = {
 export default async function AccessibilityStatementPage() {
   const cookieStore = await cookies();
   const localeCookie = cookieStore.get("pratiqo-locale")?.value;
-  const lang = normalizeLocale(localeCookie);
+  // Legal text is binding: pt visitors read the Spanish version, with a
+  // "Portuguese version coming" notice rendered by LegalLayout.
+  const lang = completeLocale(normalizeLocale(localeCookie));
 
   const mdPath = path.join(process.cwd(), "content", "legal", `accessibilite.${lang}.md`);
   let mdContent: string;

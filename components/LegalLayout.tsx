@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { cn } from "../lib/utils";
 import { useLocale } from "@/lib/locale-context";
+import { completeLocale } from "@/lib/i18n/types";
 import { LegalMarkdownBody } from "./LegalMarkdownBody";
 import { PratiqoLogo } from "./PratiqoLogo";
 
@@ -74,6 +75,17 @@ const UI_COPY = {
   },
 } as const;
 
+/**
+ * Legal documents are binding text and are NOT machine-translated to
+ * Portuguese. Brazilian visitors read the existing Spanish (or French)
+ * version, introduced by this notice. Native review: see
+ * docs/i18n/pt-BR-native-review.md.
+ */
+const PT_LEGAL_NOTICE = {
+  title: "Versão em português em preparação",
+  body: "Este documento ainda não está disponível em português. O texto que vale é a versão exibida abaixo, em espanhol ou francês. Uma versão em português do Brasil será publicada em breve.",
+} as const;
+
 export function LegalLayout({
   title,
   lastUpdated,
@@ -88,7 +100,7 @@ export function LegalLayout({
   children: React.ReactNode;
 }) {
   const { locale, t } = useLocale();
-  const copy = UI_COPY[locale];
+  const copy = UI_COPY[completeLocale(locale)];
 
   const LEGAL_LINKS = [
     { href: "/legal/cgu", label: t("footerTerms") },
@@ -150,6 +162,12 @@ export function LegalLayout({
             <p className="text-sm font-semibold text-amber-950">{copy.noticeTitle}</p>
             <p className="mt-1 max-w-4xl text-sm leading-6 text-amber-950/85">{copy.noticeBody}</p>
           </div>
+          {locale === "pt" ? (
+            <div className="border-t border-amber-100 bg-[#FFF8E6] px-5 py-4 sm:px-8" role="note" lang="pt-BR" data-testid="legal-pt-notice">
+              <p className="text-sm font-semibold text-amber-950">{PT_LEGAL_NOTICE.title}</p>
+              <p className="mt-1 max-w-4xl text-sm leading-6 text-amber-950/85">{PT_LEGAL_NOTICE.body}</p>
+            </div>
+          ) : null}
         </header>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">

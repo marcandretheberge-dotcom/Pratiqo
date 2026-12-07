@@ -1,3 +1,4 @@
+// pt-BR: strings in this file are machine-assisted drafts; native review pending (docs/i18n/pt-BR-native-review.md).
 /**
  * YoPratiqo — Espagnol · Intro globale A1 (app-shell deck)
  *
@@ -49,7 +50,7 @@ import {
   Music2,
 } from "lucide-react";
 
-import { buildYoLocaleHref, getYoLocale, lstr, t } from "@/lib/yo/localize";
+import { buildYoLocaleHref, getYoInterfaceLocale, lstr, pickYoCopy, t } from "@/lib/yo/localize";
 import { buildYoPratiqoMetadata } from "@/lib/yo/yopratiqoSeo";
 import { spanishIntroA1 } from "@/lib/yo/spanishIntroA1";
 import { YoCoachPanel } from "@/components/yo/YoCoachPanel";
@@ -77,147 +78,204 @@ interface PageProps {
   searchParams: Promise<{ lang?: string | string[] }>;
 }
 
-const PAGE_TITLE = lstr("Intro — El Español", "Intro — El Español");
+const PAGE_TITLE = lstr("Intro — El Español", "Intro — El Español", undefined, "Introdução — El Español");
 
 const PAGE_SUBTITLE = lstr(
   "La langue qui connecte un demi-milliard de personnes.",
   "The language that connects half a billion people.",
+  undefined,
+  "A língua que conecta meio bilhão de pessoas.",
 );
 
 // ─── Deck-screen labels ─────────────────────────────────────────────────
 const DECK_LABEL_WELCOME = lstr(
   "L’espagnol dans le monde",
   "Spanish in the world",
+  undefined,
+  "O espanhol no mundo",
 );
 const DECK_TITLE_WELCOME = lstr(
   "Une langue qui voyage avec ses parlants",
   "A language that travels with its speakers",
+  undefined,
+  "Uma língua que viaja com quem a fala",
 );
 const DECK_HELPER_WELCOME = lstr(
   "Un écran à la fois — balayage, tape ou flèches Back / Next.",
   "One screen at a time — swipe, tap, or arrow keys.",
+  undefined,
+  "Uma tela por vez — deslize, toque ou use as setas.",
 );
 
 const DECK_LABEL_ORIGIN = lstr(
   "D’où vient l’espagnol ?",
   "Where does Spanish come from?",
+  undefined,
+  "De onde vem o espanhol?",
 );
 const DECK_TITLE_ORIGIN = lstr(
   "De Rome à 500 millions de voix",
   "From Rome to 500 million voices",
+  undefined,
+  "De Roma a 500 milhões de vozes",
 );
 
 const DECK_LABEL_COUNTRIES = lstr(
   "Les pays hispanophones",
   "Spanish-speaking countries",
+  undefined,
+  "Países hispanófonos",
 );
 const DECK_TITLE_COUNTRIES = lstr(
   "L’espagnol s’étend sur quatre continents",
   "Spanish spans four continents",
+  undefined,
+  "O espanhol está em quatro continentes",
 );
 
 const DECK_LABEL_VARIATIONS = lstr(
   "Pourquoi l’espagnol change selon le pays",
   "Why Spanish changes by country",
+  undefined,
+  "Por que o espanhol muda de país para país",
 );
 const DECK_TITLE_VARIATIONS = lstr(
   "Une langue, plusieurs musiques",
   "One language, many musics",
+  undefined,
+  "Uma língua, muitas músicas",
 );
 
 const DECK_LABEL_WORDS = lstr(
   "Tes premiers mots universels",
   "Your first universal words",
+  undefined,
+  "Suas primeiras palavras universais",
 );
 const DECK_TITLE_WORDS = lstr(
   "Les mots qui ouvrent toutes les portes",
   "The words that open every door",
+  undefined,
+  "As palavras que abrem todas as portas",
 );
 const DECK_HELPER_WORDS = lstr(
   "Tape l’audio pour entendre la prononciation.",
   "Tap the audio to hear the pronunciation.",
+  undefined,
+  "Toque no áudio para ouvir a pronúncia.",
 );
 
-const DECK_LABEL_READING = lstr("Lecture guidée", "Guided reading");
+const DECK_LABEL_READING = lstr("Lecture guidée", "Guided reading", undefined, "Leitura guiada");
 const DECK_TITLE_READING = lstr(
   "Un court texte A1 + mini-quiz de compréhension",
   "A short A1 text + comprehension mini-quiz",
+  undefined,
+  "Um texto curto A1 + mini-quiz de compreensão",
 );
 
-const DECK_LABEL_QUIZ = lstr("Petit quiz culturel", "Short culture quiz");
+const DECK_LABEL_QUIZ = lstr("Petit quiz culturel", "Short culture quiz", undefined, "Quiz cultural rápido");
 const DECK_TITLE_QUIZ = lstr(
   "Vérifie ton intro espagnole",
   "Check your Spanish intro",
+  undefined,
+  "Teste sua introdução ao espanhol",
 );
 const DECK_HELPER_QUIZ = lstr(
   "Cinq questions courtes. Aucune note.",
   "Five short questions. No grade.",
+  undefined,
+  "Cinco perguntas curtas. Sem nota.",
 );
 
-const DECK_LABEL_FLASH = lstr("Flashcards universelles", "Universal flashcards");
+const DECK_LABEL_FLASH = lstr("Flashcards universelles", "Universal flashcards", undefined, "Flashcards universais");
 const DECK_TITLE_FLASH = lstr(
   "Mémorise les essentiels",
   "Memorize the essentials",
+  undefined,
+  "Memorize o essencial",
 );
 
 const DECK_LABEL_COACH = lstr(
   "Coach YoPratiqo",
   "YoPratiqo Coach",
+  undefined,
+  "Coach YoPratiqo",
 );
 const DECK_TITLE_COACH = lstr(
   "Choisis ta prochaine étape",
   "Pick your next step",
+  undefined,
+  "Escolha seu próximo passo",
 );
 
 const DECK_LABEL_DESTINATIONS = lstr(
   "Explore les cultures",
   "Explore the cultures",
+  undefined,
+  "Explore as culturas",
 );
 const DECK_TITLE_DESTINATIONS = lstr(
   "Continue ton parcours en espagnol",
   "Continue your Spanish journey",
+  undefined,
+  "Continue sua jornada no espanhol",
 );
 
 const DECK_LABEL_TEACHER = lstr(
   "Pont vers un professeur",
   "Bridge to a teacher",
+  undefined,
+  "Ponte com um professor",
 );
 const DECK_TITLE_TEACHER = lstr(
   "Pratique avec un vrai prof",
   "Practice with a real teacher",
+  undefined,
+  "Pratique com um professor de verdade",
 );
 
 const WORDS_BODY = lstr(
   "Ces mots fonctionnent dans tous les pays hispanophones. Ils sont ton billet d’entrée.",
   "These words work in every Spanish-speaking country. They are your entry ticket.",
+  undefined,
+  "Estas palavras funcionam em todos os países hispanófonos. Elas são o seu passaporte de entrada.",
 );
 
 const DESTINATIONS_BODY = lstr(
   "Un même espagnol relie des voix et des cultures variées. Découvre-les dans des situations concrètes.",
   "Spanish connects varied voices and cultures. Discover them through practical situations.",
+  undefined,
+  "O espanhol conecta vozes e culturas variadas. Descubra-as por meio de situações práticas.",
 );
 
 const TEACHER_BODY = lstr(
   "Pratique avec un professeur d’espagnol Pratiqo — local d’ici ou natif du pays que tu veux visiter. Tu apprends d’abord avec ton compagnon, puis tu parles avec une vraie personne.",
   "Practice with a Pratiqo Spanish teacher — local to you or native to the country you want to visit. You learn first with your companion, then talk with a real person.",
+  undefined,
+  "Pratique com um professor de espanhol da Pratiqo — perto de você ou nativo do país que você quer visitar. Primeiro você aprende com seu companheiro e depois conversa com uma pessoa de verdade.",
 );
 
 const TEACHER_CTA = lstr(
   "Trouver un prof d’espagnol",
   "Find a Spanish teacher",
+  undefined,
+  "Encontrar um professor de espanhol",
 );
 
-const twelveMonthAccessLabel = lstr("Accès 12 mois", "12-month access");
+const twelveMonthAccessLabel = lstr("Accès 12 mois", "12-month access", undefined, "Acesso por 12 meses");
 const moneyBackLabel = lstr(
   "30 jours satisfait ou remboursé",
   "30-day money-back",
+  undefined,
+  "Satisfação garantida ou seu dinheiro de volta em 30 dias",
 );
-const legalLinkLabel = lstr("Voir les conditions", "See the terms");
+const legalLinkLabel = lstr("Voir les conditions", "See the terms", undefined, "Ver as condições");
 
 export default async function YoEspagnolIntroPage({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
-  const locale = getYoLocale(resolvedSearchParams.lang);
-  const langSuffix = locale === "en" ? "?lang=en" : "";
+  // `?lang=pt` renders Brazilian Portuguese (targeted Spanish funnel).
+  const locale = getYoInterfaceLocale(resolvedSearchParams.lang);
+  const langSuffix = locale === "en" || locale === "pt" ? `?lang=${locale}` : "";
   const toggleHref = buildYoLocaleHref(
     "/yo/langues/espagnol/intro",
     locale === "fr" ? "en" : "fr",
@@ -360,9 +418,7 @@ export default async function YoEspagnolIntroPage({ searchParams }: PageProps) {
           <div className="flex items-center gap-2 text-sm font-semibold text-[#0F6E56]">
             <Music2 className="size-4 text-[#1D9E75]" aria-hidden />
             <span>
-              {locale === "fr"
-                ? "Un patrimoine commun, plusieurs accents"
-                : "One shared heritage, many accents"}
+              {pickYoCopy({ fr: "Un patrimoine commun, plusieurs accents", en: "One shared heritage, many accents", pt: "Uma herança comum, muitos sotaques" }, locale)}
             </span>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -552,8 +608,8 @@ export default async function YoEspagnolIntroPage({ searchParams }: PageProps) {
             {destinations.map((dest) => {
               const isAvailable = dest.status === "available";
               const href = dest.href
-                ? isAvailable && locale === "en"
-                  ? `${dest.href}?lang=en`
+                ? isAvailable && (locale === "en" || locale === "pt")
+                  ? `${dest.href}?lang=${locale}`
                   : dest.href
                 : undefined;
               const cardClass =
@@ -578,12 +634,8 @@ export default async function YoEspagnolIntroPage({ searchParams }: PageProps) {
                       }
                     >
                       {isAvailable
-                        ? locale === "fr"
-                          ? "Disponible"
-                          : "Available"
-                        : locale === "fr"
-                          ? "À venir"
-                          : "Coming"}
+                        ? pickYoCopy({ fr: "Disponible", en: "Available", pt: "Disponível" }, locale)
+                        : pickYoCopy({ fr: "À venir", en: "Coming", pt: "Em breve" }, locale)}
                     </span>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/72">
@@ -641,9 +693,7 @@ export default async function YoEspagnolIntroPage({ searchParams }: PageProps) {
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0F6E56]/25 bg-white px-5 py-3 text-sm font-bold text-[#0F6E56] transition hover:bg-[#F4FBF9]"
               >
                 <BookOpen className="size-4" aria-hidden />
-                {locale === "fr"
-                  ? "Choisir une autre langue"
-                  : "Choose another language"}
+                {pickYoCopy({ fr: "Choisir une autre langue", en: "Choose another language", pt: "Escolher outro idioma" }, locale)}
               </Link>
             </div>
           </div>

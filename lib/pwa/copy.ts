@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n/types";
+import { completeLocale, type CompleteLocale, type Locale } from "@/lib/i18n/types";
 
 export const pwaCopy = {
   fr: {
@@ -49,10 +49,10 @@ export const pwaCopy = {
     benefitFullscreen: "Experiencia de pantalla completa",
     benefitNotificationsLater: "Notificaciones más tarde",
   },
-} as const satisfies Record<Locale, Record<string, string>>;
+} as const satisfies Record<CompleteLocale, Record<string, string>>;
 
-export type PwaCopy = (typeof pwaCopy)[Locale];
+export type PwaCopy = (typeof pwaCopy)[CompleteLocale];
 
 export function getPwaCopy(locale: Locale): PwaCopy {
-  return pwaCopy[locale] ?? pwaCopy.fr;
+  return pwaCopy[completeLocale(locale)] ?? pwaCopy.fr;
 }

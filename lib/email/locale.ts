@@ -1,7 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { normalizeLocale, type Locale } from "@/lib/i18n/types";
+import { completeLocale, normalizeLocale, type CompleteLocale, type Locale } from "@/lib/i18n/types";
 
-export type EmailLocale = Locale;
+/**
+ * Emails are only authored in fr / en / es. A recipient whose interface
+ * locale is Brazilian Portuguese (`pt`) receives the Spanish email — the
+ * targeted pt → es fallback. Translating emails to pt is out of scope for
+ * the Spanish-funnel launch (see docs/i18n/pt-BR-native-review.md).
+ */
+export type EmailLocale = CompleteLocale;
 
 export const EMAIL_FALLBACK_LOCALE: EmailLocale = "fr";
 
@@ -17,7 +23,7 @@ export type ResolveEmailLocaleInput = {
 
 export function normalizeEmailLocale(value: string | null | undefined): EmailLocale | null {
   if (!value?.trim()) return null;
-  return normalizeLocale(value);
+  return completeLocale(normalizeLocale(value));
 }
 
 /**
@@ -85,8 +91,8 @@ export function resolveEmailLocale(input: ResolveEmailLocaleInput = {}): EmailLo
   return EMAIL_FALLBACK_LOCALE;
 }
 
-export function resolveEmailLocaleFromOptional(locale?: EmailLocale): EmailLocale {
-  if (locale) return locale;
+export function resolveEmailLocaleFromOptional(locale?: Locale): EmailLocale {
+  if (locale) return completeLocale(locale);
   return EMAIL_FALLBACK_LOCALE;
 }
 

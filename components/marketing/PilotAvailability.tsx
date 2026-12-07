@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { trackPilotObservation } from "@/lib/analytics/events";
 import { matchesLearnerAvailability, type LearnerAvailability } from "@/lib/learnerAvailability";
-import type { Locale } from "@/lib/i18n/types";
+import { completeLocale, type Locale } from "@/lib/i18n/types";
 
 const choices = ["weekday_day", "weekday_evening", "weekend", "any", "skipped"] as const;
 const labels = {
@@ -12,9 +12,10 @@ const labels = {
   es: ["Entre semana de día", "Entre semana por la tarde", "Fin de semana", "Cualquier horario", "Omitir"],
 };
 
-export function PilotAvailability({ at, slots, complete, locale }: {
+export function PilotAvailability({ at, slots, complete, locale: interfaceLocale }: {
   at: number; slots: [number, number][]; complete: boolean; locale: Locale;
 }) {
+  const locale = completeLocale(interfaceLocale);
   const [answered, setAnswered] = useState(false);
   const opened = useRef(false);
   useEffect(() => {

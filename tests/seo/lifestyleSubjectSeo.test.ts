@@ -186,7 +186,7 @@ test("structured data stays honest: BreadcrumbList only, no fake reviews or inve
 });
 
 test("search aliases for lifestyle subjects still resolve", () => {
-  const cases: Array<[string, Locale, string]> = [
+  const cases: Array<[string, Exclude<Locale, "pt">, string]> = [
     ["coach sportif", "fr", "coach_trainer"],
     ["personal trainer", "en", "personal_training"],
     ["entrenador personal", "es", "personal_training"],
