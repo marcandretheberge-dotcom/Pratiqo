@@ -601,10 +601,10 @@ function LessonOnePreview({
         {/* Lesson eyebrow + title */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1D9E75]/35 bg-[#DDF4F1]/60 px-3 py-1 text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
-            <Sparkles className="size-3.5 text-[#1D9E75]" aria-hidden />
+            <Sparkles className="size-3.5 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_EYEBROW, locale)}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F6E56]/8 px-3 py-1 text-[0.7rem] font-bold text-[#0F6E56]/80">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F6E56]/8 px-3 py-1 text-[0.7rem] font-bold text-[#0F6E56]">
             <Clock className="size-3.5" aria-hidden />
             {formatMinutes(lesson.estimatedMinutes, locale)}
           </span>
@@ -621,11 +621,11 @@ function LessonOnePreview({
           aria-label={t(PREVIEW_OBJECTIVE_LABEL, locale)}
           className="mt-6 rounded-2xl border border-[#DDF4F1] bg-[#F4FBF9] p-4 sm:p-5"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Target className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Target className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_OBJECTIVE_LABEL, locale)}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-[0.95rem]">
+          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56] sm:text-[0.95rem]">
             {objective}
           </p>
         </section>
@@ -635,12 +635,12 @@ function LessonOnePreview({
           aria-label={t(PREVIEW_SCENARIO_LABEL, locale)}
           className="mt-5 rounded-2xl border border-teal-100 bg-white p-4 sm:p-5"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <MapPin className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <MapPin className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_SCENARIO_LABEL, locale)}
           </p>
           <p
-            className="mt-2 text-sm leading-relaxed text-[#0F6E56]/85"
+            className="mt-2 text-sm leading-relaxed text-[#0F6E56]"
             lang={
               locale === "es" ? "es" : locale === "en" ? "en" : undefined
             }
@@ -668,8 +668,8 @@ function LessonOnePreview({
           aria-label={t(PREVIEW_PHRASES_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <BookOpen className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <BookOpen className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_PHRASES_LABEL, locale)}
           </p>
           <ul
@@ -705,7 +705,7 @@ function LessonOnePreview({
                 </div>
                 {phrase.standardFrench ? (
                   <p
-                    className="mt-1 text-xs italic text-[#0F6E56]/65"
+                    className="mt-1 text-xs italic text-[#0F6E56]"
                     lang="fr"
                   >
                     {t(STANDARD_FRENCH_LABEL, locale)}
@@ -715,8 +715,8 @@ function LessonOnePreview({
                 <p
                   className={
                     locale === "es"
-                      ? "mt-2 text-sm leading-relaxed text-[#0F6E56]/85"
-                      : "mt-2 text-sm leading-relaxed text-[#0F6E56]/85"
+                      ? "mt-2 text-sm leading-relaxed text-[#0F6E56]"
+                      : "mt-2 text-sm leading-relaxed text-[#0F6E56]"
                   }
                   lang={locale === "es" ? "es" : "en"}
                 >
@@ -726,14 +726,14 @@ function LessonOnePreview({
                 </p>
                 {locale === "es" && phrase.spanish ? (
                   <p
-                    className="mt-1 text-xs italic text-[#0F6E56]/55"
+                    className="mt-1 text-xs italic text-[#0F6E56]"
                     lang="en"
                   >
                     {phrase.english}
                   </p>
                 ) : null}
-                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/70">
-                  <span className="font-semibold text-[#0F6E56]/75">
+                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
+                  <span className="font-semibold text-[#0F6E56]">
                     {t(PHRASE_WHEN_LABEL, locale)}
                   </span>
                   {pickLocaleField(
@@ -768,8 +768,8 @@ function LessonOnePreview({
           aria-label={t(PREVIEW_DIALOGUES_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Users className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Users className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_DIALOGUES_LABEL, locale)}
           </p>
           <div className="mt-3 grid gap-4 lg:grid-cols-3">
@@ -786,7 +786,7 @@ function LessonOnePreview({
                     dialogue.titleEs,
                   )}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/65">
+                <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]">
                   {pickLocaleField(
                     locale,
                     dialogue.contextFr,
@@ -803,7 +803,7 @@ function LessonOnePreview({
                       key={`${dialogue.id}-${lineIndex}`}
                       className="rounded-xl bg-[#F4FBF9] px-3 py-2"
                     >
-                      <p className="text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#1D9E75]">
+                      <p className="text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0B7E68]">
                         {pickLocaleField(
                           locale,
                           line.speakerFr,
@@ -829,7 +829,7 @@ function LessonOnePreview({
                         />
                       </div>
                       <p
-                        className="mt-1 text-xs text-[#0F6E56]/70"
+                        className="mt-1 text-xs text-[#0F6E56]"
                         lang={locale === "es" ? "es" : "en"}
                       >
                         {locale === "es" && line.spanish
@@ -842,7 +842,7 @@ function LessonOnePreview({
                         line.noteEn ?? "",
                         line.noteEs,
                       ) ? (
-                        <p className="mt-2 text-[0.7rem] leading-relaxed text-[#0F6E56]/55">
+                        <p className="mt-2 text-[0.7rem] leading-relaxed text-[#0F6E56]">
                           {pickLocaleField(
                             locale,
                             line.noteFr ?? "",
@@ -864,8 +864,8 @@ function LessonOnePreview({
           aria-label={t(PREVIEW_TUVOUS_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Users className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Users className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_TUVOUS_LABEL, locale)}
           </p>
           <ol role="list" className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -874,10 +874,10 @@ function LessonOnePreview({
                 key={situation.id}
                 className="rounded-2xl border border-teal-100 bg-white p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)]"
               >
-                <p className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/55">
+                <p className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                   {`${t(SITUATION_NUMBER_LABEL, locale)} ${situationIndex + 1}`}
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/85">
+                <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]">
                   {pickLocaleField(
                     locale,
                     situation.situationFr,
@@ -889,7 +889,7 @@ function LessonOnePreview({
                   <CheckCircle2 className="size-3.5" aria-hidden />
                   {t(TUVOUS_BADGE_LABELS[situation.safestChoice], locale)}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/70">
+                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
                   {pickLocaleField(
                     locale,
                     situation.explanationFr,
@@ -907,11 +907,11 @@ function LessonOnePreview({
           aria-label={t(PREVIEW_QUIZ_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Sparkles className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Sparkles className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_QUIZ_LABEL, locale)}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/60">
+          <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]">
             {t(QUIZ_TAGLINE, locale)}
           </p>
           <ol role="list" className="mt-3 space-y-3">
@@ -924,7 +924,7 @@ function LessonOnePreview({
                   key={question.id}
                   className="rounded-2xl border border-teal-100 bg-white p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)]"
                 >
-                  <p className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/55">
+                  <p className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                     {`${t(QUESTION_NUMBER_LABEL, locale)} ${questionIndex + 1}`}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-[#0F6E56]">
@@ -967,7 +967,7 @@ function LessonOnePreview({
                             </p>
                             {optionGloss && optionGloss.length > 0 ? (
                               <p
-                                className="mt-1 text-xs text-[#0F6E56]/65"
+                                className="mt-1 text-xs text-[#0F6E56]"
                                 lang={locale === "es" ? "es" : "en"}
                               >
                                 {optionGloss}
@@ -987,7 +987,7 @@ function LessonOnePreview({
                             ? correct.glossEs
                             : undefined;
                       return (
-                        <details className="mt-3 rounded-xl bg-[#DDF4F1]/40 px-3 py-2 text-xs leading-relaxed text-[#0F6E56]/80">
+                        <details className="mt-3 rounded-xl bg-[#DDF4F1]/40 px-3 py-2 text-xs leading-relaxed text-[#0F6E56]">
                           <summary className="cursor-pointer font-bold text-[#0F6E56]">
                             {t(QUIZ_ANSWER_LABEL, locale)}
                           </summary>
@@ -999,7 +999,7 @@ function LessonOnePreview({
                           </p>
                           {correctGloss && correctGloss.length > 0 ? (
                             <p
-                              className="mt-1 text-xs text-[#0F6E56]/65"
+                              className="mt-1 text-xs text-[#0F6E56]"
                               lang={locale === "es" ? "es" : "en"}
                             >
                               {correctGloss}
@@ -1031,14 +1031,14 @@ function LessonOnePreview({
           aria-label={t(PREVIEW_REFLECTION_LABEL, locale)}
           className="mt-7 rounded-2xl border border-[#0F6E56]/12 bg-[#0F6E56]/5 p-4 sm:p-5"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Lightbulb className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Lightbulb className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_REFLECTION_LABEL, locale)}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-[0.95rem]">
+          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56] sm:text-[0.95rem]">
             {reflection}
           </p>
-          <p className="mt-2 text-[0.7rem] leading-relaxed text-[#0F6E56]/55">
+          <p className="mt-2 text-[0.7rem] leading-relaxed text-[#0F6E56]">
             {t(REFLECTION_HELP, locale)}
           </p>
         </section>
@@ -1155,10 +1155,10 @@ function LessonTwoPreview({
         {/* Lesson eyebrow + title */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1D9E75]/35 bg-[#DDF4F1]/60 px-3 py-1 text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
-            <Sparkles className="size-3.5 text-[#1D9E75]" aria-hidden />
+            <Sparkles className="size-3.5 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_LESSON2_EYEBROW, locale)}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F6E56]/8 px-3 py-1 text-[0.7rem] font-bold text-[#0F6E56]/80">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F6E56]/8 px-3 py-1 text-[0.7rem] font-bold text-[#0F6E56]">
             <Clock className="size-3.5" aria-hidden />
             {formatMinutes(lesson.estimatedMinutes, locale)}
           </span>
@@ -1175,11 +1175,11 @@ function LessonTwoPreview({
           aria-label={t(PREVIEW_BEFORE_LABEL, locale)}
           className="mt-6 rounded-2xl border border-[#DDF4F1] bg-[#F4FBF9] p-4 sm:p-5"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Lightbulb className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Lightbulb className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_BEFORE_LABEL, locale)}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-[0.95rem]">
+          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56] sm:text-[0.95rem]">
             {beforeYouStart}
           </p>
         </section>
@@ -1189,8 +1189,8 @@ function LessonTwoPreview({
           aria-label={t(PREVIEW_MICROSKILLS_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Target className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Target className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_MICROSKILLS_LABEL, locale)}
           </p>
           <ul
@@ -1210,7 +1210,7 @@ function LessonTwoPreview({
                     skill.labelEs,
                   )}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/70">
+                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
                   {pickLocaleField(
                     locale,
                     skill.hintFr,
@@ -1228,8 +1228,8 @@ function LessonTwoPreview({
           aria-label={t(PREVIEW_VERBS_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <BookOpen className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <BookOpen className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_VERBS_LABEL, locale)}
           </p>
           <div className="mt-3 grid gap-4 lg:grid-cols-2">
@@ -1253,7 +1253,7 @@ function LessonTwoPreview({
                   key={group.label.fr}
                   className="rounded-2xl border border-teal-100 bg-[#F4FBF9]/50 p-4"
                 >
-                  <p className="flex items-center gap-2 text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#1D9E75]">
+                  <p className="flex items-center gap-2 text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0B7E68]">
                     <Icon className="size-3.5" aria-hidden />
                     {t(group.label, locale)}
                   </p>
@@ -1310,7 +1310,7 @@ function LessonTwoPreview({
                             ) : null}
                             {locale !== "fr" ? (
                               <p
-                                className="text-xs italic text-[#0F6E56]/60"
+                                className="text-xs italic text-[#0F6E56]"
                                 lang={locale === "es" ? "es" : "en"}
                               >
                                 — {gloss}
@@ -1319,10 +1319,10 @@ function LessonTwoPreview({
                           </div>
                           <div className="mt-1 flex flex-wrap items-start gap-2">
                             <p
-                              className="text-sm text-[#0F6E56]/85"
+                              className="text-sm text-[#0F6E56]"
                               lang="fr-CA"
                             >
-                              <span className="font-semibold text-[#0F6E56]/60">
+                              <span className="font-semibold text-[#0F6E56]">
                                 {t(VERB_EXAMPLE_HINT_LABEL, locale)}
                               </span>
                               {verb.exampleFr}
@@ -1339,7 +1339,7 @@ function LessonTwoPreview({
                           </div>
                           {locale !== "fr" ? (
                             <p
-                              className="mt-0.5 text-xs italic text-[#0F6E56]/55"
+                              className="mt-0.5 text-xs italic text-[#0F6E56]"
                               lang={locale === "es" ? "es" : "en"}
                             >
                               {exampleGloss}
@@ -1360,8 +1360,8 @@ function LessonTwoPreview({
           aria-label={t(PREVIEW_MARKERS_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Megaphone className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Megaphone className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_MARKERS_LABEL, locale)}
           </p>
           <ul
@@ -1390,7 +1390,7 @@ function LessonTwoPreview({
                     size="xs"
                   />
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/80">
+                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
                   {pickLocaleField(
                     locale,
                     marker.meaningFr,
@@ -1406,7 +1406,7 @@ function LessonTwoPreview({
                 </p>
                 {locale !== "fr" ? (
                   <p
-                    className="mt-1 text-xs italic text-[#0F6E56]/60"
+                    className="mt-1 text-xs italic text-[#0F6E56]"
                     lang={locale === "es" ? "es" : "en"}
                   >
                     {locale === "es"
@@ -1424,8 +1424,8 @@ function LessonTwoPreview({
           aria-label={t(PREVIEW_CONFIRM_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <CheckCircle2 className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <CheckCircle2 className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_CONFIRM_LABEL, locale)}
           </p>
           <ul
@@ -1469,13 +1469,13 @@ function LessonTwoPreview({
                   </div>
                   {gloss ? (
                     <p
-                      className="mt-1 text-xs italic text-[#0F6E56]/60"
+                      className="mt-1 text-xs italic text-[#0F6E56]"
                       lang={locale === "es" ? "es" : "en"}
                     >
                       {gloss}
                     </p>
                   ) : null}
-                  <p className="mt-2 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-[#1D9E75]">
+                  <p className="mt-2 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-[#0B7E68]">
                     {t(FORMULA_REGISTER_HINT_PREFIX, locale)}
                     {register}
                   </p>
@@ -1490,8 +1490,8 @@ function LessonTwoPreview({
           aria-label={t(PREVIEW_REFORMULATE_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Quote className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Quote className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_REFORMULATE_LABEL, locale)}
           </p>
           <ul
@@ -1535,13 +1535,13 @@ function LessonTwoPreview({
                   </div>
                   {gloss ? (
                     <p
-                      className="mt-1 text-xs italic text-[#0F6E56]/60"
+                      className="mt-1 text-xs italic text-[#0F6E56]"
                       lang={locale === "es" ? "es" : "en"}
                     >
                       {gloss}
                     </p>
                   ) : null}
-                  <p className="mt-2 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-[#1D9E75]">
+                  <p className="mt-2 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-[#0B7E68]">
                     {t(FORMULA_REGISTER_HINT_PREFIX, locale)}
                     {register}
                   </p>
@@ -1556,8 +1556,8 @@ function LessonTwoPreview({
           aria-label={t(PREVIEW_SCENARIO_FULL_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Users className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Users className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_SCENARIO_FULL_LABEL, locale)}
           </p>
           <article className="mt-3 rounded-2xl border border-teal-100 bg-white p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)] sm:p-5">
@@ -1569,7 +1569,7 @@ function LessonTwoPreview({
                 content.miniScenario.titleEs,
               )}
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/65">
+            <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]">
               {pickLocaleField(
                 locale,
                 content.miniScenario.contextFr,
@@ -1586,7 +1586,7 @@ function LessonTwoPreview({
                   key={`l2-scenario-line-${lineIndex}`}
                   className="rounded-xl bg-[#F4FBF9] px-3 py-2"
                 >
-                  <p className="text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#1D9E75]">
+                  <p className="text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0B7E68]">
                     {pickLocaleField(
                       locale,
                       line.speakerFr,
@@ -1612,7 +1612,7 @@ function LessonTwoPreview({
                     />
                   </div>
                   <p
-                    className="mt-1 text-xs text-[#0F6E56]/70"
+                    className="mt-1 text-xs text-[#0F6E56]"
                     lang={locale === "es" ? "es" : "en"}
                   >
                     {locale === "es" && line.spanish
@@ -1625,7 +1625,7 @@ function LessonTwoPreview({
                     line.noteEn ?? "",
                     line.noteEs,
                   ) ? (
-                    <p className="mt-2 text-[0.7rem] leading-relaxed text-[#0F6E56]/55">
+                    <p className="mt-2 text-[0.7rem] leading-relaxed text-[#0F6E56]">
                       {pickLocaleField(
                         locale,
                         line.noteFr ?? "",
@@ -1645,11 +1645,11 @@ function LessonTwoPreview({
           aria-label={t(PREVIEW_QUIZ_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Sparkles className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Sparkles className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_QUIZ_LABEL, locale)}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/60">
+          <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]">
             {t(QUIZ_TAGLINE, locale)}
           </p>
           <ol role="list" className="mt-3 space-y-3">
@@ -1662,7 +1662,7 @@ function LessonTwoPreview({
                   key={question.id}
                   className="rounded-2xl border border-teal-100 bg-white p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)]"
                 >
-                  <p className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/55">
+                  <p className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                     {`${t(QUESTION_NUMBER_LABEL, locale)} ${questionIndex + 1}`}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-[#0F6E56]">
@@ -1699,7 +1699,7 @@ function LessonTwoPreview({
                             </p>
                             {optionGloss && optionGloss.length > 0 ? (
                               <p
-                                className="mt-1 text-xs text-[#0F6E56]/65"
+                                className="mt-1 text-xs text-[#0F6E56]"
                                 lang={locale === "es" ? "es" : "en"}
                               >
                                 {optionGloss}
@@ -1719,7 +1719,7 @@ function LessonTwoPreview({
                             ? correct.glossEs
                             : undefined;
                       return (
-                        <details className="mt-3 rounded-xl bg-[#DDF4F1]/40 px-3 py-2 text-xs leading-relaxed text-[#0F6E56]/80">
+                        <details className="mt-3 rounded-xl bg-[#DDF4F1]/40 px-3 py-2 text-xs leading-relaxed text-[#0F6E56]">
                           <summary className="cursor-pointer font-bold text-[#0F6E56]">
                             {t(QUIZ_ANSWER_LABEL, locale)}
                           </summary>
@@ -1731,7 +1731,7 @@ function LessonTwoPreview({
                           </p>
                           {correctGloss && correctGloss.length > 0 ? (
                             <p
-                              className="mt-1 text-xs text-[#0F6E56]/65"
+                              className="mt-1 text-xs text-[#0F6E56]"
                               lang={locale === "es" ? "es" : "en"}
                             >
                               {correctGloss}
@@ -1763,8 +1763,8 @@ function LessonTwoPreview({
           aria-label={t(PREVIEW_FLASHCARDS_LABEL, locale)}
           className="mt-7"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-            <Layers className="size-4 text-[#1D9E75]" aria-hidden />
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
+            <Layers className="size-4 text-[#0B7E68]" aria-hidden />
             {t(PREVIEW_FLASHCARDS_LABEL, locale)}
           </p>
           <ul
@@ -1783,7 +1783,7 @@ function LessonTwoPreview({
                   {card.frontFr}
                 </p>
                 <p
-                  className="mt-2 text-sm leading-relaxed text-[#0F6E56]/80"
+                  className="mt-2 text-sm leading-relaxed text-[#0F6E56]"
                   lang={locale === "es" ? "es" : "en"}
                 >
                   {locale === "es" ? card.backEs : card.backEn}
@@ -1840,14 +1840,14 @@ function LessonTwoPreview({
           aria-label={t(PREVIEW_NEXT_LESSON_LABEL, locale)}
           className="mt-7 rounded-2xl border border-[#0F6E56]/12 bg-[#0F6E56]/5 p-4 sm:p-5"
         >
-          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+          <p className="flex items-center gap-2 text-[0.75rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
             <ArrowRightCircle
-              className="size-4 text-[#1D9E75]"
+              className="size-4 text-[#0B7E68]"
               aria-hidden
             />
             {t(PREVIEW_NEXT_LESSON_LABEL, locale)}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-[0.95rem]">
+          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56] sm:text-[0.95rem]">
             {nextTeaser}
           </p>
         </section>
@@ -1992,7 +1992,7 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
             >
               {t(title, locale)}
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-[#0F6E56]/78 sm:text-lg">
+            <p className="max-w-2xl text-base leading-relaxed text-[#0F6E56] sm:text-lg">
               {t(tagline, locale)}
             </p>
             <div className="mt-2 flex flex-wrap gap-3">
@@ -2019,7 +2019,7 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
           aria-labelledby="yo-fr-qc-mod1-audience-title"
           className="mx-auto w-full max-w-5xl px-5 pt-10 sm:px-8 sm:pt-14"
         >
-          <span className="ds-label text-[#1D9E75]">
+          <span className="ds-label text-[#0B7E68]">
             {t(AUDIENCE_LABEL, locale)}
           </span>
           <h2
@@ -2028,15 +2028,15 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
           >
             {t(AUDIENCE_TITLE, locale)}
           </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#0F6E56]/78 sm:text-[0.95rem]">
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#0F6E56] sm:text-[0.95rem]">
             {t(audience, locale)}
           </p>
 
           <div className="mt-5 rounded-2xl border border-[#DDF4F1] bg-white px-4 py-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)] sm:px-5 sm:py-5">
-            <p className="text-[0.8rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+            <p className="text-[0.8rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
               {t(HONEST_PROMISE_LABEL, locale)}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/80">
+            <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
               {t(honestPromise, locale)}
             </p>
           </div>
@@ -2076,7 +2076,7 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
           aria-labelledby="yo-fr-qc-mod1-outline-title"
           className="mx-auto w-full max-w-5xl px-5 pt-10 sm:px-8 sm:pt-14"
         >
-          <span className="ds-label text-[#1D9E75]">
+          <span className="ds-label text-[#0B7E68]">
             {t(LESSON_OUTLINE_LABEL, locale)}
           </span>
           <h2
@@ -2085,7 +2085,7 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
           >
             {t(LESSON_OUTLINE_TITLE, locale)}
           </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#0F6E56]/78">
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#0F6E56]">
             {t(LESSON_OUTLINE_BODY, locale)}
           </p>
           <ol
@@ -2110,7 +2110,7 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]/55">
+                    <p className="text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                       {`${t(LESSON_NUMBER_LABEL, locale)} ${index + 1}`}
                     </p>
                     <h3 className="mt-1 text-base font-semibold leading-snug text-[#0F6E56]">
@@ -2152,11 +2152,11 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
                     {t(badgeLabel, locale)}
                   </span>
                 </div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0F6E56]/60">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0F6E56]">
                   <Clock className="mr-1 inline size-3" aria-hidden />
                   {formatMinutes(lesson.estimatedMinutes, locale)}
                 </p>
-                <p className="text-sm leading-relaxed text-[#0F6E56]/80">
+                <p className="text-sm leading-relaxed text-[#0F6E56]">
                   {pickLocaleField(
                     locale,
                     lesson.scenarioFr,
@@ -2165,12 +2165,12 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
                   )}
                 </p>
                 <div>
-                  <p className="text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/55">
+                  <p className="text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                     {t(LESSON_GOALS_LABEL, locale)}
                   </p>
                   <ul
                     role="list"
-                    className="mt-1 space-y-1 text-sm leading-relaxed text-[#0F6E56]/76"
+                    className="mt-1 space-y-1 text-sm leading-relaxed text-[#0F6E56]"
                   >
                     {(locale === "es"
                       ? lesson.learningGoalsEs
@@ -2191,8 +2191,8 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
                     ))}
                   </ul>
                 </div>
-                <p className="rounded-xl bg-[#DDF4F1]/50 px-3 py-2 text-xs leading-relaxed text-[#0F6E56]/78">
-                  <span className="font-black uppercase tracking-[0.12em] text-[#1D9E75]">
+                <p className="rounded-xl bg-[#DDF4F1]/50 px-3 py-2 text-xs leading-relaxed text-[#0F6E56]">
+                  <span className="font-black uppercase tracking-[0.12em] text-[#0B7E68]">
                     {t(LESSON_BRIDGE_LABEL, locale)}.
                   </span>{" "}
                   {pickLocaleField(
@@ -2255,17 +2255,17 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
           aria-labelledby="yo-fr-qc-mod1-coming-soon-title"
           className="mx-auto w-full max-w-5xl px-5 pt-10 sm:px-8 sm:pt-14"
         >
-          <span className="ds-label text-[#1D9E75]">
+          <span className="ds-label text-[#0B7E68]">
             {t(COMING_SOON_LABEL, locale)}
           </span>
           <h2
             id="yo-fr-qc-mod1-coming-soon-title"
             className="mt-2 flex items-center gap-2 text-2xl font-medium tracking-tight text-[#0F6E56] sm:text-[1.75rem]"
           >
-            <Lock className="size-5 text-[#1D9E75]" aria-hidden />
+            <Lock className="size-5 text-[#0B7E68]" aria-hidden />
             {t(COMING_SOON_TITLE, locale)}
           </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#0F6E56]/78 sm:text-[0.95rem]">
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#0F6E56] sm:text-[0.95rem]">
             {t(comingSoonBody, locale)}
           </p>
           <ul

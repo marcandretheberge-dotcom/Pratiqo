@@ -147,7 +147,7 @@ export function YoCourseCompanionPanel({
       <div className="flex flex-1 flex-col gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#13A085]/30 bg-[#E3F1EB] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#172642]">
-            <Sparkles className="size-3 text-[#13A085]" aria-hidden />
+            <Sparkles className="size-3 text-[#0B7E68]" aria-hidden />
             {copy.eyebrow}
           </span>
           <h3
@@ -189,7 +189,7 @@ export function YoCourseCompanionPanel({
           data-testid="yo-course-companion-panel-privacy"
           className="flex items-start gap-2 text-xs leading-relaxed text-[#566073]"
         >
-          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#13A085]" aria-hidden />
+          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#0B7E68]" aria-hidden />
           <span>{copy.privacy}</span>
         </p>
       </div>

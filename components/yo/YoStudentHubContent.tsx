@@ -286,7 +286,7 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
       <div>
         <p
           data-testid="yo-student-hub-eyebrow"
-          className="text-[10px] font-black uppercase tracking-[0.18em] text-[#0F6E56]/70"
+          className="text-[10px] font-black uppercase tracking-[0.18em] text-[#0F6E56]"
         >
           {copy.eyebrow}
         </p>
@@ -296,7 +296,7 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
         >
           {copy.title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#0F6E56]/75 sm:text-base">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#0F6E56] sm:text-base">
           {copy.intro}
         </p>
       </div>
@@ -307,7 +307,7 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
     <section className="space-y-2">
       <h2
         data-testid="yo-student-hub-companion-heading"
-        className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F6E56]/70"
+        className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F6E56]"
       >
         {copy.companionHeading}
       </h2>
@@ -323,7 +323,7 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
       data-testid="yo-student-hub-course-card"
       className="rounded-3xl border border-[#E7DFCF] bg-white p-5 shadow-[0_10px_28px_rgba(23,38,66,0.06)] sm:p-6"
     >
-      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#13A085]">
+      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#0B7E68]">
         {copy.courseHeading}
       </p>
       <h3 className="mt-1 text-xl font-semibold tracking-tight text-[#172642]">
@@ -337,7 +337,7 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
           data-testid="yo-student-hub-continue-cta"
           data-yo-student-hub-continue-href={continueHref}
           href={continueHref}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#13A085] px-5 py-3 text-sm font-bold text-white shadow-[0_12px_28px_rgba(19,160,133,0.24)] transition hover:bg-[#16B597]"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#0B7E68] px-5 py-3 text-sm font-bold text-white shadow-[0_12px_28px_rgba(19,160,133,0.24)] transition hover:bg-[#0F6E56]"
         >
           <Compass className="size-4" aria-hidden />
           {continueLabel}
@@ -347,13 +347,13 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
           href={buildYoLocaleHref(HREFS.courseHome, l)}
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#0F6E56]/20 bg-white px-5 py-3 text-sm font-bold text-[#0F6E56] transition hover:bg-[#FFF4D6]"
         >
-          <MapPin className="size-4 text-[#1D9E75]" aria-hidden />
+          <MapPin className="size-4 text-[#0B7E68]" aria-hidden />
           {copy.courseHome}
         </Link>
       </div>
-      <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-[#0F6E56]/72">
+      <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-[#0F6E56]">
         <ShieldCheck
-          className="mt-0.5 size-3.5 shrink-0 text-[#1D9E75]"
+          className="mt-0.5 size-3.5 shrink-0 text-[#0B7E68]"
           aria-hidden
         />
         <span>{copy.privacy}</span>
@@ -367,7 +367,7 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
       className="rounded-3xl border border-[#E7DFCF] bg-white p-5 shadow-[0_10px_28px_rgba(23,38,66,0.06)] sm:p-6"
     >
       <header className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F6E56]/70">
+        <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F6E56]">
           {copy.pathHeading}
         </h2>
         <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF4D6] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-[#8a5a17]">
@@ -375,7 +375,7 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
           {copy.eyebrow}
         </span>
       </header>
-      <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/72">
+      <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
         {copy.pathHelp}
       </p>
       <ol className="mt-4 space-y-2">
@@ -396,13 +396,13 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
                   {step.label}
                 </span>
                 {"help" in step && step.help ? (
-                  <span className="mt-0.5 block text-[11px] leading-snug text-[#0F6E56]/70">
+                  <span className="mt-0.5 block text-[11px] leading-snug text-[#0F6E56]">
                     {step.help}
                   </span>
                 ) : null}
               </span>
               <ArrowRight
-                className="size-4 text-[#0F6E56]/55 transition-transform group-hover:translate-x-0.5"
+                className="size-4 text-[#0F6E56] transition-transform group-hover:translate-x-0.5"
                 aria-hidden
               />
             </Link>
@@ -417,10 +417,10 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
       data-testid="yo-student-hub-bridge"
       className="rounded-3xl border border-[#E7DFCF] bg-gradient-to-br from-[#FAFCFB] via-white to-[#FFF4D6] p-5 shadow-[0_10px_28px_rgba(23,38,66,0.06)] sm:p-6"
     >
-      <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F6E56]/70">
+      <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#0F6E56]">
         {copy.bridgeHeading}
       </h2>
-      <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/72">
+      <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
         {copy.fullProgressHelp}
       </p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -437,7 +437,7 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
           href={HREFS.findTeacher}
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#172642]/15 bg-white px-5 py-3 text-sm font-bold text-[#172642] transition hover:bg-[#FFF4D6]"
         >
-          <GraduationCap className="size-4 text-[#13A085]" aria-hidden />
+          <GraduationCap className="size-4 text-[#0B7E68]" aria-hidden />
           {copy.findTeacher}
         </Link>
       </div>

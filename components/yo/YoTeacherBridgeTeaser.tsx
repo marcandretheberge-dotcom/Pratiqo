@@ -22,17 +22,17 @@ export function YoTeacherBridgeTeaser({ locale }: { locale: YoLocale }) {
             <h2 className="mt-4 max-w-2xl text-2xl font-semibold tracking-tight text-[#0F6E56] sm:text-3xl">
               {copy.title}
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#0F6E56]/74 sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#0F6E56] sm:text-base">
               {copy.body}
             </p>
           </div>
 
           <div className="rounded-3xl border border-white/80 bg-white/86 p-5 shadow-[0_10px_30px_rgba(15,58,52,0.08)]">
             <p className="flex items-center gap-2 text-sm font-bold text-[#0F6E56]">
-              <ShieldCheck className="size-4 text-[#1D9E75]" aria-hidden />
+              <ShieldCheck className="size-4 text-[#0B7E68]" aria-hidden />
               {copy.status}
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-[#0F6E56]/72">
+            <p className="mt-3 text-sm leading-relaxed text-[#0F6E56]">
               {getTeacherBridgeConsentCopy(locale)}
             </p>
             <Link

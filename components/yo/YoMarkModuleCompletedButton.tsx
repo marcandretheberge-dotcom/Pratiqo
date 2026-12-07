@@ -196,13 +196,13 @@ export function YoMarkModuleCompletedButton({
         <p
           role="status"
           aria-live="polite"
-          className="text-xs font-semibold text-[#0F6E56]/85"
+          className="text-xs font-semibold text-[#0F6E56]"
         >
           {state.phase === "signedOut" ? <YoCourseSignInLink className="underline">{statusLine}</YoCourseSignInLink> : statusLine}
         </p>
       ) : null}
       {scene && <MissionFilm scene={scene} locale={l} onContinue={finish}/>}
-      <p className="text-[11px] leading-relaxed text-[#0F6E56]/65">
+      <p className="text-[11px] leading-relaxed text-[#0F6E56]">
         {copy.privacy}
       </p>
     </div>

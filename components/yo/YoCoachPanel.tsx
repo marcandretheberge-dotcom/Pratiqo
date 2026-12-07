@@ -91,7 +91,7 @@ export function YoCoachPanel({
               <Sparkles className="size-3.5 text-[#F4B400]" aria-hidden />
               {t(YO_COPY.coach.eyebrow, locale)}
             </span>
-            <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#0F6E56]/55">
+            <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#0F6E56]">
               {t(YO_COPY.coach.disclaimer, locale)}
             </span>
           </div>

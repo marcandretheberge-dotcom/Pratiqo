@@ -73,7 +73,7 @@ export function YoVoyageHero({ module, locale }: YoVoyageHeroProps) {
                     className={
                       active
                         ? "rounded-full bg-[#0F6E56] px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-white"
-                        : "rounded-full px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-[#0F6E56]/70 transition hover:bg-white/70 hover:text-[#0F6E56]"
+                        : "rounded-full px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-[#0F6E56] transition hover:bg-white/70 hover:text-[#0F6E56]"
                     }
                   >
                     {option.toUpperCase()}

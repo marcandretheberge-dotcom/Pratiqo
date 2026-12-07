@@ -122,7 +122,7 @@ export function YoReadingPreview({
       aria-labelledby={`yo-reading-${section.id}-title`}
       className="mx-auto w-full max-w-5xl px-5 pt-10 sm:px-8 sm:pt-14"
     >
-      <span className="ds-label text-[#1D9E75]">
+      <span className="ds-label text-[#0B7E68]">
         {t(section.eyebrow, locale)}
       </span>
       <h2
@@ -130,11 +130,11 @@ export function YoReadingPreview({
         className="mt-2 flex items-center gap-2 text-2xl font-medium tracking-tight text-[#0F6E56] sm:text-[1.75rem]"
         lang="es"
       >
-        <BookOpenCheck className="size-5 text-[#1D9E75]" aria-hidden />
+        <BookOpenCheck className="size-5 text-[#0B7E68]" aria-hidden />
         {t(section.title, locale)}
       </h2>
       {section.subtitle ? (
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#0F6E56]/78">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#0F6E56]">
           {t(section.subtitle, locale)}
         </p>
       ) : null}
@@ -293,11 +293,11 @@ function ReadingQuiz({
   return (
     <div className="mt-5 rounded-3xl border border-teal-100 bg-white p-5 shadow-[0_1px_2px_rgba(15,58,52,0.04)] sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <p className="ds-label text-[#1D9E75]">
+        <p className="ds-label text-[#0B7E68]">
           {t(YO_COPY.reading.quizHeading, locale)}
         </p>
         <p
-          className="text-xs font-medium uppercase tracking-[0.14em] text-[#0F6E56]/70"
+          className="text-xs font-medium uppercase tracking-[0.14em] text-[#0F6E56]"
           aria-live="polite"
         >
           {index + 1} / {total}

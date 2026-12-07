@@ -13,7 +13,7 @@ const BODY = lstr(
 
 export function YoLegalDisclaimer({ locale }: { locale: YoLocale }) {
   return (
-    <aside className="rounded-2xl border border-[#0F6E56]/12 bg-white/88 p-4 text-sm leading-relaxed text-[#0F6E56]/78 shadow-[0_8px_24px_rgba(15,58,52,0.05)]">
+    <aside className="rounded-2xl border border-[#0F6E56]/12 bg-white/88 p-4 text-sm leading-relaxed text-[#0F6E56] shadow-[0_8px_24px_rgba(15,58,52,0.05)]">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[#DDF4F1] text-[#0F6E56]">
           <AlertCircle className="size-4" aria-hidden />

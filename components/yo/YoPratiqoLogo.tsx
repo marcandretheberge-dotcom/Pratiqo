@@ -118,7 +118,7 @@ export function YoPratiqoLogo({
       {showTagline ? (
         <span
           className={cn(
-            "block font-semibold uppercase tracking-[0.18em] text-[#0F6E56]/72",
+            "block font-semibold uppercase tracking-[0.18em] text-[#0F6E56]",
             TAGLINE_TEXT_SIZE[size],
           )}
         >

@@ -233,7 +233,7 @@ function JapaneseAudioChipList({
             <p className="text-base font-semibold text-[#0F6E56]" lang="ja">
               {target.text}
             </p>
-            <p className="mt-0.5 text-xs text-[#0F6E56]/60">{target.romaji}</p>
+            <p className="mt-0.5 text-xs text-[#0F6E56]">{target.romaji}</p>
           </div>
           <YoJapaneseAudioButton
             text={target.text}
@@ -312,10 +312,10 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
           >
             <span lang="ja">{t(PAGE_TITLE, locale)}</span>
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/78 sm:text-base">
+          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             {t(PAGE_SUBTITLE, locale)}
           </p>
-          <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             <p>{t(welcomeIntro, locale)}</p>
             <p className="rounded-2xl border border-[#F4B400]/40 bg-[#FFF4D6] p-4 text-sm leading-relaxed text-[#0F6E56]">
               {t(welcomeContract, locale)}
@@ -335,7 +335,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
           data-yo-japanese-intro-deck-screen="numbers"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="text-sm leading-relaxed text-[#0F6E56]">
             {t(numbersLeadIn, locale)}
           </p>
           <JapaneseAudioChipList
@@ -348,19 +348,19 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
                 key={stat.id}
                 className="rounded-2xl border border-teal-100 bg-white p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)]"
               >
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0B7E68]">
                   {t(stat.label, locale)}
                 </p>
                 <p className="mt-1 text-lg font-semibold text-[#0F6E56]">
                   {t(stat.value, locale)}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/75">
+                <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]">
                   {t(stat.description, locale)}
                 </p>
               </li>
             ))}
           </ul>
-          <p className="mt-5 rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56]/80 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
+          <p className="mt-5 rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56] shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
             {t(numbersTakeaway, locale)}
           </p>
         </section>
@@ -377,7 +377,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
           data-yo-japanese-intro-deck-screen="origin"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <p className="text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             {t(originIntro, locale)}
           </p>
           <JapaneseAudioChipList
@@ -393,7 +393,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
                 <p className="text-sm font-semibold text-[#0F6E56]">
                   {t(point.title, locale)}
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/75">
+                <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]">
                   {t(point.body, locale)}
                 </p>
               </li>
@@ -413,7 +413,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
           data-yo-japanese-intro-deck-screen="writing"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <p className="text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             {t(writingIntro, locale)}
           </p>
           <ul role="list" className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -437,21 +437,21 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
                     size="xs"
                   />
                 </div>
-                <p className="mt-1 text-xs font-medium tracking-wide text-[#0F6E56]/65">
+                <p className="mt-1 text-xs font-medium tracking-wide text-[#0F6E56]">
                   {system.romaji} · {t(system.label, locale)}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/80">
+                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
                   {t(system.description, locale)}
                 </p>
                 <div className="mt-3 rounded-xl bg-[#FFF8E1] px-3 py-2 text-sm">
                   <p className="text-[#0F6E56]" lang="ja">
                     {system.example.native}
                   </p>
-                  <p className="mt-1 text-xs text-[#0F6E56]/60">
+                  <p className="mt-1 text-xs text-[#0F6E56]">
                     {system.example.romaji}
                   </p>
                 </div>
-                <p className="mt-3 text-[10px] font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+                <p className="mt-3 text-[10px] font-black uppercase tracking-[0.16em] text-[#0B7E68]">
                   {t(system.size, locale)}
                 </p>
               </li>
@@ -465,7 +465,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
             <p className="rounded-2xl border border-[#F4B400]/40 bg-[#FFF4D6] p-4 text-sm leading-relaxed text-[#0F6E56]">
               {t(romajiNote, locale)}
             </p>
-            <p className="rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56]/80 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
+            <p className="rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56] shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
               {t(writingTakeaway, locale)}
             </p>
           </div>
@@ -483,7 +483,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
           data-yo-japanese-intro-deck-screen="sound"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <p className="text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             {t(soundIntro, locale)}
           </p>
           <JapaneseAudioChipList
@@ -499,7 +499,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
                 <p className="text-sm font-semibold text-[#0F6E56]">
                   {t(point.title, locale)}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/80">
+                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
                   {t(point.body, locale)}
                 </p>
                 {point.example ? (
@@ -522,10 +522,10 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
                         size="xs"
                       />
                     </div>
-                    <p className="mt-1 text-xs text-[#0F6E56]/60">
+                    <p className="mt-1 text-xs text-[#0F6E56]">
                       {point.example.romaji}
                     </p>
-                    <p className="mt-1 text-xs text-[#0F6E56]/75">
+                    <p className="mt-1 text-xs text-[#0F6E56]">
                       {t(point.example.gloss, locale)}
                     </p>
                   </div>
@@ -533,7 +533,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
               </li>
             ))}
           </ul>
-          <p className="mt-5 rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56]/80 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
+          <p className="mt-5 rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56] shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
             {t(soundTakeaway, locale)}
           </p>
         </section>
@@ -551,7 +551,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
           data-yo-japanese-intro-deck-screen="politeness"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="text-sm leading-relaxed text-[#0F6E56]">
             {t(politenessIntro, locale)}
           </p>
           {(["greetings", "core", "introductions", "leaving"] as const).map(
@@ -560,7 +560,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
               if (items.length === 0) return null;
               return (
                 <div key={groupId} className="mt-6">
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-[#1D9E75]">
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-[#0B7E68]">
                     {t(politenessGroupLabels[groupId], locale)}
                   </p>
                   <ul role="list" className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -587,14 +587,14 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
                             size="xs"
                           />
                         </div>
-                        <p className="mt-1 text-xs text-[#0F6E56]/55">
+                        <p className="mt-1 text-xs text-[#0F6E56]">
                           {phrase.romaji}
                         </p>
-                        <p className="mt-1 text-sm text-[#0F6E56]/80">
+                        <p className="mt-1 text-sm text-[#0F6E56]">
                           {t(phrase.translation, locale)}
                         </p>
                         {phrase.hint ? (
-                          <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/60">
+                          <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
                             {t(phrase.hint, locale)}
                           </p>
                         ) : null}
@@ -619,7 +619,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
           data-yo-japanese-intro-deck-screen="culture"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <p className="text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             {t(cultureIntro, locale)}
           </p>
           <ul role="list" className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -631,7 +631,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
                 <p className="text-sm font-semibold text-[#0F6E56]">
                   {t(code.title, locale)}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/80">
+                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
                   {t(code.body, locale)}
                 </p>
               </li>
@@ -667,7 +667,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
           data-yo-japanese-intro-deck-screen="flashcards"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="text-sm leading-relaxed text-[#0F6E56]">
             {locale === "fr"
               ? "Six paquets thématiques : la langue dans le monde, les systèmes d'écriture, la politesse essentielle, se présenter, partir, et concepts grammaticaux."
               : "Six thematic decks: language in the world, writing systems, core politeness, introductions, leaving, and grammar concepts."}
@@ -681,7 +681,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
                 <p className="text-sm font-semibold text-[#0F6E56]">
                   {t(group.title, locale)}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/70">
+                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
                   {t(group.description, locale)}
                 </p>
               </li>
@@ -719,7 +719,7 @@ export default async function YoJapaneseIntroPage({ searchParams }: PageProps) {
               <GraduationCap className="size-3.5 text-[#F4B400]" aria-hidden />
               {t(DECK_LABEL_TEACHER, locale)}
             </span>
-            <p className="mt-4 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+            <p className="mt-4 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
               {t(teacherBody, locale)}
             </p>
             <div className="mt-5 flex flex-wrap gap-3">

@@ -217,10 +217,10 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
           >
             <span lang="en">{t(PAGE_TITLE, locale)}</span>
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/78 sm:text-base">
+          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             {t(PAGE_SUBTITLE, locale)}
           </p>
-          <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             <p>{t(welcomeIntro, locale)}</p>
             <p className="rounded-2xl border border-[#F4B400]/40 bg-[#FFF4D6] p-4 text-sm leading-relaxed text-[#0F6E56]">
               {t(welcomeNotYourFault, locale)}
@@ -241,7 +241,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
           data-yo-english-intro-deck-screen="numbers"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="text-sm leading-relaxed text-[#0F6E56]">
             {t(numbersLeadIn, locale)}
           </p>
           <ul role="list" className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -250,19 +250,19 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
                 key={stat.id}
                 className="rounded-2xl border border-teal-100 bg-white p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)]"
               >
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0B7E68]">
                   {t(stat.label, locale)}
                 </p>
                 <p className="mt-1 text-lg font-semibold text-[#0F6E56]">
                   {t(stat.value, locale)}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/75">
+                <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]">
                   {t(stat.description, locale)}
                 </p>
               </li>
             ))}
           </ul>
-          <p className="mt-5 rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56]/80 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
+          <p className="mt-5 rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56] shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
             {t(numbersTakeaway, locale)}
           </p>
         </section>
@@ -279,7 +279,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
           data-yo-english-intro-deck-screen="school"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <p className="text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             {t(schoolIntro, locale)}
           </p>
           <ul role="list" className="mt-5 space-y-3">
@@ -289,20 +289,20 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
                 className="grid gap-2 rounded-2xl border border-teal-100 bg-white p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)] sm:grid-cols-2"
               >
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0F6E56]/55">
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0F6E56]">
                     {locale === "fr" ? "Ce que l'école faisait" : "What school did"}
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/85">
+                  <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]">
                     {t(pattern.schoolDid, locale)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0B7E68]">
                     {locale === "fr"
                       ? "Ce que la vraie vie demande"
                       : "What real life asks for"}
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/85">
+                  <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]">
                     {t(pattern.realLifeNeeds, locale)}
                   </p>
                 </div>
@@ -310,7 +310,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
             ))}
           </ul>
           <div className="mt-5 space-y-4">
-            <p className="text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+            <p className="text-sm leading-relaxed text-[#0F6E56] sm:text-base">
               {t(schoolReframe, locale)}
             </p>
             <p className="rounded-2xl border border-[#F4B400]/40 bg-[#FFF4D6] p-4 text-sm leading-relaxed text-[#0F6E56]">
@@ -331,7 +331,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
           data-yo-english-intro-deck-screen="variants"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <p className="text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             {t(variantsIntro, locale)}
           </p>
           <ul role="list" className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -346,11 +346,11 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
                 >
                   {t(variant.name, locale)}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/80">
+                <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
                   {t(variant.description, locale)}
                 </p>
                 <p
-                  className="mt-2 text-xs font-medium leading-relaxed text-[#0F6E56]/65"
+                  className="mt-2 text-xs font-medium leading-relaxed text-[#0F6E56]"
                   lang="en"
                 >
                   {t(variant.example, locale)}
@@ -358,7 +358,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
               </li>
             ))}
           </ul>
-          <p className="mt-5 rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56]/80 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
+          <p className="mt-5 rounded-2xl border border-teal-100 bg-white/80 p-4 text-sm leading-relaxed text-[#0F6E56] shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
             {t(variantsTakeaway, locale)}
           </p>
         </section>
@@ -375,7 +375,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
           data-yo-english-intro-deck-screen="dormant"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <div className="space-y-4 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+          <div className="space-y-4 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
             <p>{t(cognatesIntro, locale)}</p>
             <p className="rounded-2xl border border-[#F4B400]/40 bg-[#FFF4D6] p-4 text-sm leading-relaxed text-[#0F6E56]">
               <span className="font-semibold">Cognates · </span>
@@ -394,7 +394,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
                 >
                   {cog.english}
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/75">
+                <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]">
                   ↔ {t(cog.french, locale)}
                 </p>
               </li>
@@ -403,7 +403,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
           <h3 className="mt-8 text-lg font-semibold text-[#0F6E56]">
             {locale === "fr" ? "Le revers : les faux amis" : "The flip side: false friends"}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/80">
+          <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
             {t(falseFriendsIntro, locale)}
           </p>
           <ul role="list" className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -418,13 +418,13 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
                 >
                   {ff.english}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/65">
+                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
                   <span className="font-semibold">
                     {locale === "fr" ? "Ressemble à : " : "Looks like: "}
                   </span>
                   {t(ff.looksLike, locale)}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[#1D9E75]">
+                <p className="mt-1 text-xs leading-relaxed text-[#0B7E68]">
                   <span className="font-semibold">
                     {locale === "fr" ? "Veut dire : " : "Really means: "}
                   </span>
@@ -448,7 +448,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
           data-yo-english-intro-deck-screen="survival"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="text-sm leading-relaxed text-[#0F6E56]">
             {t(survivalIntro, locale)}
           </p>
           {(["rescue", "daily", "travel"] as const).map((groupId) => {
@@ -456,7 +456,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
             if (items.length === 0) return null;
             return (
               <div key={groupId} className="mt-6">
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#1D9E75]">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#0B7E68]">
                   {t(survivalGroupLabels[groupId], locale)}
                 </p>
                 <ul role="list" className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -482,11 +482,11 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
                           size="xs"
                         />
                       </div>
-                      <p className="mt-1 text-sm text-[#0F6E56]/80">
+                      <p className="mt-1 text-sm text-[#0F6E56]">
                         {t(phrase.translation, locale)}
                       </p>
                       {phrase.hint ? (
-                        <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/60">
+                        <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
                           {t(phrase.hint, locale)}
                         </p>
                       ) : null}
@@ -526,7 +526,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
           data-yo-english-intro-deck-screen="flashcards"
           className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8"
         >
-          <p className="text-sm leading-relaxed text-[#0F6E56]/75">
+          <p className="text-sm leading-relaxed text-[#0F6E56]">
             {locale === "fr"
               ? "Six paquets thématiques : l'anglais dans le monde, l'apprentissage, les variantes, les faux amis, les phrases de survie, et les bases du quotidien."
               : "Six thematic decks: English in the world, learning, varieties, false friends, survival phrases, and daily basics."}
@@ -540,7 +540,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
                 <p className="text-sm font-semibold text-[#0F6E56]">
                   {t(group.title, locale)}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/70">
+                <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
                   {t(group.description, locale)}
                 </p>
               </li>
@@ -578,7 +578,7 @@ export default async function YoEnglishIntroPage({ searchParams }: PageProps) {
               <GraduationCap className="size-3.5 text-[#F4B400]" aria-hidden />
               {t(DECK_LABEL_TEACHER, locale)}
             </span>
-            <p className="mt-4 text-sm leading-relaxed text-[#0F6E56]/85 sm:text-base">
+            <p className="mt-4 text-sm leading-relaxed text-[#0F6E56] sm:text-base">
               {t(teacherBody, locale)}
             </p>
             <div className="mt-5 flex flex-wrap gap-3">

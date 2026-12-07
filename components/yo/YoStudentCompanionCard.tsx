@@ -226,7 +226,7 @@ export function YoStudentCompanionCard({
           size="md"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
             Yoppo
           </p>
           <h2
@@ -235,7 +235,7 @@ export function YoStudentCompanionCard({
           >
             {copy.title}
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-[#0F6E56]/72 sm:text-sm">
+          <p className="mt-1 text-xs leading-relaxed text-[#0F6E56] sm:text-sm">
             {copy.subtitle}
           </p>
         </div>
@@ -263,7 +263,7 @@ export function YoStudentCompanionCard({
           className="mt-4 grid grid-cols-1 gap-3 rounded-2xl border border-[#DDF4F1] bg-white/85 p-3 sm:grid-cols-2"
         >
           <div>
-            <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/65">
+            <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
               {copy.moduleCountLabel}
             </dt>
             <dd className="mt-0.5 text-lg font-bold text-[#0F6E56]">
@@ -271,7 +271,7 @@ export function YoStudentCompanionCard({
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/65">
+            <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
               {copy.levelLabel}
             </dt>
             <dd className="mt-0.5 text-sm font-semibold text-[#0F6E56]">
@@ -280,7 +280,7 @@ export function YoStudentCompanionCard({
           </div>
           {derived.courseLabel ? (
             <div className="col-span-2">
-              <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/65">
+              <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                 {copy.courseLabel}
               </dt>
               <dd className="mt-0.5 text-sm font-semibold text-[#0F6E56]">
@@ -292,9 +292,9 @@ export function YoStudentCompanionCard({
       ) : (
         <p
           data-testid="yo-student-companion-card-empty"
-          className="mt-4 rounded-2xl border border-dashed border-[#DDF4F1] bg-white/70 px-4 py-3 text-sm leading-relaxed text-[#0F6E56]/82"
+          className="mt-4 rounded-2xl border border-dashed border-[#DDF4F1] bg-white/70 px-4 py-3 text-sm leading-relaxed text-[#0F6E56]"
         >
-          <Sparkles className="me-2 inline size-4 align-text-bottom text-[#1D9E75]" aria-hidden />
+          <Sparkles className="me-2 inline size-4 align-text-bottom text-[#0B7E68]" aria-hidden />
           {copy.emptyBody}
         </p>
       )}
@@ -310,9 +310,9 @@ export function YoStudentCompanionCard({
 
       <p
         data-testid="yo-student-companion-card-privacy"
-        className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[#0F6E56]/72"
+        className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[#0F6E56]"
       >
-        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#1D9E75]" aria-hidden />
+        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#0B7E68]" aria-hidden />
         <span>{copy.privacy}</span>
       </p>
     </section>

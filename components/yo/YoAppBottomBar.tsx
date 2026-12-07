@@ -72,7 +72,7 @@ export function YoAppBottomBar({
       )}
     >
       {hint ? (
-        <p className="text-center text-[11px] font-semibold text-[#0F6E56]/70">
+        <p className="text-center text-[11px] font-semibold text-[#0F6E56]">
           {hint}
         </p>
       ) : null}

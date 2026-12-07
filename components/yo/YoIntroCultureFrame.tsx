@@ -126,7 +126,7 @@ export function YoIntroLearningFrame({ locale }: { locale: YoLocale }) {
             <ul className="mt-4 grid gap-2" role="list">
               {CAN_DO_OUTCOMES.map((outcome) => (
                 <li key={outcome.fr} className="flex items-start gap-2 text-sm leading-relaxed text-[#1a3a32]/88">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#1D9E75]" aria-hidden />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#0B7E68]" aria-hidden />
                   {t(outcome, locale)}
                 </li>
               ))}
@@ -206,7 +206,7 @@ export function YoCulturePanorama({
                 const Icon = index === 0 ? Music2 : index === 1 ? Sparkles : index === 2 ? Compass : Users;
                 return (
                   <article key={point.title.fr} className="min-w-0 rounded-2xl bg-[#FAFCFB] p-4 ring-1 ring-teal-100">
-                    <Icon className="mb-3 size-5 text-[#1D9E75]" aria-hidden />
+                    <Icon className="mb-3 size-5 text-[#0B7E68]" aria-hidden />
                     <h3 className="break-words text-sm font-semibold text-[#1a3a32]">{t(point.title, locale)}</h3>
                     <p className="mt-1 break-words text-xs leading-relaxed text-[var(--color-text-secondary)]">
                       {t(point.body, locale)}

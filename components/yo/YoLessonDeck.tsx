@@ -276,7 +276,7 @@ export function YoLessonDeck({
   const setCurrentIndex = exploration.move;
   const [referenceStepGate, setReferenceStepGate] =
     useState<YoLessonDeckStepGateState>(DEFAULT_STEP_GATE);
-  const stageRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLElement | null>(null);
   const activeScreenRef = useRef<HTMLDivElement | null>(null);
   const pointerStart = useRef<
     | {
@@ -601,7 +601,7 @@ export function YoLessonDeck({
           DECK_CONTENT_MAX_WIDTH_LG_CLASS,
         )}
       >
-        <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#13A085]">
+        <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#0B7E68]">
           {labels.progressAnnouncement(currentIndex + 1, total)}
         </span>
         {speedControl}
@@ -618,7 +618,7 @@ export function YoLessonDeck({
               className={cn(
                 "h-1.5 flex-1 rounded-full transition",
                 idx < currentIndex
-                  ? "bg-[#13A085]"
+                  ? "bg-[#0B7E68]"
                   : idx === currentIndex
                     ? "bg-[#172642]"
                     : "bg-[#E7DFCF]",
@@ -635,8 +635,9 @@ export function YoLessonDeck({
           `overflow-y-auto overscroll-contain` so a single
           unusually long screen stays usable without leaking
           scroll up to the document. Width is locked to the
-          shared deck content column. */}
-      <div
+          shared deck content column. It is the page's main
+          landmark: decks are never rendered inside another <main>. */}
+      <main
         ref={stageRef}
         data-testid="yo-lesson-deck-stage"
         data-yo-lesson-deck-stage="true"
@@ -676,7 +677,7 @@ export function YoLessonDeck({
             </div>
           );
         })}
-      </div>
+      </main>
 
       <DeckYoppoCoach locale={locale} screen={screens[currentIndex]} />
       <YoLessonDeckNav

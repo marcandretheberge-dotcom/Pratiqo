@@ -124,7 +124,7 @@ export function YoCoursePath({
     >
       <header className="flex flex-col gap-1">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#13A085]/30 bg-[#E3F1EB] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#172642]">
-          <MapPin className="size-3 text-[#13A085]" aria-hidden />
+          <MapPin className="size-3 text-[#0B7E68]" aria-hidden />
           {copy.sectionEyebrow}
         </span>
         <h2
@@ -163,7 +163,7 @@ export function YoCoursePath({
                 className={cn(
                   "flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-black",
                   step.status === "completed"
-                    ? "bg-[#13A085] text-white"
+                    ? "bg-[#0B7E68] text-white"
                     : step.status === "next"
                       ? "bg-[#172642] text-white"
                       : step.status === "locked"
@@ -207,7 +207,7 @@ export function YoCoursePath({
                   {step.outcome}
                 </p>
                 {isOpenable ? (
-                  <span className="inline-flex w-fit items-center gap-1 pt-1 text-sm font-bold text-[#13A085]">
+                  <span className="inline-flex w-fit items-center gap-1 pt-1 text-sm font-bold text-[#0B7E68]">
                     <PlayCircle className="size-4" aria-hidden />
                     {step.ctaLabel}
                   </span>

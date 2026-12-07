@@ -183,7 +183,7 @@ function SectionHeader({
 }) {
   return (
     <div className="mb-5">
-      <p className="flex items-center gap-2 text-[0.74rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+      <p className="flex items-center gap-2 text-[0.74rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
         {icon}
         {labelText}
       </p>
@@ -194,7 +194,7 @@ function SectionHeader({
         {title}
       </h2>
       {body ? (
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#0F6E56]/70">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#0F6E56]">
           {body}
         </p>
       ) : null}
@@ -241,7 +241,7 @@ function HeroSection({ locale }: { locale: YoLocale }) {
             </span>
             <span
               data-yo-audio-state="browser-speech"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#0F6E56]/15 bg-white/70 px-3 py-1 text-[0.7rem] font-semibold text-[#0F6E56]/80"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#0F6E56]/15 bg-white/70 px-3 py-1 text-[0.7rem] font-semibold text-[#0F6E56]"
             >
               <Headphones className="size-3.5" aria-hidden />
               {label(locale, LABELS.browserAudio)}
@@ -313,7 +313,7 @@ function HeroSection({ locale }: { locale: YoLocale }) {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-[#0F6E56]/70">
+            <p className="mt-4 text-xs leading-relaxed text-[#0F6E56]">
               {label(locale, LABELS.teacherBridge)}
             </p>
           </div>
@@ -338,7 +338,7 @@ function AudioNoticeSection({ locale }: { locale: YoLocale }) {
             <p className="font-black">
               {label(locale, LABELS.browserAudio)}
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/70">
+            <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]">
               {label(locale, LABELS.noAudioPlayback)}
             </p>
           </div>
@@ -358,7 +358,7 @@ function PassportSection({ locale }: { locale: YoLocale }) {
       data-yo-module4-exploration-passport
     >
       <SectionHeader
-        icon={<MapPinned className="size-4 text-[#1D9E75]" aria-hidden />}
+        icon={<MapPinned className="size-4 text-[#0B7E68]" aria-hidden />}
         labelText={label(locale, SECTION_LABELS.passport)}
         title={
           locale === "en"
@@ -404,7 +404,7 @@ function PlaceCardsSection({ locale }: { locale: YoLocale }) {
       data-yo-module4-place-cards-count={data.placeCards.length}
     >
       <SectionHeader
-        icon={<MapIcon className="size-4 text-[#1D9E75]" aria-hidden />}
+        icon={<MapIcon className="size-4 text-[#0B7E68]" aria-hidden />}
         labelText={label(locale, SECTION_LABELS.places)}
         title={
           locale === "en"
@@ -429,14 +429,14 @@ function PlaceCardsSection({ locale }: { locale: YoLocale }) {
                 {label(locale, LABELS.region)}
               </span>
             </div>
-            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#0F6E56]/70">
+            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#0F6E56]">
               <L value={place.region} locale={locale} />
             </p>
             <p className="mt-3 text-sm leading-relaxed text-[#0B3040]/80">
               <L value={place.description} locale={locale} />
             </p>
-            <div className="mt-3 rounded-2xl bg-[#F4FBF9] p-3 text-sm leading-relaxed text-[#0F6E56]/85">
-              <p className="text-[0.68rem] font-black uppercase tracking-[0.12em] text-[#0F6E56]/70">
+            <div className="mt-3 rounded-2xl bg-[#F4FBF9] p-3 text-sm leading-relaxed text-[#0F6E56]">
+              <p className="text-[0.68rem] font-black uppercase tracking-[0.12em] text-[#0F6E56]">
                 {label(locale, LABELS.culturalNote)}
               </p>
               <p className="mt-1">
@@ -471,7 +471,7 @@ function PhraseBankSection({ locale }: { locale: YoLocale }) {
       data-yo-module4-phrase-count={data.phraseBank.length}
     >
       <SectionHeader
-        icon={<BookOpen className="size-4 text-[#1D9E75]" aria-hidden />}
+        icon={<BookOpen className="size-4 text-[#0B7E68]" aria-hidden />}
         labelText={label(locale, SECTION_LABELS.phrases)}
         title={
           locale === "en"
@@ -497,10 +497,10 @@ function PhraseBankSection({ locale }: { locale: YoLocale }) {
             <p className="mt-2 text-base font-black text-[#0B3040]" lang="es">
               {phrase.target}
             </p>
-            <p className="mt-1 text-sm font-semibold text-[#0F6E56]/85">
+            <p className="mt-1 text-sm font-semibold text-[#0F6E56]">
               <L value={phrase.translation} locale={locale} />
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]/70">
+            <p className="mt-2 text-xs leading-relaxed text-[#0F6E56]">
               <L value={phrase.usage} locale={locale} />
             </p>
           </article>
@@ -527,7 +527,7 @@ function DialogueBlock({
       <h3 className="text-lg font-black text-[#0F6E56]">
         <L value={dialogue.title} locale={locale} />
       </h3>
-      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#0F6E56]/70">
+      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#0F6E56]">
         {label(locale, LABELS.scene)}
       </p>
       <p className="mt-1 text-sm leading-relaxed text-[#0B3040]/80">
@@ -545,7 +545,7 @@ function DialogueBlock({
             ].join(" ")}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+              <span className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                 <L value={line.speaker} locale={locale} />
               </span>
               <YoSpeechButton text={line.target} locale={locale} compact />
@@ -553,7 +553,7 @@ function DialogueBlock({
             <p className="mt-1 text-base font-black text-[#0B3040]" lang="es">
               {line.target}
             </p>
-            <p className="mt-1 text-xs font-semibold text-[#0F6E56]/80">
+            <p className="mt-1 text-xs font-semibold text-[#0F6E56]">
               <L value={line.translation} locale={locale} />
             </p>
           </li>
@@ -571,7 +571,7 @@ function DialoguesSection({ locale }: { locale: YoLocale }) {
       data-yo-module4-dialogues
     >
       <SectionHeader
-        icon={<ArrowRight className="size-4 text-[#1D9E75]" aria-hidden />}
+        icon={<ArrowRight className="size-4 text-[#0B7E68]" aria-hidden />}
         labelText={label(locale, SECTION_LABELS.dialogues)}
         title={
           locale === "en"
@@ -600,7 +600,7 @@ function EarsSection({ locale }: { locale: YoLocale }) {
       data-yo-module4-ears
     >
       <SectionHeader
-        icon={<Headphones className="size-4 text-[#1D9E75]" aria-hidden />}
+        icon={<Headphones className="size-4 text-[#0B7E68]" aria-hidden />}
         labelText={label(locale, SECTION_LABELS.ears)}
         title={
           locale === "en"
@@ -646,7 +646,7 @@ function GrammarSection({ locale }: { locale: YoLocale }) {
       data-yo-module4-grammar-count={data.grammarCards.length}
     >
       <SectionHeader
-        icon={<Sprout className="size-4 text-[#1D9E75]" aria-hidden />}
+        icon={<Sprout className="size-4 text-[#0B7E68]" aria-hidden />}
         labelText={label(locale, SECTION_LABELS.grammar)}
         title={
           locale === "en"
@@ -667,7 +667,7 @@ function GrammarSection({ locale }: { locale: YoLocale }) {
         className="mb-5 rounded-3xl border border-[#1D9E75]/30 bg-[#DDF4F1] p-4 text-[#0F6E56] sm:p-5"
         data-yo-module4-past-tense-bridge-note
       >
-        <p className="text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+        <p className="text-[0.7rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
           {label(locale, LABELS.pastTenseTitle)}
         </p>
         <p className="mt-2 text-sm leading-relaxed">
@@ -682,20 +682,20 @@ function GrammarSection({ locale }: { locale: YoLocale }) {
             className="rounded-2xl border border-[#0F6E56]/12 bg-white/90 p-4 shadow-[0_8px_22px_rgba(15,58,52,0.05)]"
             data-yo-module4-grammar-card
           >
-            <p className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+            <p className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
               {label(locale, LABELS.pattern)}
             </p>
             <p className="mt-1 text-base font-black text-[#0B3040]" lang="es">
               {card.pattern}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/85">
+            <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
               <span className="font-black">
                 {label(locale, LABELS.meaning)} ·{" "}
               </span>
               <L value={card.meaning} locale={locale} />
             </p>
             <div className="mt-3 rounded-2xl bg-[#F4FBF9] p-3">
-              <p className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
+              <p className="text-[0.65rem] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                 {label(locale, LABELS.examples)}
               </p>
               <ul className="mt-1 space-y-2">
@@ -707,7 +707,7 @@ function GrammarSection({ locale }: { locale: YoLocale }) {
                       </p>
                       <YoSpeechButton text={ex.target} locale={locale} compact />
                     </div>
-                    <p className="mt-0.5 text-xs font-semibold text-[#0F6E56]/75">
+                    <p className="mt-0.5 text-xs font-semibold text-[#0F6E56]">
                       <L value={ex.translation} locale={locale} />
                     </p>
                   </li>
@@ -747,7 +747,7 @@ function ReadingBlock({
           <h3 className="text-lg font-black text-[#0F6E56]" lang="es">
             <L value={reading.title} locale={locale} />
           </h3>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#0F6E56]/70">
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#0F6E56]">
             {reading.wordCount} {label(locale, LABELS.wordCount)}
           </p>
         </div>
@@ -773,7 +773,7 @@ function ReadingBlock({
               <span className="font-black text-[#0B3040]" lang="es">
                 {vocab.target}
               </span>{" "}
-              <span className="text-[#0F6E56]/75">
+              <span className="text-[#0F6E56]">
                 — <L value={vocab.gloss} locale={locale} />
               </span>
             </li>
@@ -781,7 +781,7 @@ function ReadingBlock({
         </ul>
       </div>
       <div className="mt-4">
-        <p className="text-[0.68rem] font-black uppercase tracking-[0.12em] text-[#0F6E56]/70">
+        <p className="text-[0.68rem] font-black uppercase tracking-[0.12em] text-[#0F6E56]">
           <Eye className="mr-1 inline size-3.5" aria-hidden />
           {label(locale, LABELS.readMore)}
         </p>
@@ -802,7 +802,7 @@ function ReadingsSection({ locale }: { locale: YoLocale }) {
       data-yo-module4-readings-count={data.readingTexts.length}
     >
       <SectionHeader
-        icon={<BookOpen className="size-4 text-[#1D9E75]" aria-hidden />}
+        icon={<BookOpen className="size-4 text-[#0B7E68]" aria-hidden />}
         labelText={label(locale, SECTION_LABELS.readings)}
         title={
           locale === "en"
@@ -863,7 +863,7 @@ function PrintablesSection({ locale }: { locale: YoLocale }) {
     >
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <SectionHeader
-          icon={<FileText className="size-4 text-[#1D9E75]" aria-hidden />}
+          icon={<FileText className="size-4 text-[#0B7E68]" aria-hidden />}
           labelText={label(locale, SECTION_LABELS.printables)}
           title={
             locale === "en"

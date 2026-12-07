@@ -18,7 +18,7 @@
  *     consistent width from header to nav — no more "the nav is
  *     narrower than the content above it" drift.
  *   • One palette. Cream (`#F4EFE6`), warm-cream (`#FBF7EE`),
- *     navy (`#172642`), teal (`#13A085` + `#16B597` hover), and
+ *     navy (`#172642`), teal (`#0B7E68`, darkened from `#13A085` for 4.5:1 text contrast, + `#0F6E56` hover), and
  *     warm border (`#E7DFCF`) are the only colors used by the
  *     deck chrome. Per-screen content can still use richer
  *     accents (e.g. the warm-yellow `#FFF4D6` completion stamp),
@@ -63,9 +63,9 @@ export const DECK_PALETTE = {
   /** Muted navy used for body copy. */
   navyMuted: "#566073",
   /** Teal primary (Next button, eyebrow accent, completed dot). */
-  teal: "#13A085",
+  teal: "#0B7E68",
   /** Teal hover (Next button hover). */
-  tealHover: "#16B597",
+  tealHover: "#0F6E56",
   /** Cream border / divider color. */
   border: "#E7DFCF",
 } as const;
@@ -179,7 +179,7 @@ export const DECK_NAV_PREV_BUTTON_CLASSES =
  * glow shadow — the primary deck action.
  */
 export const DECK_NAV_NEXT_BUTTON_CLASSES =
-  "inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#13A085] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_30px_rgba(19,160,133,0.28)] transition";
+  "inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#0B7E68] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_30px_rgba(19,160,133,0.28)] transition";
 
 /**
  * Per-screen card. White surface with the same warm border
@@ -194,7 +194,7 @@ export const DECK_SCREEN_CARD_CLASSES =
  * canonical YoPratiqo eyebrow treatment.
  */
 export const DECK_SCREEN_EYEBROW_CLASSES =
-  "text-[10px] font-black uppercase tracking-[0.16em] text-[#13A085]";
+  "text-[10px] font-black uppercase tracking-[0.16em] text-[#0B7E68]";
 
 /**
  * Per-screen title. Editorial serif (via the

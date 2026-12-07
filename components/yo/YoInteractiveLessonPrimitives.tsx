@@ -75,7 +75,7 @@ export function YoChoiceCard({
             >
               <span className="block text-sm font-extrabold leading-snug text-[#0F6E56]">{option.label}</span>
               {option.helper ? (
-                <span className="mt-1 block text-xs leading-snug text-[#0F6E56]/70">{option.helper}</span>
+                <span className="mt-1 block text-xs leading-snug text-[#0F6E56]">{option.helper}</span>
               ) : null}
             </button>
           );
@@ -156,7 +156,7 @@ export function YoOneQuestionQuiz({
         >
           {previousLabel}
         </button>
-        <span className="text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]/60">
+        <span className="text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]">
           {index + 1}/{questions.length}
         </span>
         <button
@@ -205,7 +205,7 @@ export function YoPairMatchGame({
           >
             <span className="min-w-0 text-sm font-extrabold leading-snug text-[#0F6E56]">{item.left}</span>
             <span aria-hidden className="text-[#F4B400]">→</span>
-            <span className="min-w-0 text-xs font-semibold leading-snug text-[#0F6E56]/75">{item.right}</span>
+            <span className="min-w-0 text-xs font-semibold leading-snug text-[#0F6E56]">{item.right}</span>
           </button>
         ))}
       </div>
@@ -257,7 +257,7 @@ export function YoGoodAvoidGame({
                     onClick={() => setAnswers((prev) => ({ ...prev, [item.id]: value }))}
                     className={cn(
                       "rounded-full border px-3 py-2 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4B400]",
-                      picked === value ? "border-[#0F6E56] bg-[#DDF4F1] text-[#0F6E56]" : "border-[#D8ECE6] bg-white text-[#0F6E56]/75",
+                      picked === value ? "border-[#0F6E56] bg-[#DDF4F1] text-[#0F6E56]" : "border-[#D8ECE6] bg-white text-[#0F6E56]",
                     )}
                   >
                     {value === "good" ? goodLabel : avoidLabel}
@@ -314,7 +314,7 @@ export function YoFixedFlashcardDeck({
 
   return (
     <section data-yo-fixed-flashcard-deck="true" className="flex max-w-full flex-col overflow-x-hidden rounded-[28px] border border-[#D8ECE6] bg-white p-4 shadow-[0_18px_45px_rgba(15,58,52,0.08)] sm:p-5">
-      <div className="flex items-center justify-between gap-3 text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]/60">
+      <div className="flex items-center justify-between gap-3 text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]">
         <span>{index + 1}/{cards.length}</span>
         <div className="flex gap-1" aria-hidden>
           {dots.map((id, dotIndex) => (
@@ -331,9 +331,9 @@ export function YoFixedFlashcardDeck({
           {flipped ? card.back : card.front}
         </span>
         {card.hint && !flipped ? (
-          <span className="mt-3 block text-sm font-semibold text-[#0F6E56]/70">{card.hint}</span>
+          <span className="mt-3 block text-sm font-semibold text-[#0F6E56]">{card.hint}</span>
         ) : null}
-        <span className="mt-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]/60">
+        <span className="mt-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-[#0F6E56]">
           <RotateCw className="size-3.5" aria-hidden />
           {flipLabel}
         </span>

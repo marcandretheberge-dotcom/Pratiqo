@@ -302,7 +302,7 @@ function DiscoverLink({
       className="group flex items-center justify-between gap-3 rounded-2xl border border-[#E7DFCF] bg-white/85 p-4 shadow-[0_1px_2px_rgba(23,38,66,0.04)] transition hover:bg-white"
     >
       <div className="flex items-start gap-3">
-        <BookOpenCheck className="mt-0.5 size-5 shrink-0 text-[#13A085]" aria-hidden />
+        <BookOpenCheck className="mt-0.5 size-5 shrink-0 text-[#0B7E68]" aria-hidden />
         <div className="min-w-0">
           <p className="text-sm font-bold text-[#172642]">{copy.label}</p>
           <p className="mt-0.5 text-xs leading-relaxed text-[#566073]">{copy.hint}</p>
@@ -438,7 +438,7 @@ export default async function YoEspagnolRepubliqueDominicainePage({
   );
   const mobilePathScreen = (
     <div className="flex w-full flex-col gap-4 px-4 py-4">
-      <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#0F6E56]/70">
+      <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#0F6E56]">
         {locale === "en"
           ? "Your path · Intro → Modules 2-5"
           : locale === "es"
@@ -452,7 +452,7 @@ export default async function YoEspagnolRepubliqueDominicainePage({
   );
   const mobileDetailsScreen = (
     <div className="flex w-full flex-col gap-4 px-4 py-4">
-      <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#0F6E56]/70">
+      <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#0F6E56]">
         {locale === "en"
           ? "Want more details?"
           : locale === "es"
@@ -461,14 +461,14 @@ export default async function YoEspagnolRepubliqueDominicainePage({
       </p>
       {discoverBlock}
       <section className="rounded-3xl border border-[#DDF4F1] bg-white/90 p-4 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
-        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#0B7E68]">
           {locale === "en"
             ? "Teacher bridge"
             : locale === "es"
               ? "Puente con profesores"
               : "Pont vers les profs"}
         </p>
-        <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/82">
+        <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
           {locale === "en"
             ? "Practice on your own here; when you're ready, book a real Pratiqo teacher — no auto-routing, no recording, no data forwarding."
             : locale === "es"
@@ -576,14 +576,14 @@ export default async function YoEspagnolRepubliqueDominicainePage({
         rightRail: (
           <div className="flex flex-col gap-4">
             <section className="rounded-3xl border border-[#DDF4F1] bg-white/90 p-5 shadow-[0_1px_2px_rgba(15,58,52,0.04)]">
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#1D9E75]">
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#0B7E68]">
                 {locale === "en"
                   ? "Teacher bridge"
                   : locale === "es"
                     ? "Puente con profesores"
                     : "Pont vers les profs"}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/82">
+              <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">
                 {locale === "en"
                   ? "Practice solo here; when you're ready, book a real Pratiqo teacher — no auto-routing, no recording, no data forwarding."
                   : locale === "es"
