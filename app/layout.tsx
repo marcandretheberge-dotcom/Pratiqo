@@ -1,9 +1,16 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "./providers";
 import { TeacherRecruitStrip } from "@/components/TeacherRecruitStrip";
 import { PRATIQO_PWA_THEME_COLOR } from "@/lib/pwa/manifest";
 import { SITE_URL } from "@/lib/seo/site";
+
+const inter = localFont({
+  src: "../public/fonts/inter.woff2",
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -80,8 +87,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="h-full antialiased">
+    <html lang="fr" className={`${inter.variable} h-full antialiased`}>
       <head>
+        {/* next/font/local already loads Inter; avoid duplicate font preload competing with LCP. */}
         {/* Preconnect to Supabase to cut TTFB on first API call */}
         <link rel="preconnect" href="https://jwlbwmxoradmbuvqfkhe.supabase.co" />
         <link rel="dns-prefetch" href="https://jwlbwmxoradmbuvqfkhe.supabase.co" />

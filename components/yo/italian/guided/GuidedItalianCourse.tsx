@@ -269,7 +269,7 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
       <button type="button" className={secondary} onClick={() => { stopLessonAudio(); setOverlay("tools"); }} aria-label={c.help}><MoreHorizontal size={21} aria-hidden /></button></div>
     </div></header>
     <main className="yo-course-main">
-      {showPassPilot&&(ui.view==="map"||ui.view==="result")&&<Link className={secondary} href={pilotPath}>{say("Mon itinéraire et mes Pass","My itinerary and passes","Mi itinerario y mis pases")}</Link>}
+      {showPassPilot&&ui.view==="result"&&<Link className={secondary} href={pilotPath}>{say("Mon itinéraire et mes Pass","My itinerary and passes","Mi itinerario y mis pases")}</Link>}
       {(!learning.storageAvailable || !storageAvailable) ? <p role="status" className="mb-5 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{c.unsaved}</p> : null}
       {Navigator ? <Navigator journey={journey} progress={progress} active={ui.view === "map" && overlay === null && !checkpointOpen && !scene} openCurrentMission={playFromMap}
         openTrivia={() => { finishTour(); stopLessonAudio(); setCheckpointOpen(true); }}/> : travelFlorence ? <ItalianTravelNavigator illustrated
@@ -287,10 +287,14 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
         missionHint={passed ? c.reviewLabel : ui.resumeView === "challenge" || next < 0 ? c.challenge : next >= 0 ? `${c.mission} ${steps[ui.resumeView === "mission" ? ui.step : next].lesson + 1}` : c.start}
         triviaAvailable={canPlayItalianTrivia(unit, progress)} onOpenTrivia={() => { finishTour(); stopLessonAudio(); setCheckpointOpen(true); }}
         showGuide={tour !== null && !canPlayItalianTrivia(unit, progress)} onDismissGuide={finishTour}/>}
-      {ui.view === "map" && <CourseStudyPlan language="it" locale={locale} profile={profile}/>}
-      {ui.view === "map" && interestControls}
-      {ui.view === "map" && !unit.lessons.some(item => item.discovery) && <InterestPracticeCard language="it" locale={locale} interests={profile?.interests} city={city}/>}
-      {ui.view === "map" && progressKey === GUIDED_PROGRESS_KEY && <CourseDueReview language="it" locale={locale} catalog={catalog}/>}
+      {ui.view === "map" && <details className="product-disclosure mx-auto w-[calc(100%_-_2rem)] max-w-xl">
+        <summary>{say("Options de pratique", "Practice options", "Opciones de práctica")}</summary>
+        <CourseStudyPlan language="it" locale={locale} profile={profile}/>
+        {interestControls}
+        {!unit.lessons.some(item => item.discovery) && <InterestPracticeCard language="it" locale={locale} interests={profile?.interests} city={city}/>}
+        {progressKey === GUIDED_PROGRESS_KEY && <CourseDueReview language="it" locale={locale} catalog={catalog}/>}
+        {showPassPilot && <Link className={secondary} href={pilotPath}>{say("Mon itinéraire et mes Pass","My itinerary and passes","Mi itinerario y mis pases")}</Link>}
+      </details>}
     </main>
     <Dialog.Root open={ui.view !== "map"} onOpenChange={open => { if (!open) leave(); }}>
       <Dialog.Portal>

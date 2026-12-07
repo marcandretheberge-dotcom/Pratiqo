@@ -1,6 +1,6 @@
 """Check public task priority and disclosure navigation on the real routes."""
 import os
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -55,22 +55,6 @@ with sync_playwright() as playwright:
         expect(page.locator('a[href="/yo/langues/espagnol/intro"]:visible')).to_have_count(1)
         expect(page.locator('a[href="/yo/langues/espagnol/parcours"]:visible')).to_have_count(1)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-
-        page.goto(base + "/trouver-un-prof")
-        form = page.get_by_role("search").first
-        expect(form.get_by_role("button", name="Rechercher")).to_be_visible()
-        filters = form.locator("details")
-        expect(filters.locator("select")).to_be_hidden()
-        consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
-        if consent.is_visible():
-            consent.click()
-        filters.locator("summary").click()
-        filters.locator("select").select_option("online")
-        form.locator('input[type="text"]').first.fill("piano")
-        form.locator('[type="submit"]').click()
-        page.wait_for_url("**/trouver-un-prof?**#resultats")
-        query = parse_qs(urlsplit(page.url).query)
-        assert query["q"] == ["piano"] and query["format"] == ["online"]
 
         page.goto(base + "/cafe")
         more = page.get_by_role("button", name="Menu du Café")

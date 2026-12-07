@@ -60,7 +60,7 @@ export function FindTeacherSearch({ initial, className }: { initial: ReturnType<
         className,
       )}
     >
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.25fr_1.25fr_auto] lg:items-end">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.25fr_1.25fr_1fr_auto] lg:items-end">
         {/* Quoi */}
         <div className="min-w-0">
           <label
@@ -96,23 +96,11 @@ export function FindTeacherSearch({ initial, className }: { initial: ReturnType<
           />
         </div>
 
-        {/* Submit */}
-        <div className="lg:flex lg:items-end">
-          <button
-            type="submit"
-            className="product-action h-14 w-full lg:w-auto"
-          >
-            <Search className="h-5 w-5" aria-hidden />
-            {t("findTeacherSearchSubmit")}
-          </button>
-        </div>
-      </div>
         {/* Format */}
-        <details className="product-search-format">
-          <summary>{t("findTeacherSearchFormatLabel")} · {formatOptions.find(option => option.value === format)!.label}</summary>
+        <div className="min-w-0">
           <label
             htmlFor={`${formatId}-format`}
-            className="sr-only"
+            className="mb-2 block text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B6258]"
           >
             {t("findTeacherSearchFormatLabel")}
           </label>
@@ -128,8 +116,19 @@ export function FindTeacherSearch({ initial, className }: { initial: ReturnType<
               </option>
             ))}
           </select>
-        </details>
+        </div>
 
+        {/* Submit */}
+        <div className="lg:flex lg:items-end">
+          <button
+            type="submit"
+            className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-teal-700 px-7 text-base font-semibold text-white shadow-[0_10px_24px_rgba(15,110,86,0.22)] transition-colors hover:bg-[#0B5F4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 sm:text-lg lg:w-auto"
+          >
+            <Search className="h-5 w-5" aria-hidden />
+            {t("findTeacherSearchSubmit")}
+          </button>
+        </div>
+      </div>
     </form>
   );
 }

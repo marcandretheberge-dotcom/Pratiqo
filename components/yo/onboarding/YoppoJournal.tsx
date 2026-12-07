@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState, type RefObject } from "react";
-import { BookOpen, BriefcaseBusiness, Check, Compass, Leaf, MessageCircle, MessagesSquare, Pause, Plane, Play, RotateCcw, Users } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, Check, ChevronRight, Compass, Leaf, MessageCircle, MessagesSquare, Pause, Plane, Play, RotateCcw, Users } from "lucide-react";
 import type { YoLocale } from "@/lib/yo/types";
 import { useMapReducedMotion } from "../journey/map/useMapReducedMotion";
 import { JournalMotion, journalPoster, type Gesture } from "./JournalMotion";
@@ -54,13 +54,13 @@ export function YoppoWelcomeGuide({ title, language, locale, step, entry, headin
   const done = step === "result";
   const stepLabel = { fr: "Étape", en: "Step", es: "Paso" }[locale];
   return <header className="yj-header">
-    <div className="yj-mast"><span><BookOpen size={16} strokeWidth={1.7}/> Yoppo <i aria-hidden="true">/</i> {language}</span>
+    <div className="yj-mast"><span>{language}</span>
       <span className="yj-progress" role="img" aria-label={`${stepLabel} ${progress} / 4`}>
         {[1, 2, 3, 4].map(n => <i key={n} data-current={n <= progress || undefined}/>)}
       </span>
     </div>
     <JournalScene locale={locale} entry={entry} finished={done} interactive/>
-    <h1 tabIndex={-1} ref={headingRef} className="yj-heading">{title}</h1>
+    <h1 tabIndex={-1} ref={headingRef} className="yj-heading">{locale === "fr" ? title.replace(/ +([?!])/g, "\u00a0$1") : title}</h1>
   </header>;
 }
 
@@ -81,6 +81,6 @@ export function JournalChoice({ kind, label, onPick }: {
 }) {
   const Icon = choiceIcons[kind];
   return <button className="yj-option" type="button" onClick={onPick}>
-    <span className="yj-option-icon" aria-hidden="true"><Icon size={17} strokeWidth={1.7}/></span>{label}
+    <span className="yj-option-icon" aria-hidden="true"><Icon size={17} strokeWidth={1.7}/></span><span>{label}</span><ChevronRight className="yj-chevron" size={16} aria-hidden="true" />
   </button>;
 }

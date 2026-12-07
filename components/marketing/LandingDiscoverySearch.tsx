@@ -60,9 +60,9 @@ export function LandingDiscoverySearch({
       }}
       className="min-w-0 text-left"
     >
-      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_auto] sm:items-end">
-        <div className="min-w-0 space-y-1.5">
-          <label htmlFor="landing-discipline" className="block text-xs font-medium text-neutral-600">
+      <div className="grid min-w-0 grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <div className="col-span-full min-w-0 space-y-1.5">
+          <label htmlFor="landing-discipline" className="sr-only">
             {t("landingSearchDisciplineLabel")}
           </label>
           <div>
@@ -81,7 +81,7 @@ export function LandingDiscoverySearch({
               // below for the dedicated place autocomplete.)
               disableCitySuggestions
               inputPlaceholderKey={searchInputPlaceholderKey}
-              shellClassName="min-h-12 rounded-xl border-teal-800/25 px-4 py-2 shadow-none"
+              shellClassName="min-h-16 rounded-xl border-teal-800/25 px-5 py-4 shadow-[0_4px_24px_rgba(15,110,86,0.06)]"
               inputClassName="text-base sm:text-lg"
             />
           </div>
@@ -105,21 +105,8 @@ export function LandingDiscoverySearch({
           />
         </div>
 
-
-
-        <div className="self-end">
-          <button
-            type="submit"
-            className="product-action w-full"
-          >
-            <Search size={16} aria-hidden />
-            {t("landingSearchSubmit")}
-          </button>
-        </div>
-      </div>
-        <details className="product-search-format">
-          <summary>{t("landingSearchFormatLabel")} · {t(fmtOptions.find(option => option.v === formatFilter)!.lab)}</summary>
-          <label htmlFor="landing-format" className="sr-only">
+        <div className="min-w-0 space-y-1">
+          <label htmlFor="landing-format" className="block text-xs font-medium text-neutral-600">
             {t("landingSearchFormatLabel")}
           </label>
           <select
@@ -135,7 +122,18 @@ export function LandingDiscoverySearch({
               </option>
             ))}
           </select>
-        </details>
+        </div>
+
+        <div className="col-span-full self-end sm:col-span-1">
+          <button
+            type="submit"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0c5c48] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          >
+            <Search size={16} aria-hidden />
+            {t("landingSearchSubmit")}
+          </button>
+        </div>
+      </div>
     </form>
   );
 }

@@ -77,7 +77,7 @@ tests.push(["mission picker is optional and still changes the actual starting un
  assert.equal(result()?.startUnitId,"u05");assert.equal(result()?.placement,"manual");assert.equal(localStorage.getItem(GUIDED_PROGRESS_KEY),null);
 }]);
 tests.push(["skip without a pace uses untimed mode, not an invented commitment",()=>{
- const {view:v,result}=mount();click(v.getByRole("button",{name:"Skip"}));assert.ok(v.getByRole("combobox"));click(v.getByRole("button",{name:"Start here"}));assert.equal(result()?.weeklyMinutes,0);
+ const {view:v,result}=mount();click(v.getByRole("button",{name:"Choose my mission"}));assert.ok(v.getByRole("combobox"));click(v.getByRole("button",{name:"Start here"}));assert.equal(result()?.weeklyMinutes,0);
 }]);
 for(const [locale,zero,travel,next,start]of [["fr","Je pars de zéro","Voyager","Continuer","Commencer ici"],["es","Empiezo de cero","Viajar","Continuar","Empezar aquí"]] as const)tests.push([`${locale}: guide stays in the DOM, focused title and uncluttered recommendation`,()=>{
  const {view:v,result}=mount(locale);click(v.getByRole("button",{name:zero}));click(v.getByRole("button",{name:travel}));click(v.getByRole("button",{name:next}));

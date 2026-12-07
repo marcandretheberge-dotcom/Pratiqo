@@ -1,6 +1,7 @@
 "use client";
 import { useCourseExperience } from "./CourseExperience";
 import Link from "next/link";
+import { ProductMenu } from "@/components/ui/ProductMenu";
 import { ArrowLeft } from "lucide-react";
 import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
 import type { ReactNode } from "react";
@@ -111,9 +112,9 @@ export function GermanCourseShell({
       lang={locale}
       data-course-unit={unit || "home"}
       data-course-language={experience.language}
-      className="min-h-screen bg-[#f5f8f7] pb-36 text-gray-900 [overflow-wrap:anywhere]"
+      className="min-h-screen bg-[var(--product-canvas)] pb-24 text-[var(--product-ink)] [overflow-wrap:anywhere]"
     >
-      <header className="border-b border-emerald-100 bg-white">
+      <header className="product-safe-header border-b border-[var(--product-line)] bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <Link
             prefetch={false}
@@ -125,24 +126,28 @@ export function GermanCourseShell({
             <ArrowLeft size={17} aria-hidden />
             YoPratiqo · {experience.name}
           </Link>
-          <RankingNavLink locale={locale} />
-          <nav aria-label={copy[locale].language} className="flex gap-1">
-            {(["fr", "en", "es"] as const).map((lang) => (
-              <Link
-            prefetch={false}
-                key={lang}
-                href={experience.href(lang, unit)}
-                hrefLang={lang}
-                aria-current={locale === lang ? "page" : undefined}
-                className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xs font-bold ${locale === lang ? "bg-emerald-800 text-white" : "text-gray-700 hover:bg-emerald-50"}`}
-              >
-                {lang.toUpperCase()}
-              </Link>
-            ))}
-          </nav>
+          <ProductMenu label={t("Menu du cours", "Course menu", "Menú del curso")[locale]}>
+            <RankingNavLink locale={locale} />
+            <div className="product-menu-setting"><p>{copy[locale].language}</p>
+            <nav aria-label={copy[locale].language} className="flex gap-1">
+              {(["fr", "en", "es"] as const).map((lang) => (
+                <Link
+              prefetch={false}
+                  key={lang}
+                  href={experience.href(lang, unit)}
+                  hrefLang={lang}
+                  aria-current={locale === lang ? "page" : undefined}
+                  className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xs font-bold ${locale === lang ? "bg-emerald-800 text-white" : "text-gray-700 hover:bg-emerald-50"}`}
+                >
+                  {lang.toUpperCase()}
+                </Link>
+              ))}
+            </nav>
+            </div>
+          </ProductMenu>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8">{children}</main>
+      <main className={unit ? "mx-auto max-w-6xl px-4 py-6 sm:px-8" : "mx-auto w-full max-w-6xl"}>{children}</main>
       <footer className="mx-auto mt-12 max-w-6xl border-t border-gray-200 px-4 pt-5 text-xs leading-relaxed text-gray-600 sm:px-8">
         {
           t(

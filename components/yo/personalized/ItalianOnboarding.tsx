@@ -115,7 +115,6 @@ export function ItalianOnboarding({ locale, catalog, checks, audioPaths, initial
           <YoppoWelcomeGuide title={titles[screen]} language="Italiano" locale={locale} step={screen} entry={journal.entry} headingRef={heading}/>
         </div>
 
-        {screen === "experience" && <StudyLinks language="it" locale={locale}/>}
         <OnboardingDraftNotice snapshot={snapshot} locale={locale}/>
 
         {screen === "experience" && <div className="yj-options">{experienceOptions.map((v, i) =>
@@ -123,6 +122,10 @@ export function ItalianOnboarding({ locale, catalog, checks, audioPaths, initial
             if (go("goal", { experience: v })) journal.write(experienceLabels[i]);
           }}/>
         )}</div>}
+        {screen === "experience" && !onCancel && <button type="button" className="yj-skip" onClick={skip}>
+          {say("Choisir ma mission", "Choose my mission", "Elegir mi misión")}
+        </button>}
+        {screen === "experience" && <StudyLinks language="it" locale={locale}/>}
         {screen === "goal" && <div className="yj-options">{goalOptions.map((v, i) =>
           <JournalChoice key={v} kind={v} label={goalLabels[i]} onPick={() => {
             if (go("interests", { goal: v })) journal.write(goalLabels[i]);
@@ -197,7 +200,7 @@ export function ItalianOnboarding({ locale, catalog, checks, audioPaths, initial
         <footer className="mt-5 border-t border-stone-200 pt-3">
           <div className="flex flex-wrap items-center justify-between gap-1">
             {screen !== "experience" && screen !== "check" && <button type="button" className={secondary} onClick={() => { journal.clear(); go(backScreen[screen]); }}>{say("Retour", "Back", "Volver")}</button>}
-            {onCancel ? <button type="button" className={secondary} onClick={() => { if (store.consume(snapshot.token)) { stopLessonAudio(); onCancel(); } }}>{say("Garder mon parcours actuel", "Keep my current journey", "Conservar mi recorrido actual")}</button> : screen !== "result" && screen !== "check" && <button type="button" className={secondary} onClick={skip}>{say("Passer", "Skip", "Omitir")}</button>}
+            {onCancel ? <button type="button" className={secondary} onClick={() => { if (store.consume(snapshot.token)) { stopLessonAudio(); onCancel(); } }}>{say("Garder mon parcours actuel", "Keep my current journey", "Conservar mi recorrido actual")}</button> : screen !== "result" && screen !== "check" && screen !== "experience" && <button type="button" className={secondary} onClick={skip}>{say("Passer", "Skip", "Omitir")}</button>}
           </div>
           <FeedbackSettings locale={locale} compact />
         </footer>

@@ -76,7 +76,3 @@
 .product-study-list a:hover, .product-study-list [aria-current="page"] { background: var(--product-soft); }
 .product-safe-header { padding-top: env(safe-area-inset-top, 0px); }
 @media print { .product-menu-trigger, .product-menu-panel { display: none; } }
-
-.product-search-format { margin-top: .35rem; color: var(--product-muted); font-size: .875rem; }
-.product-search-format > summary { min-height: 44px; padding-block: .75rem; cursor: pointer; }
-.product-search-format select { max-width: 24rem; }

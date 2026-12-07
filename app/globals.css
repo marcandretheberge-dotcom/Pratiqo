@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "../components/ui/productExperience.css";
 @import "../components/yo/yoCourseLibrary.css";
 
 :root {
@@ -104,7 +103,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--product-font);
+  --font-sans: var(--font-inter);
 
   --color-teal-50: var(--palette-teal-50);
   --color-teal-100: var(--palette-teal-100);
@@ -130,7 +129,7 @@
 
 body {
   color: var(--p-text);
-  font-family: var(--product-font);
+  font-family: var(--font-inter);
   font-weight: 400;
   line-height: 1.6;
   background: linear-gradient(var(--p-page-bg), var(--p-page-bg)), var(--color-base-cream);
@@ -152,16 +151,15 @@ h3 {
 
 .ds-card {
   background: #fff;
-  border: 1px solid var(--product-line);
-  border-radius: 1rem;
+  border: 1.5px solid var(--color-teal-100);
+  border-radius: 14px;
 }
 
-/* Shared primary actions across study, booking and account screens. */
+/* Solid teal-600 for readable white label on buttons */
 .ds-btn-primary {
-  background: var(--product-accent);
+  background: linear-gradient(180deg, var(--color-teal-500) 0%, var(--color-teal-600) 100%);
   color: #fff;
-  min-height: 44px;
-  border-radius: 1rem;
+  border-radius: 22px;
   padding: 10px 24px;
   font-weight: 500;
 }
@@ -173,8 +171,7 @@ h3 {
 .ds-btn-secondary {
   background: var(--color-teal-50);
   color: var(--color-teal-800);
-  min-height: 44px;
-  border-radius: 1rem;
+  border-radius: 22px;
   padding: 10px 24px;
   font-weight: 500;
 }

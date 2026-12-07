@@ -58,7 +58,9 @@ function isCrawler(): boolean {
   return /bot|crawler|spider|crawling|facebookexternalhit|preview/i.test(window.navigator.userAgent);
 }
 
-// Installation is offered after public content, outside focused learning journeys.
+// The prompt is fixed to the bottom of the screen, where YoPratiqo keeps its
+// Continue/Check buttons and Yoppo, so it never shows anywhere in YoPratiqo:
+// not during onboarding, a mission or a course.
 function isYoPratiqoPath(pathname: string): boolean {
   return pathname === "/yo" || pathname.startsWith("/yo/") || pathname.startsWith("/practice/");
 }
@@ -130,7 +132,8 @@ export function InstallAppPrompt() {
 
   return (
     <aside
-      className="mx-auto my-4 w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[var(--product-line)] bg-white p-4 text-slate-900"
+      className="fixed inset-x-3 z-40 mx-auto max-w-md rounded-3xl border border-[#1D9E75]/20 bg-white/95 p-4 text-slate-900 shadow-[0_18px_60px_rgba(15,110,86,0.18)] backdrop-blur"
+      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}
       aria-label={copy.installTitle}
     >
       <div className="flex items-start justify-between gap-3">

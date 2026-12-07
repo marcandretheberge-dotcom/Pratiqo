@@ -1,3 +1,4 @@
+import "@/components/ui/productExperience.css";
 import React from "react";
 import { AuthenticatedShell } from "../../components/AuthenticatedShell";
 
