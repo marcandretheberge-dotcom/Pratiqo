@@ -50,7 +50,6 @@ import {
   AlertTriangle,
   BookOpen,
   Calendar,
-  CheckCircle2,
   GraduationCap,
   HandHeart,
   Heart,
@@ -72,6 +71,7 @@ import { YoQuizPreview } from "@/components/yo/YoQuizPreview";
 import { YoFrenchAudioButton } from "@/components/yo/YoFrenchAudioButton";
 import { YoUpcomingModuleCard } from "@/components/yo/YoUpcomingModuleCard";
 import { YoLessonDeck } from "@/components/yo/YoLessonDeck";
+import { YoPurchaseTermsStrip } from "@/components/yo/YoPurchaseTermsStrip";
 import type { YoLessonDeckScreen } from "@/lib/yo/lessonDeckTypes";
 import { getYoLanguageIntroDeckMeta } from "@/lib/yo/languageIntroDecks";
 
@@ -207,12 +207,6 @@ const TEACHER_CTA = lstr(
   "Find a French teacher",
 );
 
-const twelveMonthAccessLabel = lstr("Accès 12 mois", "12-month access");
-const moneyBackLabel = lstr(
-  "30 jours satisfait ou remboursé",
-  "30-day money-back",
-);
-const legalLinkLabel = lstr("Voir les conditions", "See the terms");
 
 const KIT_ICONS = {
   greeting: HandHeart,
@@ -667,21 +661,8 @@ export default async function YoFrancaisQuebecIntroPage({
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#1a3a32]/85 sm:text-base">
               {t(TEACHER_BODY, locale)}
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-[#0F6E56]">
-                <CheckCircle2 className="size-3.5" aria-hidden />
-                {t(twelveMonthAccessLabel, locale)}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-[#0F6E56]">
-                <CheckCircle2 className="size-3.5" aria-hidden />
-                {t(moneyBackLabel, locale)}
-              </span>
-              <Link
-                href="/legal/yo-remboursement"
-                className="text-xs font-medium text-[#0F6E56]/75 underline-offset-2 hover:underline"
-              >
-                {t(legalLinkLabel, locale)}
-              </Link>
+            <div className="mt-4">
+              <YoPurchaseTermsStrip locale={locale} chipClassName="bg-white/70" />
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link

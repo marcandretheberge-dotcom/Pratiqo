@@ -21,8 +21,8 @@
  *   - `YoQuizPreview` reveal-only contract.
  *   - The "destinations" picker that bridges into the Dominican
  *     Republic Course Home and other Spanish-speaking countries.
- *   - The YoPratiqo 12-month access + 30-day money-back trust
- *     strip (no Stripe checkout; legal link only).
+ *   - `YoPurchaseTermsStrip`, which states the purchase terms only
+ *     while paid checkout is open (no Stripe checkout here).
  *   - Teacher CTA → `/trouver-un-prof`.
  *
  * What is NEW:
@@ -42,7 +42,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   BookOpen,
-  CheckCircle2,
   Compass,
   GraduationCap,
   MessageCircle,
@@ -58,6 +57,7 @@ import { YoQuizPreview } from "@/components/yo/YoQuizPreview";
 import { YoReadingPreview } from "@/components/yo/YoReadingPreview";
 import { YoSpanishAudioButton } from "@/components/yo/YoSpanishAudioButton";
 import { YoLessonDeck } from "@/components/yo/YoLessonDeck";
+import { YoPurchaseTermsStrip } from "@/components/yo/YoPurchaseTermsStrip";
 import { SpanishRegionalPractice } from "@/components/yo/SpanishRegionalPractice";
 import type { YoLessonDeckScreen } from "@/lib/yo/lessonDeckTypes";
 import { getYoLanguageIntroDeckMeta } from "@/lib/yo/languageIntroDecks";
@@ -207,12 +207,6 @@ const TEACHER_CTA = lstr(
   "Find a Spanish teacher",
 );
 
-const twelveMonthAccessLabel = lstr("Accès 12 mois", "12-month access");
-const moneyBackLabel = lstr(
-  "30 jours satisfait ou remboursé",
-  "30-day money-back",
-);
-const legalLinkLabel = lstr("Voir les conditions", "See the terms");
 
 export default async function YoEspagnolIntroPage({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
@@ -530,23 +524,8 @@ export default async function YoEspagnolIntroPage({ searchParams }: PageProps) {
           <p className="text-sm leading-relaxed text-[#0F6E56]/78">
             {t(DESTINATIONS_BODY, locale)}
           </p>
-          <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-[#DDF4F1] bg-white/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <div className="flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF4F1]/70 px-3 py-1 text-xs font-semibold text-[#0F6E56]">
-                <CheckCircle2 className="size-3.5" aria-hidden />
-                {t(twelveMonthAccessLabel, locale)}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF4F1]/70 px-3 py-1 text-xs font-semibold text-[#0F6E56]">
-                <CheckCircle2 className="size-3.5" aria-hidden />
-                {t(moneyBackLabel, locale)}
-              </span>
-            </div>
-            <Link
-              href="/legal/yo-remboursement"
-              className="text-xs font-medium text-[#0F6E56]/75 underline-offset-2 hover:underline"
-            >
-              {t(legalLinkLabel, locale)}
-            </Link>
+          <div className="mt-4 rounded-2xl border border-[#DDF4F1] bg-white/80 px-4 py-3">
+            <YoPurchaseTermsStrip locale={locale} />
           </div>
           <ul role="list" className="mt-5 grid gap-3 sm:grid-cols-2">
             {destinations.map((dest) => {

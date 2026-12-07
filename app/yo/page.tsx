@@ -160,18 +160,6 @@ const HUB_COPY = {
     fr: "Voir Français québécois",
     en: "See Quebec French",
   },
-  twelveMonthAccessLabel: {
-    fr: "Accès 12 mois",
-    en: "12-month access",
-  },
-  moneyBackLabel: {
-    fr: "30 jours satisfait ou remboursé",
-    en: "30-day money-back",
-  },
-  legalLinkLabel: {
-    fr: "Voir les conditions",
-    en: "See the terms",
-  },
 };
 
 const pillars = [

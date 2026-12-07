@@ -417,6 +417,31 @@ test("paid YoPratiqo checkout remains disabled in yopratiqoProductConfig.ts", ()
   );
 });
 
+// ─── 13b. Purchase terms follow the checkout gate (roadmap item 7) ─
+test("free intros show purchase terms only when paid checkout is open", () => {
+  const strip = read("components/yo/YoPurchaseTermsStrip.tsx");
+  assert.match(strip, /if \(!YOPRATIQO_PAID_CHECKOUT_ENABLED\)/, "strip must branch on the paid gate");
+  // The closed branch comes first and must not mention the purchase terms.
+  const closedBranch = strip.slice(
+    strip.indexOf("if (!YOPRATIQO_PAID_CHECKOUT_ENABLED)"),
+    strip.indexOf('data-yo-purchase-terms="open"'),
+  );
+  assert.doesNotMatch(closedBranch, /twelveMonthAccessLabel|moneyBackLabel/);
+  assert.match(closedBranch, /freeIntroLabel/);
+
+  for (const file of [
+    "app/yo/langues/espagnol/intro/page.tsx",
+    "app/yo/langues/francais-quebec/intro/page.tsx",
+    "app/yo/page.tsx",
+  ]) {
+    const src = read(file);
+    assert.doesNotMatch(src, /Accès 12 mois|12-month access|satisfait ou remboursé|money-back/i, `${file} must not hard-code purchase terms`);
+  }
+  for (const file of ["app/yo/langues/espagnol/intro/page.tsx", "app/yo/langues/francais-quebec/intro/page.tsx"]) {
+    assert.match(read(file), /<YoPurchaseTermsStrip\b/, `${file} must use the gated strip`);
+  }
+});
+
 // ─── 14. No raw quiz fields introduced ───────────────────────────
 test("no converted intro introduces raw quiz answer payloads", () => {
   // The reveal-only contract owned by YoQuizPreview must stay the
