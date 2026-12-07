@@ -60,6 +60,8 @@ export function YoLanguageLandingPage({
 
   const shortDescription = t(entryBadge ?? catalog?.detail ?? content.introCardBody, locale);
 
+  const primaryLabel = entryCta ?? (primaryHref === introHref ? INTRO_CTA : undefined);
+
   return <div lang={locale} className="product-course">
     <YoDocumentLanguage locale={locale} />
     {courseSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(courseSchema) }} />}
@@ -73,7 +75,7 @@ export function YoLanguageLandingPage({
       <div className="yo-course-actions">
         <CourseStartAction language={learningLanguageId(moduleConfig.inLanguage)} locale={locale}
           entryHref={primaryHref} courseName={languageLabel}
-          startLabel={entryCta ? t(entryCta, locale) : primaryHref === introHref ? t(INTRO_CTA, locale) : undefined} />
+          startLabel={primaryLabel && t(primaryLabel, locale)} />
       </div>
       <StudyLinks language={moduleConfig.inLanguage} locale={locale} showResume={false}/>
       <details className="product-disclosure">

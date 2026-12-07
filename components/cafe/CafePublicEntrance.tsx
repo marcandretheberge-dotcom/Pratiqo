@@ -62,10 +62,10 @@ export function CafePublicEntrance({ heroVideoSrc = null }: { heroVideoSrc?: str
   const nativeSummary = nativeLanguages.map((code) => cafeLanguageLabel(code, locale)).join(", ");
 
   return (
-    <CommunityFrame locale={locale} courseReturnHref={courseReturnHref} cinematic={cinematic}>
+    <CommunityFrame locale={locale} courseReturnHref={courseReturnHref} cinematic={cinematic}
+      settings={<InterfaceLanguageSwitch locale={locale} onChange={setInterfaceLocale} />}>
       {step === "entrance" && (
         <div className={styles.publicEntrance}>
-          <InterfaceLanguageSwitch locale={locale} onChange={setInterfaceLocale} />
           <CafeEntranceScreen locale={locale} heroVideoSrc={heroVideoSrc} onEnter={() => setStep("language")} />
         </div>
       )}
@@ -76,8 +76,7 @@ export function CafePublicEntrance({ heroVideoSrc = null }: { heroVideoSrc?: str
             <h1 id="cafe-public-language-title" className={styles.screenTitle}>
               {t("On pratique quelle langue ?", "Which language are we practising?", "¿Qué idioma practicamos?")}
             </h1>
-            <InterfaceLanguageSwitch locale={locale} onChange={setInterfaceLocale} />
-          </div>
+            </div>
           <p className={styles.note}>
             {t(
               "Choisissez votre langue maternelle et la langue que vous souhaitez pratiquer. Ces choix restent sur cet écran pour le moment.",

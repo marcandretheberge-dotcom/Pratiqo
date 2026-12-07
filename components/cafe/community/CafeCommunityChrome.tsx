@@ -9,8 +9,8 @@ import { CafePraktikosAnimation } from "./CafePraktikosAnimation";
 import { cafeText, type CommunityLocale } from "./copy";
 import styles from "./community.module.css";
 
-export function CommunityFrame({ locale, courseReturnHref, children, compact = false, cinematic = false, people = false }: {
-  locale: CommunityLocale; courseReturnHref?: string | null; children: ReactNode; compact?: boolean; cinematic?: boolean; people?: boolean;
+export function CommunityFrame({ locale, courseReturnHref, children, settings, compact = false, cinematic = false, people = false }: {
+  locale: CommunityLocale; courseReturnHref?: string | null; children: ReactNode; settings?: ReactNode; compact?: boolean; cinematic?: boolean; people?: boolean;
 }) {
   const t = (fr: string, en: string, es: string) => cafeText(locale, fr, en, es);
   const back = resolveCafeRoomCourseReturn(courseReturnHref ?? undefined);
@@ -24,6 +24,7 @@ export function CommunityFrame({ locale, courseReturnHref, children, compact = f
         <ProductMenu label={t("Menu du Café", "Café menu", "Menú del Café")}>
           <Link href="/" prefetch={false}>Pratiqo</Link>
           <Link href="/yo" prefetch={false}>YoPratiqo</Link>
+          {settings && <div className="product-menu-setting">{settings}</div>}
         </ProductMenu>
       </div>
     </div></header>
@@ -31,17 +32,17 @@ export function CommunityFrame({ locale, courseReturnHref, children, compact = f
   </main>;
 }
 
-/** Screen 1 — video with its own invitations, Praktikos below, title, Entrer CTA. */
+/** Keep entry within reach while the welcome film and Praktikos are playing. */
 export function CafeEntranceScreen({ locale, heroVideoSrc = null, onEnter, enterHref, enterLabel }: {
   locale: CommunityLocale; heroVideoSrc?: string | null; onEnter?: () => void; enterHref?: string; enterLabel?: string;
 }) {
   const t = (fr: string, en: string, es: string) => cafeText(locale, fr, en, es);
   const label = enterLabel ?? t("Entrer", "Enter", "Entrar");
   return <section className={styles.screen} data-cafe-step="entrance" aria-labelledby="cafe-entrance-title">
+    <h1 id="cafe-entrance-title" className={styles.entranceTitle}>Café des langues</h1>
+    {enterHref ? <a className={styles.primary} href={enterHref}>{label}</a> : <button className={styles.primary} type="button" disabled={!onEnter} onClick={onEnter}>{label}</button>}
     {/* No overlay: CafeHeroMedia keeps its original in-film invitation captions. */}
     <CafeHeroMedia locale={locale} videoSrc={heroVideoSrc} className={styles.entranceFilm} />
     <CafePraktikosAnimation locale={locale} />
-    <h1 id="cafe-entrance-title" className={styles.entranceTitle}>Café des langues</h1>
-    {enterHref ? <a className={styles.primary} href={enterHref}>{label}</a> : <button className={styles.primary} type="button" disabled={!onEnter} onClick={onEnter}>{label}</button>}
   </section>;
 }

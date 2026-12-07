@@ -87,6 +87,12 @@ export function CafePeople({ snapshot, tab, locale, execute, disabled, onBlock, 
   const currentPage = Math.min(page, pageCount - 1);
   const visiblePeople = people.slice(currentPage * PEOPLE_PER_PAGE, (currentPage + 1) * PEOPLE_PER_PAGE);
   const filtersActive = !!language || onlineOnly || match !== "either";
+  const filterSummary = [
+    language && cafeLanguageLabel(language, locale),
+    match === "native" && t("Langue maternelle", "Native language", "Lengua materna"),
+    match === "learning" && t("Apprend", "Is learning", "Aprende"),
+    onlineOnly && t("En ligne", "Online", "En línea"),
+  ].filter(Boolean).join(" · ");
   const resetFilters = () => { setLanguage(""); setOnlineOnly(false); setMatch("either"); setPage(0); };
   const visibleFriends = [...friends].sort((a, b) => Number(b.status === "pending" && b.direction === "incoming") - Number(a.status === "pending" && a.direction === "incoming") || b.updatedAt.localeCompare(a.updatedAt));
   return <section className={styles.content} aria-label={tab === "people" ? t("Rencontrer", "Meet people", "Conocer personas") : t("Mes conversations", "My conversations", "Mis conversaciones")}>
@@ -99,11 +105,11 @@ export function CafePeople({ snapshot, tab, locale, execute, disabled, onBlock, 
         <button className={styles.secondary} type="button" onClick={onShowRooms}><Coffee size={18} />{t("Voir les tables", "See the tables", "Ver las mesas")}</button>
       </div>
       <details className={styles.filterDisclosure}>
-        <summary>{t("Filtres", "Filters", "Filtros")}{filtersActive && " · " + [language && cafeLanguageLabel(language, locale), match === "native" && t("Langue maternelle", "Native language", "Lengua materna"), match === "learning" && t("Apprend", "Is learning", "Aprende"), onlineOnly && t("En ligne", "Online", "En línea")].filter(Boolean).join(" · ")}</summary>
+        <summary>{t("Filtres", "Filters", "Filtros")}{filterSummary && " · " + filterSummary}</summary>
         <div className={styles.filters}>
-        <label>{t("Langue", "Language", "Idioma")}<select value={language} onChange={event => { setLanguage(event.target.value); setPage(0); }}><option value="">{t("Toutes les langues", "All languages", "Todos los idiomas")}</option>{languageOptions.map(option => <option key={option.code} value={option.code}>{option.label}</option>)}</select></label>
-        <label>{t("La personne", "The person", "La persona")}<select value={match} onChange={event => { setMatch(event.target.value as typeof match); setPage(0); }}><option value="either">{t("Parle ou apprend", "Speaks or learns", "Habla o aprende")}</option><option value="native">{t("Langue maternelle", "Native language", "Lengua materna")}</option><option value="learning">{t("Apprend", "Is learning", "Aprende")}</option></select></label>
-        <label className={styles.check}><input type="checkbox" checked={onlineOnly} onChange={event => { setOnlineOnly(event.target.checked); setPage(0); }} />{t("En ligne maintenant", "Online now", "En línea ahora")}</label>
+          <label>{t("Langue", "Language", "Idioma")}<select value={language} onChange={event => { setLanguage(event.target.value); setPage(0); }}><option value="">{t("Toutes les langues", "All languages", "Todos los idiomas")}</option>{languageOptions.map(option => <option key={option.code} value={option.code}>{option.label}</option>)}</select></label>
+          <label>{t("La personne", "The person", "La persona")}<select value={match} onChange={event => { setMatch(event.target.value as typeof match); setPage(0); }}><option value="either">{t("Parle ou apprend", "Speaks or learns", "Habla o aprende")}</option><option value="native">{t("Langue maternelle", "Native language", "Lengua materna")}</option><option value="learning">{t("Apprend", "Is learning", "Aprende")}</option></select></label>
+          <label className={styles.check}><input type="checkbox" checked={onlineOnly} onChange={event => { setOnlineOnly(event.target.checked); setPage(0); }} />{t("En ligne maintenant", "Online now", "En línea ahora")}</label>
         </div>
       </details>
       <div className={styles.grid}>{visiblePeople.map(({ person, mutual }) => {

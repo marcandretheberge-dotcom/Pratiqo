@@ -34,6 +34,7 @@
 }
 .product-menu-panel > a:hover, .product-menu-trigger:hover { background: var(--product-soft); }
 .product-menu-setting { border-top: 1px solid var(--product-line); margin-top: .25rem; padding: .65rem .8rem .4rem; }
+.product-menu-setting [role="menu"] { position: static; width: 100%; box-shadow: none; }
 .product-menu-setting p { margin-bottom: .45rem; color: var(--product-muted); font-size: .85rem; }
 .product-menu-setting :is(a,button) { min-height: 44px; }
 .product-menu-trigger:focus-visible, .product-menu-panel :focus-visible, .product-disclosure > summary:focus-visible,

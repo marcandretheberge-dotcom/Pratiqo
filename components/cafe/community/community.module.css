@@ -70,3 +70,9 @@
 .roster { width: 100%; border-block: 1px solid var(--line); }
 .roster summary { min-height: 48px; padding: .75rem; cursor: pointer; font-weight: 600; }
 .roster .note, .roster .memberRow { padding-inline: .75rem; }
+
+.screen[data-cafe-step="entrance"] { justify-content: flex-start; gap: 12px; }
+.screen[data-cafe-step="entrance"] > .primary { min-width: min(100%, 15rem); min-height: 48px; margin-bottom: .5rem; }
+.topLinks nav .interfaceLang { background: #f3f6f4; border-color: #c9d7d0; }
+.topLinks nav .interfaceLang button { min-height: 44px; min-width: 44px; color: #234b40; }
+.topLinks nav .interfaceLang [aria-pressed="true"] { background: #164f41; color: white; }

@@ -9,7 +9,9 @@ with sync_playwright() as playwright:
     engine = getattr(playwright, os.getenv("PRODUCT_QA_BROWSER", "chromium"))
     browser = engine.launch(executable_path=os.getenv("PRODUCT_QA_EXECUTABLE"))
     for width, height in [(320, 568), (393, 852), (1440, 900)]:
-        page = browser.new_page(viewport={"width": width, "height": height}, has_touch=True)
+        page = browser.new_page(viewport={"width": width, "height": height}, has_touch=True, locale="fr-CA")
+        page.context.add_cookies([{"name": "pratiqo-locale", "value": "fr", "url": base}])
+        page.add_init_script("localStorage.setItem('pratiqo-locale', 'fr')")
         page.set_default_timeout(15000)
         page.goto(base + "/yo/langues/italien?lang=fr")
         main = page.locator("main#main-content")
@@ -44,6 +46,9 @@ with sync_playwright() as playwright:
         expect(form.get_by_role("button", name="Rechercher")).to_be_visible()
         filters = form.locator("details")
         expect(filters.locator("select")).to_be_hidden()
+        consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
+        if consent.is_visible():
+            consent.click()
         filters.locator("summary").click()
         filters.locator("select").select_option("online")
         form.locator('input[type="text"]').first.fill("piano")
@@ -54,6 +59,9 @@ with sync_playwright() as playwright:
 
         page.goto(base + "/cafe")
         more = page.get_by_role("button", name="Menu du Café")
+        # The primary entrance control precedes supplemental media in the viewport.
+        expect(page.locator('[data-cafe-step="entrance"]').get_by_role("button", name="Entrer", exact=True).or_(
+            page.locator('[data-cafe-step="entrance"]').get_by_role("link").first)).to_be_in_viewport()
         more.click()
         cafe_menu = page.locator("nav:popover-open")
         expect(cafe_menu.locator('a[href="/yo"]')).to_be_visible()
