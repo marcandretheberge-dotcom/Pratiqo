@@ -257,11 +257,12 @@ export default async function YoHubPage({ searchParams }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildYoCatalogItemList(locale)) }} />
       {/* The direct language list replaces the redundant mobile header shortcut. */}
       <header className="sticky top-0 z-50 border-b border-emerald-100 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/yo" aria-label="YoPratiqo" className="shrink-0">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-8">
+          {/* At 320 px the logo may shrink so the ranking and language controls never overflow. */}
+          <Link href="/yo" aria-label="YoPratiqo" className="min-w-0 shrink [&_img]:max-w-full">
             <YoPratiqoLogo size="sm" priority={false} />
           </Link>
-          <nav aria-label="YoPratiqo" className="flex items-center gap-2">
+          <nav aria-label="YoPratiqo" className="flex shrink-0 items-center gap-1 sm:gap-2">
             <RankingNavLink locale={locale} compact />
             <YoLanguageSelector locale={locale} pathname="/yo" availableLocales={["fr", "en"]} />
             <Link
@@ -321,7 +322,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
                 <div className="border-t border-[#E7DFCF] bg-white p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-black uppercase tracking-[0.16em] text-[#13A085]">
+                      <p className="text-xs font-black uppercase tracking-[0.16em] text-[#0B7E68]">
                         {t(HUB_COPY.featuredEyebrow, locale)}
                       </p>
                       <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#172642]">
@@ -335,7 +336,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
                   </p>
                   <Link
                     href={featuredIntroHref}
-                    className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#13A085] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#16B597]"
+                    className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0B7E68] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0F6E56]"
                   >
                     {t(HUB_COPY.featuredCta, locale)}
                     <span aria-hidden>→</span>
@@ -357,7 +358,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
                 <h2 className="text-3xl font-semibold tracking-tight text-[#0F6E56] sm:text-4xl">
                   {t(HUB_COPY.productTitle, locale)}
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-[#0F6E56]/72">
+                <p className="mt-4 text-base leading-relaxed text-[#0F6E56]">
                   {t(HUB_COPY.productBody, locale)}
                 </p>
               </div>
@@ -370,7 +371,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
                         <Icon className="size-5" aria-hidden />
                       </div>
                       <h3 className="text-base font-bold text-[#0F6E56]">{t(pillar.title, locale)}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/70">{t(pillar.body, locale)}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">{t(pillar.body, locale)}</p>
                     </article>
                   );
                 })}
@@ -404,15 +405,15 @@ export default async function YoHubPage({ searchParams }: PageProps) {
                 const inner = (
                   <>
                     <div className="mb-5 flex items-center justify-between gap-3">
-                      <div className={cn("flex size-11 items-center justify-center rounded-2xl", isAvailable ? "bg-[#F4B400]/25 text-[#0F6E56]" : "bg-[#DDF4F1] text-[#0F6E56]/70")}>
+                      <div className={cn("flex size-11 items-center justify-center rounded-2xl", isAvailable ? "bg-[#F4B400]/25 text-[#0F6E56]" : "bg-[#DDF4F1] text-[#0F6E56]")}>
                         {isAvailable ? <CheckCircle2 className="size-5" aria-hidden /> : <Lock className="size-5" aria-hidden />}
                       </div>
-                      <span className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/60">
+                      <span className="text-[10px] font-black uppercase tracking-[0.14em] text-[#0F6E56]">
                         {isAvailable ? (locale === "fr" ? "Disponible" : "Available") : (locale === "fr" ? "À venir" : "Coming")}
                       </span>
                     </div>
                     <h3 className="text-lg font-bold text-[#0F6E56]">{t(line.title, locale)}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]/72">{t(line.body, locale)}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-[#0F6E56]">{t(line.body, locale)}</p>
                     {href ? (
                       <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-bold text-[#0F6E56]">
                         {locale === "fr" ? "Ouvrir" : "Open"} <span aria-hidden>→</span>
@@ -449,7 +450,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
                   <p className="text-sm font-bold text-[#0F6E56]">
                     {t(HUB_COPY.featuredProgramTitle, locale)}
                   </p>
-                  <p className="mt-0.5 text-xs leading-snug text-[#0F6E56]/72">
+                  <p className="mt-0.5 text-xs leading-snug text-[#0F6E56]">
                     {t(HUB_COPY.featuredProgramBody, locale)}
                   </p>
                 </div>

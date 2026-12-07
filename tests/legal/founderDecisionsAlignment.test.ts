@@ -94,6 +94,11 @@ const allowedYoDisclosureFiles = new Set([
   "components/yo/YoTeacherBridgeTeaser.tsx",
   "components/yo/YoTeacherBridgeConsentCard.tsx",
   "components/yo/YoTeacherBridgeConsentSection.tsx",
+  // Display-only purchase-terms strip for the free intros (roadmap item 7):
+  // shows the 12-month / 30-day terms only while
+  // YOPRATIQO_PAID_CHECKOUT_ENABLED is true. No checkout, price or payment
+  // logic; asserted by tests/yo/yopratiqoAllLanguageIntrosConsistency.test.ts.
+  "components/yo/YoPurchaseTermsStrip.tsx",
   // All-language-intros app-shell brief. The three intro routes
   // below (English, Italian, Japanese) and the catalog page were
   // converted from long-scroll pages into the same viewport-locked
