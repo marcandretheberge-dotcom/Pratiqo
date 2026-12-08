@@ -6,14 +6,14 @@ base = os.environ.get("PRODUCT_QA_URL", "http://127.0.0.1:3485")
 hub = "/yo/langues/espagnol"
 map_path = hub + "/cours/uruguay"
 with sync_playwright() as engine:
-    browser = engine.chromium.launch(executable_path=os.environ.get("PRODUCT_QA_EXECUTABLE"))
+    browser_type = engine.webkit if os.environ.get("PRODUCT_QA_ENGINE") == "webkit" else engine.chromium
+    browser = browser_type.launch(executable_path=os.environ.get("PRODUCT_QA_EXECUTABLE"))
     for width, height in [(320, 720), (393, 852)]:
-        page = browser.new_page(viewport={"width": width, "height": height}, locale="fr-CA", has_touch=True)
+        page = browser.new_page(viewport={"width": width, "height": height}, locale="fr-CA", has_touch=True, is_mobile=True)
         page.set_default_timeout(30000)
         page.goto(base + "/yo/langues?lang=fr")
         consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
-        if consent.is_visible():
-            consent.click()
+        page.add_locator_handler(consent, lambda button: button.click())
         page.locator('.yo-course-row[href="/yo/langues/espagnol"]').click()
         page.get_by_role("link", name="Uruguay Montevideo").click()
         page.get_by_role("link", name="Grammaire · le voseo").click()
@@ -49,7 +49,9 @@ with sync_playwright() as engine:
             with page.expect_download() as download:
                 clip.click()
             assert download.value.suggested_filename.endswith(".mp3")
-            assert os.path.getsize(download.value.path()) > 1000
+            with open(download.value.path(), "rb") as audio:
+                header = audio.read(3)
+                assert header == b"ID3" or (header[0] == 0xFF and header[1] & 0xE0 == 0xE0)
             page.get_by_text("Find my level", exact=True).click()
             page.get_by_role("link", name="B1 · Change your plans", exact=True).click()
             expect(page.get_by_role("heading", name="Change your plans")).to_be_visible()
@@ -60,6 +62,6 @@ with sync_playwright() as engine:
         expect(page.get_by_role("heading", name="Misión terminada")).to_be_visible()
         response = page.goto(base + hub + "/cours/republique-dominicaine/feria/grammaire")
         assert response.status == 404 or page.locator('meta[name="robots"][content*="noindex"]').count()
-        print(f"Montevideo pilot passed at {width} × {height}", flush=True)
+        print(f"{browser_type.name} Montevideo pilot passed at {width} × {height}", flush=True)
         page.close()
     browser.close()
