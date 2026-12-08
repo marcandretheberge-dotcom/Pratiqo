@@ -42,10 +42,10 @@ test("each destination has a map, an authored activity per level and localized t
   for (const id of destinationIds) {
     assert.ok(exists("public" + destinations[id].map));
     assert.equal(mapPath(id), "/yo/langues/espagnol/cours/" + id);
-    assert.equal(new Set(levels.map(level => destinationLessons[id][level].voice)).size, levels.length);
+    assert.equal(new Set(levels.map(level => destinationLessons[id][level].rounds[0].cue)).size, levels.length);
     for (const level of levels) {
       const lesson = destinationLessons[id][level];
-      assert.ok(lesson.model && lesson.task.fr && lesson.title.en && lesson.title.es);
+      assert.ok(lesson.rounds.length >= 3 && lesson.title.en && lesson.title.es);
       assert.ok(mapPath(id, level).endsWith("?niveau=" + level));
     }
   }
