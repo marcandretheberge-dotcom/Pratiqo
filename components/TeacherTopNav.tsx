@@ -67,7 +67,7 @@ export function TeacherTopNav({ unreadMessages }: { unreadMessages: number }) {
   return (
     <>
       <header
-        className="sticky top-0 z-40 w-full shrink-0 bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/80"
+        className="product-safe-header sticky top-0 z-40 w-full shrink-0 bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/80"
         style={{ borderBottom: "0.5px solid #D3D1C7" }}
         data-testid="teacher-top-header"
       >
@@ -94,11 +94,10 @@ export function TeacherTopNav({ unreadMessages }: { unreadMessages: number }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <CafeNavLink />
             <Link
               href="/messages"
               className={cn(
-                "relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600",
+                "relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600",
                 pathname?.startsWith("/messages")
                   ? "bg-teal-500/20 text-teal-700"
                   : "text-teal-700 hover:bg-teal-500/15",
@@ -112,9 +111,6 @@ export function TeacherTopNav({ unreadMessages }: { unreadMessages: number }) {
                 </span>
               ) : null}
             </Link>
-            <div className="hidden w-[min(180px,30vw)] shrink-0 sm:block">
-              <LocaleSwitcher variant="light" compact />
-            </div>
             <NotificationCenter />
             <div className="relative" ref={avatarRef}>
               <button
@@ -173,7 +169,8 @@ export function TeacherTopNav({ unreadMessages }: { unreadMessages: number }) {
                   >
                     {t("signOut")}
                   </button>
-                  <div className="border-t border-slate-100 px-3 py-2 sm:hidden">
+                  <div className="border-t border-slate-100 px-3 py-2">
+                    <CafeNavLink full />
                     <LocaleSwitcher variant="light" compact />
                   </div>
                 </div>

@@ -53,11 +53,11 @@ export function ResumeStudy({ language, locale }: { language: YoLearningLanguage
   </Link>;
 }
 
-export function CourseStartAction({ language, locale, entryHref, courseName }: {
-  language: YoLearningLanguage | null; locale: YoLocale; entryHref: string; courseName: string;
+export function CourseStartAction({ language, locale, entryHref, courseName, startLabel }: {
+  language: YoLearningLanguage | null; locale: YoLocale; entryHref: string; courseName: string; startLabel?: string;
 }) {
   const saved = useSavedStudy(language, locale);
-  const start = { fr: "Commencer le parcours", en: "Start the course", es: "Empezar el curso" }[locale];
+  const start = startLabel ?? { fr: "Commencer le parcours", en: "Start the course", es: "Empezar el curso" }[locale];
   const resume = { fr: "Reprendre ma pratique", en: "Resume practice", es: "Retomar mi práctica" }[locale];
   return <>
     <Link href={saved?.href ?? entryHref} className="yo-course-primary">

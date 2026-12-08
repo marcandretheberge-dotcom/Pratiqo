@@ -67,14 +67,14 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; vue?: string }>;
 }): Promise<Metadata> {
   const params = await searchParams;
   return buildYoPratiqoMetadata("spanishIntro", params.lang);
 }
 
 interface PageProps {
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; vue?: string }>;
 }
 
 const PAGE_TITLE = lstr("Intro — El Español", "Intro — El Español");
@@ -661,6 +661,7 @@ export default async function YoEspagnolIntroPage({ searchParams }: PageProps) {
       toggleHref={toggleHref}
       screens={screens}
       explorationJourney="spanish-intro"
+      startOnMap={resolvedSearchParams.vue === "carte"}
       enableTapNavigation
     />
   );

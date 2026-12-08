@@ -674,3 +674,6 @@ a.primaryButton {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.backButton, .sessionLink, .primaryButton { min-height: 44px; }
+.sessionPage { padding-top: max(28px, env(safe-area-inset-top)); }

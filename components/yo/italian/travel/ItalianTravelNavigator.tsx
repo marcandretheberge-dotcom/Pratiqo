@@ -98,10 +98,22 @@ export function ItalianTravelNavigator({ journey, progress, active, openCurrentM
     });
   }
   if (!ready) return <p role="status">{t("Ton voyage se prépare…", "Preparing your journey…", "Preparando tu viaje…")[locale]}</p>;
+  const destinationAction = (
+    <div className="travel-destination" aria-live="polite">
+      <div className="travel-dock-copy">
+        <p className="travel-eyebrow"><MapPin size={14} aria-hidden/>{city.name} · {t("Étape", "Stage", "Etapa")[locale]} {city.step?.unit.number}</p>
+        <h2>{city.step?.unit.title[locale]}</h2>
+      </div>
+      <button data-travel-continue type="button" className="travel-primary" disabled={!canVisit(city.unitId)} onClick={enterMission}>
+        {t("Continuer à", "Continue in", "Continuar en")[locale]} {city.name}<ArrowRight size={19} aria-hidden/>
+      </button>
+    </div>
+  );
   return <section className="italian-travel" data-travel-review data-journal={illustrated || undefined} data-scene-active={active && !toolsOpen && !discovery && !leg && memory.arrived}>
     <style>{travelStyles}</style>
     <header className="travel-heading"><h1>{t("Mon voyage en Italie", "My Italian journey", "Mi viaje por Italia")[locale]}</h1><div className="travel-heading-tools"><button type="button" className="travel-icon" title={t("Revoir l’arrivée", "Replay arrival", "Repetir la llegada")[locale]} onClick={() => { const to = italianPlace(city.unitId); if (to) depart(to, undefined, true); }}><Plane size={21}/></button><button type="button" className="travel-icon" aria-label={t("Voyage et équipement", "Journey and equipment", "Viaje y equipo")[locale]} title={t("Voyage et équipement", "Journey and equipment", "Viaje y equipo")[locale]} onClick={() => setToolsOpen(true)}><Backpack size={21}/></button></div></header>
     {!stored && <p role="status">{t("La reprise est limitée à cette session : le stockage est indisponible.", "Resume is limited to this session: storage is unavailable.", "La reanudación se limita a esta sesión: el almacenamiento no está disponible.")[locale]}</p>}
+    {illustrated && destinationAction}
     {illustrated ? <Dialog.Root open={atlasOpen} onOpenChange={setAtlasOpen}>
       <Dialog.Trigger asChild><button className="reward-atlas-index" type="button"><Route size={18}/><strong>{t("Carte","Map","Mapa")[locale]} {worldIndex+1}/{worlds.length}</strong><span>{world.title[locale]}</span><small>{worlds.reduce((n,w)=>n+w.cities.length,0)} {t("villes","cities","ciudades")[locale]}</small><ChevronDown size={16}/></button></Dialog.Trigger>
       <Dialog.Portal><Dialog.Overlay className="travel-overlay"/><Dialog.Content aria-describedby={undefined} className="travel-tool-sheet reward-atlas-sheet">
@@ -114,7 +126,6 @@ export function ItalianTravelNavigator({ journey, progress, active, openCurrentM
     </Dialog.Root> : <nav className="travel-chapters" aria-label={t("Régions du voyage", "Journey regions", "Regiones del viaje")[locale]}>
       {worlds.map((w, i) => <button type="button" key={w.id} aria-pressed={i === worldIndex} disabled={!w.cities.some(c => canVisit(c.unitId))} onClick={() => { const destination = w.citiesWithProgress.find(c => c.unlocked && !c.mastered) ?? w.citiesWithProgress.find(c => canVisit(c.unitId)); if (destination) commit({ selected: destination.unitId }); }}><span>0{i + 1}</span>{w.title[locale]}{!w.cities.some(c => canVisit(c.unitId)) && <LockKeyhole size={14}/>}</button>)}
     </nav>}
-    {illustrated && <TravelAtlas initiallyOpen world="italian" locale={locale} italianCity={city.name}/>}
     <div className="travel-layout">
       <div className="travel-stage">
       <div className="travel-map" data-geographic-map={illustrated ? undefined : world.id} data-illustrated-map={illustrated ? world.id : undefined}>
@@ -142,12 +153,9 @@ export function ItalianTravelNavigator({ journey, progress, active, openCurrentM
         {!illustrated && <span className="travel-map-credit">Natural Earth · WGS84</span>}
       </div>
       </div>
-      <div className="travel-destination" aria-live="polite">
-        <div className="travel-dock-copy"><p className="travel-eyebrow"><MapPin size={14}/>{city.name} · {t("Étape", "Stage", "Etapa")[locale]} {city.step?.unit.number}</p>
-        <h2>{city.step?.unit.title[locale]}</h2></div>
-        <button data-travel-continue type="button" className="travel-primary" disabled={!canVisit(city.unitId)} onClick={enterMission}>{t("Continuer à", "Continue in", "Continuar en")[locale]} {city.name}<ArrowRight size={19}/></button>
-      </div>
+      {!illustrated && destinationAction}
     </div>
+    {illustrated && <TravelAtlas world="italian" locale={locale} italianCity={city.name}/>}
     {illustrated && canVisit(city.unitId) && scenariosAt("it", city.unitId).map(s =>
       <a key={s.id} href={s.entry+"?lang="+locale} className="mx-auto flex min-h-11 w-fit items-center gap-2 rounded px-3 font-semibold text-emerald-900 underline underline-offset-4">
         <Route size={17} aria-hidden/>{s.label[locale]}

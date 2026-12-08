@@ -388,7 +388,6 @@ export function CafeCommunityApp({ identity, locale, transport, cafeHref = "/caf
           <h2 className={styles.smallHeading}>{t("Conversations", "Conversations", "Conversaciones")}</h2>
           {liveRooms.length ? <div className={styles.grid}>{liveRooms.map((room) => <RoomCard key={room.id} room={room} me={snapshot.me!} locale={locale} disabled={!community.canWrite} execute={execute} serverTime={snapshot.serverTime} />)}</div> : <div className={styles.empty}>
             <h3>{t("Personne n’a encore ouvert de salon.", "No one has opened a room yet.", "Nadie ha abierto una sala todavía.")}</h3>
-            <p className={styles.note}>{t("Tu peux commencer. Seules les vraies présences apparaissent ici.", "You can start one. Only real presence appears here.", "Puedes empezar una. Aquí solo aparece la presencia real.")}</p>
             <div className={styles.row}>
               <button className={styles.primary} type="button" disabled={!community.canWrite} onClick={() => setCreate("now")}>{practiceMode === "pair" ? t("Ouvrir une conversation à deux", "Open a one-to-one chat", "Abrir un chat de dos") : t("Ouvrir un salon", "Open a room", "Abrir una sala")}</button>
               <button className={styles.button} type="button" disabled={!community.canWrite} onClick={() => setCreate("scheduled")}>{t("Plus tard", "Later", "Más tarde")}</button>
@@ -403,10 +402,10 @@ export function CafeCommunityApp({ identity, locale, transport, cafeHref = "/caf
             <div className={styles.grid}>{scheduledRooms.map((room) => <RoomCard key={room.id} room={room} me={snapshot.me!} locale={locale} disabled={!community.canWrite} execute={execute} serverTime={snapshot.serverTime} />)}</div>
           </section>}
         </div>
-        <aside className={styles.panel}>
-          <h2 className={styles.smallHeading}>{t("Présents", "Present", "Presentes")} · {onlinePeople.length}</h2>
+        <details className={styles.roster}>
+          <summary>{t("Présents", "Present", "Presentes")} · {onlinePeople.length}</summary>
           {onlinePeople.length ? onlinePeople.slice(0, 8).map((person) => <div className={styles.memberRow} key={person.id}><Member member={person} locale={locale} online /></div>) : <p className={styles.note}>{t("Personne d’autre pour le moment.", "No one else right now.", "Nadie más por ahora.")}</p>}
-        </aside>
+        </details>
       </div>
       </>}
     </section>}

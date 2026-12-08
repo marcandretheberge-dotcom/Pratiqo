@@ -93,7 +93,7 @@ test("all five YoPratiqo language landing routes exist", () => {
 test("landing pages use the shared landing component and central metadata helper", () => {
   for (const route of LANDING_ROUTES) {
     const src = read(route.file);
-    assert.match(src, /YoLanguageLandingPage/);
+    assert.match(src, route.slug === "espagnol" ? /SpanishScreen/ : /YoLanguageLandingPage/);
     assert.match(src, /generateMetadata/);
     assert.ok(
       src.includes(`buildYoPratiqoMetadata("${route.seoId}", params.lang)`),
@@ -127,7 +127,7 @@ test("landing pages have a clear primary intro CTA and secondary teacher CTA", (
   assert.match(landingComponent, /Commencer l.intro gratuite/);
   assert.match(landingComponent, /Find a teacher on Pratiqo/);
   assert.match(landingComponent, /Trouver un professeur sur Pratiqo/);
-  assert.match(landingComponent, /bg-\[#0F6E56\]/);
+  assert.match(landingComponent, /<CourseStartAction\b/);
   assert.match(teacherBridge, /Find a teacher on Pratiqo/);
   assert.match(teacherBridge, /border border-\[#0F6E56\]/);
 });
@@ -232,7 +232,10 @@ test("the hub offers the catalog, the playable free intro and Québec French in 
     try {
       const doc = dom.window.document;
       const catalogLinks = Array.from(doc.querySelectorAll('[data-testid="yo-language-quick-start"] a'), link => link.getAttribute("href"));
-      for (const course of getYoPublicLanguages()) assert.ok(catalogLinks.includes(buildYoLocaleHref(course.path, lang)), course.path);
+      for (const course of getYoPublicLanguages()) {
+        const target = course.inLanguage === "es" ? course.landingRoute : course.path;
+        assert.ok(catalogLinks.includes(buildYoLocaleHref(target, lang)), target);
+      }
       const about = Array.from(doc.querySelectorAll("details")).find(section =>
         section.querySelector("summary")?.textContent?.trim() === (lang === "fr" ? "Découvrir YoPratiqo" : "About YoPratiqo"));
       assert.ok(about);

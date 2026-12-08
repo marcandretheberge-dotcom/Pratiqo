@@ -130,7 +130,7 @@ cases.push(["Italian can continue after adopting a second external restart and c
 }]);
 
 cases.push(["Italian result and mission picker restore; stale and duplicate finish never invoke completion", () => {
-  const done: LearningProfile[] = []; let a = italian(done); click(a, "Skip");
+  const done: LearningProfile[] = []; let a = italian(done); click(a, "Choose my mission");
   fireEvent.change(queries(a).getByRole("combobox"), { target: { value: "u05" } }); flush();
   a.unmount(); a = italian(done); const b = italian(done);
   assert.equal((queries(a).getByRole("combobox") as HTMLSelectElement).value, "u05"); assert.equal(done.length, 0);
@@ -141,7 +141,7 @@ cases.push(["Italian result and mission picker restore; stale and duplicate fini
 }]);
 
 for (const boundary of ["profile", "course-reset", "draft-deletion", "content"] as const) cases.push([`Italian ${boundary} invalidates an already rendered finish`, () => {
-  const done: LearningProfile[] = [], view = italian(done); click(view, "Skip");
+  const done: LearningProfile[] = [], view = italian(done); click(view, "Choose my mission");
   if (boundary === "profile") localStorage.setItem(profileKey("it"), JSON.stringify({ version: 1, language: "it", experience: "new", goal: "work", weeklyMinutes: 60, startUnitId: "u02", placement: "manual", reviewUnitIds: [], updatedAt: clock }));
   if (boundary === "course-reset") localStorage.setItem(GUIDED_PROGRESS_KEY, JSON.stringify({ version: 1, resetAt: clock }));
   if (boundary === "draft-deletion") localStorage.removeItem(ONBOARDING_DRAFT_PREFIX + "it");
@@ -192,7 +192,7 @@ cases.push(["a completed shared placement result restores without submitting a c
 }]);
 
 for (const boundary of ["profile", "reset", "draft-deletion", "content"] as const) cases.push([`shared ${boundary} changes block the old placement without restoring outcomes`, () => {
-  const course = introCourses[0], done: IntroProfile[] = [], view = shared(course, done); click(view, "Skip");
+  const course = introCourses[0], done: IntroProfile[] = [], view = shared(course, done); click(view, "Choose my mission");
   if (boundary === "profile") localStorage.setItem(introKey(course.language), JSON.stringify({ ...freshIntro(course), profile: { experience: "new", goal: "work", minutes: 30, entry: 1 } }));
   if (boundary === "reset") localStorage.setItem(introEpochKey(course.language), JSON.stringify({ version: 1, language: course.language, reset: { at: clock, actor: "other-tab" } }));
   if (boundary === "draft-deletion") localStorage.removeItem(ONBOARDING_DRAFT_PREFIX + interestLanguage(course.language));
@@ -217,7 +217,7 @@ cases.push(["blocked browser storage remains session-only and completion is stil
   prototype.getItem = () => { throw new Error("blocked"); }; prototype.setItem = () => { throw new Error("blocked"); };
   try {
     const done: LearningProfile[] = [], view = italian(done); assert.ok(queries(view).getByText(/choices last for this session only/));
-    click(view, "Skip"); assert.equal(done.length, 0); click(view, "Start here"); assert.equal(done.length, 1);
+    click(view, "Choose my mission"); assert.equal(done.length, 0); click(view, "Start here"); assert.equal(done.length, 1);
     click(view, "Start here"); assert.equal(done.length, 1);
   } finally { prototype.getItem = getItem; prototype.setItem = setItem; }
 }]);
@@ -249,7 +249,7 @@ cases.push(["an older page does not downgrade a future saved-draft schema", () =
   const key = ONBOARDING_DRAFT_PREFIX + "it", future = JSON.stringify({ version: 2, state: { screen: "result" } });
   localStorage.setItem(key, future);
   const done: LearningProfile[] = [], view = italian(done);
-  assert.ok(queries(view).getByRole("alert")); click(view, "Skip");
+  assert.ok(queries(view).getByRole("alert")); click(view, "Choose my mission");
   assert.equal(localStorage.getItem(key), future); assert.equal(done.length, 0); assert.deepEqual(evidence(), {});
 }]);
 

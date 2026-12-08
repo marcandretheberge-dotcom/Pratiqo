@@ -50,30 +50,30 @@ export function YoCourseOverview({ slug, locale }: {
           <p className="text-sm text-emerald-800">{level} · {t(lstr("Accès gratuit", "Free access", "Acceso gratis"), locale)}</p>
           <h1 className="mt-2 text-3xl font-bold">{title} {t(lstr("avec Yoppo", "with Yoppo", "con Yoppo"), locale)}</h1>
           <p className="mt-3 text-base leading-relaxed">{t(course.description, locale)}</p>
-          <Link href={buildYoLocaleHref(course.path, locale)} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-800 px-4 py-3 font-semibold text-white hover:bg-emerald-900">
+          <Link href={buildYoLocaleHref(course.path, locale)} className="product-action mt-4">
             {t(lstr("Commencer le parcours", "Start the course", "Empezar el curso"), locale)}<ArrowRight size={18} aria-hidden />
           </Link>
         </div>
       </div>
       <div className="mt-6"><StudyLinks language={course.inLanguage} locale={locale}/></div>
-      <section className="mt-8 border-t border-emerald-100 pt-6">
-        <h2 className="text-xl font-bold">{t(lstr("Le programme", "The program", "El programa"), locale)}</h2>
+      <details className="product-disclosure">
+        <summary>{t(lstr("Le programme", "The program", "El programa"), locale)}</summary>
         <ol className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {units.map((unit, index) => <li key={unit.id}>
             <h3 className="font-semibold">{index + 1}. {t(unit.title, locale)}</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed">{unit.objectives.map(objective => <li key={objective.fr}>{t(objective, locale)}</li>)}</ul>
           </li>)}
         </ol>
-      </section>
-      <section className="mt-8 border-t border-emerald-100 pt-6">
-        <h2 className="text-xl font-bold">{t(lstr("Écouter, pratiquer, découvrir", "Listen, practise, discover", "Escuchar, practicar, descubrir"), locale)}</h2>
+      </details>
+      <details className="product-disclosure">
+        <summary>{t(lstr("Écouter, pratiquer, découvrir", "Listen, practise, discover", "Escuchar, practicar, descubrir"), locale)}</summary>
         <p className="mt-3 text-sm leading-relaxed">{t(lstr("Dialogues à écouter, vocabulaire à retrouver, phrases à construire et mises en situation. Yoppo accompagne la pratique et les pauses culturelles, jusqu’à la mission finale.", "Listen to dialogues, recall vocabulary, build sentences and practise situations. Yoppo accompanies practice and cultural breaks through to the final mission.", "Escucha diálogos, recuerda vocabulario, construye frases y practica situaciones. Yoppo acompaña la práctica y las pausas culturales hasta la misión final."), locale)}</p>
         <p className="mt-2 text-sm text-gray-600">{t(lstr("Les voix de pratique sont synthétiques. Le parcours ne délivre ni certification ni garantie de niveau.", "Practice voices are synthetic. The course does not award certification or guarantee a proficiency level.", "Las voces de práctica son sintéticas. El curso no otorga certificación ni garantiza un nivel."), locale)}</p>
         <figure className="mt-4">
           <Image src={photo.src} alt={t(photo.alt, locale)} width={photo.width} height={photo.height} sizes="(max-width: 768px) 100vw, 832px" className="max-h-80 w-full rounded-lg object-cover" />
           <figcaption className="mt-2 text-xs text-gray-600">{t(photo.alt, locale)} · <a href={photo.sourceUrl} className="underline">{photo.author}</a> · <a href={photo.licenseUrl} className="underline">{photo.license}</a></figcaption>
         </figure>
-      </section>
+      </details>
       <Link href={buildYoLocaleHref("/yo/langues", locale)} className="mt-6 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{t(lstr("Explorer les autres langues", "Explore other languages", "Explorar otros idiomas"), locale)}</Link>
     </main>
   </div>;

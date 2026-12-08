@@ -1,0 +1,16 @@
+[data-course-language="es"]:has(.es-player) main { max-width: 43rem; padding-top: clamp(1rem,4vw,2.5rem); }
+.es-player { min-width: 0; }
+.es-player h1 { font-family: -apple-system, BlinkMacSystemFont, var(--font-inter), sans-serif; font-size: clamp(2rem,4vw,3rem); font-weight: 720; letter-spacing: -.05em; line-height: 1.1; text-wrap: balance; }
+.es-lesson-tools { border-block: 1px solid #d3dfd9; margin-bottom: 1.25rem; }
+.es-lesson-tools summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: #245a4f; cursor: pointer; list-style: none; }
+.es-lesson-tools summary::-webkit-details-marker { display: none; }
+.es-lesson-tools summary::after { content: "⌄"; }
+.es-lesson-tools[open] summary::after { transform: rotate(180deg); }
+.es-lesson-tools[open] { padding-bottom: 1rem; }
+.es-player-modes { display: inline-flex; background: #e8eeea; padding: 3px; border-radius: .8rem; margin-bottom: 1rem; }
+.es-player-modes button { border: 0; background: transparent; color: #486059; }
+.es-player-modes button[aria-pressed=true] { background: white; color: #163e32; box-shadow: 0 1px 4px #203d3326; }
+.es-panel-picker { display: flex; align-items: center; gap: .9rem; border-bottom: 1px solid #d3dfd9; margin-bottom: 1.15rem; }
+.es-panel-picker > span { font-size: .8rem; color: #506660; }
+.es-panel-picker select { min-height: 44px; max-width: 70%; background: transparent; color: #245a4f; font-weight: 650; }
+.es-player button:disabled { cursor: default; }

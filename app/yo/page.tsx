@@ -39,7 +39,7 @@ import { YoAppValueStrip } from "@/components/yo/YoAppValueStrip";
 import { YoPratiqoLogo } from "@/components/yo/YoPratiqoLogo";
 import { YoLanguageQuickStart } from "@/components/yo/YoLanguageQuickStart";
 import { YoLanguageSelector } from "@/components/yo/YoLanguageSelector";
-import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
+import { YoNavigationMenu } from "@/components/yo/YoNavigationMenu";
 import { TodayNavLink } from "@/components/yo/daily/TodayNavLink";
 import { YoPublicCompanionOnboardingCard } from "@/components/yo/YoPublicCompanionOnboardingCard";
 import { buildYoCatalogItemList, buildYoPratiqoMetadata, resolveYoPratiqoPageLocale } from "@/lib/yo/yopratiqoSeo";
@@ -273,16 +273,9 @@ export default async function YoHubPage({ searchParams }: PageProps) {
           <Link href="/yo" aria-label="YoPratiqo" className="shrink-0">
             <YoPratiqoLogo size="sm" priority={false} />
           </Link>
-          <nav aria-label="YoPratiqo" className="flex items-center gap-2">
-            <RankingNavLink locale={locale} compact />
+          <YoNavigationMenu locale={locale} path="/yo" showToday={false}>
             <YoLanguageSelector locale={locale} pathname="/yo" availableLocales={["fr", "en"]} />
-            <Link
-              href={languesHref}
-              className="hidden items-center rounded-full border border-[#13A085]/30 bg-[#E3F1EB] px-4 py-2 text-sm font-bold text-[#172642] shadow-[0_1px_0_rgba(19,160,133,0.18)] transition hover:bg-[#d8ecdf] sm:inline-flex"
-            >
-              {t(HUB_COPY.navCtaLangues, locale)}
-            </Link>
-          </nav>
+          </YoNavigationMenu>
         </div>
       </header>
 

@@ -185,13 +185,13 @@ for (const locale of ["fr", "en", "es"] as const)
           audioReady: true,
         }),
       );
-      assert.equal(
-        dashboard
-          .getAllByRole("link")
-          .filter((a) => /\/parcours\/u\d/.test(a.getAttribute("href") ?? ""))
-          .length,
-        1,
-      );
+      const start = dashboard.container.querySelector<HTMLAnchorElement>("a.yo-course-primary");
+      assert.match(start?.getAttribute("href") ?? "", /\/parcours\/u01/);
+      const map = dashboard.container.querySelector("details.product-disclosure");
+      assert.ok(map && !map.hasAttribute("open"));
+      const summary = map.querySelector("summary");
+      assert.ok(summary);
+      click(summary);
       // The twelve-unit map has three pages of four; only the first stop is open.
       assert.equal(dashboard.container.querySelectorAll('[data-unlocked="false"]').length, 3);
       click(dashboard.getByRole('button',{name:{fr:'Étapes suivantes',en:'Next stops',es:'Etapas siguientes'}[locale]}));
