@@ -76,3 +76,33 @@
   .es-primary:hover { background:#b8e6d2; }
   .es-travel .product-disclosure { color:var(--es-ink); }
 }
+
+.es-disclosure > summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 44px;
+  padding-block: .65rem;
+  color: var(--es-accent);
+  font-weight: 650;
+  cursor: pointer;
+}
+.es-disclosure > summary:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.es-feria { margin-block: .8rem 1.2rem; }
+.es-feria nav { display: flex; flex-wrap: wrap; gap: .4rem; }
+.es-focus-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: .45rem .75rem; border: 1px solid var(--es-line);
+  border-radius: .65rem; color: var(--es-accent); font-weight: 600;
+}
+.es-focus-link:hover { text-decoration: underline; }
+.es-notebook { margin-top: .8rem; }
+.es-recording { padding: .8rem 0; border-bottom: 1px solid var(--es-line); }
+.es-recording p { margin-block: .4rem; }
+.es-recording audio { display: block; max-width: 100%; }
+
+[data-map-design] .es-map-heading { padding: 1.25rem; border-radius: 1rem; }
+[data-map-design="carte-postale"] .es-map-heading { color: #683b26; background: #faf1e1; border: 1px solid #bb8968; }
+[data-map-design="carte-postale"] .es-map-heading .es-kicker { color: #874623; }
+[data-map-design="carte-postale"] .es-map-art { padding: .45rem; background: #fffcf3; box-shadow: 0 3px 9px #32291830; }
+[data-map-design="fenetre"] .es-map-heading { color: white; background: linear-gradient(90deg, #102c2bd9, #102c2b72), url("/images/yo/montevideo/rambla.jpg") center 55%/cover; }
+[data-map-design="fenetre"] .es-map-heading .es-kicker { color: white; }
