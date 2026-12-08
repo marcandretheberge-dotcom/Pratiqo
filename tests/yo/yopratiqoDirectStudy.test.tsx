@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import SpanishCourses from "@/app/yo/langues/espagnol/page";
 import StudyPage from "@/app/yo/pratique/[language]/[focus]/page";
 import { YoLanguageQuickStart } from "@/components/yo/YoLanguageQuickStart";
 import { StudyLinks } from "@/components/yo/study/StudyLinks";
 import { learningLanguageId, learningLanguages } from "@/lib/yo/config/languages";
-import { t } from "@/lib/yo/localize";
+import { buildYoLocaleHref, t } from "@/lib/yo/localize";
 import { getYoPublicLanguages } from "@/lib/yo/publicCatalog";
 import { sceneTitles, studyFocuses, studyHref, studyScenes, studyTracks } from "@/lib/yo/study/navigation";
 
@@ -18,7 +19,12 @@ for (const locale of ["fr", "en", "es"] as const) {
     for (const course of getYoPublicLanguages()) {
       const language = learningLanguageId(course.inLanguage);
       assert.ok(language);
-      assert.ok(home.querySelector(`a[href="${studyHref(language, "intermediate", locale)}"]`));
+      let entry = home;
+      if (language === "es") {
+        assert.ok(home.querySelector(`a[href="${buildYoLocaleHref(course.landingRoute, locale)}"]`));
+        entry = doc(renderToStaticMarkup(await SpanishCourses({ searchParams: Promise.resolve({ lang: locale }) })));
+      }
+      assert.ok(entry.querySelector(`a[href="${studyHref(language, "intermediate", locale)}"]`));
       const links = doc(renderToStaticMarkup(<StudyLinks language={course.inLanguage} locale={locale}/>));
       for (const focus of studyFocuses) {
         const href = studyHref(language, focus, locale);
@@ -28,9 +34,9 @@ for (const locale of ["fr", "en", "es"] as const) {
           const html = renderToStaticMarkup(page);
           assert.ok(html.includes(t(studyTracks[focus], locale)));
           assert.ok(html.includes(t(sceneTitles[scene], locale)));
-          assert.match(html, /<textarea[^>]*id="study-response"/);
-          assert.match(html, /<details\b/);
-          assert.doesNotMatch(html, /<details[^>]*\bopen\b/);
+          assert.doesNotMatch(html, /<textarea|contenteditable="true"|<input[^>]+type="text"/);
+          assert.match(html, /class="yt-options"/);
+          assert.match(html, /<button[^>]*lang=/);
           assert.ok(html.includes(`lang="${learningLanguages[language].speechLocale}"`));
           assert.ok(html.includes(studyHref(language, "travel", locale, scene).replaceAll("&", "&amp;")));
         }
