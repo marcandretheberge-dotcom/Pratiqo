@@ -119,12 +119,12 @@ export function GermanCourseShell({
           <Link
             prefetch={false}
             href={
-              unit ? experience.href(locale) : `/yo/langues?lang=${locale}`
+              experience.language === "es" ? (unit ? experience.href(locale) + "&vue=carte#carte" : `/yo/langues/espagnol?lang=${locale}`) : unit ? experience.href(locale) : `/yo/langues?lang=${locale}`
             }
             className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-emerald-900"
           >
             <ArrowLeft size={17} aria-hidden />
-            YoPratiqo · {experience.name}
+            {experience.language === "es" ? (unit ? t("Carte du parcours","Course map","Mapa del curso")[locale] : t("Cours d’espagnol","Spanish courses","Cursos de español")[locale]) : "YoPratiqo · " + experience.name}
           </Link>
           <ProductMenu label={t("Menu du cours", "Course menu", "Menú del curso")[locale]}>
             <RankingNavLink locale={locale} />

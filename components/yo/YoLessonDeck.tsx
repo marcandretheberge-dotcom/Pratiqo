@@ -118,6 +118,7 @@ export type YoLessonDeckProps = {
    * and for future deep-linking.
    */
   initialIndex?: number;
+  startOnMap?: boolean;
   /** Free introductions only. Saves navigation bookmarks, never assessed progress. */
   explorationJourney?: IntroJourneyId;
   /** Optional oral roleplay, separate from this deck's assessed completion. */
@@ -238,6 +239,7 @@ export function YoLessonDeck({
   toggleHref,
   screens,
   initialIndex = 0,
+  startOnMap = false,
   explorationJourney,
   speechPractice,
   travelDestination,
@@ -605,7 +607,7 @@ export function YoLessonDeck({
           {labels.progressAnnouncement(currentIndex + 1, total)}
         </span>
         {speedControl}
-        {explorationJourney ? <ExplorationJourneyMap journeyId={explorationJourney} locale={locale} screens={screens} index={currentIndex} visited={exploration.visited} ready={exploration.ready} stored={exploration.stored} move={setCurrentIndex} /> : null}
+        {explorationJourney ? <ExplorationJourneyMap startOpen={startOnMap} journeyId={explorationJourney} locale={locale} screens={screens} index={currentIndex} visited={exploration.visited} ready={exploration.ready} stored={exploration.stored} move={setCurrentIndex} /> : null}
         <div
           aria-hidden
           className="flex flex-1 items-center gap-1.5 overflow-x-auto"

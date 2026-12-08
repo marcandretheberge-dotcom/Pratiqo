@@ -218,31 +218,13 @@ test("/yo/langues header lives in the shell shrink-0 slot (no body-overlap)", ()
   );
 });
 
-test("Spanish hub offers a course start, focused practice and optional paths", () => {
-  assert.match(spanishHubCode, /<YoAdaptiveStepShell\b/);
-  assert.match(spanishHubCode, /<YoAppHeader\b/);
-  assert.match(spanishHubCode, /<CourseStartAction\b/);
-  assert.match(spanishHubCode, /<StudyLinks\b/);
-  assert.match(spanishHubCode, /<OtherCourses\b/);
-  // Honest routing: the cards must point at routes that actually exist.
-  assert.match(
-    spanishHubSrc,
-    /\/yo\/langues\/espagnol\/intro/,
-    "Spanish hub must link to the global Spanish intro deck",
-  );
-  assert.match(
-    spanishHubSrc,
-    /\/yo\/langues\/espagnol\/pays\/republique-dominicaine/,
-    "Spanish hub must link to the Dominican Republic Course Home",
-  );
-  assert.ok(
-    exists("app/yo/langues/espagnol/intro/page.tsx"),
-    "Spanish intro page must exist",
-  );
-  assert.ok(
-    exists("app/yo/langues/espagnol/pays/republique-dominicaine/page.tsx"),
-    "Dominican Republic Course Home page must exist",
-  );
+test("Spanish hub shows country courses and keeps cultural and everyday Spanish accessible", () => {
+  assert.match(spanishHubCode, /<SpanishScreen/);
+  assert.match(spanishHubCode, /mapPath\(id\)/);
+  assert.match(spanishHubCode, /<StudyLinks/);
+  assert.match(spanishHubCode, /\/intro\?vue=carte/);
+  assert.match(spanishHubCode, /\/parcours\?vue=carte/);
+  assert.ok(exists("app/yo/langues/espagnol/cours/[cours]/page.tsx"));
 });
 
 // ─── 8. Spanish hub drops the legacy long-scroll marketing layout ─
@@ -322,7 +304,7 @@ test("every app-shell surface that exposes companion copy names Yoppo", () => {
   assert.match(catalogSrc, /<YoLanguageQuickStart locale=\{locale\}/);
   for (const [label, source] of [
     ["catalog", read("components/yo/YoLanguageQuickStart.tsx")],
-    ["Spanish hub", spanishHubSrc],
+    ["Uruguay course map", read("app/yo/langues/espagnol/cours/[cours]/page.tsx")],
   ] as const) {
     assert.match(
       source,
@@ -351,7 +333,8 @@ test("YoDesktopAppWorkspace exists and is applied on the catalog + spanish hub +
       /<YoDesktopAppWorkspace\b/.test(source) ||
         /<YoDesktopLearningWorkspace\b/.test(source) ||
         /<YoAdaptiveShell\b/.test(source) ||
-        /<YoAdaptiveStepShell\b/.test(source),
+        /<YoAdaptiveStepShell\b/.test(source) ||
+        (label === "Spanish hub" && /<SpanishScreen\b/.test(source)),
       `${label} must apply the desktop workspace pattern (YoDesktopAppWorkspace or YoDesktopLearningWorkspace, composed by an adaptive shell)`,
     );
   }

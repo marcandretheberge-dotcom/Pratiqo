@@ -211,6 +211,7 @@ test("every app-mode surface reaches the language selector via the shared chrome
   const DECK_COMPOSER_NAMES = [
     "YoAppHeader",
     "YoCourseAppHeader",
+    "SpanishScreen",
     "YoLessonDeck",
     "DominicanRepublicIntroContent",
   ];
@@ -236,6 +237,7 @@ test("every app-mode surface reaches the language selector via the shared chrome
       `${path} must mount one of [${DECK_COMPOSER_NAMES.join(", ")}] so it inherits the language selector`,
     );
   }
+  assert.match(read("components/yo/spanish/SpanishScreen.tsx"), /<YoAppHeader\b/);
   // Also assert the deck-composer back-stop itself: any wrapper we
   // accept above must, in turn, mount <YoLessonDeck />.
   for (const wrapper of ["components/yo/DominicanRepublicIntroContent.tsx"]) {

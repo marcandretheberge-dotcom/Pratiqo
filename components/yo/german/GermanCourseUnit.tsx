@@ -576,19 +576,24 @@ function GermanUnitSession({
     t("Les sons", "The sounds", "Los sonidos"),
     t("La scène", "The scene", "La escena"),
   ];
+  const compact = experience.language === "es";
+  const LessonTools = compact ? "details" : "aside";
+  const LessonHeading = compact ? "h1" : "h2";
+  const UnitHeading = compact ? "p" : "h1";
   if (!sessionReady) return <CourseJourneyGate locale={locale} ready={false} href={experience.href(locale)}/>;
+  const adventure = <CourseAdventure catalog={catalog} progress={state.progress} locale={locale} ready={state.ready} href={experience.href(locale)} cinematic />;
   return (
     <ItalianAudioProvider paths={audioPaths} language={experience.language}>
       <GermanCourseShell locale={locale} unit={unit.id}>
-        <CourseAdventure catalog={catalog} progress={state.progress} locale={locale} ready={state.ready} href={experience.href(locale)} cinematic />
+        {!compact && adventure}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0 max-w-full">
             <p className="text-xs font-bold text-emerald-800">
               {experience.name.toLocaleUpperCase()} · {String(unit.number).padStart(2, "0")}
             </p>
-            <h1 className="mt-2 font-serif text-4xl text-emerald-950">
+            <UnitHeading className={compact ? "text-sm font-semibold" : "mt-2 font-serif text-4xl text-emerald-950"}>
               {unit.title[locale]}
-            </h1>
+            </UnitHeading>
           </div>
           <p className="text-xs text-gray-600">
             {completed}/{all.length} · {c.done}
@@ -602,11 +607,12 @@ function GermanUnitSession({
             {c.audio}
           </p>
         ) : null}
-        <p role="status" className="mb-5 text-xs text-gray-600">
+        <p role="status" className={compact && state.storageAvailable && sessionStored ? "sr-only" : "mb-5 text-xs text-gray-600"}>
           {state.ready && (!state.storageAvailable || !sessionStored) ? c.blocked : c.local}
         </p>
-        <div className="grid min-w-0 grid-cols-1 gap-7 lg:grid-cols-[210px_minmax(0,1fr)]">
-          <aside className="min-w-0 lg:sticky lg:top-5 lg:self-start">
+        <div className={compact ? "es-player" : "grid min-w-0 grid-cols-1 gap-7 lg:grid-cols-[210px_minmax(0,1fr)]"}>
+          <LessonTools className={compact ? "es-lesson-tools" : "min-w-0 lg:sticky lg:top-5 lg:self-start"}>
+            {compact && <summary>{t("Leçons et outils", "Lessons and tools", "Lecciones y herramientas")[locale]}</summary>}
             <div className="mb-5">
               {view !== "quiz" ? (
                 <ItalianYoppoCoach
@@ -694,9 +700,10 @@ function GermanUnitSession({
                 </button>
               ) : null}
             </div>
-          </aside>
+            {compact && adventure}
+          </LessonTools>
           <div className="min-w-0">
-            <h2
+            <LessonHeading
               ref={heading}
               tabIndex={-1}
               className="mb-4 text-2xl font-bold outline-none"
@@ -706,10 +713,10 @@ function GermanUnitSession({
                 : view === "write"
                   ? unit.production.title[locale]
                   : lesson.title[locale]}
-            </h2>
+            </LessonHeading>
             {view === "learn" || view === "practice" ? (
               <nav
-                className="mb-5 flex flex-wrap gap-2"
+                className={compact ? "es-player-modes" : "mb-5 flex flex-wrap gap-2"}
                 aria-label={lesson.title[locale]}
               >
                 <button
@@ -733,7 +740,18 @@ function GermanUnitSession({
             ) : null}
             {view === "learn" ? (
               <section key={lesson.id}>
-                <nav aria-label={c.learn} className="mb-5 flex flex-wrap gap-2">
+                {compact ? <label className="es-panel-picker">
+                  <span>{t("Étape","Step","Paso")[locale]} {study + 1} / {panels.length}</span>
+                  <select aria-label={t("Étape de la leçon","Lesson step","Paso de la lección")[locale]} value={study}
+                    onChange={event => {
+                      stopLessonAudio();
+                      const next = Number(event.target.value);
+                      if (next === panels.length) openSceneExercise(); else setStudy(next);
+                    }}>
+                    {panels.map((panel, index) => <option key={index} value={index}>{panel[locale]}</option>)}
+                    <option value={panels.length}>{sceneLabel[locale]}</option>
+                  </select>
+                </label> : <nav aria-label={c.learn} className="mb-5 flex flex-wrap gap-2">
                   {panels.map((title, i) => (
                     <button
                       key={i}
@@ -751,7 +769,7 @@ function GermanUnitSession({
                   {study !== 4 && <button type="button" className={outline} onClick={openSceneExercise}>
                     {sceneLabel[locale]}
                   </button>}
-                </nav>
+                </nav>}
                 {study === 0 ? (
                   <div>
                     <p className="text-lg leading-relaxed">
@@ -1003,10 +1021,10 @@ function GermanUnitSession({
               />
             ) : null}
             {experience.language==="fr-CA"&&unit.id==="u08"&&<Link prefetch={false} href={`/practice/field/fr-work/index.html?lang=${locale}`} className={`${outline} mt-6`}>{t("Mission : ton premier quart de travail","Mission: your first shift","Misión: tu primer turno")[locale]}</Link>}
-            <Link prefetch={false} className={`${outline} mt-8`} href={experience.href(locale)}>
+            {!compact && <Link prefetch={false} className={`${outline} mt-8`} href={experience.href(locale)}>
               <ArrowLeft size={16} aria-hidden />
               {c.course}
-            </Link>
+            </Link>}
             {view === "learn" && !scene && <div className="mt-6"><YoSpeechPractice key={lesson.id} language={courseSpeechLanguage(experience.language)!} locale={locale} scenarioId={courseSpeechScenario(courseSpeechLanguage(experience.language)!, unit.number)}/></div>}
           </div>
         </div>

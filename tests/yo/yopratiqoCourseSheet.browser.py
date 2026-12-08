@@ -17,9 +17,12 @@ with sync_playwright() as playwright:
             page = context.new_page()
             page.goto(f"{url}?lang={locale}")
             rows = page.locator("button.yo-course-row")
-            expect(rows).to_have_count(8)
+            expect(rows).to_have_count(7)
+            spanish = page.locator("a.yo-course-row")
+            expect(spanish).to_have_count(1)
+            assert urlsplit(spanish.get_attribute("href")).path == "/yo/langues/espagnol"
             assert page.get_by_test_id("yo-language-quick-start").evaluate("e => e.scrollWidth <= e.clientWidth")
-            for i in range(8):
+            for i in range(7):
                 trigger = rows.nth(i)
                 if i % 2:
                     trigger.focus()
@@ -68,27 +71,18 @@ with sync_playwright() as playwright:
             # The primary destination comes only from a bookmark for this language.
             page.evaluate("localStorage.setItem('yo.study.last.es.v1', 'vocabulary/hotel')")
             page.reload()
-            rows.nth(2).click()
-            saved = page.get_by_role("dialog")
-            destination = urlsplit(saved.locator(".yo-course-primary").get_attribute("href"))
-            assert destination.path == "/yo/pratique/es/vocabulary"
-            assert parse_qs(destination.query)["scene"] == ["hotel"]
-            assert saved.locator('a[href*="/espagnol/demarrer"]').count() == 1
-            page.keyboard.press("Escape")
-            rows.nth(1).click()
-            assert "/francais-quebec/demarrer" in page.get_by_role("dialog").locator(".yo-course-primary").get_attribute("href")
-            page.keyboard.press("Escape")
-            page.evaluate("localStorage.setItem('yo.study.last.es.v1', 'invalid/hotel')")
-            page.reload()
-            rows.nth(2).click()
-            assert "/espagnol/demarrer" in page.get_by_role("dialog").locator(".yo-course-primary").get_attribute("href")
+            spanish.click()
+            expect(page.locator(".es-cover")).to_have_count(2)
+            page.locator("summary").filter(has_text={"fr":"Pratiquer par objectif","en":"Practise by goal","es":"Practicar por objetivo"}[locale]).click()
+            links = page.locator('a[href*="/yo/pratique/es/vocabulary"]')
+            assert any(parse_qs(urlsplit(link.get_attribute("href")).query).get("scene") == ["hotel"] for link in links.all())
             context.close()
             print(locale, width, "passed", flush=True)
     context = browser.new_context(java_script_enabled=False)
     page = context.new_page()
     page.goto(url)
-    fallback = page.locator("details[name=yo-quick-start-language]").nth(2)
-    fallback.locator("summary").click()
-    expect(fallback.locator('a[href*="/espagnol/demarrer"]')).to_be_visible()
+    spanish = page.locator('a.yo-course-row[href="/yo/langues/espagnol"]')
+    spanish.click()
+    expect(page.locator(".es-cover")).to_have_count(2)
     context.close()
     browser.close()

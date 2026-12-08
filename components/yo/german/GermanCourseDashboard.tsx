@@ -24,6 +24,7 @@ export function GermanCourseDashboard({
   audioCoverage,
   sources = [],
   arrival,
+  showMap = false,
 }: {
   locale: YoLocale;
   catalog: CourseCatalog;
@@ -31,6 +32,7 @@ export function GermanCourseDashboard({
   audioCoverage?: CourseAudioCoverage;
   sources?: CourseSource[];
   arrival?: React.ReactNode;
+  showMap?: boolean;
 }) {
   const experience = useCourseExperience();
   const state = useItalianCourseProgress(catalog, experience.progressKey),
@@ -63,7 +65,7 @@ export function GermanCourseDashboard({
         {dueUnit && <Link prefetch={false} className={outline} href={`${experience.href(locale, dueUnit.id)}&lesson=${dueUnit.lessons.find(l => l.activityIds.includes(due[0]))?.id}&activity=${due[0]}`}>
           <RotateCcw size={16} aria-hidden="true"/>{c.review} · {due.length}
         </Link>}
-        <details className="product-disclosure">
+        <details id="carte" className="product-disclosure" open={showMap || undefined}>
           <summary>{t("Carte du parcours", "Course map", "Mapa del curso")[locale]}</summary>
           <p className="text-sm text-[var(--product-muted)]">{passedCount} / {catalog.units.length} {t("unités terminées", "units completed", "unidades completadas")[locale]}</p>
           <CourseJourney locale={locale} catalog={catalog} progress={state.progress} ready={state.ready} href={courseHref}/>

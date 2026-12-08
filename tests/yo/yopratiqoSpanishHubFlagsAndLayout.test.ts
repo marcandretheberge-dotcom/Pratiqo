@@ -49,18 +49,10 @@ test("YoLanguageBadge declares a Dominican Republic ('do') flag distinct from Sp
 });
 
 // ─────────────────────────────────────────────────────────────────────────
-test("the shared immersion entry identifies the Dominican Republic on both layouts", () => {
-  assert.match(pageSrc, /<YoLanguageBadge language="do"/);
-  assert.match(pageSrc, /<ImmersionEntry locale=\{locale\} href=\{primaryHref\}/);
-  assert.match(pageSrc, /mobile=\{[\s\S]*?\{entry\}/);
-  assert.match(pageSrc, /desktop=\{[\s\S]*?\{entry\}/);
-});
-
-test("the desktop course leaves full width to its content and discloses secondary paths", () => {
-  assert.doesNotMatch(pageSrc, /(?:leftRail|rightRail):/);
-  assert.match(pageSrc, /desktop=\{[\s\S]*?<details className="product-disclosure">/);
-  assert.match(pageSrc, /<summary>\{otherLabel\}<\/summary>/);
-  assert.doesNotMatch(pageSrc, /whitespace-nowrap|\bw-\[\d{3,}px\]/);
+test("both country courses open their maps from the same visible collection", () => {
+  assert.match(pageSrc, /destinationIds\.map/);
+  assert.match(pageSrc, /buildYoLocaleHref\(mapPath\(id\), locale\)/);
+  assert.doesNotMatch(pageSrc, /spanish-secondary|<YoAdaptiveStepShell/);
 });
 
 async function run() {

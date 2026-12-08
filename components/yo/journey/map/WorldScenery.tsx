@@ -66,6 +66,12 @@ function LandscapePrint({chapter,hills}:{chapter:number;hills:string}) {
 /** Original stylized scenery, not a geographic or curricular claim. The course supplies every destination. */
 export function WorldScenery({ world, country, chapter = 0, regionChapter = chapter }: { world: AdventureWorld; country:AtlasCountry; chapter?: number; regionChapter?: number }) {
   const id = useId().replaceAll(":", ""), [sky, hills, ground] = palette[world];
+  if (world === "spanish" && country === "URY" && chapter === 0) {
+    return <svg viewBox="0 0 480 600" aria-hidden="true" focusable="false" className="yo-shared-scenery" data-scenery={world}>
+      <image href="/images/yo/montevideo/carte-illustree.webp" width="480" height="600" preserveAspectRatio="xMidYMid slice"/>
+      <AtlasPostmark world={world} country={country}/>
+    </svg>;
+  }
   const daylight = chapter % 3;
   return <svg viewBox="0 0 480 600" aria-hidden="true" focusable="false" className="yo-shared-scenery" data-scenery={world}>
     <defs><linearGradient id={id} x2="0" y2="1"><stop stopColor={[sky,"#a6d9ed","#d5b8d8"][daylight]}/><stop offset=".52" stopColor={daylight===2?"#ffe4b5":"#fffef6"}/></linearGradient></defs>

@@ -138,12 +138,19 @@ test("direct catalog keeps shared chrome, scrolling and a full-width responsive 
   }
 });
 
-test("Spanish hub + Course Home each declare a desktop sub-tree on the adaptive shell", async () => {
+test("Spanish hub uses a single responsive course collection on both layouts", async () => {
+  const tree = await renderPage(YoSpanishLandingPage) as ReactElement;
+  const links = [...walk(tree)].map(el => (el.props as {href?: string}).href).filter(Boolean);
+  assert.ok(links.includes("/yo/langues/espagnol/cours/uruguay"));
+  assert.ok(links.includes("/yo/langues/espagnol/cours/republique-dominicaine"));
+  assert.ok(links.some(href => href?.includes("/parcours?vue=carte")));
+});
+
+test("Course Home declares a desktop sub-tree on the adaptive shell", async () => {
   const surfaces: Array<{
     label: string;
     tree: ReactElement;
   }> = [
-    { label: "Spanish hub", tree: (await renderPage(YoSpanishLandingPage)) as ReactElement },
     {
       label: "Course Home",
       tree: (await renderPage(YoEspagnolRepubliqueDominicainePage)) as ReactElement,
@@ -163,7 +170,6 @@ test("Spanish hub + Course Home each declare a desktop sub-tree on the adaptive 
 // ─── 2. Each desktop sub-tree mounts an YoAppHeader appearance="desktop" ─
 test("each desktop sub-tree mounts <YoAppHeader appearance=\"desktop\">", async () => {
   for (const [label, tree] of [
-    ["Spanish hub", (await renderPage(YoSpanishLandingPage)) as ReactElement],
     [
       "Course Home",
       (await renderPage(YoEspagnolRepubliqueDominicainePage)) as ReactElement,
@@ -201,7 +207,6 @@ test("each desktop sub-tree mounts <YoAppHeader appearance=\"desktop\">", async 
 // ─── 3. Three-pane workspace on every audited surface ────────────
 test("desktop sub-trees declare leftRail + center, with rightRail only where it does not squeeze the surface", async () => {
   for (const [label, tree, requiresRightRail] of [
-    ["Spanish hub", (await renderPage(YoSpanishLandingPage)) as ReactElement, false],
     [
       "Course Home",
       (await renderPage(YoEspagnolRepubliqueDominicainePage)) as ReactElement,
@@ -250,7 +255,6 @@ test("YoDesktopAppWorkspace ships stable data-yo-desktop-workspace-{rail,pane} a
 // ─── 6. Mobile + desktop headers are different elements ──────────
 test("mobile and desktop headers on each audited surface are different element instances", async () => {
   for (const [label, tree] of [
-    ["Spanish hub", (await renderPage(YoSpanishLandingPage)) as ReactElement],
     [
       "Course Home",
       (await renderPage(YoEspagnolRepubliqueDominicainePage)) as ReactElement,

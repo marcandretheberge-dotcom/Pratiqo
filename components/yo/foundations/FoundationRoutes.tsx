@@ -9,12 +9,13 @@ import { foundationSettings, type NewFoundationLanguage } from "@/lib/yo/foundat
 import { getYoLocale } from "@/lib/yo/localize";
 import type { Metadata } from "next";
 
-export type FoundationQuery = { lang?: string | string[]; lesson?: string; activity?: string };
+export type FoundationQuery = { lang?: string | string[]; lesson?: string; activity?: string; vue?: string };
 export async function FoundationHome({ language, searchParams }: { language: NewFoundationLanguage; searchParams: Promise<FoundationQuery> }) {
   const { catalog, sources, units, final } = foundationContent(language);
   const coverage = foundationAudioCoverage(language, [...units, final]);
-  const locale=getYoLocale((await searchParams).lang);
-  return <GermanCourseDashboard locale={locale} catalog={catalog} audioReady={coverage.missing === 0} audioCoverage={coverage} sources={sources}
+  const query = await searchParams;
+  const locale = getYoLocale(query.lang);
+  return <GermanCourseDashboard showMap={language === "es" && query.vue === "carte"} locale={locale} catalog={catalog} audioReady={coverage.missing === 0} audioCoverage={coverage} sources={sources}
     arrival={language==="es"?<MontevideoArrival locale={locale}/>:undefined}/>;
 }
 export async function FoundationUnit({ language, params, searchParams }: {

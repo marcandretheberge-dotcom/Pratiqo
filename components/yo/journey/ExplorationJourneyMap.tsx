@@ -14,14 +14,15 @@ const copy = {
   es: { map: "Mi recorrido con Yoppo", here: "Estamos aquí", visited: "Explorada", next: "Por explorar", note: "Las etapas exploradas son marcadores, no habilidades verificadas.", storage: "No se puede guardar tu lugar en este dispositivo." },
 };
 
-export function ExplorationJourneyMap({ locale, screens, index, visited, ready, stored, move, journeyId = "english-intro" }: {
+export function ExplorationJourneyMap({ locale, screens, index, visited, ready, stored, move, startOpen = false, journeyId = "english-intro" }: {
   locale: YoLocale; screens: { id: string; title: string }[]; index: number; visited: string[];
   ready: boolean; stored: boolean; move: (index: number) => void;
   journeyId?: string;
+  startOpen?: boolean;
 }) {
   const panel = useRef<HTMLDetailsElement>(null);
   const c = copy[locale];
-  return <details ref={panel} className="relative shrink-0 normal-case tracking-normal">
+  return <details open={startOpen || undefined} ref={panel} className="relative shrink-0 normal-case tracking-normal">
     <style>{adventureCss}</style>
     <summary aria-label={c.map} title={c.map} className="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg px-1 text-emerald-900">
       <CompanionAvatar visualId="travel" state="map" locale={locale} size="xs" compact />

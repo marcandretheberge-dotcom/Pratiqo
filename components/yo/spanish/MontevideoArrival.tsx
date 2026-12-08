@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowLeft, ArrowRight, BedDouble, BookOpen, DoorOpen, Flame, KeyRound, Luggage, MapPin, Play, Volume2, Waves } from "lucide-react";
 import type { YoLocale } from "@/lib/yo/types";
 import { arrivalKey, initialDraft, itinerary, outings, phrases, readDraft, scenes, type PhraseId, type TravelDraft } from "@/lib/yo/spanish/montevideoArrival";
@@ -38,7 +39,7 @@ function SoundPostcard({file,label}:{file:string;label:string}) {
   </div>;
 }
 
-export function MontevideoArrival({locale, returning=false, interests=[]}: {locale:YoLocale; returning?:boolean; interests?:readonly InterestId[]}) {
+export function MontevideoArrival({locale, returning=false, interests=[], mapHref}: {locale:YoLocale; returning?:boolean; interests?:readonly InterestId[]; mapHref?:string}) {
   const t = (fr:string,en:string,es:string)=>({fr,en,es})[locale];
   const [draft,setDraft]=useState<TravelDraft|null>(null);
   const [wrong,setWrong]=useState(false),[word,setWord]=useState<PhraseId|null>(null);
@@ -76,7 +77,7 @@ export function MontevideoArrival({locale, returning=false, interests=[]}: {loca
   }
   const reviewWords=[...new Set(route.slice(0,draft.step+1).flatMap(s=>s==="choose"||s==="done"?[]:scenes[s].words))];
   const done=id==="done";
-  if(draft.closed)return <button type="button" data-uy-resume className={chip+" my-3 inline-flex items-center gap-2"} onClick={()=>move(draft.step,{closed:false,answered:draft.answered})}><MapPin size={18}/>Montevideo · {done?t("Mon carnet","My notebook","Mi cuaderno"):t("Reprendre l’escale","Resume the stop","Retomar la visita")}</button>;
+  if(draft.closed && !mapHref)return <button type="button" data-uy-resume className={chip+" my-3 inline-flex items-center gap-2"} onClick={()=>move(draft.step,{closed:false,answered:draft.answered})}><MapPin size={18}/>Montevideo · {done?t("Mon carnet","My notebook","Mi cuaderno"):t("Reprendre l’escale","Resume the stop","Retomar la visita")}</button>;
   const visual=id==="music"?"candombe":id==="food"?"asado":"rambla";
   const atHotel=id==="room"||id==="return"||id==="hotel";
   return <section data-uy-arrival={id} aria-label={t("Escale à Montevideo","Montevideo stop","Escala en Montevideo")} className="mx-auto mb-6 max-w-2xl overflow-hidden border-b border-stone-200 bg-white text-stone-900">
@@ -84,7 +85,7 @@ export function MontevideoArrival({locale, returning=false, interests=[]}: {loca
       {film && id==="arrival" ? <><video ref={video} controls playsInline autoPlay preload="none" poster="/companion/travel/films/departure.webp" src="/companion/travel/films/departure.mp4" onEnded={()=>setFilm(false)} onError={()=>setFilm(false)} className="aspect-[2/1] w-full object-contain"/>
         <button className="absolute right-2 top-2 min-h-11 rounded-lg bg-white px-3 text-sm font-bold text-teal-950" onClick={()=>setFilm(false)}>{t("Passer le vol","Skip flight","Saltar el vuelo")}</button></>
         : <div className="relative h-44 overflow-hidden sm:h-60">
-          {atHotel ? <HotelCounter/> : <Image loading="eager" src={photoRoot+visual+".jpg"} alt={visual==="rambla"?"Rambla de Pocitos, Montevideo":visual==="asado"?"Asado, Mercado del Puerto":"Candombe, Montevideo"} width={640} height={480} className="h-full w-full object-cover"/>}
+          {id==="arrival" ? <Image src={photoRoot+"carte-illustree.webp"} alt="Ciudad Vieja · Montevideo" width={960} height={640} className="h-full w-full object-cover"/> : atHotel ? <HotelCounter/> : <Image loading="eager" src={photoRoot+visual+".jpg"} alt={visual==="rambla"?"Rambla de Pocitos, Montevideo":visual==="asado"?"Asado, Mercado del Puerto":"Candombe, Montevideo"} width={640} height={480} className="h-full w-full object-cover"/>}
           {(id==="coast"||id==="nature"||id==="food")&&<SoundPostcard key={id} file={id==="food"?"parrilla-fire":"rambla-wash"} label={id==="food"?t("Le feu","The fire","El fuego"):t("Le clapotis","Water on the shore","El agua en la orilla")}/>}
           {id==="arrival"&&<div className="absolute inset-y-2 left-3 flex items-center rounded-lg bg-white/95 px-3">
             <Image src={photoRoot+"map.svg"} width={100} height={140} alt={t("Uruguay en Amérique du Sud, Montevideo sur la côte sud","Uruguay in South America, Montevideo on the southern coast","Uruguay en América del Sur, Montevideo en la costa sur")} className="h-full w-auto py-2"/></div>}
@@ -93,7 +94,7 @@ export function MontevideoArrival({locale, returning=false, interests=[]}: {loca
     </div>
     <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3 text-sm"><span className="font-bold text-teal-800">URUGUAY · {draft.step+1}/{route.length}</span>
-        <button className="min-h-11 underline" onClick={()=>move(draft.step,{closed:true,answered:draft.answered})}>{t("Voir le parcours","Go to course","Ver el recorrido")}</button></div>
+        {mapHref ? <Link className="es-text" href={mapHref}>{t("Carte du cours","Course map","Mapa del curso")}</Link> : <button className="min-h-11 underline" onClick={()=>move(draft.step,{closed:true,answered:draft.answered})}>{t("Voir le parcours","Go to course","Ver el recorrido")}</button>}</div>
       <h2 ref={title} tabIndex={-1} lang="es" className="font-serif text-3xl text-teal-950">{scene?.title??(done?t("Mon carnet de Montevideo","My Montevideo notebook","Mi cuaderno de Montevideo"):t("Ta première sortie","Your first outing","Tu primera salida"))}</h2>
       {id==="choose" && <div className="grid gap-2">{options.map(i=><button key={i} className={chip} onClick={()=>move(5,{interest:i})}><span className="text-sm text-teal-800">{interestLabels[i][locale]}</span><br/><span lang="es">{scenes[i].title}</span></button>)}</div>}
       {scene && id!=="choose" && id!=="done" && <>
@@ -120,7 +121,8 @@ export function MontevideoArrival({locale, returning=false, interests=[]}: {loca
       <div className="flex flex-wrap items-center justify-between gap-2">
         {draft.step>0&&<button aria-label={t("Revenir à l’étape précédente","Previous stop","Volver al paso anterior")} className={chip} onClick={()=>move(draft.step-1)}><ArrowLeft size={19}/></button>}
         {scene&&draft.answered&&<button className={primary} onClick={()=>move(draft.step+1)}>{t("Poursuivre le voyage","Continue the journey","Seguir el viaje")}<ArrowRight size={17}/></button>}
-        {done&&<button className={primary} onClick={()=>move(7,{closed:true})}>{t("Retrouver ma carte","Return to my map","Volver a mi mapa")}<ArrowRight size={17}/></button>}
+        {done && mapHref && <Link className={primary} href={mapHref}>{t("Retrouver ma carte","Return to my map","Volver a mi mapa")}<ArrowRight size={17}/></Link>}
+        {done&&!mapHref&&<button className={primary} onClick={()=>move(7,{closed:true})}>{t("Retrouver ma carte","Return to my map","Volver a mi mapa")}<ArrowRight size={17}/></button>}
       </div>
       {done&&<><button className="min-h-11 text-sm underline" onClick={()=>move(0)}>{t("Rejouer l’arrivée","Replay the arrival","Repetir la llegada")}</button>
         <button className="ml-3 min-h-11 text-sm underline" aria-expanded={notebook} onClick={()=>setNotebook(!notebook)}>{t("Sources et voix","Sources and voice","Fuentes y voz")}</button>

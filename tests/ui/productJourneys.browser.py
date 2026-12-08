@@ -42,18 +42,13 @@ with sync_playwright() as playwright:
         assert urlsplit(start.get_attribute("href")).path == "/yo/pratique/it/grammar"
 
         page.goto(base + "/yo/langues/espagnol")
-        primary = page.locator("a.yo-course-primary:visible")
-        expect(primary).to_have_count(1)
-        expect(primary).to_be_in_viewport()
-        assert urlsplit(primary.get_attribute("href")).path.endswith("/pays/republique-dominicaine")
-        alternatives = page.locator("summary:visible, button:visible").filter(has_text="Autres parcours")
-        if width < 1024:
-            consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
-            if consent.is_visible():
-                consent.click()
-        alternatives.click()
-        expect(page.locator('a[href="/yo/langues/espagnol/intro"]:visible')).to_have_count(1)
-        expect(page.locator('a[href="/yo/langues/espagnol/parcours"]:visible')).to_have_count(1)
+        courses = page.locator(".es-cover")
+        expect(courses).to_have_count(2)
+        expect(courses.first).to_be_in_viewport()
+        expect(page.get_by_role("link", name="Uruguay Montevideo")).to_be_visible()
+        expect(page.get_by_role("link", name="République dominicaine Santo Domingo")).to_be_visible()
+        expect(page.locator('a[href^="/yo/langues/espagnol/intro?vue=carte"]')).to_be_visible()
+        expect(page.locator('a[href^="/yo/langues/espagnol/parcours?vue=carte"]')).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
         page.goto(base + "/cafe")
