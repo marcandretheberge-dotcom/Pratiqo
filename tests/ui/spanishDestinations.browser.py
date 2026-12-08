@@ -53,6 +53,8 @@ with sync_playwright() as engine:
         for code in ("A1", "A2", "B1", "B2", "C1", "C2"):
             page.locator(".es-levels a").filter(has_text=code).click()
             expect(page.locator(".es-levels [aria-current]")).to_have_text(code)
+            if code == "A2":
+                expect(page.get_by_role("link", name="Imprévus en voyage", exact=False)).to_have_attribute("href", hub + "/pays/republique-dominicaine/module-5")
             expect(page.get_by_role("link", name="Ouvrir la mission")).to_have_attribute("href", f"{hub}/cours/republique-dominicaine/{code.lower()}")
         page.get_by_role("link", name="Ouvrir la mission").click()
         expect(page.get_by_role("heading", name="Traduire le ton d’une chronique")).to_be_visible()

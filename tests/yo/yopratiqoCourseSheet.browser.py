@@ -1,5 +1,6 @@
 """Exercise the language picker against a running YoPratiqo app."""
 import os
+import re
 from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
@@ -15,6 +16,10 @@ with sync_playwright() as playwright:
                                           color_scheme="dark" if width == 320 else "light",
                                           reduced_motion="reduce" if width == 393 else "no-preference")
             page = context.new_page()
+            page.add_locator_handler(
+                page.get_by_test_id("cookie-consent-banner"),
+                lambda banner: banner.get_by_role("button", name=re.compile("^(Necessary only|Nécessaires seulement|Solo necesarias)$")).click(),
+            )
             page.goto(f"{url}?lang={locale}")
             rows = page.locator("button.yo-course-row")
             expect(rows).to_have_count(7)
@@ -68,7 +73,7 @@ with sync_playwright() as playwright:
                 expect(sheet).to_have_count(0)
                 expect(trigger).to_be_focused()
 
-            # The primary destination comes only from a bookmark for this language.
+            # A saved practice target remains accessible from the Spanish course catalog.
             page.evaluate("localStorage.setItem('yo.study.last.es.v1', 'vocabulary/hotel')")
             page.reload()
             spanish.click()
