@@ -1,3 +1,4 @@
+import { YoNavigationMenu } from "./YoNavigationMenu";
 /**
  * YoAppHeader
  *
@@ -27,7 +28,9 @@
  */
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Ellipsis } from "lucide-react";
+import { buildYoLocaleHref } from "@/lib/yo/localize";
+import { learningHomeCopy } from "@/lib/yo/daily/learningHomeCopy";
 
 import { cn } from "@/lib/utils";
 import { YoPratiqoLogo } from "@/components/yo/YoPratiqoLogo";
@@ -212,6 +215,22 @@ export function YoAppHeader({
   className,
   surfaceId,
 }: YoAppHeaderProps): React.JSX.Element {
+  if (surfaceId === "langues" || surfaceId === "spanish-travel") {
+    return (
+      <header data-testid="yo-app-header" data-yo-app-header="true" data-yo-app-header-surface={surfaceId}
+        className="border-b border-emerald-950/10 bg-[#F8FAF9] dark:border-white/10 dark:bg-[#10201e]">
+        <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between px-4">
+          <Link data-testid="yo-app-header-back" href={backHref} aria-label={backLabel ?? BACK_ARIA[locale]}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl text-emerald-900 focus-visible:outline-2 dark:bg-[#f0f6f2] dark:px-2">
+            <ArrowLeft size={18} aria-hidden="true" />{surfaceId === "spanish-travel" ? backLabel : <YoPratiqoLogo size="sm" />}
+          </Link>
+          <YoNavigationMenu id="yo-catalog-menu" locale={locale} path={selectorPath}>
+            <YoLanguageSelector locale={locale} pathname={selectorPath} availableLocales={availableLocales} size="md" />
+          </YoNavigationMenu>
+        </div>
+      </header>
+    );
+  }
   return (
     <header
       data-testid="yo-app-header"

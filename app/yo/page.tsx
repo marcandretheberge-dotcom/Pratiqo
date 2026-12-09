@@ -264,11 +264,11 @@ export default async function YoHubPage({ searchParams }: PageProps) {
   const francisationHref = `/yo/langues/francais-quebec${langSuffix}`;
 
   return (
-    <div lang={locale} className="min-h-[100dvh] bg-[#f5f8f7] text-[#172642]">
+    <div lang={locale} className="min-h-[100dvh] bg-[#F8FAF9] text-[#172642] [--yo-picker-safe-top:0px]">
       <YoDocumentLanguage locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildYoCatalogItemList(locale)) }} />
       {/* The direct language list replaces the redundant mobile header shortcut. */}
-      <header className="sticky top-0 z-50 border-b border-emerald-100 bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-emerald-100 bg-white pt-[env(safe-area-inset-top,0px)]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/yo" aria-label="YoPratiqo" className="shrink-0">
             <YoPratiqoLogo size="sm" priority={false} />

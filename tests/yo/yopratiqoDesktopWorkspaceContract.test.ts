@@ -21,8 +21,7 @@
  *      every desktop breakpoint (the QA-reported "cramped, awkward
  *      text wrap" bug). Its secondary "what's next" content now
  *      renders inside the wider `center` column instead.
- *   4. The catalog's direct selector has two desktop columns and
- *      shrinkable mobile tracks, with no side rails squeezing its tiles.
+ *   4. The catalog keeps one responsive list with stable language choices.
  *   5. `<YoDesktopAppWorkspace>` itself emits the standard
  *      three-pane data-attributes (`yo-desktop-workspace-rail` =
  *      left / right, `yo-desktop-workspace-pane` = center) so
@@ -139,12 +138,19 @@ test("direct catalog keeps shared chrome, scrolling and a full-width responsive 
   }
 });
 
-test("Spanish hub + Course Home each declare a desktop sub-tree on the adaptive shell", async () => {
+test("Spanish hub uses a single responsive course collection on both layouts", async () => {
+  const tree = await renderPage(YoSpanishLandingPage) as ReactElement;
+  const links = [...walk(tree)].map(el => (el.props as {href?: string}).href).filter(Boolean);
+  assert.ok(links.includes("/yo/langues/espagnol/cours/uruguay"));
+  assert.ok(links.includes("/yo/langues/espagnol/cours/republique-dominicaine"));
+  assert.ok(links.some(href => href?.includes("/parcours?vue=carte")));
+});
+
+test("Course Home declares a desktop sub-tree on the adaptive shell", async () => {
   const surfaces: Array<{
     label: string;
     tree: ReactElement;
   }> = [
-    { label: "Spanish hub", tree: (await renderPage(YoSpanishLandingPage)) as ReactElement },
     {
       label: "Course Home",
       tree: (await renderPage(YoEspagnolRepubliqueDominicainePage)) as ReactElement,
@@ -164,7 +170,6 @@ test("Spanish hub + Course Home each declare a desktop sub-tree on the adaptive 
 // ─── 2. Each desktop sub-tree mounts an YoAppHeader appearance="desktop" ─
 test("each desktop sub-tree mounts <YoAppHeader appearance=\"desktop\">", async () => {
   for (const [label, tree] of [
-    ["Spanish hub", (await renderPage(YoSpanishLandingPage)) as ReactElement],
     [
       "Course Home",
       (await renderPage(YoEspagnolRepubliqueDominicainePage)) as ReactElement,
@@ -202,7 +207,6 @@ test("each desktop sub-tree mounts <YoAppHeader appearance=\"desktop\">", async 
 // ─── 3. Three-pane workspace on every audited surface ────────────
 test("desktop sub-trees declare leftRail + center, with rightRail only where it does not squeeze the surface", async () => {
   for (const [label, tree, requiresRightRail] of [
-    ["Spanish hub", (await renderPage(YoSpanishLandingPage)) as ReactElement, false],
     [
       "Course Home",
       (await renderPage(YoEspagnolRepubliqueDominicainePage)) as ReactElement,
@@ -221,10 +225,10 @@ test("desktop sub-trees declare leftRail + center, with rightRail only where it 
   }
 });
 
-// ─── 4. Catalog desktop centre uses a wider grid (not stretched mobile) ─
-test("catalog uses one shrinkable mobile column and two comfortable desktop columns", () => {
+// ─── 4. The language collection adapts to the available width ─
+test("catalog uses one shrinkable course collection and two columns on desktop", () => {
   const src = read("components/yo/YoLanguageQuickStart.tsx");
-  assert.match(src, /<ul className="grid min-w-0 gap-3 md:grid-cols-2"/);
+  assert.match(src, /md:grid-cols-2/);
   const cards = [...walk(YoLanguageQuickStart({ locale: "fr" }))].filter(element => element.type === "li");
   assert.ok(cards.length > 0);
   for (const card of cards) {
@@ -251,7 +255,6 @@ test("YoDesktopAppWorkspace ships stable data-yo-desktop-workspace-{rail,pane} a
 // ─── 6. Mobile + desktop headers are different elements ──────────
 test("mobile and desktop headers on each audited surface are different element instances", async () => {
   for (const [label, tree] of [
-    ["Spanish hub", (await renderPage(YoSpanishLandingPage)) as ReactElement],
     [
       "Course Home",
       (await renderPage(YoEspagnolRepubliqueDominicainePage)) as ReactElement,

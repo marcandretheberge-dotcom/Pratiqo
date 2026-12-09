@@ -8,6 +8,8 @@ import { learningLanguageId, learningLanguages } from "@/lib/yo/config/languages
 import { getYoLocale, lstr, t } from "@/lib/yo/localize";
 import { loadStudyMaterial } from "@/lib/yo/study/material";
 import { sceneTitles, studyFocuses, studyHref, studyScenes, studyTracks } from "@/lib/yo/study/navigation";
+import { TapGame } from "@/components/yo/practice/TapGame";
+import { wordRounds, type TapRound } from "@/lib/yo/practice/tapRounds";
 import { tasks } from "@/lib/yo/study/tasks";
 
 type Props = {
@@ -25,9 +27,18 @@ export default async function StudyPage({ params, searchParams }: Props) {
   const locale = getYoLocale(query.lang);
   const target = learningLanguages[language];
   const copy = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
-  const lesson = (await loadStudyMaterial(language))[scene];
+  const material = await loadStudyMaterial(language);
+  const lesson = material[scene];
   const question = tasks[scene];
-  const model = { intermediate: lesson.reply, grammar: lesson.grammarAnswer, vocabulary: lesson.vocabAnswer, travel: lesson.travelAnswer }[focus];
+  const vocabulary = wordRounds(lesson.terms.map((term, i) => ({ term, meaning: question.meanings[i] })));
+  const answerField = { intermediate: "reply", grammar: "grammarAnswer", travel: "travelAnswer", vocabulary: "vocabAnswer" } as const;
+  const field = answerField[focus];
+  const situation: TapRound = {
+    kind: "quiz", cue: focus === "grammar" ? lesson.grammarCue : lesson.speaker, prompt: question[focus],
+    answer: lesson[field], alternatives: studyScenes.filter(other => other !== scene).map(other => material[other][field]),
+  };
+  const rounds = focus === "vocabulary" ? [...vocabulary, situation] : [situation, ...vocabulary];
+  const gameId = ["study", language, scene, focus].join(":");
   const nextScene = studyScenes[studyScenes.indexOf(scene) + 1];
   const today = `/yo/aujourdhui?language=${language}&lang=${locale}`;
   const title = t(studyTracks[focus], locale);
@@ -50,31 +61,16 @@ export default async function StudyPage({ params, searchParams }: Props) {
       </nav>
       <article key={`${language}-${focus}-${scene}-${locale}`} className="space-y-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-7">
         <h2 className="text-xl font-bold">{t(sceneTitles[scene], locale)}</h2>
-        {focus === "intermediate" && <blockquote lang={target.speechLocale} className="border-l-4 border-emerald-500 pl-4 text-xl leading-relaxed">{lesson.speaker}</blockquote>}
-        {focus === "grammar" && <p lang={target.speechLocale} className="rounded-lg bg-emerald-50 p-4 font-medium">{lesson.grammarCue}</p>}
-        <p id="study-task" className="leading-relaxed">{t(question[focus], locale)}</p>
+        <TapGame key={gameId} gameId={gameId} rounds={rounds} language={target.speechLocale} locale={locale}/>
         {focus === "grammar" && <details className="rounded-lg border border-emerald-100 p-3">
           <summary className="cursor-pointer font-semibold">{copy("Étudier la règle", "Study the pattern", "Estudiar la regla")}</summary>
           <p className="mt-2 text-sm leading-relaxed">{t(lesson.grammarNote, locale)}</p>
         </details>}
-        {focus === "vocabulary" && <details className="rounded-lg border border-emerald-100 p-3">
-          <summary className="cursor-pointer font-semibold">{copy("Consulter les trois expressions", "Look up the three expressions", "Consultar las tres expresiones")}</summary>
-          <dl className="mt-3 space-y-2">{lesson.terms.map((term, i) => <div key={term} className="grid grid-cols-2 gap-3">
-            <dt lang={target.speechLocale} className="font-medium">{term}</dt><dd>{t(question.meanings[i], locale)}</dd>
-          </div>)}</dl>
-        </details>}
-        <div><label htmlFor="study-response" className="block font-semibold">{copy("Ta réponse", "Your response", "Tu respuesta")}</label>
-          <textarea id="study-response" lang={target.speechLocale} aria-describedby="study-task" rows={3}
-            className="mt-2 w-full rounded-lg border border-emerald-300 p-3 text-base focus:outline-2 focus:outline-emerald-700"/></div>
-        <details className="rounded-lg bg-[#f3f5ed] p-4">
-          <summary className="cursor-pointer font-semibold">{copy("Comparer avec une réponse possible", "Compare with a possible answer", "Comparar con una respuesta posible")}</summary>
-          <p lang={target.speechLocale} className="mt-3 text-lg">{model}</p>
-        </details>
         {nextScene ? <Link href={studyHref(language, focus, locale, nextScene)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white">
           {copy("Situation suivante", "Next situation", "Siguiente situación")} <span aria-hidden>→</span></Link> :
           <Link href={today} className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">{todayLabel}</Link>}
       </article>
-      <div id="study-focus"><StudyLinks language={language} locale={locale} active={focus} scene={scene}/></div>
+      <div id="study-focus"><StudyLinks collapsible language={language} locale={locale} active={focus} scene={scene}/></div>
     </main>
   </div>;
 }

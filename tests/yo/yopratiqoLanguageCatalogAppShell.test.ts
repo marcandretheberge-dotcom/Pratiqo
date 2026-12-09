@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { createRequire } from "node:module";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { YoAppHeader } from "@/components/yo/YoAppHeader";
 import { YoLanguageQuickStart } from "@/components/yo/YoLanguageQuickStart";
 import { yopratiqoProductConfig } from "@/lib/yo/yopratiqoProductConfig";
 import { catalogRouteExists } from "./sharedRouteAssertion";
@@ -15,7 +16,7 @@ const quick = read("components/yo/YoLanguageQuickStart.tsx");
 const publicCatalog = read("lib/yo/publicCatalog.ts");
 const { JSDOM } = createRequire(import.meta.url)("jsdom");
 const expected = ["/yo/langues/anglais/demarrer", "/yo/langues/francais-quebec/demarrer",
- "/yo/langues/espagnol/demarrer", "/yo/langues/japonais/demarrer", "/yo/langues/italien/parcours",
+ "/yo/langues/espagnol", "/yo/langues/japonais/demarrer", "/yo/langues/italien/parcours",
  "/yo/langues/allemand/demarrer", "/yo/langues/portugais-bresil/demarrer", "/yo/langues/mandarin/demarrer"];
 
 for (const locale of ["fr", "en", "es"] as const) test(`${locale}: all available languages have real SSR learning-entry links`, () => {
@@ -25,7 +26,21 @@ for (const locale of ["fr", "en", "es"] as const) test(`${locale}: all available
  const hrefs = cards.map(card => card.querySelector("a")!.getAttribute("href")!);
  assert.equal(hrefs.length, getYoPublicLanguages().length);
  for (const [index, card] of cards.entries()) {
-   const program = card.querySelectorAll("a")[1];
+   const details = card.querySelector("details");
+   if (getYoPublicLanguages()[index].slug === "espagnol") {
+     assert.equal(details, null);
+     assert.equal(card.querySelectorAll("a").length, 1);
+     assert.equal(card.querySelector("a.yo-course-row")?.getAttribute("href")?.split("?")[0], "/yo/langues/espagnol");
+     continue;
+   }
+   assert.ok(details);
+   assert.equal(details.open, false);
+   assert.equal(details.getAttribute("name"), "yo-quick-start-language");
+   const summary = details.querySelector(":scope > summary");
+   assert.ok(summary);
+   assert.equal(summary.querySelector("a, button"), null);
+   assert.equal(card.querySelectorAll("a").length, details.querySelectorAll("a").length);
+   const program = card.querySelector('a[data-yo-action="program"]');
    assert.ok(program, "optional program link must not replace direct learning");
    assert.equal(program.getAttribute("href")!.split("?")[0], getYoPublicLanguages()[index].landingRoute);
  }
@@ -38,8 +53,22 @@ for (const locale of ["fr", "en", "es"] as const) test(`${locale}: all available
  assert.match(html, /Yoppo/);
  assert.equal(document.querySelector("a[hidden], a[aria-disabled=true], a[href*=checkout]"), null);
  assert.match(html, /min-w-0/);
- assert.match(html, /md:grid-cols-2/);
  assert.match(html, /break-words/);
+});
+test("the catalog header groups secondary destinations and the display language in one menu", () => {
+ const html = renderToStaticMarkup(React.createElement(YoAppHeader, {
+   locale: "fr", surfaceId: "langues", selectorPath: "/yo/langues", title: "Langues", backHref: "/yo",
+ }));
+ const document = new JSDOM(html).window.document as Document;
+ const trigger = document.querySelector("button[popovertarget]");
+ assert.ok(trigger);
+ const menu = document.getElementById(trigger.getAttribute("popovertarget")!);
+ assert.equal(menu?.getAttribute("popover"), "auto");
+ const destinations = Array.from(menu!.querySelectorAll("a"), link => link.getAttribute("href"));
+ for (const href of ["/yo/aujourdhui", "/yo/classement", "/cafe", "/yo/langues?lang=en", "/yo/langues?lang=es"]) {
+   assert.ok(destinations.includes(href), href);
+ }
+ assert.deepEqual(Array.from(document.querySelectorAll("header a")).filter(link => !menu!.contains(link)).map(link => link.getAttribute("href")), ["/yo"]);
 });
 test("catalog uses a real viewport shell, a scrollable list, shared header and desktop workspace", () => {
  for (const component of ["YoAppShell", "YoAppShellScroller", "YoAppHeader", "YoDesktopAppWorkspace", "YoLanguageQuickStart"])
