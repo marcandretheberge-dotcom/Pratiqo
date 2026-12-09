@@ -16,7 +16,7 @@ const quick = read("components/yo/YoLanguageQuickStart.tsx");
 const publicCatalog = read("lib/yo/publicCatalog.ts");
 const { JSDOM } = createRequire(import.meta.url)("jsdom");
 const expected = ["/yo/langues/anglais/demarrer", "/yo/langues/francais-quebec/demarrer",
- "/yo/langues/espagnol/demarrer", "/yo/langues/japonais/demarrer", "/yo/langues/italien/parcours",
+ "/yo/langues/espagnol", "/yo/langues/japonais/demarrer", "/yo/langues/italien/parcours",
  "/yo/langues/allemand/demarrer", "/yo/langues/portugais-bresil/demarrer", "/yo/langues/mandarin/demarrer"];
 
 for (const locale of ["fr", "en", "es"] as const) test(`${locale}: all available languages have real SSR learning-entry links`, () => {
@@ -27,6 +27,12 @@ for (const locale of ["fr", "en", "es"] as const) test(`${locale}: all available
  assert.equal(hrefs.length, getYoPublicLanguages().length);
  for (const [index, card] of cards.entries()) {
    const details = card.querySelector("details");
+   if (getYoPublicLanguages()[index].slug === "espagnol") {
+     assert.equal(details, null);
+     assert.equal(card.querySelectorAll("a").length, 1);
+     assert.equal(card.querySelector("a.yo-course-row")?.getAttribute("href")?.split("?")[0], "/yo/langues/espagnol");
+     continue;
+   }
    assert.ok(details);
    assert.equal(details.open, false);
    assert.equal(details.getAttribute("name"), "yo-quick-start-language");

@@ -44,18 +44,22 @@ export function YoLanguageQuickStart({ locale, headingLevel: Heading = "h2" }: {
           const presentationLocale = item.presentationLocales.includes(locale) ? locale : "fr";
           const target = learningLanguageId(item.inLanguage);
           const practice = fieldMissions.find(mission => mission.targetLang === item.inLanguage);
+          const row = <>
+            <span className="inline-flex shrink-0" aria-hidden="true">
+              <YoLanguageBadge language={item.badge} size="sm" ariaLabel={t(item.name, locale)} />
+            </span>
+            <span className="min-w-0 flex-1 break-words text-left">
+              <span className="block font-semibold leading-tight">{rowName}</span>
+              {native && native !== rowName && <span lang={programName ? locale : item.inLanguage} className="yo-course-native">{native}</span>}
+            </span>
+            <ChevronRight size={17} aria-hidden="true" className="yo-course-chevron shrink-0" />
+          </>;
+          if (target === "es") return <li key={item.slug} className="min-w-0">
+            <Link className="yo-course-row" href={buildYoLocaleHref(item.landingRoute, locale)}>{row}</Link>
+          </li>;
           return (
             <li key={item.slug} className="min-w-0">
-              <YoCourseSheet label={name} locale={locale} row={<>
-                <span className="inline-flex shrink-0" aria-hidden="true">
-                  <YoLanguageBadge language={item.badge} size="sm" ariaLabel={t(item.name, locale)} />
-                </span>
-                <span className="min-w-0 flex-1 break-words text-left">
-                  <span className="block font-semibold leading-tight">{rowName}</span>
-                  {native && native !== rowName && <span lang={programName ? locale : item.inLanguage} className="yo-course-native">{native}</span>}
-                </span>
-                <ChevronRight size={17} aria-hidden="true" className="yo-course-chevron shrink-0" />
-              </>}>
+              <YoCourseSheet label={name} locale={locale} row={row}>
                 <p className="yo-course-description">{t(item.description, locale)}</p>
                 <CourseStartAction language={target} locale={locale} entryHref={buildYoLocaleHref(item.path, locale)} courseName={name} />
                 {target && <Link href={studyHref(target, "intermediate", locale)} className="yo-course-link">

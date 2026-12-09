@@ -218,62 +218,13 @@ test("/yo/langues header lives in the shell shrink-0 slot (no body-overlap)", ()
   );
 });
 
-// ─── 7. Spanish hub is a thin no-scroll surface with two primary CTAs ──
-test("/yo/langues/espagnol is a no-scroll Spanish hub with intro + DR primary CTAs", () => {
-  assert.match(
-    spanishHubSrc,
-    /from\s+["']@\/components\/yo\/YoAppShell["']/,
-    "Spanish hub must keep the YoAppShell import (composed via YoAdaptiveShell)",
-  );
-  assert.ok(
-    /<YoAppShell\b/.test(spanishHubCode) ||
-      /<YoAdaptiveShell\b/.test(spanishHubCode) ||
-      /<YoAdaptiveStepShell\b/.test(spanishHubCode),
-    "Spanish hub must mount <YoAppShell />, <YoAdaptiveShell />, or <YoAdaptiveStepShell /> (which all compose YoAppShell)",
-  );
-  assert.match(
-    spanishHubSrc,
-    /from\s+["']@\/components\/yo\/YoAppHeader["']/,
-    "Spanish hub must import YoAppHeader",
-  );
-  // The hub renders two `<PrimaryCard variant="intro" />` and
-  // `variant="course"` instances; the variant string is then echoed
-  // into the `data-yo-spanish-hub-card={variant}` attribute. We
-  // grep both forms so the contract is unambiguous.
-  assert.match(
-    spanishHubCode,
-    /variant=["']intro["']/,
-    "Spanish hub must mount a primary card with variant=\"intro\"",
-  );
-  assert.match(
-    spanishHubCode,
-    /variant=["']course["']/,
-    "Spanish hub must mount a primary card with variant=\"course\"",
-  );
-  assert.match(
-    spanishHubCode,
-    /data-yo-spanish-hub-card=\{variant\}/,
-    "Spanish hub must echo the variant into a stable data-yo-spanish-hub-card attribute",
-  );
-  // Honest routing: the cards must point at routes that actually exist.
-  assert.match(
-    spanishHubSrc,
-    /\/yo\/langues\/espagnol\/intro/,
-    "Spanish hub must link to the global Spanish intro deck",
-  );
-  assert.match(
-    spanishHubSrc,
-    /\/yo\/langues\/espagnol\/pays\/republique-dominicaine/,
-    "Spanish hub must link to the Dominican Republic Course Home",
-  );
-  assert.ok(
-    exists("app/yo/langues/espagnol/intro/page.tsx"),
-    "Spanish intro page must exist",
-  );
-  assert.ok(
-    exists("app/yo/langues/espagnol/pays/republique-dominicaine/page.tsx"),
-    "Dominican Republic Course Home page must exist",
-  );
+test("Spanish hub shows country courses and keeps cultural and everyday Spanish accessible", () => {
+  assert.match(spanishHubCode, /<SpanishScreen/);
+  assert.match(spanishHubCode, /mapPath\(id\)/);
+  assert.match(spanishHubCode, /<StudyLinks/);
+  assert.match(spanishHubCode, /\/intro\?vue=carte/);
+  assert.match(spanishHubCode, /\/parcours\?vue=carte/);
+  assert.ok(exists("app/yo/langues/espagnol/cours/[cours]/page.tsx"));
 });
 
 // ─── 8. Spanish hub drops the legacy long-scroll marketing layout ─
@@ -353,7 +304,7 @@ test("every app-shell surface that exposes companion copy names Yoppo", () => {
   assert.match(catalogSrc, /<YoLanguageQuickStart locale=\{locale\}/);
   for (const [label, source] of [
     ["catalog", read("components/yo/YoLanguageQuickStart.tsx")],
-    ["Spanish hub", spanishHubSrc],
+    ["Uruguay course map", read("app/yo/langues/espagnol/cours/[cours]/page.tsx")],
   ] as const) {
     assert.match(
       source,
@@ -382,7 +333,8 @@ test("YoDesktopAppWorkspace exists and is applied on the catalog + spanish hub +
       /<YoDesktopAppWorkspace\b/.test(source) ||
         /<YoDesktopLearningWorkspace\b/.test(source) ||
         /<YoAdaptiveShell\b/.test(source) ||
-        /<YoAdaptiveStepShell\b/.test(source),
+        /<YoAdaptiveStepShell\b/.test(source) ||
+        (label === "Spanish hub" && /<SpanishScreen\b/.test(source)),
       `${label} must apply the desktop workspace pattern (YoDesktopAppWorkspace or YoDesktopLearningWorkspace, composed by an adaptive shell)`,
     );
   }

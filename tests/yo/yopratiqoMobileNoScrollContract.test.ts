@@ -1,56 +1,7 @@
 /**
- * YoPratiqo — mobile no-scroll contract (runtime tree inspection).
- *
- * The previous PR's static suite passed because it only grepped for
- * `<YoAppShell>` / `h-[100dvh]` / `overflow-hidden`. It missed the
- * actual scroll-causing pattern: the central pane was mounted
- * inside `<YoAppShellScroller>` (`overflow-y-auto`), which lets
- * content vertically scroll inside the stage on mobile.
- *
- * Phase 4 update — explicit-step contract
- * ---------------------------------------
- * Every learner-facing route must now mount the new
- * `<YoAdaptiveStepShell>` + `<YoStepNavigator>` pair (explicit
- * Back / Next chrome). The legacy `<YoScreenPager>` swipe-only
- * pager is no longer accepted on these routes — surfacing the
- * "advance" affordance behind a swipe gesture was the root cause
- * of learners still reading the experience as "scroll".
- *
- * This suite is RUNTIME: it imports the audited page modules,
- * actually executes their server-component default export with a
- * resolved `searchParams`, and walks the returned React element
- * tree to assert:
- *
- *   1. The catalog page renders `<YoAdaptiveStepShell>` (not the
- *      bare `<YoAppShell>` + scroller pattern).
- *   2. The Spanish hub renders `<YoAdaptiveStepShell>`.
- *   3. The Dominican Republic Course Home renders
- *      `<YoAdaptiveStepShell>`.
- *   4. Each audited page declares a mobile sub-tree (via the
- *      `mobile` prop on YoAdaptiveStepShell) that contains a
- *      `<YoStepNavigator>` with N steps, and that the navigator
- *      mounts a `data-yo-step-navigator-step` host element per
- *      step.
- *   5. The mobile sub-tree of each audited page contains NO
- *      `<YoAppShellScroller>` (the old vertically-scrolling
- *      central pane) and NO `<YoScreenPager>` (the legacy
- *      swipe-only pager).
- *   6. The desktop sub-tree of each audited page (`desktop` prop)
- *      declares at minimum a `center` slot and a `leftRail`. Course
- *      Home additionally declares a `rightRail` so desktop is truly
- *      a workspace, not a stretched phone column. The Spanish hub
- *      deliberately skips `rightRail` — see
- *      yopratiqoDesktopWorkspaceContract.test.ts for why a 3-pane
- *      split squeezed its two primary cards on desktop.
- *   7. The mobile and desktop sub-trees are STRUCTURALLY DISTINCT
- *      (different JSX subtrees, not the same children passed
- *      twice with different className wrappers).
- *
- * Walking the JSX tree requires no browser, no jsdom, no
- * Playwright — a React element is just `{ type, props, key }`,
- * which we recursively crawl.
- *
- * Style: `node:test`-style runtime assertions.
+ * Check the runtime layout of the language picker, Spanish hub, and Dominican course.
+ * The catalog scrolls a single list. Spanish has one responsive destination list.
+ * The Dominican course home retains its mobile steps and desktop workspace.
  */
 
 import assert from "node:assert/strict";
@@ -60,6 +11,7 @@ import type { ReactElement, ReactNode } from "react";
 // expect `searchParams: Promise<{lang?: string}>` — we resolve it
 // to an empty object so the FR default locale runs.
 import YoLanguesPage from "@/app/yo/langues/page";
+import { SpanishScreen } from "@/components/yo/spanish/SpanishScreen";
 import YoSpanishLandingPage from "@/app/yo/langues/espagnol/page";
 import YoEspagnolRepubliqueDominicainePage from "@/app/yo/langues/espagnol/pays/republique-dominicaine/page";
 
@@ -78,6 +30,8 @@ import { YoDesktopLearningWorkspace } from "@/components/yo/YoDesktopLearningWor
 import { YoScreenPager } from "@/components/yo/YoScreenPager";
 import { YoStepNavigator } from "@/components/yo/YoStepNavigator";
 import { YoAppShell, YoAppShellScroller } from "@/components/yo/YoAppShell";
+import { YoDesktopAppWorkspace } from "@/components/yo/YoDesktopAppWorkspace";
+import { YoLanguageQuickStart } from "@/components/yo/YoLanguageQuickStart";
 import { YoAppBottomBar } from "@/components/yo/YoAppBottomBar";
 
 type AdaptiveShellHit =
@@ -268,28 +222,21 @@ async function renderCourseHome(): Promise<ReactElement> {
   return tree as ReactElement;
 }
 
-// ─── 1. Catalog renders the adaptive step shell ──────────────────
-test("/yo/langues runtime tree mounts <YoAdaptiveStepShell>", async () => {
+test("the catalog places its language picker in one scrollable app shell", async () => {
   const tree = await renderCatalog();
-  const hit = findAdaptiveShell(tree);
-  assert.ok(hit, "catalog must mount a runtime adaptive shell");
-  assert.strictEqual(
-    hit.kind,
-    "step",
-    "catalog must use <YoAdaptiveStepShell> (no legacy <YoAdaptiveShell>)",
-  );
+  const shell = findByType(tree, YoAppShell);
+  assert.ok(shell);
+  assert.ok(findByType(shell, YoAppShellScroller));
+  const workspace = findByType(shell, YoDesktopAppWorkspace);
+  assert.ok(workspace);
+  assert.ok(findByType((workspace.props as { center: ReactNode }).center, YoLanguageQuickStart));
+  assert.equal(findByType(shell, YoStepNavigator), undefined);
 });
 
-// ─── 2. Spanish hub renders the adaptive step shell ──────────────
-test("/yo/langues/espagnol runtime tree mounts <YoAdaptiveStepShell>", async () => {
+test("the Spanish course list uses the responsive travel screen", async () => {
   const tree = await renderSpanishHub();
-  const hit = findAdaptiveShell(tree);
-  assert.ok(hit, "Spanish hub must mount a runtime adaptive shell");
-  assert.strictEqual(
-    hit.kind,
-    "step",
-    "Spanish hub must use <YoAdaptiveStepShell> (no legacy <YoAdaptiveShell>)",
-  );
+  assert.equal(tree.type, SpanishScreen);
+  assert.equal(findByType(tree, YoStepNavigator), undefined);
 });
 
 // ─── 3. Course Home renders the adaptive step shell ──────────────
@@ -307,8 +254,6 @@ test("Dominican Republic Course Home runtime tree mounts <YoAdaptiveStepShell>",
 // ─── 4. Each audited page declares a mobile step navigator ───────
 test("every audited page declares at least 2 mobile steps and mounts <YoStepNavigator>", async () => {
   for (const [label, trees] of [
-    ["catalog", await renderCatalog()],
-    ["Spanish hub", await renderSpanishHub()],
     ["Course Home", await renderCourseHome()],
   ] as const) {
     const hit = findAdaptiveShell(trees);
@@ -352,7 +297,6 @@ test("every audited page declares at least 2 mobile steps and mounts <YoStepNavi
 // ─── 5. Mobile sub-trees contain NO legacy scroller and NO pager ─
 test("no audited page's mobile sub-tree mounts the legacy YoAppShellScroller or YoScreenPager", async () => {
   for (const [label, trees] of [
-    ["catalog", await renderCatalog()],
     ["Spanish hub", await renderSpanishHub()],
     ["Course Home", await renderCourseHome()],
   ] as const) {
@@ -378,55 +322,17 @@ test("no audited page's mobile sub-tree mounts the legacy YoAppShellScroller or 
 
 // ─── 6. Desktop sub-tree slots ───────────────────────────────────
 test("each audited page declares a desktop sub-tree with a centre pane (workspace, not stretched mobile)", async () => {
-  // Catalog + Spanish hub: only required to declare centre +
-  // leftRail; rightRail optional. The Spanish hub deliberately
-  // omits it — a 280px/1fr/300px three-pane split squeezed its two
-  // primary cards into a ~470px center track on every desktop
-  // breakpoint. Course Home: must declare all three rails so
-  // desktop is truly workspace-shaped.
-  const cases = [
-    {
-      label: "catalog",
-      tree: await renderCatalog(),
-      requireRightRail: false,
-    },
-    {
-      label: "Spanish hub",
-      tree: await renderSpanishHub(),
-      requireRightRail: false,
-    },
-    {
-      label: "Course Home",
-      tree: await renderCourseHome(),
-      requireRightRail: true,
-    },
-  ];
-  for (const { label, tree, requireRightRail } of cases) {
-    const hit = findAdaptiveShell(tree);
-    assert.ok(hit, `${label} must mount an adaptive shell`);
-    const desktop = adaptiveDesktopProps(hit);
-    assert.ok(
-      desktop.center !== undefined && desktop.center !== null,
-      `${label} desktop sub-tree must declare a center pane`,
-    );
-    assert.ok(
-      desktop.leftRail !== undefined && desktop.leftRail !== null,
-      `${label} desktop sub-tree must declare a leftRail (Yoppo / identity)`,
-    );
-    if (requireRightRail) {
-      assert.ok(
-        desktop.rightRail !== undefined && desktop.rightRail !== null,
-        `${label} desktop sub-tree must declare a rightRail (progress / next / teacher bridge)`,
-      );
-    }
-  }
+  const hit = findAdaptiveShell(await renderCourseHome());
+  assert.ok(hit);
+  const desktop = adaptiveDesktopProps(hit);
+  assert.ok(desktop.center, "desktop course workspace needs a center pane");
+  assert.ok(desktop.leftRail, "course dashboard retains its identity and navigation");
+  assert.ok(desktop.rightRail, "course dashboard retains progress and next steps");
 });
 
 // ─── 7. Mobile and desktop sub-trees are structurally distinct ───
 test("mobile and desktop sub-trees of each audited page are structurally distinct", async () => {
   for (const [label, tree] of [
-    ["catalog", await renderCatalog()],
-    ["Spanish hub", await renderSpanishHub()],
     ["Course Home", await renderCourseHome()],
   ] as const) {
     const hit = findAdaptiveShell(tree);
@@ -456,37 +362,16 @@ test("mobile and desktop sub-trees of each audited page are structurally distinc
   }
 });
 
-// ─── 8. Spanish hub primary CTA still points at the DR Course Home ─
-test("Spanish hub mobile sub-tree surfaces a Dominican Republic primary CTA", async () => {
-  // The Spanish hub may surface the primary CTA via either the
-  // legacy `<YoAppBottomBar>` in the mobile `bottom` slot OR the
-  // new `lastStepNextHref` on the step navigator. Either path
-  // is acceptable; what matters is that the learner has a clearly
-  // labeled affordance pointing at the DR Course Home.
+test("both Spanish destinations link directly to their maps", async () => {
   const tree = await renderSpanishHub();
-  const hit = findAdaptiveShell(tree);
-  assert.ok(hit, "Spanish hub must mount an adaptive shell");
-  const mobile = hit.element.props as {
-    mobile: {
-      bottom?: ReactNode;
-      lastStepNextHref?: string;
-    };
-  };
-  const bottomBar = mobile.mobile.bottom
-    ? findByType(mobile.mobile.bottom, YoAppBottomBar)
-    : undefined;
-  const bottomBarHref = bottomBar
-    ? (bottomBar.props as { primaryHref?: string }).primaryHref
-    : undefined;
-  const lastStepNextHref = mobile.mobile.lastStepNextHref;
-  const candidate = bottomBarHref ?? lastStepNextHref;
-  assert.ok(
-    typeof candidate === "string" &&
-      candidate.startsWith(
-        "/yo/langues/espagnol/pays/republique-dominicaine",
-      ),
-    `Spanish hub mobile primary CTA must target the Dominican Republic Course Home — got bottom=${bottomBarHref ?? "<none>"} lastStep=${lastStepNextHref ?? "<none>"}`,
-  );
+  const destinations = [...walk(tree)]
+    .map(element => element.props as { className?: string; href?: string })
+    .filter(props => props.className === "es-cover")
+    .map(props => props.href);
+  assert.deepEqual(destinations.sort(), [
+    "/yo/langues/espagnol/cours/republique-dominicaine",
+    "/yo/langues/espagnol/cours/uruguay",
+  ]);
 });
 
 // ─── 9. Course Home mobile primary CTA points at the Intro deck ──
@@ -526,8 +411,6 @@ test("mobile sub-tree still inherits the YoAppShell viewport-lock; desktop sub-t
   // scrollbar" on /yo/langues and the Course Home. Desktop now lets
   // the page scroll naturally, with only a `sticky` header.
   for (const [label, tree] of [
-    ["catalog", await renderCatalog()],
-    ["Spanish hub", await renderSpanishHub()],
     ["Course Home", await renderCourseHome()],
   ] as const) {
     const hit = findAdaptiveShell(tree);

@@ -1,3 +1,4 @@
+import { YoNavigationMenu } from "./YoNavigationMenu";
 /**
  * YoAppHeader
  *
@@ -214,35 +215,18 @@ export function YoAppHeader({
   className,
   surfaceId,
 }: YoAppHeaderProps): React.JSX.Element {
-  if (surfaceId === "langues") {
-    const menuLabel = locale === "es" ? "Menú" : "Menu";
-    const displayLanguage = { fr: "Langue d’affichage", en: "Display language", es: "Idioma de la interfaz" }[locale];
+  if (surfaceId === "langues" || surfaceId === "spanish-travel") {
     return (
       <header data-testid="yo-app-header" data-yo-app-header="true" data-yo-app-header-surface={surfaceId}
         className="border-b border-emerald-950/10 bg-[#F8FAF9] dark:border-white/10 dark:bg-[#10201e]">
         <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between px-4">
           <Link data-testid="yo-app-header-back" href={backHref} aria-label={backLabel ?? BACK_ARIA[locale]}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl text-emerald-900 focus-visible:outline-2 dark:bg-[#f0f6f2] dark:px-2">
-            <ArrowLeft size={18} aria-hidden="true" /><YoPratiqoLogo size="sm" />
+            <ArrowLeft size={18} aria-hidden="true" />{surfaceId === "spanish-travel" ? backLabel : <YoPratiqoLogo size="sm" />}
           </Link>
-          <button type="button" popoverTarget="yo-catalog-menu" aria-label={menuLabel}
-            className="inline-flex size-11 items-center justify-center rounded-full bg-white text-emerald-950 ring-1 ring-emerald-950/10 hover:bg-emerald-50 focus-visible:outline-2 dark:bg-[#284038] dark:text-white">
-            <Ellipsis size={23} aria-hidden="true" />
-          </button>
-          <nav id="yo-catalog-menu" popover="auto" aria-label={menuLabel}
-            className="fixed inset-auto top-[calc(3.5rem+env(safe-area-inset-top,0px))] right-[max(1rem,calc((100%_-_64rem)/2_+_1rem))] m-0 w-64 max-w-[calc(100%-2rem)] max-h-[70dvh] overflow-y-auto rounded-2xl border border-emerald-900/10 bg-white p-4 text-emerald-950 shadow-lg">
-            <div className="grid gap-2">
-              <Link href={buildYoLocaleHref("/yo/aujourdhui", locale)} className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold hover:bg-emerald-50">
-                {learningHomeCopy[locale].today}
-              </Link>
-              <RankingNavLink locale={locale} className="min-h-11" />
-              <CafeNavLink preserveCourse full className="min-h-11" />
-              <div className="mt-1 border-t border-emerald-900/10 pt-3">
-                <p className="mb-2 text-sm font-medium">{displayLanguage}</p>
-                <YoLanguageSelector locale={locale} pathname={selectorPath} availableLocales={availableLocales} size="md" className="[&_a]:min-h-11 [&_a]:min-w-11" />
-              </div>
-            </div>
-          </nav>
+          <YoNavigationMenu id="yo-catalog-menu" locale={locale} path={selectorPath}>
+            <YoLanguageSelector locale={locale} pathname={selectorPath} availableLocales={availableLocales} size="md" />
+          </YoNavigationMenu>
         </div>
       </header>
     );
