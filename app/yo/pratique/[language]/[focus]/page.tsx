@@ -70,7 +70,7 @@ export default async function StudyPage({ params, searchParams }: Props) {
           {copy("Situation suivante", "Next situation", "Siguiente situación")} <span aria-hidden>→</span></Link> :
           <Link href={today} className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline">{todayLabel}</Link>}
       </article>
-      <div id="study-focus"><StudyLinks language={language} locale={locale} active={focus} scene={scene}/></div>
+      <div id="study-focus"><StudyLinks collapsible language={language} locale={locale} active={focus} scene={scene}/></div>
     </main>
   </div>;
 }

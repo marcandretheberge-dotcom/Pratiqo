@@ -37,6 +37,6 @@ export default async function SpanishCourses({ searchParams }: Props) {
       <Link className="es-row" href={buildYoLocaleHref(path, locale)} key={path}><Icon aria-hidden size={21}/>
         <span><strong>{name}</strong><small>{detail}</small></span><ChevronRight size={17} aria-hidden/></Link>)}
     </div>
-    <StudyLinks locale={locale} language="es"/>
+    <StudyLinks collapsible locale={locale} language="es"/>
   </SpanishScreen>;
 }
