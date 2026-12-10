@@ -151,9 +151,9 @@ export const montevideoStops: readonly TripStop[] = [
 
 /** Shown after the last pilot stop. The full beginner map keeps more Montevideo stops before Punta del Este. */
 export const pilotDoneMessage = lstr(
-  "Tu as terminé les arrêts du pilote de Montevideo.",
-  "You’ve finished the Montevideo pilot stops.",
-  "Terminaste las escalas del piloto de Montevideo.",
+  "Tu as terminé les trois exercices d’essai de Montevideo.",
+  "You’ve finished the three Montevideo trial exercises.",
+  "Terminaste los tres ejercicios de prueba de Montevideo.",
 );
 export const trialPassesLabel = lstr("passes d’essai sur cet appareil", "trial passes on this device", "pases de prueba en este dispositivo");
 

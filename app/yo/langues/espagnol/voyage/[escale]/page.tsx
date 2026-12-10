@@ -25,7 +25,7 @@ export default async function UruguayStopPage({ params, searchParams }: Props) {
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
   return <SpanishScreen locale={locale} path={`${tripPath}/${stop.id}`} back={tripPath} backLabel={label("Carte de Montevideo", "Montevideo map", "Mapa de Montevideo")}>
     <article className="es-reading">
-      <p className="es-kicker">Montevideo · {stop.name}</p>
+      <p className="es-kicker">{label("Exercice d’essai", "Trial exercise", "Ejercicio de prueba")} · {stop.name}</p>
       <h1>{t(stop.title, locale)}</h1>
       <UruguayTripStop stopId={stop.id} locale={locale} />
     </article>
