@@ -55,6 +55,7 @@
     "test:yo-languages": "tsx tests/yo/yopratiqoLanguageSelection.test.ts",
     "test:yo-seo": "tsx tests/yo/yopratiqoSeoMetadata.test.ts && tsx tests/yo/yopratiqoSeoCatalog.test.ts",
     "test:yo-foundation": "tsx tests/yo/yopratiqoProductFoundation.test.ts",
+    "test:yo-spanish-trip": "node --import tsx tests/yo/yopratiqoSpanishTrip.test.tsx && node --import tsx --test tests/yo/yopratiqoUruguayTrip.test.ts",
     "test:yo-course-navigation": "tsx tests/yo/yopratiqoCourseLocaleNavigation.test.ts",
     "test:yo-arrival-listening": "tsx tests/yo/yopratiqoArrivalListeningData.test.ts && tsx tests/yo/yopratiqoArrivalListeningLesson.test.ts",
     "test:yo-landing-pages": "tsx tests/yo/yopratiqoLandingPages.test.ts",

@@ -12,7 +12,7 @@ export function DestinationLesson({ id, level, locale, lesson, activityId }: {
   const gameId = [id, level, activityId].filter(Boolean).join(":");
   return <>
     <TapGame key={gameId} gameId={gameId} rounds={lesson.rounds} locale={locale} language="es" />
-    <Link className="es-text" href={buildYoLocaleHref(mapPath(id, level), locale)}>
+    <Link className="es-text" href={buildYoLocaleHref(mapPath(id), locale)}>
       {{ fr: "Retour à la carte", en: "Back to the map", es: "Volver al mapa" }[locale]}
     </Link>
   </>;

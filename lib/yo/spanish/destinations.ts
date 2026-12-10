@@ -48,3 +48,8 @@ export function isDestination(value: string): value is Destination {
 export function mapPath(id: Destination, level?: SpanishLevel) {
   return spanishHub + "/cours/" + id + (level ? "?niveau=" + level : "");
 }
+
+/** Position of a destination mini-lesson in its city (1–6). Shown instead of a CEFR label. */
+export function postcardNumber(level: SpanishLevel): number {
+  return levels.indexOf(level) + 1;
+}

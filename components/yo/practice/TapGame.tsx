@@ -20,8 +20,10 @@ function restore(key: string, size: number): Progress {
   return start;
 }
 
-export function TapGame({ rounds, gameId, language, locale }: {
+export function TapGame({ rounds, gameId, language, locale, onComplete }: {
   rounds: TapRound[]; gameId: string; language: string; locale: YoLocale;
+  /** Called once each time every round (and every round to review) has been answered correctly. */
+  onComplete?: () => void;
 }) {
   const key = "yopratiqo:tap-game:v1:" + gameId;
   const [progress, setProgress] = useState(start);
@@ -57,6 +59,10 @@ export function TapGame({ rounds, gameId, language, locale }: {
   const label = (fr: string, en: string, es: string) => ({ fr, en, es })[locale];
   const { position, review } = progress;
   const total = rounds.length + review.length;
+  const complete = ready && position >= total;
+  const completed = useRef(onComplete);
+  useEffect(() => { completed.current = onComplete; }, [onComplete]);
+  useEffect(() => { if (complete) completed.current?.(); }, [complete]);
   const index = position < rounds.length ? position : review[position - rounds.length];
   const round = rounds[index];
   function save(next: Progress) {
