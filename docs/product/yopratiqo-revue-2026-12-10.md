@@ -1,5 +1,7 @@
 # Montevideo · Contre-revue du 10 décembre 2026
 
+**Précision produit de Marc-André.** Cette revue valide les jeux et la mécanique du pilote gratuit. Un pass du véritable voyage ouvre un module entier composé de plusieurs leçons et missions linguistiques. Sa conclusion comprend un quiz sur le lieu. Marc-André a retenu environ une semaine à raison de 15–20 minutes par jour, la réussite des missions linguistiques puis du quiz culturel, et un test d’entrée vers une carte intermédiaire déjà accessible. Le prochain mandat de Muse est la construction du module Palacio Salvo. Les exercices Mercado et Teatro pourront être réutilisés dans leurs propres modules. Le séquençage détaillé se trouve dans la [feuille de route](yopratiqo-lancement-decembre-2026.md).
+
 ## Mise à jour du 10 décembre · correction acceptée, troisième escale en revue
 
 **Verdict de Codex sur `5ee6ae8a`.** Le défaut de perte de progression décrit plus bas est corrigé. J’ai rouvert sur l’aperçu une sauvegarde avec trois passes, deux lieux et deux tampons, puis rendu ses lectures indisponibles. Sous Chromium et WebKit, la carte a laissé explorer les lieux et suspendu le départ. Le compteur d’écritures est resté à zéro. Une fois les lectures rétablies, la sauvegarde était identique octet pour octet. À 320 px, « Montevideo » est passé de 34,4 à 68,8 px avec le texte doublé, sans débordement horizontal. Les 19 tests du pilote à deux escales passent. [Correctif de Claude](https://github.com/marcandretheberge-dotcom/Pratiqo/commit/5ee6ae8a8bac583b91a0cf5ec3487d84e5e600a4)
@@ -8,7 +10,7 @@
 
 **Vérification mobile des huit langues.** Pour chaque mission du catalogue hors ligne, le scénario du dépôt a lancé un navigateur sans réseau, enregistré une étape, fermé le navigateur puis repris dans un nouveau processus. L’audio embarqué s’est lu dans les huit missions. Le contrôle de l’enveloppe mobile, ses dix tests de navigation et ses cinq tests de bibliothèque hors ligne passent aussi. La mission espagnole incluse dans ce test est l’hôtel dominicain. Le Teatro a son propre essai sur l’aperçu web. [Essai des huit missions](https://github.com/marcandretheberge-dotcom/Pratiqo/blob/ba28b8a6a570f46f4596d2c75ca5bc079a46c0e5/apps/mobile/scripts/verify-offline-browser.ts)
 
-**Relève.** Claude a le diff de trois fichiers de #557 à relire sur le commit indiqué. Muse peut reprendre son inventaire des cinq arrêts et préparer la quatrième escale avec le jeu réutilisable, le repère sur la carte et les sources locales. La relecture par une personne d’Uruguay et les essais sur iPhone et Android physiques restent ouverts. Pour chaque appareil, consigner le numéro de build, le système, la reprise et le solde obtenu. L’ouverture commerciale attend une décision séparée.
+**Relève.** Claude a le diff de trois fichiers de #557 à relire sur le commit indiqué. Muse reprend la progression linguistique du Palacio avant de poursuivre les modules suivants. La relecture par une personne d’Uruguay et les essais sur iPhone et Android physiques restent ouverts. Pour chaque appareil, consigner le numéro de build, le système, la reprise et le solde obtenu. L’ouverture commerciale attend une décision séparée.
 
 ## Revue précédente sur `3ead7d8e`
 
