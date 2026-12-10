@@ -6,11 +6,15 @@ import {
   AppState,
   BackHandler,
   Platform,
+  StatusBar,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { SymbolView } from "expo-symbols";
+import { signInWithNativeApple } from "./src/appleSignIn";
+import { usePalette, type Palette } from "./src/appearance";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -35,14 +39,16 @@ import { packs } from "./src/offline/library";
 
 WebBrowser.maybeCompleteAuthSession();
 
+type EntryLink = { url: string };
+
 type OAuthProvider = "google" | "apple";
 
 const NAV_ITEMS = [
-  { label: "Accueil", glyph: "⌂", path: "/" },
-  { label: "Profs", glyph: "⌕", path: "/trouver-un-prof" },
-  { label: "YoPratiqo", glyph: "✦", path: "/yo" },
-  { label: "Café", glyph: "☕", path: "/cafe" },
-  { label: "Compte", glyph: "●", path: "/connexion" },
+  { label: "Accueil", symbol: { ios: "house", android: "home" }, path: "/" },
+  { label: "Profs", symbol: { ios: "magnifyingglass", android: "search" }, path: "/trouver-un-prof" },
+  { label: "YoPratiqo", symbol: { ios: "globe", android: "language" }, path: "/yo" },
+  { label: "Café", symbol: { ios: "cup.and.saucer", android: "local_cafe" }, path: "/cafe" },
+  { label: "Compte", symbol: { ios: "person.crop.circle", android: "account_circle" }, path: "/connexion" },
 ] as const;
 
 function injectedBootstrap(): string {
@@ -63,14 +69,18 @@ function injectedBootstrap(): string {
   `;
 }
 
-function NativeShell({onLibrary}:{onLibrary:(id?:string)=>void}) {
+function NativeShell({onLibrary, entry}:{onLibrary:(id?:string)=>void; entry: EntryLink}) {
+  const palette = usePalette();
+  const styles = useMemo(() => makeStyles(palette), [palette]);
   const webViewRef = useRef<WebView<WebViewProps>>(null);
-  const [uri, setUri] = useState(webUrl("/"));
+  const [uri, setUri] = useState(entry.url);
   const [canGoBack, setCanGoBack] = useState(false);
   const [currentUrl, setCurrentUrl] = useState(uri);
   const [webFailed, setWebFailed] = useState(false);
+  const [firstPaint, setFirstPaint] = useState(false);
   const [loading, setLoading] = useState(true);
   const currentPage = useRef(uri);
+  const lastEntry = useRef(entry);
   const authBusy = useRef(false);
 
   const publishAppState = useCallback((state: string | null | undefined, page = currentPage.current) => {
@@ -102,6 +112,11 @@ function NativeShell({onLibrary}:{onLibrary:(id?:string)=>void}) {
 
       authBusy.current = true;
       try {
+        if (provider === "apple" && Platform.OS === "ios") {
+          const session = await signInWithNativeApple(supabase);
+          if (session) injectSession(session, intent);
+          return;
+        }
         const { data, error } = await supabase.auth.signInWithOAuth({
           provider,
           options: {
@@ -213,15 +228,14 @@ function NativeShell({onLibrary}:{onLibrary:(id?:string)=>void}) {
   }, [canGoBack]);
 
   useEffect(() => {
-    const handle = (url: string | null) => {
-      if (!url) return;
-      const target = deepLinkTarget(url, WEB_ORIGIN, IS_ISOLATED);
-      if (target) setUri(target);
-    };
-    void Linking.getInitialURL().then(handle);
-    const subscription = Linking.addEventListener("url", ({ url }) => handle(url));
-    return () => subscription.remove();
-  }, []);
+    if (lastEntry.current === entry) return;
+    lastEntry.current = entry;
+    if (entry.url === uri) {
+      webViewRef.current?.injectJavaScript(`window.location.assign(${JSON.stringify(entry.url)});true;`);
+    } else {
+      setUri(entry.url);
+    }
+  }, [entry, uri]);
 
   useEffect(() => {
     const supabase = getMobileSupabase();
@@ -261,6 +275,7 @@ function NativeShell({onLibrary}:{onLibrary:(id?:string)=>void}) {
           onLoadStart={() => setLoading(true)}
           onLoadEnd={({ nativeEvent }) => {
             setLoading(false);
+            setFirstPaint(true);
             publishAppState(AppState.currentState, nativeEvent.url);
           }}
           onHttpError={({ nativeEvent }) => {
@@ -287,7 +302,8 @@ function NativeShell({onLibrary}:{onLibrary:(id?:string)=>void}) {
           allowsBackForwardNavigationGestures
           applicationNameForUserAgent="PratiqoMobile/1.0"
         />
-        {loading && !webFailed ? <ActivityIndicator style={styles.progress} accessibilityLabel="Chargement" /> : null}
+        {!firstPaint && !webFailed ? <View style={styles.errorOverlay}><Text style={styles.errorTitle}>Pratiqo</Text><ActivityIndicator color={palette.accent} accessibilityLabel="Chargement" /></View> : null}
+        {firstPaint && loading && !webFailed ? <ActivityIndicator style={styles.progress} accessibilityLabel="Chargement" /> : null}
         {webFailed ? (
           <View style={styles.errorOverlay}>
             <Text style={styles.errorTitle}>Pratiqo est momentanément inaccessible.</Text>
@@ -298,7 +314,7 @@ function NativeShell({onLibrary}:{onLibrary:(id?:string)=>void}) {
         ) : null}
         <View style={styles.tabBar}>
           <Pressable accessibilityRole="button" accessibilityLabel="Missions hors ligne" onPress={()=>onLibrary()} style={styles.tab}>
-            <Text style={styles.tabGlyph}>↓</Text><Text style={styles.tabText}>Missions</Text>
+            <SymbolView name={{ ios: "arrow.down.circle", android: "download" }} size={21} tintColor={palette.muted} /><Text style={styles.tabText}>Missions</Text>
           </Pressable>
           {NAV_ITEMS.map((item) => {
             const selected =
@@ -314,7 +330,7 @@ function NativeShell({onLibrary}:{onLibrary:(id?:string)=>void}) {
                 onPress={() => navigate(item.path)}
                 style={styles.tab}
               >
-                <Text style={[styles.tabGlyph, selected && styles.tabSelected]}>{item.glyph}</Text>
+                <SymbolView name={item.symbol} size={21} tintColor={selected ? palette.accent : palette.muted} />
                 <Text style={[styles.tabText, selected && styles.tabSelected]}>{item.label}</Text>
               </Pressable>
             );
@@ -328,14 +344,34 @@ function NativeShell({onLibrary}:{onLibrary:(id?:string)=>void}) {
 export default function App() {
   const [library,setLibrary]=useState<boolean|null>(reviewOnly?true:null);
   const [requested,setRequested]=useState<string>();
-  useEffect(()=>{if(!reviewOnly)void lastLibrary().then(v=>setLibrary(v==="library"),()=>setLibrary(false));},[]);
+  const palette = usePalette();
+  const [entry, setEntry] = useState<EntryLink>(() => ({ url: webUrl("/") }));
+  useEffect(() => {
+    if (reviewOnly) return;
+    let mounted = true;
+    let handled = false;
+    function handle(url: string | null) {
+      const target = url && deepLinkTarget(url, WEB_ORIGIN, IS_ISOLATED);
+      if (!mounted || !target) return false;
+      handled = true;
+      setEntry({url: target});
+      setLibrary(false);
+      return true;
+    }
+    const sub = Linking.addEventListener("url", ({ url }) => handle(url));
+    void Promise.all([Linking.getInitialURL().catch(() => null), lastLibrary().catch(() => null)])
+      .then(([url, last]) => { if (mounted && !handled && !handle(url)) setLibrary(last === "library"); });
+    return () => { mounted = false; sub.remove(); };
+  }, []);
   const show=useCallback((id?:string)=>{setRequested(id);setLibrary(true);void rememberLibrary(true).catch(()=>{});},[]);
-  return <SafeAreaProvider>{library===null?<ActivityIndicator/>:library?
+  return <SafeAreaProvider><StatusBar barStyle={palette.statusBar} />{library===null?<View style={{flex:1,justifyContent:"center",backgroundColor:palette.surface}}><ActivityIndicator accessibilityLabel="Chargement" color={palette.accent}/></View>:library?
     <MissionLibrary requested={requested} onExit={reviewOnly?undefined:()=>{setLibrary(false);void rememberLibrary(false).catch(()=>{});}}/>:
-    <OnlineEntry onLibrary={show}/>}</SafeAreaProvider>;
+    <OnlineEntry onLibrary={show} entry={entry}/>}</SafeAreaProvider>;
 }
 
-function OnlineEntry({onLibrary}:{onLibrary:(id?:string)=>void}) {
+function OnlineEntry({onLibrary, entry}:{onLibrary:(id?:string)=>void; entry:EntryLink}) {
+  const palette = usePalette();
+  const styles = useMemo(() => makeStyles(palette), [palette]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -359,32 +395,31 @@ function OnlineEntry({onLibrary}:{onLibrary:(id?:string)=>void}) {
   }, [attempt]);
   return (
     <>
-      {ready ? <NativeShell onLibrary={onLibrary}/> : <SafeAreaView style={styles.gate}>
+      {ready ? <NativeShell onLibrary={onLibrary} entry={entry}/> : <SafeAreaView style={styles.gate}>
         <Pressable accessibilityRole="button" style={styles.retryButton} onPress={()=>onLibrary()}><Text style={styles.retryText}>Mes missions hors ligne</Text></Pressable>
-        <Text style={styles.errorTitle}>{failed ? "Le prototype isolé n’est pas disponible." : "Vérification du prototype…"}</Text>
+        <Text style={styles.errorTitle}>{failed ? "Le prototype isolé n’est pas disponible." : IS_ISOLATED ? "Vérification du prototype…" : "Ouverture de Pratiqo…"}</Text>
         {failed ? <Pressable accessibilityRole="button" style={styles.retryButton} onPress={() => { setFailed(false); setAttempt(v => v + 1); }}><Text style={styles.retryText}>Réessayer</Text></Pressable> : <ActivityIndicator />}
       </SafeAreaView>}
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  gate: { flex: 1, alignItems: "center", justifyContent: "center", padding: 28, gap: 20 },
+const makeStyles = (palette: Palette) => StyleSheet.create({
+  gate: { backgroundColor: palette.surface, flex: 1, alignItems: "center", justifyContent: "center", padding: 28, gap: 20 },
   progress: { position: "absolute", top: 12, right: 12 },
-  safeArea: { flex: 1, backgroundColor: "#ffffff" },
-  container: { flex: 1, backgroundColor: "#ffffff" },
-  webView: { flex: 1, backgroundColor: "#ffffff" },
+  safeArea: { flex: 1, backgroundColor: palette.surface },
+  container: { flex: 1, backgroundColor: palette.surface },
+  webView: { flex: 1, backgroundColor: palette.surface },
   tabBar: {
     minHeight: 62,
     flexDirection: "row",
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#d9e6e1",
-    backgroundColor: "#ffffff",
+    borderTopColor: palette.border,
+    backgroundColor: palette.panel,
   },
   tab: { flex: 1, minHeight: 58, alignItems: "center", justifyContent: "center", gap: 2 },
-  tabGlyph: { fontSize: 20, color: "#66756f" },
-  tabText: { fontSize: 11, fontWeight: "700", color: "#66756f" },
-  tabSelected: { color: "#0F6E56" },
+  tabText: { fontSize: 11, fontWeight: "700", color: palette.muted },
+  tabSelected: { color: palette.accent },
   errorOverlay: {
     position: "absolute",
     top: 0,
@@ -394,13 +429,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 28,
-    backgroundColor: "#FAFCFB",
+    backgroundColor: palette.surface,
   },
-  errorTitle: { textAlign: "center", color: "#214238", fontSize: 17, fontWeight: "700" },
+  errorTitle: { textAlign: "center", color: palette.text, fontSize: 17, fontWeight: "700" },
   retryButton: {
     marginTop: 18,
     borderRadius: 16,
-    backgroundColor: "#0F6E56",
+    backgroundColor: palette.button,
     paddingHorizontal: 22,
     paddingVertical: 13,
   },

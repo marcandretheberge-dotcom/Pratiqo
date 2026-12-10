@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
+import { usePalette, type Palette } from "../appearance";
 import { packs, readProgressMessage, type Pack } from "./library";
 import { downloadMission, installed, lastMission, openMission, rememberMission, saveProgress } from "./device";
 import {courseId,courseTitle,type CoursePack} from "./italian/catalog";
@@ -10,6 +11,8 @@ import {installCourse,isReady} from "./italian/storage";
 const origin="https://offline.invalid/";
 const language:Record<string,string>={"it-bologna":"Italiano","es-hotel":"Español","en-counter":"English","fr-work":"Français","de-tandem":"Deutsch","pt-cafe":"Português","zh-teahouse":"中文","ja-workshop":"日本語"};
 export function MissionLibrary({onExit,requested,courses,onOpenCourse}:{onExit?:()=>void;requested?:string;courses?:CoursePack[];onOpenCourse?:(p:CoursePack)=>Promise<void>}){
+  const palette = usePalette();
+  const s = useMemo(() => makeStyles(palette), [palette]);
   const [courseReady,setCourseReady]=useState<string[]>([]);
   useEffect(()=>{let alive=true;void Promise.all((courses??[]).map(async p=>await isReady(p).catch(()=>false)?courseId(p):"")).then(ids=>{if(alive)setCourseReady(ids.filter(Boolean));});return()=>{alive=false;};},[courses]);
   const [saved,setSaved]=useState<string[]>([]),[busy,setBusy]=useState(""),[done,setDone]=useState(0);
@@ -105,11 +108,11 @@ export function MissionLibrary({onExit,requested,courses,onOpenCourse}:{onExit?:
     {error?<Text accessibilityRole="alert" style={s.error}>{error}</Text>:null}
   </SafeAreaView>;
 }
-const s=StyleSheet.create({
-  root:{flex:1,backgroundColor:"#fff"},web:{flex:1},list:{padding:20,paddingBottom:40},bar:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingRight:12},
-  brand:{color:"#116451",fontWeight:"700",marginTop:10},title:{fontSize:26,fontWeight:"700",color:"#18362f",marginVertical:16},
-  row:{flexDirection:"row",alignItems:"center",paddingVertical:14,borderBottomWidth:1,borderColor:"#dbe4df",gap:12},
-  details:{flex:1,gap:3},name:{fontSize:18,fontWeight:"600",color:"#172f29"},meta:{fontSize:13,color:"#565662"},
-  back:{minHeight:48,paddingHorizontal:14,justifyContent:"center"},link:{color:"#12614d",fontWeight:"600"},
-  symbol:{fontSize:25,color:"#12614d"},error:{padding:12,color:"#8c2718",backgroundColor:"#fff3ea"}
+const makeStyles = (palette: Palette) => StyleSheet.create({
+  root:{flex:1,backgroundColor:palette.surface},web:{flex:1},list:{padding:20,paddingBottom:40},bar:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingRight:12},
+  brand:{color:palette.accent,fontWeight:"700",marginTop:10},title:{fontSize:26,fontWeight:"700",color:palette.text,marginVertical:16},
+  row:{flexDirection:"row",alignItems:"center",paddingVertical:14,borderBottomWidth:1,borderColor:palette.border,gap:12},
+  details:{flex:1,gap:3},name:{fontSize:18,fontWeight:"600",color:palette.text},meta:{fontSize:13,color:palette.muted},
+  back:{minHeight:48,paddingHorizontal:14,justifyContent:"center"},link:{color:palette.accent,fontWeight:"600"},
+  symbol:{fontSize:25,color:palette.accent},error:{padding:12,color:palette.errorText,backgroundColor:palette.errorSurface}
 });

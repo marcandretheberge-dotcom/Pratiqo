@@ -9,8 +9,8 @@ merge the older `mobile/` shell alongside it.
 - iOS and Android binaries through EAS Build.
 - Safe-area shell and native bottom navigation.
 - Android hardware Back handling.
-- System-browser OAuth instead of Google/Apple login inside a WebView.
-- Native deep-link scheme: `pratiqo://`.
+- Google via the system browser. On iOS, Apple uses the native authorization sheet and exchanges the nonce-bound identity token with Supabase.
+- Native deep-link scheme `pratiqo://` and verified HTTPS links on `www.pratiqo.ca` for Yo language pages and public teacher discovery.
 - External URLs require confirmation; auth/payment provider navigation cannot
   bypass the dedicated browser flow. All external links are closed in the isolated test.
 - WebView crash/network recovery.
@@ -53,7 +53,11 @@ Add this redirect URL to the Supabase Auth redirect allowlist:
 
 `pratiqo://auth/callback`
 
-Google continues through the Supabase Google provider. Before App Store submission, enable/configure the Apple provider in Supabase and test the Apple button on a physical iOS build.
+For the online iPhone beta, the EAS `testflight` profile inherits the production environment. Set the web origin to `https://www.pratiqo.ca` and the public Supabase URL and publishable/anon key to those used by that site. Enable the Apple provider for the native audience `ca.pratiqo.app`. Keep nonce verification enabled. The iOS App ID needs the Apple sign-in and Associated Domains capabilities and a distribution profile with both entitlements.
+
+The two association files are served from the canonical www host. Use www links in email. Set the web project's `ANDROID_APP_SIGNING_SHA256` to the SHA-256 from Play Console > App integrity > App signing key certificate. Multiple signing certificates can be comma-separated during rotation. A missing or malformed value returns an uncached 503. The upload and internal-distribution certificates are different identities.
+
+From this directory, build with `eas build --platform ios --profile testflight` and submit that specific build ID with `eas submit --platform ios --profile testflight --id <build-id>`. On a physical iPhone, verify first login with Hide My Email, cancellation, relaunch, sign-out, Google, the profile deletion screen, light/dark launch and a www link tapped in Mail while the offline library is open. Use a disposable account for a confirmed deletion. Document the build number and result of each device check.
 
 ## Run
 

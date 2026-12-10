@@ -27,6 +27,7 @@ const configure = ({ config }: ConfigContext): ExpoConfig => {
       throw new Error("Preview uses gateway-local Auth only; remove bundled Supabase configuration.");
     }
   }
+  const onlineProduction = process.env.EXPO_PUBLIC_NATIVE_MODE === "production" || ["production", "testflight"].includes(process.env.EAS_BUILD_PROFILE ?? "");
   return ({
   ...config,
   name: "Pratiqo",
@@ -39,28 +40,59 @@ const configure = ({ config }: ConfigContext): ExpoConfig => {
   version: "1.0.0",
   orientation: "portrait",
   scheme: "pratiqo",
-  userInterfaceStyle: "light",
-  icon: "../../public/icons/icon-512.png",
+  userInterfaceStyle: "automatic",
+  icon: "./assets/icon-ios.png",
   ios: {
     bundleIdentifier: "ca.pratiqo.app",
-    supportsTablet: true,
+    supportsTablet: false,
+    usesAppleSignIn: onlineProduction,
+    ...(onlineProduction ? { associatedDomains: ["applinks:www.pratiqo.ca"] } : {}),
+    privacyManifests: {
+      NSPrivacyCollectedDataTypes: onlineProduction ? [
+        "NSPrivacyCollectedDataTypeEmailAddress",
+        "NSPrivacyCollectedDataTypeUserID",
+      ].map(type => ({
+        NSPrivacyCollectedDataType: type,
+        NSPrivacyCollectedDataTypeLinked: true,
+        NSPrivacyCollectedDataTypeTracking: false,
+        NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"],
+      })) : [],
+      NSPrivacyAccessedAPITypes: [
+        {
+          NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp",
+          NSPrivacyAccessedAPITypeReasons: ["C617.1"],
+        },
+      ],
+    },
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
     },
   },
   android: {
     package: "ca.pratiqo.app",
+    intentFilters: onlineProduction ? [{
+      action: "VIEW", autoVerify: true, category: ["BROWSABLE", "DEFAULT"],
+      data: [
+        { scheme: "https", host: "www.pratiqo.ca", path: "/yo" },
+        { scheme: "https", host: "www.pratiqo.ca", pathPrefix: "/yo/langues/" },
+        { scheme: "https", host: "www.pratiqo.ca", path: "/trouver-un-prof" },
+        { scheme: "https", host: "www.pratiqo.ca", pathPrefix: "/professeurs/" },
+      ],
+    }] : [],
     adaptiveIcon: {
       foregroundImage: "../../public/icons/icon-512.png",
       backgroundColor: "#ffffff",
     },
   },
   plugins: [
+    onlineProduction ? "expo-apple-authentication" : "./src/withIsolatedEntitlements.cjs",
+    "expo-system-ui",
     ["expo-web-browser", { experimentalLauncherActivity: false }],
     [
       "expo-splash-screen",
       {
-        backgroundColor: "#ffffff",
+        backgroundColor: "#FAFCFB",
+        dark: { backgroundColor: "#101C18" },
         image: "../../public/icons/icon-512.png",
         imageWidth: 180,
       },
