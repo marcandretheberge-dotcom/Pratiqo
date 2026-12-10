@@ -75,7 +75,7 @@ function stopState(trip: TripState, id: StopId): StopState {
 /** The Montevideo map of the pilot: Yoppo's position, places to explore, and paid travel. */
 export function UruguayTripBoard({ locale }: { locale: YoLocale }) {
   const router = useRouter();
-  const { trip, ready, saveFailure, verifying, update } = useUruguayTrip();
+  const { trip, ready, unknown, saveFailure, verifying, update } = useUruguayTrip();
   const [picked, setPicked] = useState<StopId | null>(null);
   const [pending, setPending] = useState<StopId | null>(null);
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
@@ -95,8 +95,9 @@ export function UruguayTripBoard({ locale }: { locale: YoLocale }) {
   }
 
   const focusState = stopState(trip, focus.id);
-  const blocker = ready ? travelBlocker(trip, focus.id) : "order";
-  const statusText = (state: StopState, id: StopId) => state === "stamped" ? label("Tamponnée · revisite gratuite", "Stamped · free to revisit", "Sellada · volvé gratis")
+  const blocker = ready && !verifying ? travelBlocker(trip, focus.id) : "order";
+  const checking = label("Vérification de ton voyage…", "Checking your trip…", "Verificando tu viaje…");
+  const statusText = (state: StopState, id: StopId) => unknown ? checking : state === "stamped" ? label("Tamponnée · revisite gratuite", "Stamped · free to revisit", "Sellada · volvé gratis")
     : state === "visited" ? label("Yoppo y est · termine le jeu pour la tamponner", "Yoppo is here · finish the game to stamp it", "Yoppo está acá · terminá el juego para sellarla")
     : travelBlocker(trip, id) === null ? label("Prochaine escale · 1 pass", "Next stop · 1 pass", "Próxima escala · 1 pase")
     : travelBlocker(trip, id) === "no_pass" ? label("Plus de pass d’essai", "No trial pass left", "No quedan pases de prueba")
@@ -112,7 +113,7 @@ export function UruguayTripBoard({ locale }: { locale: YoLocale }) {
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <div className="es-trip-map">
       <Image src={uruguay.map} alt={t(uruguay.alt, locale)} width={960} height={640} sizes="(min-width: 768px) 620px, 100vw" priority />
-      <span className="es-trip-yoppo" style={{ left: `${yoppo.x}%`, top: `${yoppo.y}%` }} aria-hidden><MapYoppo /></span>
+      {!unknown && <span className="es-trip-yoppo" style={{ left: `${yoppo.x}%`, top: `${yoppo.y}%` }} aria-hidden><MapYoppo /></span>}
       {montevideoStops.map((stop, index) => {
         const state = stopState(trip, stop.id);
         return <button type="button" key={stop.id} className="es-trip-marker" data-state={state} aria-pressed={focus.id === stop.id}
@@ -122,7 +123,7 @@ export function UruguayTripBoard({ locale }: { locale: YoLocale }) {
         </button>;
       })}
     </div>
-    <p className="es-trip-where">{here
+    <p className="es-trip-where">{unknown ? checking : here
       ? label(`Yoppo est à ${here.name}.`, `Yoppo is at ${here.name}.`, `Yoppo está en ${here.name}.`)
       : label("Yoppo t’attend sur la rambla.", "Yoppo is waiting on the rambla.", "Yoppo te espera en la rambla.")}</p>
 
@@ -131,7 +132,7 @@ export function UruguayTripBoard({ locale }: { locale: YoLocale }) {
       <h2>{t(focus.title, locale)}</h2>
       <p>{t(focus.goal, locale)}</p>
       <p className="es-trip-place-status">{statusText(focusState, focus.id)}</p>
-      {focusState === "stamped" || focusState === "visited"
+      {unknown ? null : focusState === "stamped" || focusState === "visited"
         ? <Link className="es-primary" href={buildYoLocaleHref(stopPath(focus.id), locale)}>
             {focusState === "stamped" ? label("Revenir à", "Return to", "Volver a") : label("Reprendre à", "Resume at", "Retomar en")} {focus.name}<ArrowRight size={18} aria-hidden /></Link>
         : blocker === null
@@ -154,7 +155,7 @@ export function UruguayTripBoard({ locale }: { locale: YoLocale }) {
       })}
     </ol>
 
-    {ready && action.kind === "done" && <p className="es-trip-soon" role="status">{t(pilotDoneMessage, locale)}</p>}
+    {ready && !unknown && action.kind === "done" && <p className="es-trip-soon" role="status">{t(pilotDoneMessage, locale)}</p>}
     <Link className="es-row es-extra" href={buildYoLocaleHref(mapPath("uruguay"), locale)}>
       <span><strong>{label("Autres activités à Montevideo", "More to do in Montevideo", "Más para hacer en Montevideo")}</strong>
         <small>{label("Cartes postales, jeux de la feria et visite avec Yoppo", "Postcards, feria games and a visit with Yoppo", "Postales, juegos de la feria y visita con Yoppo")}</small></span>

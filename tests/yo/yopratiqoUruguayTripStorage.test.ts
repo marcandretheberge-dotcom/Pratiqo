@@ -78,3 +78,26 @@ test("a write that cannot be read back is 'unverified', then resumes the paid st
   assert.equal(result.current.trip.visited[0]?.stop, "palacio-salvo");
   cleanup();
 });
+
+test("reopening with an unreadable save never resets or overwrites the trip", async () => {
+  const done = { version: 1, passes: 3, visited: [{ stop: "palacio-salvo", at: 1 }, { stop: "mercado-del-puerto", at: 2 }], stamped: ["palacio-salvo", "mercado-del-puerto"] };
+  localStorage.clear();
+  realSetItem.call(localStorage, TRIP_STORAGE_KEY, JSON.stringify(done));
+  const realGetItem = storage.getItem;
+  storage.getItem = function () { throw new dom.window.DOMException("busy", "UnknownError"); };
+  const { result } = renderHook(() => useUruguayTrip());
+  await tick();
+  assert.equal(result.current.verifying, true, "an unreadable save is unknown, not a new learner");
+  let ok = true;
+  act(() => { ok = result.current.update(state => travel(state, "palacio-salvo", 3)); });
+  assert.equal(ok, false, "no write while the balance is unknown");
+  assert.equal(realGetItem.call(localStorage, TRIP_STORAGE_KEY), JSON.stringify(done), "the save is untouched");
+
+  storage.getItem = realGetItem;
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 1300)); });
+  assert.equal(result.current.verifying, false);
+  assert.equal(result.current.trip.passes, 3);
+  assert.equal(result.current.trip.visited.length, 2);
+  assert.equal(result.current.trip.stamped.length, 2);
+  cleanup();
+});

@@ -15,7 +15,7 @@ import type { YoLocale } from "@/lib/yo/types";
 /** One stop: the core Spanish game stamps it; interests are optional; the next trip costs one pass. */
 export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: YoLocale }) {
   const router = useRouter();
-  const { trip, ready, saveFailure, verifying, update } = useUruguayTrip();
+  const { trip, ready, unknown, saveFailure, verifying, update } = useUruguayTrip();
   const [interest, setInterest] = useState<string | null>(null);
   /** Where a retried save should take the learner (the next stop after a trip), or nowhere after a stamp. */
   const [retryTarget, setRetryTarget] = useState<StopId | null>(null);
@@ -26,6 +26,13 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
   const boardHref = buildYoLocaleHref(tripPath, locale);
 
   if (!ready) return <p className="es-trip-note" role="status">{label("Chargement de ton voyage…", "Loading your trip…", "Cargando tu viaje…")}</p>;
+  if (unknown) return <div className="es-trip-away" role="status">
+    <PassCount passes={trip.passes} locale={locale} verifying />
+    <p>{label("Ton voyage n’a pas encore pu être lu sur cet appareil. Rien n’est perdu : on réessaie automatiquement.",
+      "Your trip couldn’t be read on this device yet. Nothing is lost: we keep trying automatically.",
+      "Todavía no se pudo leer tu viaje en este dispositivo. No se perdió nada: volvemos a intentar automáticamente.")}</p>
+    <Link className="es-text" href={boardHref}>{label("Carte de Montevideo", "Montevideo map", "Mapa de Montevideo")}</Link>
+  </div>;
   if (!hasVisited(trip, stopId)) return <div className="es-trip-away">
     <p>{label("Yoppo n’est pas encore arrivé ici. Utilise un pass depuis la carte pour voyager jusqu’à cette escale.",
       "Yoppo hasn’t arrived here yet. Use a pass from the map to travel to this stop.",
@@ -76,7 +83,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
       {following
         ? hasVisited(trip, following.id)
           ? <Link className="es-primary" href={buildYoLocaleHref(stopPath(following.id), locale)}>{label("Aller à", "Go to", "Ir a")} {following.name}<ArrowRight size={18} aria-hidden /></Link>
-          : <button type="button" className="es-primary" disabled={blocker !== null} onClick={goNext}>
+          : <button type="button" className="es-primary" disabled={blocker !== null || verifying} onClick={goNext}>
               {label("Voyager vers", "Travel to", "Viajar a")} {following.name} · 1 pass<Ticket size={18} aria-hidden /></button>
         : finished ? <p className="es-trip-soon" role="status">{t(pilotDoneMessage, locale)}</p> : null}
       {(following ? !hasVisited(trip, following.id) && blocker === "unstamped" : !stamped) && <small>{label("Termine le jeu pour faire tamponner cette escale.", "Finish the game to get this stop stamped.", "Terminá el juego para sellar esta escala.")}</small>}
