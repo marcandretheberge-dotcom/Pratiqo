@@ -42,6 +42,10 @@
       "extends": "italian-review",
       "distribution": "internal"
     },
+    "testflight": {
+      "extends": "production",
+      "distribution": "store"
+    },
     "production": {
       "environment": "production",
       "env": { "EXPO_PUBLIC_NATIVE_MODE": "production" },
@@ -50,6 +54,7 @@
     }
   },
   "submit": {
+    "testflight": {},
     "production": {}
   }
 }

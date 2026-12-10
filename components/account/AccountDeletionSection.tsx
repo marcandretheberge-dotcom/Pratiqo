@@ -6,6 +6,7 @@ import { AlertTriangle, Loader2, X } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useLocale } from "@/lib/locale-context";
 import { getSupabaseClient } from "@/lib/supabase";
+import { postPratiqoNativeMessage } from "@/lib/mobile/nativeBridge";
 import { cn } from "@/lib/utils";
 
 export function AccountDeletionSection({ className }: { className?: string }) {
@@ -49,6 +50,7 @@ export function AccountDeletionSection({ className }: { className?: string }) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(body.error || t("accountDeletionError"));
 
+      postPratiqoNativeMessage({ type: "auth.logout" });
       await supabase.auth.signOut();
       router.replace("/account/deletion-requested");
     } catch (e) {

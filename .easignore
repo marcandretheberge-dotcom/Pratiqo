@@ -15,6 +15,9 @@
 !/apps/mobile/tsconfig.json
 !/apps/mobile/package.json
 !/apps/mobile/package-lock.json
+!/apps/mobile/assets
+/apps/mobile/assets/*
+!/apps/mobile/assets/icon-ios.png
 !/apps/mobile/src
 !/public
 /public/*
