@@ -15,7 +15,7 @@ import type { YoLocale } from "@/lib/yo/types";
 /** One stop: the core Spanish game stamps it; interests are optional; the next trip costs one pass. */
 export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: YoLocale }) {
   const router = useRouter();
-  const { trip, ready, saveFailure, update } = useUruguayTrip();
+  const { trip, ready, saveFailure, verifying, update } = useUruguayTrip();
   const [interest, setInterest] = useState<string | null>(null);
   /** Where a retried save should take the learner (the next stop after a trip), or nowhere after a stamp. */
   const [retryTarget, setRetryTarget] = useState<StopId | null>(null);
@@ -47,7 +47,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
   const finished = tripHomeAction(trip).kind === "done";
 
   return <>
-    <PassCount passes={trip.passes} locale={locale} />
+    <PassCount passes={trip.passes} locale={locale} verifying={verifying} />
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <p className="es-trip-goal">{t(stop.goal, locale)}</p>
     <TapGame key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale}

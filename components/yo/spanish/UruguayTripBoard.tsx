@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, Check, Lock, MapPin, RotateCcw, Ticket } from "lucide-react";
 import { MapYoppo } from "../journey/map/MapYoppo";
 import { useUruguayTrip, type TripSaveFailure } from "./useUruguayTrip";
@@ -17,8 +17,12 @@ import type { YoLocale } from "@/lib/yo/types";
 /** Where Yoppo waits before the first trip: the rambla, by the water. */
 const START = { x: 50, y: 86 };
 
-export function PassCount({ passes, locale }: { passes: number; locale: YoLocale }) {
+export function PassCount({ passes, locale, verifying = false }: { passes: number; locale: YoLocale; verifying?: boolean }) {
   const label = t(trialPassesLabel, locale);
+  if (verifying) return <p className="es-passes" role="status">
+    <span aria-hidden className="es-pass-dots"><Ticket size={18} /></span>
+    {t(lstr("Vérification de ton voyage…", "Checking your trip…", "Verificando tu viaje…"), locale)}
+  </p>;
   return <p className="es-passes" aria-label={`${passes} ${label}`}>
     <span aria-hidden className="es-pass-dots">{Array.from({ length: WELCOME_PASSES }, (_, i) =>
       <Ticket key={i} size={18} data-spent={i >= passes || undefined} />)}</span>
@@ -26,10 +30,32 @@ export function PassCount({ passes, locale }: { passes: number; locale: YoLocale
   </p>;
 }
 
-/** Shown when the trip could not be saved: nothing was spent, and the same action can be retried. */
+/**
+ * Shown when a trip or stamp is not confirmed. If the write failed, nothing
+ * was spent and the same action can be retried. If the write could not be
+ * read back, the trip may already be paid: the notice says it is checking
+ * and re-checks once by itself; a confirmed trip then opens the stop.
+ */
 export function TripSaveNotice({ failure, onRetry, locale }: { failure: TripSaveFailure | null; onRetry: () => void; locale: YoLocale }) {
+  const unverified = failure?.kind === "unverified";
+  const retryRef = useRef(onRetry);
+  const autoChecks = useRef(0);
+  useEffect(() => { retryRef.current = onRetry; }, [onRetry]);
+  useEffect(() => {
+    if (!failure) { autoChecks.current = 0; return; }
+    if (!unverified || autoChecks.current >= 3) return;
+    const timer = setTimeout(() => { autoChecks.current += 1; retryRef.current(); }, 600);
+    return () => clearTimeout(timer);
+  }, [unverified, failure]);
   if (!failure) return null;
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
+  if (unverified) return <div className="es-save-error es-save-checking" role="status">
+    <RotateCcw size={20} aria-hidden />
+    <p>{label("Vérification de ton voyage… Si ton pass a déjà été utilisé, tu reprendras à cette escale sans en dépenser un autre.",
+      "Checking your trip… If your pass was already used, you’ll resume at this stop without spending another.",
+      "Verificando tu viaje… Si tu pase ya se usó, vas a retomar en esta escala sin gastar otro.")}</p>
+    <button type="button" className="es-focus-link" onClick={onRetry}><RotateCcw size={16} aria-hidden />{label("Vérifier à nouveau", "Check again", "Verificar de nuevo")}</button>
+  </div>;
   return <div className="es-save-error" role="alert">
     <AlertTriangle size={20} aria-hidden />
     <p>{label("Ton voyage n’a pas pu être enregistré sur cet appareil. Aucun pass n’a été dépensé.",
@@ -49,7 +75,7 @@ function stopState(trip: TripState, id: StopId): StopState {
 /** The Montevideo map of the pilot: Yoppo's position, places to explore, and paid travel. */
 export function UruguayTripBoard({ locale }: { locale: YoLocale }) {
   const router = useRouter();
-  const { trip, ready, saveFailure, update } = useUruguayTrip();
+  const { trip, ready, saveFailure, verifying, update } = useUruguayTrip();
   const [picked, setPicked] = useState<StopId | null>(null);
   const [pending, setPending] = useState<StopId | null>(null);
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
@@ -72,11 +98,17 @@ export function UruguayTripBoard({ locale }: { locale: YoLocale }) {
   const blocker = ready ? travelBlocker(trip, focus.id) : "order";
   const statusText = (state: StopState, id: StopId) => state === "stamped" ? label("Tamponnée · revisite gratuite", "Stamped · free to revisit", "Sellada · volvé gratis")
     : state === "visited" ? label("Yoppo y est · termine le jeu pour la tamponner", "Yoppo is here · finish the game to stamp it", "Yoppo está acá · terminá el juego para sellarla")
-    : state === "next" ? (travelBlocker(trip, id) === "no_pass" ? label("Plus de pass d’essai", "No trial pass left", "No quedan pases de prueba") : label("Prochaine escale · 1 pass", "Next stop · 1 pass", "Próxima escala · 1 pase"))
-    : label("Tamponne d’abord l’escale précédente", "Stamp the previous stop first", "Primero sellá la escala anterior");
+    : travelBlocker(trip, id) === null ? label("Prochaine escale · 1 pass", "Next stop · 1 pass", "Próxima escala · 1 pase")
+    : travelBlocker(trip, id) === "no_pass" ? label("Plus de pass d’essai", "No trial pass left", "No quedan pases de prueba")
+    : waitingText(id);
+  function waitingText(id: StopId) {
+    const before = montevideoStops[montevideoStops.findIndex(stop => stop.id === id) - 1];
+    return before ? label(`Termine le jeu au ${before.name} pour voyager ici.`, `Finish the game at ${before.name} to travel here.`, `Terminá el juego en el ${before.name} para viajar acá.`)
+      : label("Voyage d’abord jusqu’à l’escale précédente.", "Travel to the previous stop first.", "Primero viajá a la escala anterior.");
+  }
 
   return <section className="es-trip-board" data-trip-ready={ready ? "true" : "false"}>
-    <PassCount passes={trip.passes} locale={locale} />
+    <PassCount passes={trip.passes} locale={locale} verifying={verifying} />
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <div className="es-trip-map">
       <Image src={uruguay.map} alt={t(uruguay.alt, locale)} width={960} height={640} sizes="(min-width: 768px) 620px, 100vw" priority />
@@ -111,7 +143,7 @@ export function UruguayTripBoard({ locale }: { locale: YoLocale }) {
     <ol className="es-rows es-trip-stops" aria-label={label("Escales à Montevideo", "Montevideo stops", "Escalas en Montevideo")}>
       {montevideoStops.map((stop, index) => {
         const state = stopState(trip, stop.id);
-        const Icon = state === "stamped" ? Check : state === "visited" ? MapPin : state === "next" ? Ticket : Lock;
+        const Icon = state === "stamped" ? Check : state === "visited" ? MapPin : state === "next" && travelBlocker(trip, stop.id) === null ? Ticket : Lock;
         return <li key={stop.id}>
           <button type="button" className="es-row es-trip-stop" aria-pressed={focus.id === stop.id} onClick={() => setPicked(stop.id)}>
             <Icon aria-hidden size={21} />

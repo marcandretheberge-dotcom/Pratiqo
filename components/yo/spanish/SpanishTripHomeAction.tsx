@@ -14,7 +14,7 @@ import type { YoLocale } from "@/lib/yo/types";
  * destination is the first action.
  */
 export function SpanishTripHomeAction({ locale }: { locale: YoLocale }) {
-  const { trip, ready, saveFailure, update } = useUruguayTrip();
+  const { trip, ready, saveFailure, verifying, update } = useUruguayTrip();
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
   if (!ready) return null;
   const action = tripHomeAction(trip);
@@ -23,7 +23,7 @@ export function SpanishTripHomeAction({ locale }: { locale: YoLocale }) {
 
   return <section className="es-home-action" aria-labelledby="es-home-action-title">
     <h2 id="es-home-action-title" className="es-list-title">{label("Ton voyage à Montevideo", "Your Montevideo trip", "Tu viaje a Montevideo")}</h2>
-    <PassCount passes={trip.passes} locale={locale} />
+    <PassCount passes={trip.passes} locale={locale} verifying={verifying} />
     {action.kind === "travel" && <TripSaveNotice failure={saveFailure} locale={locale}
       onRetry={() => { if (saveFailure?.retry()) window.location.assign(href(stopPath(action.stop.id))); }} />}
     {action.kind === "resume" && <Link className="es-primary" href={href(stopPath(action.stop.id))}>

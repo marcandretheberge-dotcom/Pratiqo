@@ -168,3 +168,16 @@
 @media (prefers-reduced-motion: reduce) {
   .es-trip-yoppo { transition: none; }
 }
+
+/* Large text: a long single word such as "Montevideo" must stay whole within
+   the screen width, so headings are also capped by the viewport width. */
+.es-travel h1 { font-size: min(clamp(2.15rem, 5vw, 3.45rem), 11.5vw); }
+.es-reading h1 { font-size: min(clamp(2rem, 4.2vw, 3.15rem), 10vw); }
+.es-trip-place h2 { font-size: min(clamp(1.25rem, 2.6vw, 1.55rem), 7.5vw); }
+/* Let grid and flex children shrink and wrap with large text instead of widening the page. */
+.es-home-action, .es-trip-place { grid-template-columns: minmax(0, 1fr); }
+.es-primary { min-width: 0; text-align: left; }
+.es-destination, .es-destination > div { min-width: 0; }
+.es-badge { max-width: 100%; white-space: normal; }
+.es-passes { flex-wrap: wrap; row-gap: .2rem; }
+.es-cover strong { font-size: min(clamp(1.15rem, 2.5vw, 1.45rem), 7vw); overflow-wrap: break-word; }

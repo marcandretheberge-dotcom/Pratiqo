@@ -50,3 +50,31 @@ test("a full storage keeps the pass balance, reports it, and a retry spends exac
   assert.equal(result.current.trip.passes, WELCOME_PASSES - 1, "a second tap or a return spends nothing");
   cleanup();
 });
+
+test("a write that cannot be read back is 'unverified', then resumes the paid stop without a second charge", async () => {
+  localStorage.clear();
+  const { result } = renderHook(() => useUruguayTrip());
+  await tick();
+  const realGetItem = storage.getItem;
+  let failNextRead = false;
+  storage.setItem = function (key: string, value: string) { realSetItem.call(this, key, value); failNextRead = true; };
+  storage.getItem = function (key: string) {
+    if (failNextRead) { failNextRead = false; throw new dom.window.DOMException("busy", "UnknownError"); }
+    return realGetItem.call(this, key);
+  };
+  let ok = true;
+  act(() => { ok = result.current.update(state => travel(state, "palacio-salvo", 1)); });
+  assert.equal(ok, false);
+  assert.equal(result.current.saveFailure?.kind, "unverified");
+  assert.equal(result.current.verifying, true, "the UI checks instead of claiming nothing was spent");
+  assert.equal(parseTrip(realGetItem.call(localStorage, TRIP_STORAGE_KEY)).passes, WELCOME_PASSES - 1, "the pass was in fact spent");
+
+  storage.setItem = realSetItem;
+  storage.getItem = realGetItem;
+  act(() => { ok = result.current.saveFailure!.retry(); });
+  assert.equal(ok, true, "the check confirms the trip");
+  assert.equal(result.current.verifying, false);
+  assert.equal(result.current.trip.passes, WELCOME_PASSES - 1, "resumed at the paid stop: still one pass spent");
+  assert.equal(result.current.trip.visited[0]?.stop, "palacio-salvo");
+  cleanup();
+});
