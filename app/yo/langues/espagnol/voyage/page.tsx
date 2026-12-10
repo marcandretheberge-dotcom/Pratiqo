@@ -20,9 +20,9 @@ export default async function UruguayTripPage({ searchParams }: Props) {
     <p className="es-kicker">{label("Uruguay · pilote", "Uruguay · pilot", "Uruguay · piloto")}</p>
     <h1>Montevideo</h1>
     <p className="es-lead">{label(
-      "Un pass Yoppo emmène Yoppo à une nouvelle escale. Termine le jeu d’espagnol de l’escale pour la faire tamponner, puis choisis quand voyager vers la suivante.",
-      "One Yoppo pass takes Yoppo to a new stop. Finish the stop’s Spanish game to get it stamped, then choose when to travel to the next one.",
-      "Un pase Yoppo lleva a Yoppo a una nueva escala. Terminá el juego de español de la escala para sellarla y elegí cuándo viajar a la siguiente.",
+      "Essaie gratuitement trois exercices d’espagnol sur la carte. Un pass d’essai te mène au prochain lieu.",
+      "Try three Spanish exercises on the map for free. Use a trial pass to travel to the next place.",
+      "Probá gratis tres ejercicios de español en el mapa. Usá un pase de prueba para viajar al siguiente lugar.",
     )}</p>
     <UruguayTripBoard locale={locale} />
   </SpanishScreen>;

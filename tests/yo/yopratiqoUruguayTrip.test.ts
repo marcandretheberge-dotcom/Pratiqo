@@ -7,7 +7,13 @@ import {
   WELCOME_PASSES, freshTrip, montevideoStops, nextStop, parseTrip, pilotDoneMessage, stamp, travel, travelBlocker, tripHomeAction,
 } from "@/lib/yo/spanish/uruguayTrip";
 
-const [salvo, mercado] = montevideoStops.map(stop => stop.id);
+const [salvo, mercado, solis] = montevideoStops.map(stop => stop.id);
+
+test("the third stop is Teatro Solís, on its map pin", () => {
+  const stop = montevideoStops[2];
+  assert.equal(stop.id, "teatro-solis");
+  assert.deepEqual([stop.x, stop.y], [61, 47]);
+});
 
 test("a new learner has five welcome passes and starts at Palacio Salvo", () => {
   const trip = freshTrip();
@@ -30,7 +36,13 @@ test("the next stop opens only after the core game stamps the current one", () =
   assert.equal(travelBlocker(trip, mercado), null);
   trip = travel(trip, mercado, 3);
   assert.equal(trip.passes, WELCOME_PASSES - 2);
-  assert.equal(nextStop(trip), null, "the two-stop pilot map is complete");
+  assert.equal(travelBlocker(trip, solis), "unstamped");
+  assert.throws(() => travel(trip, solis, 4), /unstamped/);
+  trip = stamp(trip, mercado);
+  assert.equal(travelBlocker(trip, solis), null);
+  trip = travel(trip, solis, 4);
+  assert.equal(trip.passes, WELCOME_PASSES - 3);
+  assert.equal(nextStop(trip), null, "all three pilot stops have been reached");
 });
 
 test("stops are reached in map order and cannot be stamped before arrival", () => {
@@ -68,15 +80,19 @@ test("the Spanish home's lead action follows the trip", () => {
   trip = stamp(trip, salvo);
   assert.deepEqual(tripHomeAction(trip), { kind: "travel", stop: montevideoStops[1], back: montevideoStops[0] });
   trip = stamp(travel(trip, mercado, 2), mercado);
-  assert.deepEqual(tripHomeAction(trip), { kind: "done", back: montevideoStops[1] });
+  trip = parseTrip(JSON.stringify(trip)); // Reopen a save from the two-stop pilot.
+  assert.deepEqual(tripHomeAction(trip), { kind: "travel", stop: montevideoStops[2], back: montevideoStops[1] });
+  trip = stamp(travel(trip, solis, 3), solis);
+  assert.deepEqual(tripHomeAction(trip), { kind: "done", back: montevideoStops[2] });
 });
 
 test("the finished pilot does not announce the next map", () => {
   for (const text of Object.values(pilotDoneMessage)) assert.doesNotMatch(String(text), /Punta del Este/);
 });
 
-test("arriving at the last stop is not the end; the second stamp is", () => {
+test("arriving at the last stop is not the end; the third stamp is", () => {
   const atMercado = travel(stamp(travel(freshTrip(), salvo, 1), salvo), mercado, 2);
-  assert.deepEqual(tripHomeAction(atMercado), { kind: "resume", stop: montevideoStops[1] });
-  assert.equal(tripHomeAction(stamp(atMercado, mercado)).kind, "done");
+  const atSolis = travel(stamp(atMercado, mercado), solis, 3);
+  assert.deepEqual(tripHomeAction(atSolis), { kind: "resume", stop: montevideoStops[2] });
+  assert.equal(tripHomeAction(stamp(atSolis, solis)).kind, "done");
 });

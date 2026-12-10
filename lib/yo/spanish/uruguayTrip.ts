@@ -12,7 +12,7 @@ import { card } from "./destinationLessons";
  * - Interest activities at a stop are optional and never gate the trip.
  * - A stop already reached can be replayed without spending another pass.
  *
- * Pilot scope: the first two Montevideo stops. Checkout is off and no price is
+ * Pilot scope: the first three Montevideo stops (of five planned). Checkout is off and no price is
  * shown; passes live on this device until the shared account wallet decision
  * (welcome passes shared across languages or per destination) is made.
  */
@@ -20,7 +20,7 @@ import { card } from "./destinationLessons";
 export type InterestId = "architecture" | "music" | "history" | "food";
 export type StopInterest = { id: InterestId; title: YoLocalizedString; body: YoLocalizedString; rounds: TapRound[] };
 export type TripStop = {
-  id: "palacio-salvo" | "mercado-del-puerto";
+  id: "palacio-salvo" | "mercado-del-puerto" | "teatro-solis";
   name: string;
   /** Position on the Montevideo illustration, in percent. */
   x: number; y: number;
@@ -110,13 +110,50 @@ export const montevideoStops: readonly TripStop[] = [
           ["La carne.", "El helado.", "El café."])] },
     ],
   },
+  {
+    id: "teatro-solis", name: "Teatro Solís", x: 61, y: 47,
+    title: lstr("Soirée au Teatro Solís", "An evening at Teatro Solís", "Una noche en el Teatro Solís"),
+    goal: lstr("Demande s’il reste des billets pour ce soir et retrouve ton amie à l’entrée du théâtre.",
+      "Ask if there are tickets left for tonight and meet your friend at the theatre entrance.",
+      "Preguntá si quedan entradas para esta noche y encontrate con tu amiga en la puerta del teatro."),
+    core: [
+      quiz("Nos vemos a las seis en el Solís. ¿Te queda bien?",
+        lstr("Le rendez-vous est à quelle heure ?", "What time are you meeting?", "¿A qué hora se encuentran?"),
+        ["A las seis.", "A las cinco.", "A las siete."]),
+      quiz("Buenas tardes. ¿Qué función quieren ver?",
+        lstr("Demande s’il reste des billets pour ce soir.", "Ask if there are tickets left for tonight.", "Preguntá si quedan entradas para esta noche."),
+        ["¿Quedan entradas para esta noche?", "¿Cuánto cuestan las entradas?", "¿Dónde está el teatro?"]),
+      tiles(["¿Nos vemos", "en la puerta", "del teatro?"]),
+      ...wordRounds([
+        card("la función", "la représentation", "the performance", "el espectáculo"),
+        card("la entrada", "le billet de spectacle", "the show ticket", "el boleto para entrar"),
+        card("la fila", "la file d’attente", "the queue", "la cola de gente"),
+      ]),
+    ],
+    interests: [
+      { id: "history", title: lstr("Histoire", "History", "Historia"),
+        body: lstr("Le Teatro Solís a ouvert ses portes le 25 août 1856 avec l’opéra Ernani de Verdi, après des travaux commencés en 1842.",
+          "Teatro Solís opened on 25 August 1856 with Verdi’s opera Ernani, after building work that began in 1842.",
+          "El Teatro Solís se inauguró el 25 de agosto de 1856 con la ópera Ernani de Verdi, tras unas obras que comenzaron en 1842."),
+        rounds: [quiz("El Teatro Solís se inauguró en 1856.",
+          lstr("Avec quel opéra le théâtre a-t-il ouvert ?", "Which opera opened the theatre?", "¿Con qué ópera se inauguró el teatro?"),
+          ["Con Ernani, de Verdi.", "Con La traviata, de Verdi.", "Con Carmen, de Bizet."])] },
+      { id: "music", title: lstr("Musique", "Music", "Música"),
+        body: lstr("Le candombe, musique des Afro-Uruguayens de Montevideo, se joue aux tambours dans les rues — on l’entend au carnaval et dans les comparsas des quartiers.",
+          "Candombe, the music of Montevideo’s Afro-Uruguayan community, is played on drums in the streets — you hear it at carnival and in the neighbourhood comparsas.",
+          "El candombe, música de la comunidad afrouruguaya de Montevideo, se toca con tambores en la calle: se escucha en el carnaval y en las comparsas de los barrios."),
+        rounds: [quiz("En Montevideo suenan los tambores del candombe.",
+          lstr("D’où vient le candombe ?", "Where does candombe come from?", "¿De dónde viene el candombe?"),
+          ["De la comunidad afrouruguaya de Montevideo.", "De los salones de tango de Buenos Aires.", "De las fiestas de la vendimia de Mendoza."])] },
+    ],
+  },
 ];
 
 /** Shown after the last pilot stop. The full beginner map keeps more Montevideo stops before Punta del Este. */
 export const pilotDoneMessage = lstr(
-  "Tu as terminé les deux arrêts du pilote de Montevideo.",
-  "You’ve finished both stops of the Montevideo pilot.",
-  "Terminaste las dos escalas del piloto de Montevideo.",
+  "Tu as terminé les trois exercices d’essai de Montevideo.",
+  "You’ve finished the three Montevideo trial exercises.",
+  "Terminaste los tres ejercicios de prueba de Montevideo.",
 );
 export const trialPassesLabel = lstr("passes d’essai sur cet appareil", "trial passes on this device", "pases de prueba en este dispositivo");
 
