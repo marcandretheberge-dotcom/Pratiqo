@@ -2,14 +2,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Lock, MapPin, Ticket } from "lucide-react";
-import { useUruguayTrip } from "./useUruguayTrip";
+import { useState } from "react";
+import { AlertTriangle, ArrowRight, Check, Lock, MapPin, RotateCcw, Ticket } from "lucide-react";
+import { MapYoppo } from "../journey/map/MapYoppo";
+import { useUruguayTrip, type TripSaveFailure } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
 import { destinations, mapPath } from "@/lib/yo/spanish/destinations";
 import {
-  WELCOME_PASSES, hasVisited, isStamped, montevideoStops, nextStop, stopPath, pilotDoneMessage, trialPassesLabel, travel, travelBlocker, type StopId,
+  WELCOME_PASSES, hasVisited, isStamped, montevideoStops, nextStop, pilotDoneMessage, stopById, stopPath, travel, travelBlocker,
+  trialPassesLabel, tripHomeAction, type StopId, type TripState,
 } from "@/lib/yo/spanish/uruguayTrip";
 import type { YoLocale } from "@/lib/yo/types";
+
+/** Where Yoppo waits before the first trip: the rambla, by the water. */
+const START = { x: 50, y: 86 };
 
 export function PassCount({ passes, locale }: { passes: number; locale: YoLocale }) {
   const label = t(trialPassesLabel, locale);
@@ -20,65 +26,112 @@ export function PassCount({ passes, locale }: { passes: number; locale: YoLocale
   </p>;
 }
 
-/** The Montevideo map of the pilot: passes, stops and the one next action. */
+/** Shown when the trip could not be saved: nothing was spent, and the same action can be retried. */
+export function TripSaveNotice({ failure, onRetry, locale }: { failure: TripSaveFailure | null; onRetry: () => void; locale: YoLocale }) {
+  if (!failure) return null;
+  const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
+  return <div className="es-save-error" role="alert">
+    <AlertTriangle size={20} aria-hidden />
+    <p>{label("Ton voyage n’a pas pu être enregistré sur cet appareil. Aucun pass n’a été dépensé.",
+      "Your trip couldn’t be saved on this device. No pass was spent.",
+      "No se pudo guardar tu viaje en este dispositivo. No se gastó ningún pase.")}</p>
+    <button type="button" className="es-focus-link" onClick={onRetry}><RotateCcw size={16} aria-hidden />{label("Réessayer", "Try again", "Reintentar")}</button>
+  </div>;
+}
+
+type StopState = "stamped" | "visited" | "next" | "locked";
+function stopState(trip: TripState, id: StopId): StopState {
+  if (isStamped(trip, id)) return "stamped";
+  if (hasVisited(trip, id)) return "visited";
+  return nextStop(trip)?.id === id ? "next" : "locked";
+}
+
+/** The Montevideo map of the pilot: Yoppo's position, places to explore, and paid travel. */
 export function UruguayTripBoard({ locale }: { locale: YoLocale }) {
   const router = useRouter();
-  const { trip, ready, memoryOnly, update } = useUruguayTrip();
+  const { trip, ready, saveFailure, update } = useUruguayTrip();
+  const [picked, setPicked] = useState<StopId | null>(null);
+  const [pending, setPending] = useState<StopId | null>(null);
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
-  const next = nextStop(trip);
   const uruguay = destinations.uruguay;
+  const here = stopById(trip.visited.at(-1)?.stop);
+  const yoppo = here ?? START;
+  const action = tripHomeAction(trip);
+  const focus = stopById(picked) ?? (action.kind === "resume" ? action.stop : nextStop(trip)) ?? here ?? montevideoStops[0];
+  const open = (stop: StopId) => router.push(buildYoLocaleHref(stopPath(stop), locale));
 
   function go(stop: StopId) {
-    if (update(state => travel(state, stop, Date.now()))) router.push(buildYoLocaleHref(stopPath(stop), locale));
+    setPending(stop);
+    if (update(state => travel(state, stop, Date.now()))) open(stop);
   }
+  function retry() {
+    if (saveFailure?.retry() && pending) open(pending);
+  }
+
+  const focusState = stopState(trip, focus.id);
+  const blocker = ready ? travelBlocker(trip, focus.id) : "order";
+  const statusText = (state: StopState, id: StopId) => state === "stamped" ? label("Tamponnée · revisite gratuite", "Stamped · free to revisit", "Sellada · volvé gratis")
+    : state === "visited" ? label("Yoppo y est · termine le jeu pour la tamponner", "Yoppo is here · finish the game to stamp it", "Yoppo está acá · terminá el juego para sellarla")
+    : state === "next" ? (travelBlocker(trip, id) === "no_pass" ? label("Plus de pass d’essai", "No trial pass left", "No quedan pases de prueba") : label("Prochaine escale · 1 pass", "Next stop · 1 pass", "Próxima escala · 1 pase"))
+    : label("Tamponne d’abord l’escale précédente", "Stamp the previous stop first", "Primero sellá la escala anterior");
 
   return <section className="es-trip-board" data-trip-ready={ready ? "true" : "false"}>
     <PassCount passes={trip.passes} locale={locale} />
+    <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <div className="es-trip-map">
       <Image src={uruguay.map} alt={t(uruguay.alt, locale)} width={960} height={640} sizes="(min-width: 768px) 620px, 100vw" priority />
+      <span className="es-trip-yoppo" style={{ left: `${yoppo.x}%`, top: `${yoppo.y}%` }} aria-hidden><MapYoppo /></span>
       {montevideoStops.map((stop, index) => {
-        const state = isStamped(trip, stop.id) ? "stamped" : hasVisited(trip, stop.id) ? "visited" : next?.id === stop.id ? "next" : "locked";
-        return <span key={stop.id} className="es-trip-marker" data-state={state} style={{ left: `${stop.x}%`, top: `${stop.y}%` }} aria-hidden>
-          {state === "stamped" ? <Check size={16} /> : index + 1}
-        </span>;
+        const state = stopState(trip, stop.id);
+        return <button type="button" key={stop.id} className="es-trip-marker" data-state={state} aria-pressed={focus.id === stop.id}
+          style={{ left: `${stop.x}%`, top: `${stop.y}%` }} onClick={() => setPicked(stop.id)}
+          aria-label={`${stop.name} · ${statusText(state, stop.id)}`}>
+          {state === "stamped" ? <Check size={16} aria-hidden /> : index + 1}
+        </button>;
       })}
+    </div>
+    <p className="es-trip-where">{here
+      ? label(`Yoppo est à ${here.name}.`, `Yoppo is at ${here.name}.`, `Yoppo está en ${here.name}.`)
+      : label("Yoppo t’attend sur la rambla.", "Yoppo is waiting on the rambla.", "Yoppo te espera en la rambla.")}</p>
+
+    <div className="es-trip-place" aria-live="polite">
+      <small>{label("Escale", "Stop", "Escala")} {montevideoStops.indexOf(focus) + 1} · {focus.name}</small>
+      <h2>{t(focus.title, locale)}</h2>
+      <p>{t(focus.goal, locale)}</p>
+      <p className="es-trip-place-status">{statusText(focusState, focus.id)}</p>
+      {focusState === "stamped" || focusState === "visited"
+        ? <Link className="es-primary" href={buildYoLocaleHref(stopPath(focus.id), locale)}>
+            {focusState === "stamped" ? label("Revenir à", "Return to", "Volver a") : label("Reprendre à", "Resume at", "Retomar en")} {focus.name}<ArrowRight size={18} aria-hidden /></Link>
+        : blocker === null
+          ? <button type="button" className="es-primary" onClick={() => go(focus.id)}>
+              {label("Voyager vers", "Travel to", "Viajar a")} {focus.name} · 1 pass<Ticket size={18} aria-hidden /></button>
+          : null}
     </div>
 
     <ol className="es-rows es-trip-stops" aria-label={label("Escales à Montevideo", "Montevideo stops", "Escalas en Montevideo")}>
       {montevideoStops.map((stop, index) => {
-        const visited = hasVisited(trip, stop.id), stamped = isStamped(trip, stop.id);
-        const blocker = ready ? travelBlocker(trip, stop.id) : "order";
-        return <li key={stop.id} className="es-row">
-          {stamped ? <Check aria-hidden size={21} /> : visited ? <MapPin aria-hidden size={21} /> : <Lock aria-hidden size={21} />}
-          <span><small>{label("Escale", "Stop", "Escala")} {index + 1} · {stop.name}</small>
-            <strong>{t(stop.title, locale)}</strong>
-            <small>{stamped ? label("Tamponnée · revisite gratuite", "Stamped · free to revisit", "Sellada · volvé gratis")
-              : visited ? label("Tu y es · termine le jeu pour la tamponner", "You’re here · finish the game to stamp it", "Estás acá · terminá el juego para sellarla")
-              : blocker === "unstamped" ? label("Tamponne d’abord l’escale précédente", "Stamp the previous stop first", "Primero sellá la escala anterior")
-              : blocker === "no_pass" ? label("Plus de pass pour l’instant", "No pass left for now", "No te quedan pases por ahora")
-              : t(stop.goal, locale)}</small></span>
-          {visited
-            ? <Link className="es-trip-action" href={buildYoLocaleHref(stopPath(stop.id), locale)}>{stamped ? label("Revenir", "Return", "Volver") : label("Continuer", "Continue", "Seguir")}<ArrowRight size={17} aria-hidden /></Link>
-            : blocker === null
-              ? <button type="button" className="es-primary es-trip-travel" onClick={() => go(stop.id)}>
-                  {label("Voyager vers", "Travel to", "Viajar a")} {stop.name} · 1 pass<Ticket size={17} aria-hidden /></button>
-              : null}
+        const state = stopState(trip, stop.id);
+        const Icon = state === "stamped" ? Check : state === "visited" ? MapPin : state === "next" ? Ticket : Lock;
+        return <li key={stop.id}>
+          <button type="button" className="es-row es-trip-stop" aria-pressed={focus.id === stop.id} onClick={() => setPicked(stop.id)}>
+            <Icon aria-hidden size={21} />
+            <span><small>{label("Escale", "Stop", "Escala")} {index + 1}</small><strong>{stop.name}</strong>
+              <small>{statusText(state, stop.id)}</small></span>
+          </button>
         </li>;
       })}
     </ol>
 
+    {ready && action.kind === "done" && <p className="es-trip-soon" role="status">{t(pilotDoneMessage, locale)}</p>}
     <Link className="es-row es-extra" href={buildYoLocaleHref(mapPath("uruguay"), locale)}>
       <span><strong>{label("Autres activités à Montevideo", "More to do in Montevideo", "Más para hacer en Montevideo")}</strong>
         <small>{label("Cartes postales, jeux de la feria et visite avec Yoppo", "Postcards, feria games and a visit with Yoppo", "Postales, juegos de la feria y visita con Yoppo")}</small></span>
       <ArrowRight size={17} aria-hidden />
     </Link>
-    {ready && !next && <p className="es-trip-soon" role="status">
-      {t(pilotDoneMessage, locale)}
-    </p>}
     <p className="es-trip-note">{label(
-      "Aperçu : tes passes et tes tampons restent sur cet appareil. Aucun achat n’est possible.",
-      "Preview: your passes and stamps stay on this device. No purchase is possible.",
-      "Vista previa: tus pases y sellos quedan en este dispositivo. No se puede comprar nada.",
-    )}{memoryOnly ? " " + label("Le stockage est indisponible : ta progression durera le temps de la visite.", "Storage is unavailable: progress lasts for this visit.", "El almacenamiento no está disponible: el progreso dura esta visita.") : ""}</p>
+      "Aperçu : tes passes d’essai et tes tampons restent sur cet appareil. Toucher un lieu pour l’explorer est gratuit ; seul le bouton « Voyager » dépense un pass. Aucun achat n’est possible.",
+      "Preview: your trial passes and stamps stay on this device. Tapping a place to explore it is free; only the “Travel” button spends a pass. No purchase is possible.",
+      "Vista previa: tus pases de prueba y sellos quedan en este dispositivo. Tocar un lugar para explorarlo es gratis; solo el botón «Viajar» gasta un pase. No se puede comprar nada.",
+    )}</p>
   </section>;
 }

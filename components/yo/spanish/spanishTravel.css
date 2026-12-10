@@ -108,6 +108,8 @@
 }
 @media (prefers-color-scheme: dark) {
   .es-badge { color: #113d30; }
+  /* Quiet badge: light accent text on the dark tint (was dark-on-dark, about 1:1). */
+  .es-badge-quiet { background: var(--es-tint); color: var(--es-accent); }
 }
 
 /* Uruguay trip pilot: passes, stops on the map, stamps. */
@@ -116,7 +118,7 @@
 .es-pass-dots svg[data-spent] { color: var(--es-line); }
 .es-trip-map { position: relative; border-radius: 1.1rem; overflow: hidden; border: 1px solid var(--es-line); }
 .es-trip-map > img { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; }
-.es-trip-marker { position: absolute; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; margin: -1.05rem 0 0 -1.05rem; border-radius: 999px; border: 2px solid white; font-weight: 700; font-size: .95rem; box-shadow: 0 2px 8px #0b2e2640; background: #dde6e0; color: #52645e; }
+.es-trip-marker { position: absolute; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; cursor: pointer; padding: 0; border-radius: 999px; border: 2px solid white; font-weight: 700; font-size: .95rem; box-shadow: 0 2px 8px #0b2e2640; background: #dde6e0; color: #52645e; }
 .es-trip-marker[data-state=next], .es-trip-marker[data-state=visited] { background: #fff7d6; color: #5b4300; }
 .es-trip-marker[data-state=stamped] { background: var(--es-accent); color: white; }
 .es-trip-stops { margin-top: 1.2rem; list-style: none; padding: 0; }
@@ -139,4 +141,30 @@
 @media (prefers-color-scheme: dark) {
   .es-trip-marker[data-state=next], .es-trip-marker[data-state=visited] { background: #ffe9a3; color: #3d2d00; }
   .es-trip-marker[data-state=stamped] { color: #113d30; }
+}
+
+/* Pilot map: Yoppo's position, the explored place, stop buttons, save errors. */
+.es-trip-marker[aria-pressed=true] { outline: 3px solid var(--es-accent); outline-offset: 2px; }
+.es-trip-yoppo { position: absolute; z-index: 1; width: 3.4rem; margin: -3.9rem 0 0 -1.2rem; pointer-events: none; filter: drop-shadow(0 2px 4px #0b2e2650); transition: left .5s ease, top .5s ease; }
+.es-trip-yoppo svg { display: block; width: 100%; height: auto; }
+.es-trip-marker { z-index: 2; }
+.es-trip-where { margin: .6rem 0 0; color: var(--es-muted); font-size: .9rem; }
+.es-trip-place { display: grid; gap: .45rem; margin: 1.2rem 0; padding: 1rem 1.1rem; border: 1px solid var(--es-line); border-radius: 1rem; background: white; }
+.es-trip-place h2 { margin: 0; font-size: clamp(1.25rem,2.6vw,1.55rem); line-height: 1.2; letter-spacing: -.03em; }
+.es-trip-place p { margin: 0; }
+.es-trip-place-status { color: var(--es-accent); font-weight: 650; }
+.es-trip-place .es-primary { margin-top: .35rem; }
+.es-trip-stop { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--es-line); text-align: left; font: inherit; cursor: pointer; }
+.es-trip-stop[aria-pressed=true] { background: #f0f6f3; }
+.es-save-error { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .4rem 0 1rem; padding: .75rem 1rem; border-radius: .85rem; border: 1px solid #b4532a; background: #fff3ec; color: #6e2a0c; }
+.es-save-error p { flex: 1; min-width: 12rem; margin: 0; }
+.es-save-error .es-focus-link { background: white; cursor: pointer; gap: .35rem; }
+@media (prefers-color-scheme: dark) {
+  .es-trip-place { background: #1c3029; }
+  .es-trip-stop[aria-pressed=true] { background: #263d34; }
+  .es-save-error { background: #3a2016; border-color: #e3946d; color: #ffd8c4; }
+  .es-save-error .es-focus-link { background: #1c3029; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .es-trip-yoppo { transition: none; }
 }

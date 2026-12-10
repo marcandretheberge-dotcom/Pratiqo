@@ -74,3 +74,9 @@ test("the Spanish home's lead action follows the trip", () => {
 test("the finished pilot does not announce the next map", () => {
   for (const text of Object.values(pilotDoneMessage)) assert.doesNotMatch(String(text), /Punta del Este/);
 });
+
+test("arriving at the last stop is not the end; the second stamp is", () => {
+  const atMercado = travel(stamp(travel(freshTrip(), salvo, 1), salvo), mercado, 2);
+  assert.deepEqual(tripHomeAction(atMercado), { kind: "resume", stop: montevideoStops[1] });
+  assert.equal(tripHomeAction(stamp(atMercado, mercado)).kind, "done");
+});

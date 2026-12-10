@@ -4,19 +4,21 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, BadgeCheck, Ticket } from "lucide-react";
 import { TapGame } from "../practice/TapGame";
-import { PassCount } from "./UruguayTripBoard";
+import { PassCount, TripSaveNotice } from "./UruguayTripBoard";
 import { useUruguayTrip } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
 import {
-  hasVisited, isStamped, montevideoStops, stamp, stopById, stopPath, pilotDoneMessage, travel, travelBlocker, tripPath, type StopId,
+  hasVisited, isStamped, montevideoStops, stamp, stopById, stopPath, pilotDoneMessage, travel, travelBlocker, tripHomeAction, tripPath, type StopId,
 } from "@/lib/yo/spanish/uruguayTrip";
 import type { YoLocale } from "@/lib/yo/types";
 
 /** One stop: the core Spanish game stamps it; interests are optional; the next trip costs one pass. */
 export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: YoLocale }) {
   const router = useRouter();
-  const { trip, ready, update } = useUruguayTrip();
+  const { trip, ready, saveFailure, update } = useUruguayTrip();
   const [interest, setInterest] = useState<string | null>(null);
+  /** Where a retried save should take the learner (the next stop after a trip), or nowhere after a stamp. */
+  const [retryTarget, setRetryTarget] = useState<StopId | null>(null);
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
   const stop = stopById(stopId)!;
   const index = montevideoStops.findIndex(item => item.id === stopId);
@@ -33,15 +35,23 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
 
   const stamped = isStamped(trip, stopId);
   const blocker = following ? travelBlocker(trip, following.id) : null;
+  const open = (id: StopId) => router.push(buildYoLocaleHref(stopPath(id), locale));
   const goNext = () => {
-    if (following && update(state => travel(state, following.id, Date.now()))) router.push(buildYoLocaleHref(stopPath(following.id), locale));
+    if (!following) return;
+    setRetryTarget(following.id);
+    if (update(state => travel(state, following.id, Date.now()))) open(following.id);
   };
+  const retry = () => {
+    if (saveFailure?.retry() && retryTarget) open(retryTarget);
+  };
+  const finished = tripHomeAction(trip).kind === "done";
 
   return <>
     <PassCount passes={trip.passes} locale={locale} />
+    <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <p className="es-trip-goal">{t(stop.goal, locale)}</p>
     <TapGame key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale}
-      onComplete={() => { update(state => stamp(state, stopId)); }} />
+      onComplete={() => { setRetryTarget(null); update(state => stamp(state, stopId)); }} />
 
     {stamped && <section className="es-stamp" role="status" aria-live="polite">
       <BadgeCheck size={28} aria-hidden />
@@ -68,8 +78,8 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
           ? <Link className="es-primary" href={buildYoLocaleHref(stopPath(following.id), locale)}>{label("Aller à", "Go to", "Ir a")} {following.name}<ArrowRight size={18} aria-hidden /></Link>
           : <button type="button" className="es-primary" disabled={blocker !== null} onClick={goNext}>
               {label("Voyager vers", "Travel to", "Viajar a")} {following.name} · 1 pass<Ticket size={18} aria-hidden /></button>
-        : <p className="es-trip-soon">{t(pilotDoneMessage, locale)}</p>}
-      {following && !hasVisited(trip, following.id) && blocker === "unstamped" && <small>{label("Termine le jeu pour faire tamponner cette escale.", "Finish the game to get this stop stamped.", "Terminá el juego para sellar esta escala.")}</small>}
+        : finished ? <p className="es-trip-soon" role="status">{t(pilotDoneMessage, locale)}</p> : null}
+      {(following ? !hasVisited(trip, following.id) && blocker === "unstamped" : !stamped) && <small>{label("Termine le jeu pour faire tamponner cette escale.", "Finish the game to get this stop stamped.", "Terminá el juego para sellar esta escala.")}</small>}
       {following && blocker === "no_pass" && <small>{label("Plus de pass pour l’instant.", "No pass left for now.", "No te quedan pases por ahora.")}</small>}
       <Link className="es-text" href={boardHref}>{label("Carte de Montevideo", "Montevideo map", "Mapa de Montevideo")}</Link>
     </nav>
