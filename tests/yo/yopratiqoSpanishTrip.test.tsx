@@ -65,7 +65,7 @@ test("old /a1…/c2 postcard URLs still open, numbered and unlabelled", async ()
   }
 });
 
-test("the Uruguay trip pilot stays out of the index and only knows its two stops", async () => {
+test("the Uruguay trip pilot stays out of the index and only knows its three stops", async () => {
   const board = await boardMetadata({ searchParams: Promise.resolve({ lang: "fr" }) });
   assert.deepEqual(board.robots, { index: false, follow: false });
   for (const stop of montevideoStops) {
