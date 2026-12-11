@@ -28,7 +28,7 @@ async function main() {
     });
     await page.goto(base + "/yo/langues/espagnol/cours/uruguay/arrivee?lang=fr", {timeout: 120000, waitUntil: "domcontentloaded"});
     const consent = page.getByRole("button", {name: "Nécessaires seulement", exact: true});
-    await page.addLocatorHandler(consent, () => consent.click());
+    if (await consent.waitFor({timeout:4000}).then(()=>true,()=>false)) await consent.click();
     const frame = page.locator("dialog.journey-frame:modal");
     const at = (id: string) => frame.locator('[data-uy-arrival="' + id + '"]');
     const click = (name: string) => frame.getByRole("button", {name,exact:true}).click();
@@ -62,6 +62,20 @@ async function main() {
     await expect(frame.locator("progress")).toHaveAttribute("value","3");
     await click("Me llamo Leo. Soy de México.");
     await expect(at("room")).toBeVisible();
+    // A separate answer comes after the trailing double-tap guard on scene changes.
+    await page.waitForTimeout(350);
+    await click("La valija");
+    await page.getByRole("button",{name:/Nature.*Pocitos/}).click();
+    await expect(at("nature")).toBeVisible();
+    await click("Écouter : Caminamos por la rambla. Sentí la brisa. Desde acá vemos el agua y la arena de la playa de Pocitos.");
+    await expect(page.locator("body")).toHaveAttribute("data-voice-events", /nature\.mp3:playing/);
+    await click("La brisa");
+    await expect(at("return")).toBeVisible({timeout:35000});
+    await expect(page.locator("body")).toHaveAttribute("data-voice-events", /nature\.mp3:ended/);
+    await page.waitForTimeout(350);
+    await click("La llave");
+    await expect(page.locator('[data-uy-arrival="done"]')).toBeVisible();
+    await expect(page.getByRole("link",{name:"Retrouver ma carte"})).toBeVisible();
     assert.deepEqual(errors, []);
     console.log("PASS: real Valeria playback, one-tap retry, advance after ended, hold, checked reload, mobile footer, exit and silent resume.");
   } finally { await browser.close(); }

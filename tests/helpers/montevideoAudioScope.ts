@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
 import { validateMp3 } from "../../scripts/generate-yopratiqo-audio";
+import valeria from "../../docs/yopratiqo/audio/montevideo-valeria-v1/manifest.json";
 
 const dir = "public/audio/yo/es/montevideo/";
 // Approved as additions for #417, never as replacements.
@@ -43,6 +44,12 @@ const approved = new Map(Object.entries({
   "ventana.mp3": "55c6c4a5450a568d24b014ad527ef3b98a1b7ac6eed428554c81520ffbd13beb"
 }).map(([name, hash]) => [dir + name, hash]));
 const originals = new Map<string, Set<string>>();
+// The approved set is pinned separately: editing the manifest cannot authorize a different take.
+const takes = Object.entries(valeria.recordings);
+const fingerprint = createHash("sha256").update(takes.map(([id,r]) => id + ":" + r.sha256).sort().join("\n")).digest("hex");
+if (fingerprint === "b12e1103cd40210458c037ce48ffe97975e240c74f46756a05e2d27b3bad8e3e") {
+  for (const [id,r] of takes) approved.set(dir + "valeria-v1/" + id + ".mp3", r.sha256);
+}
 
 export function matchesApprovedMontevideoBytes(file: string, bytes: Buffer): boolean {
   const expected = approved.get(file);

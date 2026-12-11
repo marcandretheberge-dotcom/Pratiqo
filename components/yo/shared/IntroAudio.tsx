@@ -80,13 +80,15 @@ export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPla
       audio.preload = "none"; audio.playbackRate = slow ? .78 : 1; audio.preservesPitch = true;
       const waiting = () => { if (current() && !usingVoice) { setState("loading"); arm(deviceVoice); } };
       const mediaError = () => { if (current() && !usingVoice) deviceVoice(); };
+      // At the end WebKit can emit pause before ended. Keep the media source and audio lock until ended.
+      const paused = () => { if (!audio.ended) end(); };
       mediaCleanup = () => {
         audio.removeEventListener("playing", ready); audio.removeEventListener("ended", end); audio.removeEventListener("error", mediaError);
-        audio.removeEventListener("waiting", waiting); audio.removeEventListener("stalled", waiting); audio.removeEventListener("pause", end);
+        audio.removeEventListener("waiting", waiting); audio.removeEventListener("stalled", waiting); audio.removeEventListener("pause", paused);
         try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch { /* cleanup */ }
       };
       audio.addEventListener("playing", ready); audio.addEventListener("ended", end); audio.addEventListener("error", mediaError);
-      audio.addEventListener("waiting", waiting); audio.addEventListener("stalled", waiting); audio.addEventListener("pause", end);
+      audio.addEventListener("waiting", waiting); audio.addEventListener("stalled", waiting); audio.addEventListener("pause", paused);
       arm(deviceVoice);
       void audio.play().catch(error => {
         if (!current() || usingVoice) return;
