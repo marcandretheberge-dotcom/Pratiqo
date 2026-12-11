@@ -361,14 +361,16 @@ test("changing stages resets only lesson scroll; discoveries do not repeat acros
   scroller.scrollTop = 400;
   click(view.getByRole("button", { name: "Suivant" }));
   assert.equal(scroller.scrollTop, 0);
-  click(view.getByRole("button", { name: "Ouvrir Yoppo" }));
+  click(view.getByRole("button", { name: "Quitter le mode concentration" }));
+    click(view.getByRole("button", { name: "Ouvrir Yoppo" }));
   click(view.getByRole("button", { name: "Découvrir quelque chose" }));
   const question = within(view.getByRole("dialog")).getByRole("heading", {
     level: 3,
   }).textContent;
   view.unmount();
   view = mount();
-  click(view.getByRole("button", { name: "Ouvrir Yoppo" }));
+  click(view.getByRole("button", { name: "Quitter le mode concentration" }));
+    click(view.getByRole("button", { name: "Ouvrir Yoppo" }));
   click(view.getByRole("button", { name: "Découvrir quelque chose" }));
   assert.notEqual(
     within(view.getByRole("dialog")).getByRole("heading", { level: 3 })
