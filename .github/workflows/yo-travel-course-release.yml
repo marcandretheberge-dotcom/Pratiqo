@@ -1,0 +1,83 @@
+name: Yo travel course release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/yo/korean/**'
+      - 'tests/ui/yoTravelRelease.browser.ts'
+      - 'public/images/yo/voyage/atlas/**'
+      - '.github/workflows/yo-travel-course-release.yml'
+  pull_request:
+    paths:
+      - 'app/yo/langues/coreen/**'
+      - 'lib/yo/korean/**'
+      - 'lib/yo/shared/content/coreen.json'
+      - 'components/yo/practice/**'
+      - 'public/images/yo/voyage/atlas/**'
+      - '.github/workflows/yo-travel-course-release.yml'
+      - 'tests/ui/yoTravelRelease.browser.ts'
+
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx next typegen && npx tsc --noEmit
+      - run: npm run test:launch-critical
+      - run: >-
+          node --import tsx --test
+          tests/yo/yopratiqoKoreanTravel.test.ts
+          tests/yo/yopratiqoLanguageCatalogAppShell.test.ts
+          tests/yo/yopratiqoIntroContinuation.test.ts
+          tests/yo/yopratiqoEnglishFoundations.test.ts
+          tests/yo/yopratiqoSpanishFoundations.test.ts
+          tests/yo/yopratiqoFrenchQuebecFoundations.test.ts
+          tests/yo/yopratiqoItalianCourseContent.test.ts
+          tests/yo/yopratiqoGermanCourseContent.test.ts
+          tests/yo/yopratiqoPortugueseCourse.test.ts
+          tests/yo/yopratiqoJapaneseCourseContent.test.ts
+          tests/yo/yopratiqoMandarinCourse.test.ts
+          tests/yo/yopratiqoPremiumCheckoutScaffold.test.ts
+      - run: npx playwright install --with-deps chromium
+      - name: Finish and resume the Korean course on mobile
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: local-test-anon-placeholder
+        run: |
+          npx next dev --hostname 127.0.0.1 --port 3510 > "$RUNNER_TEMP/yo-travel-next.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 20 --retry-delay 2 --retry-all-errors --fail -s -o /dev/null http://127.0.0.1:3510/yo/langues/coreen
+          node --import tsx tests/ui/koreanTravelCourse.browser.ts
+          node --import tsx tests/ui/yoTravelRelease.browser.ts
+  production:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PRODUCT_QA_URL: https://www.pratiqo.ca
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for the atlas to appear on the public domain
+        run: |
+          curl --fail --retry 45 --retry-all-errors --retry-delay 15 --max-time 10 -sS "$PRODUCT_QA_URL/images/yo/voyage/atlas/anchors.json" -o "$RUNNER_TEMP/yo-atlas.json"
+          cmp public/images/yo/voyage/atlas/anchors.json "$RUNNER_TEMP/yo-atlas.json"
+      - run: node --import tsx tests/ui/yoTravelRelease.browser.ts
+      - run: node --import tsx tests/ui/koreanTravelCourse.browser.ts

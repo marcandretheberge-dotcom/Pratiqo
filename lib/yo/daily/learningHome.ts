@@ -34,7 +34,7 @@ export const DAILY_LANGUAGES = RANKING_LANGUAGES;
 export const DAILY_LANGUAGE_KEY = "yo.learning-home.language.v1";
 export function dailyLanguage(input?: string | string[]): RankingLanguage {
   const id = learningLanguageId(Array.isArray(input) ? input[0] : input);
-  return id === "fr" ? "fr-CA" : id === "pt" ? "pt-BR" : id ?? "it";
+  return id === "fr" ? "fr-CA" : id === "pt" ? "pt-BR" : id === "ko" ? "it" : id ?? "it";
 }
 export function dailyLanguageInfo(language: RankingLanguage) {
   return learningLanguages[learningLanguageId(language)!];

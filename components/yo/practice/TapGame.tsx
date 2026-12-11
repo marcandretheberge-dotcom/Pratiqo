@@ -1,29 +1,23 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Layers, Puzzle, RotateCcw, Undo2 } from "lucide-react";
 import { scrambleItalianItems } from "@/lib/yo/italian/italianModuleLogic";
 import { t } from "@/lib/yo/localize";
+import { initialTapProgress as start, parseTapProgress, tapProgressKey, type TapProgress as Progress } from "@/lib/yo/practice/tapProgress";
 import type { TapRound } from "@/lib/yo/practice/tapRounds";
 import type { YoLocale } from "@/lib/yo/types";
 
-type Progress = { position: number; review: number[] };
-const start: Progress = { position: 0, review: [] };
-
 function restore(key: string, size: number): Progress {
-  try {
-    const p = JSON.parse(localStorage.getItem(key) || "null");
-    if (p && Array.isArray(p.review) && p.review.length <= size && new Set(p.review).size === p.review.length &&
-      p.review.every((n: number) => Number.isInteger(n) && n >= 0 && n < size) &&
-      Number.isInteger(p.position) && p.position >= 0 && p.position <= size + p.review.length) return p;
-  } catch { /* Storage is optional. */ }
-  return start;
+  try { return parseTapProgress(localStorage.getItem(key), size); }
+  catch { return start; }
 }
 
-export function TapGame({ rounds, gameId, language, locale }: {
-  rounds: TapRound[]; gameId: string; language: string; locale: YoLocale;
+export function TapGame({ rounds, gameId, language, locale, completion, checkpoint = false }: {
+  rounds: TapRound[]; gameId: string; language: string; locale: YoLocale; completion?: ReactNode; checkpoint?: boolean;
 }) {
-  const key = "yopratiqo:tap-game:v1:" + gameId;
+  const key = tapProgressKey(gameId);
   const [progress, setProgress] = useState(start);
   const [ready, setReady] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
@@ -75,6 +69,8 @@ export function TapGame({ rounds, gameId, language, locale }: {
   const words = rounds.filter(r => r.kind === "word");
   if (position >= total) return <section className="yo-tap yo-tap-complete">
     <Check size={25} aria-hidden/><h2 ref={heading} tabIndex={-1}>{label("Partie terminée", "Round complete", "Juego completado")}</h2>
+    {checkpoint && <p data-testid="yo-checkpoint-result">{label("Premières réponses correctes", "Correct on the first try", "Aciertos al primer intento")} · {rounds.length - review.length}/{rounds.length}</p>}
+    {completion}
     {words.length > 0 && <dl>{words.map(r => r.kind === "word" && <div key={r.answer}><dt lang={language}>{r.answer}</dt><dd>{t(r.prompt, locale)}</dd></div>)}</dl>}
     <button type="button" className="yt-main" onClick={() => move(start)}><RotateCcw size={17}/>{label("Rejouer", "Play again", "Volver a jugar")}</button>
   </section>;

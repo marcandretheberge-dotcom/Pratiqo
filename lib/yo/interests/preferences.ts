@@ -19,11 +19,11 @@ export function parseInterests(value: unknown): InterestId[] {
 export function toggleInterest(selected: readonly InterestId[], interest: InterestId): InterestId[] {
   return selected.includes(interest) ? selected.filter(id => id !== interest) : [...selected, interest].slice(0, 3);
 }
-export const interestLanguages = ["it", "en", "fr-CA", "es", "de", "pt-BR", "ja", "zh-CN"] as const;
+export const interestLanguages = ["it", "en", "fr-CA", "es", "de", "pt-BR", "ja", "zh-CN", "ko"] as const;
 export type InterestLanguage = typeof interestLanguages[number];
 export function interestLanguage(value: string): InterestLanguage | null {
   const id = learningLanguageId(value) ?? YO_LANGUAGE_IDS.find(id => learningLanguages[id].slug === value);
-  return id ? ({ it: "it", en: "en", fr: "fr-CA", es: "es", de: "de", pt: "pt-BR", ja: "ja", zh: "zh-CN" } as const)[id] : null;
+  return id ? ({ it: "it", en: "en", fr: "fr-CA", es: "es", de: "de", pt: "pt-BR", ja: "ja", zh: "zh-CN", ko: "ko" } as const)[id] : null;
 }
 export function interestPreferenceKey(language: InterestLanguage) { return `yo.interests.v1.${language}`; }
 export const INTEREST_PREFERENCES_CHANGED_EVENT = "yo:interest-preferences-changed";

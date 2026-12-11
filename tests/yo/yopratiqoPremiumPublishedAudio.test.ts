@@ -86,15 +86,23 @@ test("bundled recordings work without Supabase and only exact approved paths res
   }
 });
 
-test("all seven introductions and all eight interest corpora resolve their actual displayed phrases", () => {
+test("displayed phrases resolve only to recordings published for their language", () => {
   for (const course of introCourses) {
     const paths = introAudioPaths(course);
-    for (const phrase of course.phrases) assert.ok(paths[phrase.text.normalize("NFC").trim()], `${course.slug}: ${phrase.text}`);
+    for (const phrase of course.phrases) {
+      const path = paths[phrase.text.normalize("NFC").trim()];
+      if (course.speechLocale === "ko-KR") assert.equal(path, undefined, phrase.text);
+      else assert.ok(path, `${course.slug}: ${phrase.text}`);
+    }
   }
   for (const corpus of Object.values(interestCorpus)) {
     const texts = [...Object.values(corpus.venues).map(venue => venue.question.text), ...Object.values(corpus.directions).map(direction => direction.text), corpus.exit.text, corpus.thanks.text, corpus.repeat.text];
     assert.equal(texts.length, 12);
-    for (const text of texts) assert.ok(interestAudioPath(corpus.speechLocale, text), `${corpus.speechLocale}: ${text}`);
+    for (const text of texts) {
+      const path = interestAudioPath(corpus.speechLocale, text);
+      if (corpus.speechLocale === "ko-KR") assert.ok(!path, text);
+      else assert.ok(path, `${corpus.speechLocale}: ${text}`);
+    }
   }
   const italian = recordings.filter(item => item.locale === "it-IT");
   const paths = courseAudioPaths(italian.map(item => item.text));
@@ -108,8 +116,10 @@ test("all seven introductions and all eight interest corpora resolve their actua
   assert.equal(publishedPremiumAudioPath("__proto__", "text"), undefined);
 });
 
-test("only the two unresolved Italian lists remain missing after reviewed corrected recordings", () => {
-  const remaining = buildPremiumAudioPlan("all");
+test("the inventory distinguishes unrecorded Korean from the two pending Italian corrections", () => {
+  const plan = buildPremiumAudioPlan("all");
+  const remaining = { items: plan.items.filter(item => item.locale !== "ko-KR") };
+  assert.ok(plan.items.some(item => item.locale === "ko-KR"));
   assert.equal(remaining.items.length, 2);
   assert.deepEqual(new Set(remaining.items.map(item => item.text)), new Set(["di / e", "Montréal / Bologna / Roma / Paris"]));
   assert.equal(provenance.unpublishedSources.filter(item => item.locale === "it-IT").length, 2);
@@ -118,6 +128,6 @@ test("only the two unresolved Italian lists remain missing after reviewed correc
     assert.equal(publishedPremiumAudioPath(item.locale, item.text), undefined);
     assert.equal(courseAudioPaths([item.text])[item.text], undefined);
   }
-  assert.ok(buildPremiumAudioPlan("introductions").coverage.every(row => row.missing === 0));
-  assert.ok(buildPremiumAudioPlan("interests").coverage.every(row => row.recorded === 12 && row.missing === 0));
+  assert.ok(buildPremiumAudioPlan("introductions").coverage.every(row => row.language === "ko" ? row.recorded === 0 && row.missing === 19 : row.missing === 0));
+  assert.ok(buildPremiumAudioPlan("interests").coverage.every(row => row.language === "ko" ? row.recorded === 0 && row.missing === 12 : row.recorded === 12 && row.missing === 0));
 });

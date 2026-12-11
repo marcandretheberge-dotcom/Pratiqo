@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "width": 1536,
+  "height": 1024,
+  "coordinates": "normalized from top left of the uncropped illustration",
+  "maps": {
+    "dominican-republic": {
+      "image": "dominican-republic.webp",
+      "stops": [
+        [
+          "punta-cana-airport",
+          0.85,
+          0.735
+        ],
+        [
+          "bavaro",
+          0.755,
+          0.485
+        ],
+        [
+          "santo-domingo",
+          0.42,
+          0.85
+        ],
+        [
+          "puerto-plata",
+          0.257,
+          0.245
+        ],
+        [
+          "samana",
+          0.649,
+          0.205
+        ]
+      ]
+    },
+    "montevideo": {
+      "image": "montevideo.webp",
+      "stops": [
+        [
+          "palacio-salvo",
+          0.46,
+          0.85
+        ],
+        [
+          "mercado-del-puerto",
+          0.22,
+          0.598
+        ],
+        [
+          "teatro-solis",
+          0.457,
+          0.462
+        ],
+        [
+          "peatonal-sarandi",
+          0.685,
+          0.488
+        ],
+        [
+          "terminal-tres-cruces",
+          0.826,
+          0.227
+        ]
+      ]
+    },
+    "punta-del-este": {
+      "image": "punta-del-este.webp",
+      "stops": [
+        [
+          "la-mano",
+          0.811,
+          0.338
+        ],
+        [
+          "puerto",
+          0.249,
+          0.524
+        ],
+        [
+          "casapueblo",
+          0.236,
+          0.192
+        ]
+      ]
+    }
+  }
+}

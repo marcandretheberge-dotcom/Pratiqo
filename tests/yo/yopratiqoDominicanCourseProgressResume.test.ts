@@ -84,21 +84,13 @@ assert.match(
   /fetchAuthenticatedProgressSnapshots/,
   "student hub must fetch authenticated snapshots client-side",
 );
-assert.match(
-  hubSrc,
-  /href=\{continueHref\}/,
-  "student hub Continue CTA must bind to resolved continue href",
-);
-assert.doesNotMatch(
-  hubSrc,
-  /href=\{HREFS\.intro\}[\s\S]*data-testid=["']yo-student-hub-continue-cta["']/,
-  "student hub Continue must not be hardcoded to Intro",
-);
+assert.match(hubSrc, /<PaidSpanishCourses locale=\{l\} progress=\{courseProgress\}/);
+assert.match(read("components/yo/PaidSpanishCourses.tsx"), /buildYoLocaleHref\(progress\.continueHref, locale\)/);
 ok("student hub Continue uses resolver (not always Intro)");
 
 assert.match(
   serverLoaderSrc,
-  /\.eq\(\s*["']user_id["']\s*,\s*user\.id\s*\)/,
+  /loadOwnerProgressSnapshots\(getSupabaseAdmin\(\), user\.id\)/,
   "server loader must scope snapshots to auth uid only",
 );
 assert.doesNotMatch(
@@ -106,6 +98,7 @@ assert.doesNotMatch(
   /searchParams|req\.json|body\.user_id/,
   "server loader must not accept client-provided user id",
 );
+assert.match(read("lib/yopratiqo/bookingBridgeProgress.ts"), /\.eq\("user_id", userId\)/);
 ok("server-side progress load is owner-scoped");
 
 assert.match(

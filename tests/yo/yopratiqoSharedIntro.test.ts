@@ -19,7 +19,7 @@ for(const c of introCourses){
    for(const e of [...m.preparation,...m.practice]){assert.ok(taught.has(e.answer),e.id);assert.ok(e.options.every(id=>taught.has(id)),e.id);if(e.cue)assert.ok(taught.has(e.cue));if(e.kind==='order'){const p=phrases.get(e.answer)!;assert.ok(p.parts?.length);assert.equal(p.parts!.join('').replace(/\s/g,''),p.text.replace(/\s/g,''));}else assert.equal(e.options.filter(id=>id===e.answer).length,1);}
    for(const s of m.concepts)for(const lang of ['fr','en','es'] as const){assert.ok(s.body[lang].length>30);assert.ok(s.title[lang]);assert.ok(s.examples.every(id=>taught.has(id)));}
   }
-  for(const p of c.phrases){assert.ok(taught.has(p.id));for(const l of ['fr','en','es']as const)assert.ok(p.meaning[l]);if(['ja','zh-Hans'].includes(c.language))assert.ok(p.reading);}
+  for(const p of c.phrases){assert.ok(taught.has(p.id));for(const l of ['fr','en','es']as const)assert.ok(p.meaning[l]);if(['ja','zh-Hans','ko'].includes(c.language))assert.ok(p.reading);}
  });
  test(`${c.slug}: preparation precedes real teaching and evidence stays language-scoped`,()=>{
   const steps=courseSteps(c);assert.equal(new Set(steps.map(s=>s.id)).size,steps.length);
@@ -31,7 +31,7 @@ for(const c of introCourses){
  const paths=introAudioPaths(c);coverage[c.slug]={phrases:c.phrases.length,recordingPaths:Object.keys(paths).length,deviceVoice:c.phrases.length-Object.keys(paths).length};
  for(const path of Object.values(paths))if(path.startsWith('/audio/'))assert.ok(existsSync('public'+path));
 }
-test('eight catalogue entries, Italian retains its existing player and storage',()=>{assert.equal(yoPublicCatalog.length,8);assert.ok(yoPublicCatalog.every(c=>c.path.endsWith(c.slug==='italien'?'/parcours':'/demarrer')));assert.equal(new Set(introCourses.map(c=>introKey(c.language))).size,7);const route=readFileSync('app/yo/langues/[language]/demarrer/page.tsx','utf8');assert.match(route,/p.language==='italien'.*redirect/);});
+test('nine catalogue entries, Italian retains its existing player and storage',()=>{assert.equal(yoPublicCatalog.length,9);assert.ok(yoPublicCatalog.every(c=>c.path.endsWith(c.slug==='italien'?'/parcours':'/demarrer')));assert.equal(new Set(introCourses.map(c=>introKey(c.language))).size,8);const route=readFileSync('app/yo/langues/[language]/demarrer/page.tsx','utf8');assert.match(route,/p.language==='italien'.*redirect/);});
 test('placement only selects a mission, never creates mastery',()=>{assert.equal(suggestedMission([]),0);assert.equal(suggestedMission(Array.from({length:6},()=>({correct:true,assisted:false}))),2);assert.equal(suggestedMission([{correct:true,assisted:false},{correct:true,assisted:false},{correct:false,assisted:false},{correct:true,assisted:false}]),1);});
 test('no finance, server learner data or runtime AI endpoints introduced',()=>{for(const f of ['SharedIntro','IntroWelcome','IntroQuestion','IntroNotebook'])assert.doesNotMatch(readFileSync(`components/yo/shared/${f}.tsx`,'utf8'),/fetch\(|\.rpc\(|stripe|OPENAI_API_KEY|textarea|type=["']checkbox/);});
 console.log(`${n} shared intro checks passed`);console.log('Exact recording-path inventory (not a live playback claim):',JSON.stringify(coverage));

@@ -8,7 +8,7 @@ type Text = Record<YoLocale, string>;
 type StorageReader = Pick<Storage, "getItem">;
 const text = (fr: string, en: string, es: string): Text => ({ fr, en, es });
 const object = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-const introLanguages = { en: "en", fr: "fr-CA", es: "es", de: "de", pt: "pt-BR", ja: "ja", zh: "zh-Hans" } as const;
+const introLanguages = { en: "en", fr: "fr-CA", es: "es", de: "de", pt: "pt-BR", ja: "ja", zh: "zh-Hans", ko: "ko" } as const;
 
 export const studyLanguageForWorld: Record<AdventureWorld, YoLearningLanguage> = {
   italian: "it", english: "en", french: "fr", spanish: "es", german: "de", portuguese: "pt", japanese: "ja", mandarin: "zh",

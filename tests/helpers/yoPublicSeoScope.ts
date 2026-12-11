@@ -13,6 +13,8 @@ export const yoPublicSeoFiles = new Set([
   "app/yo/langues/mandarin/page.tsx",
   "app/yo/langues/portugais-bresil/page.tsx",
   "components/yo/YoCourseOverview.tsx",
+  "components/yo/study/StudyLinks.tsx",
+  "components/yo/study/StudyBookmark.tsx",
   "components/yo/YoDocumentLanguage.tsx",
   "lib/seo/config.ts",
   "lib/yo/publicCatalog.ts",
@@ -34,6 +36,12 @@ const publicImports = new Set([
   "lib/yo/mandarin/course", "lib/yo/mandarin/imageAssets.json",
 ]);
 
+const studyImports: Record<string, string[]> = {
+  "components/yo/YoCourseOverview.tsx": ["components/yo/study/StudyLinks"],
+  "components/yo/study/StudyLinks.tsx": ["components/yo/study/StudyBookmark", "lib/yo/config/languages", "lib/yo/study/navigation"],
+  "components/yo/study/StudyBookmark.tsx": ["lib/yo/config/languages", "lib/yo/study/navigation"],
+};
+
 export function assertYoPublicSeoSurface(file: string, source: string): void {
   assert.ok(yoPublicSeoFiles.has(file), `Not a reviewed public SEO file: ${file}`);
   assert.doesNotMatch(source, /["']use server["']|\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|eval)\s*\(|\bimport\s*\(|\brequire\s*\(|SUPABASE_SERVICE_ROLE_KEY|OPENAI_API_KEY|STRIPE_SECRET_KEY|process\.env/, file);
@@ -46,6 +54,6 @@ export function assertYoPublicSeoSurface(file: string, source: string): void {
     const resolved = specifier.startsWith(".")
       ? posix.normalize(posix.join(posix.dirname(file), specifier))
       : specifier.replace(/^@\//, "");
-    assert.ok(publicImports.has(resolved), `Outside public SEO boundary: ${file} imports ${specifier}`);
+    assert.ok(publicImports.has(resolved) || studyImports[file]?.includes(resolved), `Outside public SEO boundary: ${file} imports ${specifier}`);
   }
 }
