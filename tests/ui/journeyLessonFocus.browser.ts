@@ -42,6 +42,8 @@ async function main() {
     await expect(at("arrival")).toContainText("Bien compris");
     await expect(at("coast")).toBeVisible({timeout:35000});
     await expect(page.locator("body")).toHaveAttribute("data-voice-events", /arrival\.mp3:ended\|coast\.mp3:playing/);
+    // A distinct answer on the new question, not a second tap from the previous one.
+    await page.waitForTimeout(350);
     await click("El Río de la Plata");
     await click("Rester ici");
     await expect(page.locator("body")).toHaveAttribute("data-voice-events", /coast\.mp3:ended/, {timeout:30000});
@@ -60,6 +62,7 @@ async function main() {
     await click("Quitter le mode concentration");
     await page.getByRole("button",{name:"Sans voix"}).click();
     await expect(frame.locator("progress")).toHaveAttribute("value","3");
+    await page.waitForTimeout(350);
     await click("Me llamo Leo. Soy de México.");
     await expect(at("room")).toBeVisible();
     // A separate answer comes after the trailing double-tap guard on scene changes.
