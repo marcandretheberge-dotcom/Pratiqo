@@ -17,7 +17,7 @@ const publicCatalog = read("lib/yo/publicCatalog.ts");
 const { JSDOM } = createRequire(import.meta.url)("jsdom");
 const expected = ["/yo/langues/anglais/demarrer", "/yo/langues/francais-quebec/demarrer",
  "/yo/langues/espagnol", "/yo/langues/japonais/demarrer", "/yo/langues/italien/parcours",
- "/yo/langues/allemand/demarrer", "/yo/langues/portugais-bresil/demarrer", "/yo/langues/mandarin/demarrer"];
+ "/yo/langues/allemand/demarrer", "/yo/langues/portugais-bresil/demarrer", "/yo/langues/mandarin/demarrer", "/yo/langues/coreen/demarrer"];
 
 for (const locale of ["fr", "en", "es"] as const) test(`${locale}: all available languages have real SSR learning-entry links`, () => {
  const html = renderToStaticMarkup(React.createElement(YoLanguageQuickStart, {locale}));

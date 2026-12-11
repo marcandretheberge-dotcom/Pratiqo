@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "slug": "coreen",
+  "language": "ko",
+  "speechLocale": "ko-KR",
+  "name": {
+    "fr": "Coréen",
+    "en": "Korean",
+    "es": "Coreano"
+  },
+  "nativeName": "한국어",
+  "greeting": "안녕하세요",
+  "city": "서울 · Seoul",
+  "legacyPath": "/yo/langues/coreen/parcours",
+  "teacherQuery": "coreen",
+  "sources": [
+    {
+      "title": "한국어기초사전 · National Institute of Korean Language",
+      "url": "https://krdict.korean.go.kr/eng/mainAction"
+    }
+  ],
+  "phrases": [
+    [
+      "hello",
+      "안녕하세요.",
+      {
+        "fr": "Bonjour !",
+        "en": "Hello!",
+        "es": "¡Hola!"
+      },
+      "annyeonghaseyo",
+      null
+    ],
+    [
+      "name",
+      "저는 민서예요.",
+      {
+        "fr": "Je m’appelle Minseo.",
+        "en": "My name is Minseo.",
+        "es": "Me llamo Minseo."
+      },
+      "jeoneun Minseoyeyo",
+      [
+        "저는",
+        "민서예요."
+      ]
+    ],
+    [
+      "ask-name",
+      "이름이 뭐예요?",
+      {
+        "fr": "Comment t’appelles-tu ?",
+        "en": "What is your name?",
+        "es": "¿Cómo te llamas?"
+      },
+      "ireumi mwoyeyo",
+      [
+        "이름이",
+        "뭐예요?"
+      ]
+    ],
+    [
+      "pleased",
+      "만나서 반가워요.",
+      {
+        "fr": "Enchanté / enchantée !",
+        "en": "Nice to meet you!",
+        "es": "¡Mucho gusto!"
+      },
+      "mannaseo bangawoyo",
+      [
+        "만나서",
+        "반가워요."
+      ]
+    ],
+    [
+      "how",
+      "요즘 어떻게 지내세요?",
+      {
+        "fr": "Comment vas-tu ?",
+        "en": "How are you?",
+        "es": "¿Cómo estás?"
+      },
+      "yojeum eotteoke jinaeseyo",
+      [
+        "요즘",
+        "어떻게",
+        "지내세요?"
+      ]
+    ],
+    [
+      "well",
+      "잘 지내요.",
+      {
+        "fr": "Je vais bien.",
+        "en": "I’m well.",
+        "es": "Estoy bien."
+      },
+      "jal jinaeyo",
+      [
+        "잘",
+        "지내요."
+      ]
+    ],
+    [
+      "soso",
+      "그저 그래요.",
+      {
+        "fr": "Comme ci, comme ça.",
+        "en": "So-so.",
+        "es": "Más o menos."
+      },
+      "geujeo geuraeyo",
+      [
+        "그저",
+        "그래요."
+      ]
+    ],
+    [
+      "tired",
+      "피곤해요.",
+      {
+        "fr": "Je suis fatiguée.",
+        "en": "I’m tired.",
+        "es": "Estoy cansada."
+      },
+      "pigonhaeyo",
+      null
+    ],
+    [
+      "ask-origin",
+      "어디에서 왔어요?",
+      {
+        "fr": "D’où viens-tu ?",
+        "en": "Where are you from?",
+        "es": "¿De dónde eres?"
+      },
+      "eodieseo wasseoyo",
+      [
+        "어디에서",
+        "왔어요?"
+      ]
+    ],
+    [
+      "canada",
+      "캐나다에서 왔어요.",
+      {
+        "fr": "Je viens du Canada.",
+        "en": "I’m from Canada.",
+        "es": "Soy de Canadá."
+      },
+      "Kaenadaeseo wasseoyo",
+      [
+        "캐나다에서",
+        "왔어요."
+      ]
+    ],
+    [
+      "local",
+      "한국에서 왔어요.",
+      {
+        "fr": "Je viens de Corée.",
+        "en": "I’m from Korea.",
+        "es": "Vengo de Corea."
+      },
+      "Hangugeseo wasseoyo",
+      [
+        "한국에서",
+        "왔어요."
+      ]
+    ],
+    [
+      "nationality",
+      "저는 캐나다 사람이에요.",
+      {
+        "fr": "Je suis canadienne.",
+        "en": "I’m Canadian.",
+        "es": "Soy canadiense."
+      },
+      "jeoneun Kaenada saramieyo",
+      [
+        "저는",
+        "캐나다",
+        "사람이에요."
+      ]
+    ],
+    [
+      "ask-age",
+      "몇 살이에요?",
+      {
+        "fr": "Quel âge as-tu ?",
+        "en": "How old are you?",
+        "es": "¿Cuántos años tienes?"
+      },
+      "myeot sarieyo",
+      [
+        "몇",
+        "살이에요?"
+      ]
+    ],
+    [
+      "age20",
+      "스무 살이에요.",
+      {
+        "fr": "J’ai vingt ans.",
+        "en": "I’m twenty years old.",
+        "es": "Tengo veinte años."
+      },
+      "seumu sarieyo",
+      [
+        "스무",
+        "살이에요."
+      ]
+    ],
+    [
+      "age21",
+      "스물한 살이에요.",
+      {
+        "fr": "J’ai vingt et un ans.",
+        "en": "I’m twenty-one years old.",
+        "es": "Tengo veintiún años."
+      },
+      "seumulhan sarieyo",
+      [
+        "스물한",
+        "살이에요."
+      ]
+    ],
+    [
+      "age28",
+      "스물여덟 살이에요.",
+      {
+        "fr": "J’ai vingt-huit ans.",
+        "en": "I’m twenty-eight years old.",
+        "es": "Tengo veintiocho años."
+      },
+      "seumulyeodeol sarieyo",
+      [
+        "스물여덟",
+        "살이에요."
+      ]
+    ],
+    [
+      "age30",
+      "서른 살이에요.",
+      {
+        "fr": "J’ai trente ans.",
+        "en": "I’m thirty years old.",
+        "es": "Tengo treinta años."
+      },
+      "seoreun sarieyo",
+      [
+        "서른",
+        "살이에요."
+      ]
+    ],
+    [
+      "thanks",
+      "감사합니다.",
+      {
+        "fr": "Merci !",
+        "en": "Thank you!",
+        "es": "¡Gracias!"
+      },
+      "gamsahamnida",
+      null
+    ],
+    [
+      "bye",
+      "다음에 또 만나요.",
+      {
+        "fr": "À une prochaine fois.",
+        "en": "Let’s meet again.",
+        "es": "Volvamos a vernos."
+      },
+      "daeume tto mannayo",
+      [
+        "다음에",
+        "또",
+        "만나요."
+      ]
+    ]
+  ],
+  "glossary": [
+    [
+      "이름",
+      {
+        "fr": "nom",
+        "en": "name",
+        "es": "nombre"
+      },
+      "words"
+    ],
+    [
+      "나라",
+      {
+        "fr": "pays",
+        "en": "country",
+        "es": "país"
+      },
+      "words"
+    ],
+    [
+      "사람",
+      {
+        "fr": "personne",
+        "en": "person",
+        "es": "persona"
+      },
+      "words"
+    ],
+    [
+      "오다",
+      {
+        "fr": "venir",
+        "en": "to come",
+        "es": "venir"
+      },
+      "verbs"
+    ],
+    [
+      "만나다",
+      {
+        "fr": "rencontrer",
+        "en": "to meet",
+        "es": "conocer"
+      },
+      "verbs"
+    ],
+    [
+      "지내다",
+      {
+        "fr": "passer le temps, aller",
+        "en": "to spend time, to be doing",
+        "es": "pasar el tiempo, estar"
+      },
+      "verbs"
+    ],
+    [
+      "스무 / 스물한 / 스물여덟 / 서른",
+      {
+        "fr": "20 / 21 / 28 / 30 devant 살",
+        "en": "20 / 21 / 28 / 30 before 살",
+        "es": "20 / 21 / 28 / 30 delante de 살"
+      },
+      "numbers"
+    ]
+  ],
+  "concepts": [
+    {
+      "title": {
+        "fr": "Lire un bloc de hangeul",
+        "en": "Read a Hangul block",
+        "es": "Leer un bloque de hangul"
+      },
+      "body": {
+        "fr": "Dans 민, ㅁ (m), ㅣ (i) et ㄴ (n) forment une syllabe, min. 서 se lit seo. Ensemble, 민서 est un prénom. 저는 indique que tu parles de toi.",
+        "en": "In 민, ㅁ (m), ㅣ (i) and ㄴ (n) form one syllable, min. 서 reads seo. Together, 민서 is a given name. 저는 introduces you as the topic.",
+        "es": "En 민, ㅁ (m), ㅣ (i) y ㄴ (n) forman la sílaba min. 서 se lee seo. 민서 es un nombre. 저는 te presenta como tema."
+      },
+      "examples": [
+        "name",
+        "ask-name"
+      ]
+    },
+    {
+      "title": {
+        "fr": "Demander des nouvelles",
+        "en": "Check in",
+        "es": "Preguntar cómo va todo"
+      },
+      "body": {
+        "fr": "요즘 signifie « ces temps-ci » et 어떻게 signifie « comment ». Réponds 잘 지내요 si tu vas bien, ou 피곤해요 si tu es fatigué·e.",
+        "en": "요즘 means “these days” and 어떻게 means “how”. Answer 잘 지내요 if you are doing well, or 피곤해요 if you feel tired.",
+        "es": "요즘 significa «últimamente» y 어떻게 significa «cómo». Responde 잘 지내요 si te va bien o 피곤해요 si sientes cansancio."
+      },
+      "examples": [
+        "how",
+        "well"
+      ]
+    },
+    {
+      "title": {
+        "fr": "Dire d’où tu viens",
+        "en": "Say where you come from",
+        "es": "Decir de dónde vienes"
+      },
+      "body": {
+        "fr": "Ajoute 에서 après le pays de départ. 캐나다에서 왔어요 indique d’où tu viens. 캐나다 사람이에요 indique ta nationalité.",
+        "en": "Add 에서 after the place you came from. 캐나다에서 왔어요 gives your origin. 캐나다 사람이에요 gives your nationality.",
+        "es": "Añade 에서 después del lugar de origen. 캐나다에서 왔어요 indica de dónde vienes. 캐나다 사람이에요 expresa nacionalidad."
+      },
+      "examples": [
+        "canada",
+        "nationality"
+      ]
+    },
+    {
+      "title": {
+        "fr": "Compter les années",
+        "en": "Give an age",
+        "es": "Decir la edad"
+      },
+      "body": {
+        "fr": "Avec 살, vingt devient 스무 et vingt et un devient 스물한. 스무 살이에요 signifie « j’ai vingt ans ». Ici, les âges sont ceux de personnages fictifs.",
+        "en": "With 살, twenty becomes 스무 and twenty-one becomes 스물한. 스무 살이에요 means “I’m twenty.” Use the fictional ages on the cards.",
+        "es": "Con 살, veinte toma la forma 스무 y veintiuno, 스물한. 스무 살이에요 significa «tengo veinte años». Usa las edades ficticias de las tarjetas."
+      },
+      "examples": [
+        "age20",
+        "age21",
+        "age28"
+      ]
+    }
+  ],
+  "names": [
+    {
+      "id": "0",
+      "kind": "profile",
+      "label": "민서 · Minseo",
+      "alt": {
+        "fr": "Prénom : 민서 · Minseo",
+        "en": "Name: 민서 · Minseo",
+        "es": "Nombre: 민서 · Minseo"
+      },
+      "artwork": "well",
+      "caption": {
+        "fr": "Prénom",
+        "en": "First name",
+        "es": "Nombre"
+      }
+    },
+    {
+      "id": "1",
+      "kind": "profile",
+      "label": "지우 · Jiu",
+      "alt": {
+        "fr": "Prénom : 지우 · Jiu",
+        "en": "Name: 지우 · Jiu",
+        "es": "Nombre: 지우 · Jiu"
+      },
+      "artwork": "tired",
+      "caption": {
+        "fr": "Prénom",
+        "en": "First name",
+        "es": "Nombre"
+      }
+    },
+    {
+      "id": "2",
+      "kind": "profile",
+      "label": "유나 · Yuna",
+      "alt": {
+        "fr": "Prénom : 유나 · Yuna",
+        "en": "Name: 유나 · Yuna",
+        "es": "Nombre: 유나 · Yuna"
+      },
+      "artwork": "unsure",
+      "caption": {
+        "fr": "Prénom",
+        "en": "First name",
+        "es": "Nombre"
+      }
+    },
+    {
+      "id": "3",
+      "kind": "profile",
+      "label": "준호 · Junho",
+      "alt": {
+        "fr": "Prénom : 준호 · Junho",
+        "en": "Name: 준호 · Junho",
+        "es": "Nombre: 준호 · Junho"
+      },
+      "artwork": "traveller",
+      "caption": {
+        "fr": "Prénom",
+        "en": "First name",
+        "es": "Nombre"
+      }
+    }
+  ],
+  "origins": [
+    {
+      "id": "canada",
+      "kind": "profile",
+      "label": "Canada",
+      "alt": {
+        "fr": "Origine déclarée : Canada",
+        "en": "Stated origin: Canada",
+        "es": "Origen declarado: Canada"
+      },
+      "artwork": "traveller",
+      "caption": {
+        "fr": "Origine déclarée",
+        "en": "Stated origin",
+        "es": "Origen declarado"
+      }
+    },
+    {
+      "id": "local",
+      "kind": "profile",
+      "label": "한국",
+      "alt": {
+        "fr": "Origine déclarée : Corée",
+        "en": "Stated origin: Korea",
+        "es": "Origen declarado: Corea"
+      },
+      "artwork": "traveller",
+      "caption": {
+        "fr": "Origine déclarée",
+        "en": "Stated origin",
+        "es": "Origen declarado"
+      }
+    },
+    {
+      "id": "other",
+      "kind": "profile",
+      "label": "Italia",
+      "alt": {
+        "fr": "Origine déclarée : Italia",
+        "en": "Stated origin: Italia",
+        "es": "Origen declarado: Italia"
+      },
+      "artwork": "traveller",
+      "caption": {
+        "fr": "Origine déclarée",
+        "en": "Stated origin",
+        "es": "Origen declarado"
+      }
+    },
+    {
+      "id": "other2",
+      "kind": "profile",
+      "label": "Australia",
+      "alt": {
+        "fr": "Origine déclarée : Australia",
+        "en": "Stated origin: Australia",
+        "es": "Origen declarado: Australia"
+      },
+      "artwork": "traveller",
+      "caption": {
+        "fr": "Origine déclarée",
+        "en": "Stated origin",
+        "es": "Origen declarado"
+      }
+    }
+  ],
+  "missionCopy": {
+    "m1": {
+      "title": {
+        "fr": "Rencontre à Séoul",
+        "en": "Meet in Seoul",
+        "es": "Un encuentro en Seúl"
+      },
+      "goal": {
+        "fr": "Présente-toi à un échange linguistique.",
+        "en": "Introduce yourself at a language exchange.",
+        "es": "Preséntate en un intercambio de idiomas."
+      },
+      "prompts": {
+        "m1-e1": {
+          "fr": "Tu joues Minseo. Présente-toi.",
+          "en": "You are Minseo. Introduce yourself.",
+          "es": "Eres Minseo. Preséntate."
+        },
+        "m1-e2": {
+          "fr": "Quelle question demande des nouvelles ?",
+          "en": "Which question asks how someone is doing?",
+          "es": "¿Qué pregunta pide noticias de alguien?"
+        },
+        "m1-e3": {
+          "fr": "Présente-toi en commençant par 저는.",
+          "en": "Introduce yourself, starting with 저는.",
+          "es": "Preséntate empezando por 저는."
+        }
+      }
+    },
+    "m2": {
+      "title": {
+        "fr": "D’où viens-tu ?",
+        "en": "Where are you from?",
+        "es": "¿De dónde vienes?"
+      },
+      "goal": {
+        "fr": "Distingue l’origine et la nationalité.",
+        "en": "Distinguish origin and nationality.",
+        "es": "Distingue origen y nacionalidad."
+      },
+      "prompts": {
+        "m2-e1": {
+          "fr": "Tu viens du Canada. Que dis-tu ?",
+          "en": "You came from Canada. What do you say?",
+          "es": "Vienes de Canadá. ¿Qué dices?"
+        },
+        "m2-e2": {
+          "fr": "Repère le pays suivi de 에서.",
+          "en": "Listen for the country before 에서.",
+          "es": "Identifica el país antes de 에서."
+        },
+        "m2-e4": {
+          "fr": "Comment dis-tu que tu es de nationalité canadienne ?",
+          "en": "How do you say you are Canadian?",
+          "es": "¿Cómo dices que tienes nacionalidad canadiense?"
+        }
+      }
+    },
+    "m3": {
+      "title": {
+        "fr": "Les âges du groupe",
+        "en": "Ages in the group",
+        "es": "Las edades del grupo"
+      },
+      "goal": {
+        "fr": "Lis l’âge d’un personnage et salue-le en partant.",
+        "en": "Read a character’s age and say goodbye.",
+        "es": "Lee la edad de un personaje y despídete."
+      },
+      "prompts": {
+        "m3-e1": {
+          "fr": "Ta fiche indique 28 ans. Que dis-tu ?",
+          "en": "Your card says 28. What do you say?",
+          "es": "Tu tarjeta indica 28 años. ¿Qué dices?"
+        },
+        "m3-e2": {
+          "fr": "Reconnais le nombre avant 살.",
+          "en": "Recognize the number before 살.",
+          "es": "Reconoce el número antes de 살."
+        },
+        "m3-e4": {
+          "fr": "Propose de vous revoir.",
+          "en": "Suggest meeting again.",
+          "es": "Propón volver a verse."
+        }
+      }
+    }
+  }
+}

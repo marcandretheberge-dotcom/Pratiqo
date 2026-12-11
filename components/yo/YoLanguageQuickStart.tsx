@@ -18,7 +18,7 @@ const copy = {
   program: lstr("Voir le programme", "View course outline", "Ver el programa"),
 };
 const nativeName: Record<string, string> = {
-  "en-CA": "English", "fr-CA": "Français québécois", es: "Español", ja: "日本語",
+  "ko-KR": "한국어", "en-CA": "English", "fr-CA": "Français québécois", es: "Español", ja: "日本語",
   it: "Italiano", de: "Deutsch", "pt-BR": "Português do Brasil", "zh-Hans": "普通话",
 };
 

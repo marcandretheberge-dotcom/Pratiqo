@@ -10,6 +10,7 @@ export const bridgeCourseIds: Record<YoLearningLanguage, readonly string[]> = {
   en: ["en-course"],
   de: ["de-course"],
   pt: ["pt-course"],
+  ko: [],
   zh: ["zh-foundations"],
 };
 

@@ -1,9 +1,10 @@
-import type { SpeechLanguage, SpeechScenarioId } from "../speech/catalog";
+import { isSpeechLanguage, type SpeechLanguage, type SpeechScenarioId } from "../speech/catalog";
 import { learningLanguageId } from "../config/languages";
 
 /** Map curriculum tags explicitly; never fall back to another language. */
 export function courseSpeechLanguage(language: string): SpeechLanguage | null {
-  return learningLanguageId(language);
+  const id = learningLanguageId(language);
+  return isSpeechLanguage(id) ? id : null;
 }
 
 /** A starting suggestion from the published unit themes; learners can choose another scene. */

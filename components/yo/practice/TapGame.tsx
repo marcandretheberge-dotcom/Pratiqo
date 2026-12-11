@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Layers, Puzzle, RotateCcw, Undo2 } from "lucide-react";
 import { scrambleItalianItems } from "@/lib/yo/italian/italianModuleLogic";
@@ -20,8 +21,8 @@ function restore(key: string, size: number): Progress {
   return start;
 }
 
-export function TapGame({ rounds, gameId, language, locale }: {
-  rounds: TapRound[]; gameId: string; language: string; locale: YoLocale;
+export function TapGame({ rounds, gameId, language, locale, completion, checkpoint = false }: {
+  rounds: TapRound[]; gameId: string; language: string; locale: YoLocale; completion?: ReactNode; checkpoint?: boolean;
 }) {
   const key = "yopratiqo:tap-game:v1:" + gameId;
   const [progress, setProgress] = useState(start);
@@ -75,6 +76,8 @@ export function TapGame({ rounds, gameId, language, locale }: {
   const words = rounds.filter(r => r.kind === "word");
   if (position >= total) return <section className="yo-tap yo-tap-complete">
     <Check size={25} aria-hidden/><h2 ref={heading} tabIndex={-1}>{label("Partie terminée", "Round complete", "Juego completado")}</h2>
+    {checkpoint && <p data-testid="yo-checkpoint-result">{label("Premières réponses correctes", "Correct on the first try", "Aciertos al primer intento")} · {rounds.length - review.length}/{rounds.length}</p>}
+    {completion}
     {words.length > 0 && <dl>{words.map(r => r.kind === "word" && <div key={r.answer}><dt lang={language}>{r.answer}</dt><dd>{t(r.prompt, locale)}</dd></div>)}</dl>}
     <button type="button" className="yt-main" onClick={() => move(start)}><RotateCcw size={17}/>{label("Rejouer", "Play again", "Volver a jugar")}</button>
   </section>;

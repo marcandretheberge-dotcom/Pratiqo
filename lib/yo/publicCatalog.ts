@@ -66,6 +66,12 @@ export const yoPublicCatalog: readonly YoPublicLanguage[] = [
     description: lstr("Découvre le mandarin avec Yoppo : tons, pinyin, caractères simplifiés, dialogues, écoute et culture en douze modules et une mission finale.", "Explore Mandarin with Yoppo: tones, pinyin, simplified characters, dialogues, listening and culture in twelve modules and a final mission.", "Descubre el mandarín con Yoppo: tonos, pinyin, caracteres simplificados, diálogos, escucha y cultura en doce módulos y una misión final."),
     path: "/yo/langues/mandarin/demarrer", landingRoute: "/yo/langues/mandarin", inLanguage: "zh-Hans", presentationLocales: ["fr", "en", "es"],
   },
+  {
+    slug: "coreen", badge: "ko", name: lstr("Coréen", "Korean", "Coreano"),
+    detail: lstr("Voyage en Corée · 12 étapes", "Travel Korean · 12 stops", "Coreano para viajar · 12 etapas"),
+    description: lstr("Lis le hangeul et pratique les rencontres, les repas et les trajets de Séoul à Busan.", "Read Hangul and practise introductions, meals and travel from Seoul to Busan.", "Lee hangul y practica encuentros, comidas y viajes de Seúl a Busan."),
+    path: "/yo/langues/coreen/demarrer", landingRoute: "/yo/langues/coreen/parcours", inLanguage: "ko-KR", presentationLocales: ["fr","en","es"],
+  },
 ];
 
 export function isYoPublicLanguageIndexable(slug: string): boolean {

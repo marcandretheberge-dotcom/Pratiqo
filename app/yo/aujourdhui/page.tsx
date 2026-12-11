@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { learningLanguageId } from "@/lib/yo/config/languages";
 import { YoAppHeader } from "@/components/yo/YoAppHeader";
 import { YoDocumentLanguage } from "@/components/yo/YoDocumentLanguage";
 import { YoLearningToday } from "@/components/yo/daily/YoLearningToday";
@@ -15,6 +17,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 export default async function LearningTodayPage({ searchParams }: Props) {
   const query = await searchParams, locale = getYoLocale(query.lang), language = dailyLanguage(query.language);
+  const target = Array.isArray(query.language) ? query.language[0] : query.language;
+  if (learningLanguageId(target) === "ko") redirect(buildYoLocaleHref("/yo/langues/coreen/parcours", locale));
   const course = await loadDailyCourse(language), c = learningHomeCopy[locale];
   return <div className={styles.shell} lang={locale}>
     <YoDocumentLanguage locale={locale} />
