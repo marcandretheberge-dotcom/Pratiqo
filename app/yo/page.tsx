@@ -37,10 +37,10 @@ import { YoAppHeroCard } from "@/components/yo/YoAppHeroCard";
 import { YoAppLandingShell } from "@/components/yo/YoAppLandingShell";
 import { YoAppValueStrip } from "@/components/yo/YoAppValueStrip";
 import { YoPratiqoLogo } from "@/components/yo/YoPratiqoLogo";
-import { YoLanguageQuickStart } from "@/components/yo/YoLanguageQuickStart";
+import { PaidSpanishCourses } from "@/components/yo/PaidSpanishCourses";
+import { loadDominicanCourseEntryProgress } from "@/lib/yopratiqo/loadAuthenticatedProgressSnapshots";
 import { YoLanguageSelector } from "@/components/yo/YoLanguageSelector";
 import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
-import { TodayNavLink } from "@/components/yo/daily/TodayNavLink";
 import { YoPublicCompanionOnboardingCard } from "@/components/yo/YoPublicCompanionOnboardingCard";
 import { buildYoCatalogItemList, buildYoPratiqoMetadata, resolveYoPratiqoPageLocale } from "@/lib/yo/yopratiqoSeo";
 import { serializeJsonLd } from "@/lib/seo/jsonLd";
@@ -253,6 +253,7 @@ const productLines = [
 export default async function YoHubPage({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
   const locale = resolveYoPratiqoPageLocale("hub", resolvedSearchParams.lang);
+  const progress = await loadDominicanCourseEntryProgress();
   const yoModule = dominicanRepublicA1.module;
   const langSuffix = locale === "fr" ? "" : `?lang=${locale}`;
   // Primary path: nudge users into the new IA tree.
@@ -267,32 +268,25 @@ export default async function YoHubPage({ searchParams }: PageProps) {
     <div lang={locale} className="min-h-[100dvh] bg-[#F8FAF9] text-[#172642] [--yo-picker-safe-top:0px]">
       <YoDocumentLanguage locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildYoCatalogItemList(locale)) }} />
-      {/* The direct language list replaces the redundant mobile header shortcut. */}
       <header className="sticky top-0 z-50 border-b border-emerald-100 bg-white pt-[env(safe-area-inset-top,0px)]">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/yo" aria-label="YoPratiqo" className="shrink-0">
-            <YoPratiqoLogo size="sm" priority={false} />
+        <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:px-8">
+          <Link href="/yo" aria-label="YoPratiqo" className="min-w-0">
+            <YoPratiqoLogo size="sm" priority={false} className="max-w-full [&_img]:max-w-full" />
           </Link>
-          <nav aria-label="YoPratiqo" className="flex items-center gap-2">
-            <RankingNavLink locale={locale} compact />
-            <YoLanguageSelector locale={locale} pathname="/yo" availableLocales={["fr", "en"]} />
-            <Link
-              href={languesHref}
-              className="hidden items-center rounded-full border border-[#13A085]/30 bg-[#E3F1EB] px-4 py-2 text-sm font-bold text-[#172642] shadow-[0_1px_0_rgba(19,160,133,0.18)] transition hover:bg-[#d8ecdf] sm:inline-flex"
-            >
-              {t(HUB_COPY.navCtaLangues, locale)}
+          <nav aria-label="YoPratiqo" className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Link href={`/yo/aujourdhui${langSuffix}`} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[#305846]">
+              {locale === "en" ? "My learning" : "Ma pratique"}
             </Link>
+            <YoLanguageSelector locale={locale} pathname="/yo" availableLocales={["fr", "en"]} />
           </nav>
         </div>
       </header>
 
       <main>
-        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
-          <h1 className="mb-4 text-sm font-semibold text-emerald-900">YoPratiqo</h1>
-          <TodayNavLink locale={locale} />
-          <YoLanguageQuickStart locale={locale} />
-          <Link href="/" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-900 underline underline-offset-4">
-            {{fr: "Retour à Pratiqo", en: "Back to Pratiqo", es: "Volver a Pratiqo"}[locale]}
+        <div className="mx-auto max-w-5xl px-4 pb-3 pt-5 sm:px-8 sm:pt-9">
+          <PaidSpanishCourses locale={locale} progress={progress} />
+          <Link href={languesHref} className="mt-2 inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-[#244c3e]">
+            <Globe2 size={17} aria-hidden /> {locale === "en" ? "Choose another language" : "Choisir une autre langue"}
           </Link>
         </div>
         <details className="border-t border-emerald-100">
@@ -484,6 +478,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
          * and surfaces auth-aware CTAs to bridge to both.
          */}
         <YoPublicCompanionOnboardingCard locale={locale} />
+        <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-4"><RankingNavLink locale={locale} /><Link href="/" className="text-sm underline">{locale === "en" ? "Back to Pratiqo" : "Retour à Pratiqo"}</Link></div>
 
         <section className="bg-[#0F6E56] px-5 py-12 text-white sm:px-8 sm:py-16">
           <div className="mx-auto grid max-w-6xl gap-8 rounded-[2rem] border border-white/15 bg-white/8 p-6 shadow-[0_20px_60px_rgba(3,42,33,0.24)] sm:p-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">

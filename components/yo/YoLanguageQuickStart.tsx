@@ -18,7 +18,7 @@ const copy = {
   program: lstr("Voir le programme", "View course outline", "Ver el programa"),
 };
 const nativeName: Record<string, string> = {
-  "en-CA": "English", "fr-CA": "Français québécois", es: "Español", ja: "日本語",
+  "ko-KR": "한국어", "en-CA": "English", "fr-CA": "Français québécois", es: "Español", ja: "日本語",
   it: "Italiano", de: "Deutsch", "pt-BR": "Português do Brasil", "zh-Hans": "普通话",
 };
 
@@ -54,7 +54,7 @@ export function YoLanguageQuickStart({ locale, headingLevel: Heading = "h2" }: {
             </span>
             <ChevronRight size={17} aria-hidden="true" className="yo-course-chevron shrink-0" />
           </>;
-          if (target === "es") return <li key={item.slug} className="min-w-0">
+          if (target === "es" || target === "ko") return <li key={item.slug} className="min-w-0">
             <Link className="yo-course-row" href={buildYoLocaleHref(item.landingRoute, locale)}>{row}</Link>
           </li>;
           return (

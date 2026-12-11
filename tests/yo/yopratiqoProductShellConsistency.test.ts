@@ -170,10 +170,11 @@ ok("3) /yo/mon-parcours renders the YoPratiqo companion above the lesson path");
 // 4. /yo/mon-parcours links to the Dominican Republic Course Home
 // ─────────────────────────────────────────────────────────────────────────
 
+const paidCoursesSrc = read("components/yo/PaidSpanishCourses.tsx");
 const DR_COURSE_HOME = "/yo/langues/espagnol/pays/republique-dominicaine";
 assert.ok(
-  hubContentSrc.includes(`"${DR_COURSE_HOME}"`) ||
-    hubContentSrc.includes("DOMINICAN_RD_ROUTES.courseHome"),
+  paidCoursesSrc.includes(`"${DR_COURSE_HOME}"`) ||
+    paidCoursesSrc.includes("DOMINICAN_RD_ROUTES.courseHome"),
   "hub must link to the Dominican Republic Course Home",
 );
 ok("4) /yo/mon-parcours links to the Dominican Republic Course Home");
@@ -183,8 +184,8 @@ ok("4) /yo/mon-parcours links to the Dominican Republic Course Home");
 // ─────────────────────────────────────────────────────────────────────────
 
 assert.match(
-  hubContentSrc,
-  /data-testid=["']yo-student-hub-continue-cta["']/,
+  paidCoursesSrc,
+  /data-testid=["']yo-resume-dominican["']/,
   "hub must expose a stable continue-learning CTA via data-testid",
 );
 // Each of the five deck routes (Intro + Modules 2–5) must be linked

@@ -180,3 +180,19 @@
 .es-badge { max-width: 100%; white-space: normal; }
 .es-passes { flex-wrap: wrap; row-gap: .2rem; }
 
+.es-course-start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.25rem);
+}
+.es-course-copy { min-width: 0; }
+.es-next-lesson { margin: .8rem 0 1.3rem; color: var(--es-muted); }
+.es-course-cover { display: block; width: 100%; height: clamp(12rem, 27vw, 20rem); object-fit: cover; border-radius: 1rem; }
+.es-start-learning { justify-content: center; text-transform: uppercase; }
+.es-course-options { margin-top: 1.25rem; border-top: 1px solid var(--es-line); }
+.es-course-options > summary { font-size: .9rem; }
+@media (max-width: 48rem) {
+  .es-course-start { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .es-course-cover { grid-row: 1; height: clamp(5.5rem, 17svh, 9rem); }
+}

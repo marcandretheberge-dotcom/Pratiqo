@@ -1,7 +1,7 @@
 import type { YoLocale } from "@/lib/yo/types";
 import { REVIEW_INTERVAL_DAYS } from "@/lib/yo/srs/intervals";
 
-export const YO_LANGUAGE_IDS = ["it", "en", "fr", "es", "de", "pt", "ja", "zh"] as const;
+export const YO_LANGUAGE_IDS = ["it", "en", "fr", "es", "de", "pt", "ja", "zh", "ko"] as const;
 export type YoLearningLanguage = typeof YO_LANGUAGE_IDS[number];
 
 export interface LearningLanguage {
@@ -30,6 +30,7 @@ export const learningLanguages: Readonly<Record<YoLearningLanguage, LearningLang
   de: language("de", ["de-DE"], { fr: "Allemand", en: "German", es: "Alemán" }, "allemand", "de-DE"),
   pt: language("pt", ["pt-BR"], { fr: "Portugais brésilien", en: "Brazilian Portuguese", es: "Portugués brasileño" }, "portugais-bresil", "pt-BR"),
   ja: language("ja", ["ja-JP"], { fr: "Japonais", en: "Japanese", es: "Japonés" }, "japonais", "ja-JP"),
+  ko: language("ko", ["ko-KR"], { fr: "Coréen", en: "Korean", es: "Coreano" }, "coreen", "ko-KR"),
   zh: language("zh", ["zh-Hans", "zh-CN"], { fr: "Mandarin", en: "Mandarin", es: "Mandarín" }, "mandarin", "zh-CN"),
 };
 

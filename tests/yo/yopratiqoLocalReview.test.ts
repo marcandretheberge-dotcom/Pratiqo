@@ -27,7 +27,7 @@ const base = Date.UTC(2026, 10, 25, 12);
 const tests: Array<[string, () => void]> = [];
 
 tests.push(["all eight languages use one interval registry without merging different targets", () => {
-  assert.equal(YO_LANGUAGE_IDS.length, 8);
+  assert.equal(YO_LANGUAGE_IDS.length, 9);
   for (const id of YO_LANGUAGE_IDS) {
     assert.equal(learningLanguageId(id), id);
     assert.deepEqual(learningLanguages[id].reviewIntervalsDays, [1, 3, 7, 14]);
@@ -155,7 +155,7 @@ tests.push(["denied/full storage is honest, bounded and never deletes existing r
 }]);
 
 tests.push(["intro adapters retain actual authored content and exclude diagnostic/final questions", () => {
-  assert.equal(introCourses.length, 7);
+  assert.equal(introCourses.length, 8);
   for (const course of introCourses) {
     const items = introReviewItems(course);
     assert.equal(items.length, 32, course.slug);

@@ -32,7 +32,7 @@ async function click(element: HTMLElement) { fireEvent.click(element); await flu
 async function skipFilm(view: ReturnType<typeof render>) { const skip = view.queryByRole("button", { name: "Skip" }); if (skip) await click(skip); }
 function reset() { cleanup(); localStorage.clear(); sessionStorage.clear(); frames.clear(); audioStarts = 0; }
 
-tests.push(["48 original interest variants preserve one communicative objective and vary the transfer direction", () => {
+tests.push(["54 original interest variants preserve one communicative objective and vary the transfer direction", () => {
   for (const language of interestLanguages) {
     const corpus = interestCorpus[language];
     assert.equal(Object.keys(corpus.venues).length, 6);

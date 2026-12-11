@@ -21,6 +21,7 @@ const textCatalogs = {
 
 /** Titles always come from authored content, including for older self-reports. */
 async function catalogForBooking(language: YoLearningLanguage) {
+  if (language === "ko") return new Map<string, Map<string, YoLocalizedString>>();
   let units: Unit[];
   if (language === "ja") {
     const { japaneseCourseUnits } = await import("@/lib/yo/japaneseCourse");

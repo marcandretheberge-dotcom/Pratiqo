@@ -6,6 +6,7 @@ import { LearningFeedbackProvider, YoppoAnswerReaction, useAnswerFeedback, useLe
 import { PracticeAdvanceStatus, acceptPracticeTap, usePracticeAdvance } from "@/components/yo/learning/PracticeAdvance";
 import { scrambleItalianItems } from "@/lib/yo/italian/italianModuleLogic";
 import { t } from "@/lib/yo/localize";
+import { initialTapProgress as start, parseTapProgress, tapProgressKey, type TapProgress as Progress } from "@/lib/yo/practice/tapProgress";
 import type { TapRound } from "@/lib/yo/practice/tapRounds";
 import type { YoLocale } from "@/lib/yo/types";
 
@@ -26,20 +27,9 @@ import type { YoLocale } from "@/lib/yo/types";
  * Sound, vibration and automatic next follow the learner's existing settings.
  */
 
-type Progress = { position: number; review: number[]; firstTry: number; helped: number; answered: boolean };
-const start: Progress = { position: 0, review: [], firstTry: 0, helped: 0, answered: false };
-
 function restore(key: string, size: number): Progress {
-  try {
-    const p = JSON.parse(localStorage.getItem(key) || "null");
-    const count = (value: unknown) => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= size ? value as number : 0;
-    if (p && Array.isArray(p.review) && p.review.length <= size && new Set(p.review).size === p.review.length &&
-      p.review.every((n: number) => Number.isInteger(n) && n >= 0 && n < size) &&
-      Number.isInteger(p.position) && p.position >= 0 && p.position <= size + p.review.length) {
-      return { position: p.position, review: p.review, firstTry: count(p.firstTry), helped: count(p.helped), answered: p.answered === true };
-    }
-  } catch { /* Storage is optional. */ }
-  return start;
+  try { return parseTapProgress(localStorage.getItem(key), size); }
+  catch { return start; }
 }
 
 const CHEERS: Record<string, string[]> = {
@@ -60,6 +50,8 @@ type TapGameProps = {
   onComplete?: () => void;
   /** Encouragements in the learner's target variety, e.g. rioplatense "¡Bárbaro!". */
   cheers?: string[];
+  completion?: ReactNode;
+  checkpoint?: boolean;
 };
 
 /** Uses the page's sound and vibration settings when present, or provides them. */
@@ -68,8 +60,8 @@ export function TapGame(props: TapGameProps) {
   return feedback.present ? <TapGameBoard {...props} /> : <LearningFeedbackProvider><TapGameBoard {...props} /></LearningFeedbackProvider>;
 }
 
-function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers }: TapGameProps) {
-  const key = "yopratiqo:tap-game:v1:" + gameId;
+function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, completion, checkpoint }: TapGameProps) {
+  const key = tapProgressKey(gameId);
   const [progress, setProgress] = useState(start);
   const [ready, setReady] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
@@ -175,10 +167,12 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers }: 
     const scored = Math.min(progress.firstTry, rounds.length);
     return <section className="yo-tap yo-tap-complete">
       <Check size={25} aria-hidden/><h2 ref={heading} tabIndex={-1}>{label("Partie terminée", "Round complete", "Juego completado")}</h2>
-      <p className="yt-summary" role="status">
-        <strong>{scored} / {rounds.length}</strong> {label("du premier coup", "on the first try", "al primer intento")}
+      <p className="yt-summary" role="status" data-testid={checkpoint ? "yo-checkpoint-result" : undefined}>
+        {checkpoint ? <>{label("Premières réponses correctes", "Correct on the first try", "Aciertos al primer intento")} · <strong>{scored}/{rounds.length}</strong></>
+          : <><strong>{scored} / {rounds.length}</strong> {label("du premier coup", "on the first try", "al primer intento")}</>}
         {progress.helped > 0 && <span> · {progress.helped} {label("avec un indice", "with a hint", "con una pista")}</span>}
       </p>
+      {complete && completion}
       {words.length > 0 && <dl>{words.map(r => r.kind === "word" && <div key={r.answer}><dt lang={language}>{r.answer}</dt><dd>{t(r.prompt, locale)}</dd></div>)}</dl>}
       <button type="button" className="yt-main" onClick={() => { setRun(n => n + 1); setStreak(0); move(start); }}><RotateCcw size={17}/>{label("Rejouer", "Play again", "Volver a jugar")}</button>
     </section>;

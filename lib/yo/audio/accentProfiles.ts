@@ -77,6 +77,7 @@ export type YoAudioAccentProfileId =
   | "canadian_english"
   | "german_standard"
   | "brazilian_portuguese"
+  | "korean_standard"
   | "mandarin_standard"
   | "japanese_standard";
 
@@ -212,6 +213,14 @@ const PROFILES: Record<YoAudioAccentProfileId, YoAudioAccentProfile> = {
     ttsInstructions: "Read the supplied Portuguese exactly once in clear Brazilian Portuguese, with a calm natural pace for beginners. Preserve nasal vowels, written accents, word stress and Brazilian vocabulary. Do not translate, answer questions or add commentary.",
     defaultVoice: "alloy",
     bcp47Hint: "pt-BR",
+  },
+  korean_standard: {
+    id: "korean_standard",
+    pathSlug: "korean-standard",
+    label: "Standard Korean",
+    ttsInstructions: "Read the supplied Korean exactly once in standard South Korean pronunciation. Keep a natural pace, word linking and sentence endings. Preserve the speaker’s register. Do not translate or answer the sentence.",
+    defaultVoice: "alloy",
+    bcp47Hint: "ko-KR",
   },
   mandarin_standard: {
     id: "mandarin_standard",

@@ -50,6 +50,7 @@ const steps = ({ steps: items }: Steps) => React.createElement(
 );
 const mocks = new Map<string, unknown>([
   ["next/link", (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => React.createElement("a", props)],
+  ["next/image", empty],
   ["lucide-react", new Proxy({}, { get: () => empty })],
   ["@/lib/utils", { cn: (...values: unknown[]) => values.filter(Boolean).join(" ") }],
   ["@/lib/locale-context", { useLocale: () => ({ locale }) }],
@@ -124,13 +125,11 @@ function assertHref(container: HTMLElement, selector: string, expected: string) 
   }
 }
 function assertHub(container: HTMLElement, language: Locale, next: string) {
-  for (const route of [
-    "/yo/langues/italien/parcours", "/yo/langues/japonais/demarrer", "/yo/langues/allemand/demarrer",
-    "/yo/langues/espagnol/demarrer", "/yo/langues/francais-quebec/demarrer", "/yo/langues/anglais/demarrer",
-    "/yo/langues/portugais-bresil/demarrer", "/yo/langues/mandarin/demarrer",
-  ]) assertHref(container, `[data-testid="yo-language-quick-start"] a[href="${url(route, language)}"]`, url(route, language));
-  assertHref(container, '[data-testid="yo-student-hub-continue-cta"]', url(next, language));
-  assertHref(container, '[data-testid="yo-student-hub-course-home-link"]', url(course, language));
+  assertHref(container, '[data-testid="yo-other-languages"]', url("/yo/langues", language));
+  assertHref(container, '[data-testid="yo-course-uruguay"]', url("/yo/langues/espagnol/cours/uruguay", language));
+  assertHref(container, '[data-testid="yo-course-republique-dominicaine"]', url(course, language));
+  const resume = container.querySelector('[data-testid="yo-resume-dominican"]');
+  assert.equal(resume?.getAttribute("href") ?? null, next.includes("/module-") ? url(next, language) : null);
   modules.forEach((id, i) => assertHref(container,
     `[data-testid="yo-student-hub-path-step-${i + 1}"]`, url(`${course}/${id}`, language)));
   assertHref(container, '[data-testid="yo-student-hub-full-progress-link"]', "/student/progress");
@@ -162,7 +161,7 @@ async function main() {
           let resolve!: (rows: Snapshot[] | null) => void;
           snapshotRequest = new Promise((done) => { resolve = done; });
           const view = render(React.createElement(Hub));
-          assertHub(view.container, language, `${course}/intro`);
+          assertHub(view.container, language, course);
           await act(async () => { resolve(scenario.rows); });
           assertHub(view.container, language, scenario.next);
         });

@@ -1,11 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { SpanishScreen } from "@/components/yo/spanish/SpanishScreen";
 import { FeriaNotebook } from "@/components/yo/spanish/FeriaNotebook";
 import { feriaFocuses, feriaPath, feriaTitles } from "@/lib/yo/spanish/feria";
 import { DestinationMap } from "@/components/yo/spanish/DestinationMap";
-import { destinations, isDestination, levels, mapPath, postcardNumber, spanishHub } from "@/lib/yo/spanish/destinations";
+import { destinations, isDestination, isLevel, levels, mapPath, postcardNumber, spanishHub } from "@/lib/yo/spanish/destinations";
 import { DOMINICAN_RD_ROUTES } from "@/lib/yopratiqo/dominicanRepublicCourseProgress";
 import { dominicanRepublicA1 } from "@/lib/yo/dominicanRepublicA1";
 import { destinationLessons } from "@/lib/yo/spanish/destinationLessons";
@@ -33,6 +34,8 @@ export default async function CountryMap({ params, searchParams }: Props) {
   const query = await searchParams;
   const locale = getYoLocale(query.lang);
   const course = destinations[cours];
+  const requested = query.niveau?.toUpperCase();
+  const selected = isLevel(requested) ? requested : levels[0];
   const design = cours === "uruguay" && (query.vue === "carte-postale" || query.vue === "fenetre") ? query.vue : undefined;
   const mapHref = mapPath(cours) + (design ? "?vue=" + design : "");
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
@@ -45,8 +48,18 @@ export default async function CountryMap({ params, searchParams }: Props) {
     : undefined;
   return <SpanishScreen locale={locale} path={mapHref} back={spanishHub} backLabel={label("Mon voyage", "My trip", "Mi viaje")}>
     <div data-map-design={design}>
-    <header className="es-map-heading"><p className="es-kicker">{cours === "uruguay" ? name : label("Espagnol","Spanish","Español")}</p>
-    <h1>{cours === "uruguay" ? course.city : name}</h1></header>
+    <div className="es-course-start">
+      <div className="es-course-copy">
+        <header className="es-map-heading"><p className="es-kicker">{cours === "uruguay" ? name : label("Espagnol","Spanish","Español")}</p>
+          <h1>{cours === "uruguay" ? course.city : name}</h1></header>
+        <p className="es-next-lesson">{label("Carte postale", "Postcard", "Postal")} {postcardNumber(selected)} · {t(destinationLessons[cours][selected].title, locale)}</p>
+        <Link className="es-primary es-start-learning" href={buildYoLocaleHref(mapPath(cours) + "/" + selected.toLowerCase(), locale)}>
+          {label("Commencer maintenant", "Start learning now", "Empezar ahora")}<ArrowRight size={18} aria-hidden /></Link>
+      </div>
+      <Image className="es-course-cover" src={course.cover} alt="" width={840} height={560} sizes="(min-width: 768px) 32rem, 100vw" loading="eager" />
+    </div>
+    <details className="es-disclosure es-course-options">
+      <summary>{label("Options du cours", "Course options", "Opciones del curso")}</summary>
     <div className="es-map-layout">
       <DestinationMap id={cours} locale={locale}/>
       <div className="es-map-actions">
@@ -82,6 +95,7 @@ export default async function CountryMap({ params, searchParams }: Props) {
           <span><strong>{extra.title}</strong><small>{extra.subtitle}</small></span><ChevronRight size={17} aria-hidden/></Link>
       </div>
     </div>
+    </details>
     </div>
   </SpanishScreen>;
 }

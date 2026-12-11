@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, ChevronRight, Globe2 } from "lucide-react";
+import { BookOpen, ChevronRight, Globe2, MapPin } from "lucide-react";
+import { PaidSpanishCourses } from "@/components/yo/PaidSpanishCourses";
+import { loadDominicanCourseEntryProgress } from "@/lib/yopratiqo/loadAuthenticatedProgressSnapshots";
 import { SpanishScreen } from "@/components/yo/spanish/SpanishScreen";
 import { SpanishTripHomeAction } from "@/components/yo/spanish/SpanishTripHomeAction";
 import { learningLanguageId } from "@/lib/yo/config/languages";
 import { buildYoLocaleHref, getYoLocale, lstr, t } from "@/lib/yo/localize";
-import { destinations, spanishHub } from "@/lib/yo/spanish/destinations";
+import { mapPath, spanishHub } from "@/lib/yo/spanish/destinations";
 import { tripPath } from "@/lib/yo/spanish/uruguayTrip";
 import { studyFocuses, studyHref, studyTracks } from "@/lib/yo/study/navigation";
 import { buildYoPratiqoMetadata } from "@/lib/yo/yopratiqoSeo";
@@ -30,30 +31,21 @@ export default async function SpanishHome({ searchParams }: Props) {
   const locale = getYoLocale((await searchParams).lang);
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
   const href = (path: string) => buildYoLocaleHref(path, locale);
-  const uruguay = destinations.uruguay;
-  const dominican = destinations["republique-dominicaine"];
+  const progress = await loadDominicanCourseEntryProgress();
   const target = learningLanguageId("es");
 
   return <SpanishScreen locale={locale} path={spanishHub} back="/yo/langues" backLabel={label("Langues", "Languages", "Idiomas")}>
-    <p className="es-kicker">{label("Espagnol", "Spanish", "Español")}</p>
-    <h1>{label("Choisis ta destination", "Choose your destination", "Elegí tu destino")}</h1>
-
     <SpanishTripHomeAction locale={locale} />
+    <PaidSpanishCourses locale={locale} progress={progress} />
 
-    <div className="es-destinations">
-      <Link href={href(tripPath)} className="es-cover es-destination">
-        <Image src={uruguay.cover} alt="" width={720} height={480} sizes="(min-width: 640px) 440px, 100vw" priority />
-        <div><span><strong>{t(uruguay.name, locale)}</strong><small>{uruguay.city}</small>
-          <em className="es-badge">{label("Essayer le pilote de Montevideo", "Try the Montevideo pilot", "Probar el piloto de Montevideo")}</em></span>
-          <ChevronRight aria-hidden size={21} /></div>
-      </Link>
-      <Link href={href(spanishHub + "/pays/republique-dominicaine")} className="es-cover es-destination">
-        <Image src={dominican.cover} alt="" width={720} height={480} sizes="(min-width: 640px) 440px, 100vw" loading="lazy" />
-        <div><span><strong>{t(dominican.name, locale)}</strong><small>{dominican.city}</small>
-          <em className="es-badge es-badge-quiet">{label("5 modules de voyage", "5 travel modules", "5 módulos de viaje")}</em></span>
-          <ChevronRight aria-hidden size={21} /></div>
-      </Link>
-    </div>
+    <Link className="es-row" href={href(tripPath)}><span>
+      <strong>{label("Essayer le pilote de Montevideo", "Try the Montevideo pilot", "Probar el piloto de Montevideo")}</strong>
+      <small>Palacio Salvo · Mercado del Puerto</small></span><ChevronRight size={17} aria-hidden /></Link>
+    <details className="es-disclosure">
+      <summary>{label("Cartes et autres cours d’espagnol", "Maps and other Spanish courses", "Mapas y otros cursos de español")}</summary>
+      <Link className="es-row" href={href(mapPath("republique-dominicaine"))}><MapPin size={21} aria-hidden />
+        <span><strong>{label("Carte de la République dominicaine", "Dominican Republic map", "Mapa de República Dominicana")}</strong><small>Santo Domingo</small></span>
+        <ChevronRight size={17} aria-hidden /></Link>
 
     <section className="es-stop" aria-labelledby="es-free-practice">
       <h2 id="es-free-practice" className="es-list-title">{label("Pratique libre", "Free practice", "Práctica libre")}</h2>
@@ -75,5 +67,6 @@ export default async function SpanishHome({ searchParams }: Props) {
         </Link>
       </div>
     </section>
+    </details>
   </SpanishScreen>;
 }

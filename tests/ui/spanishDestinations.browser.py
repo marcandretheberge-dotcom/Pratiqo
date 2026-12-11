@@ -8,6 +8,12 @@ capture_dir = os.environ.get("PRODUCT_QA_CAPTURES")
 hub = "/yo/langues/espagnol"
 
 
+def open_course_options(page):
+    options = page.locator("details.es-course-options")
+    if not options.evaluate("element => element.open"):
+        options.locator("summary").first.click()
+
+
 def capture(page, name):
     if capture_dir:
         page.locator(".es-content img").evaluate_all("images => Promise.all(images.map(img => { img.loading='eager'; return img.decode(); }))")
@@ -19,19 +25,37 @@ with sync_playwright() as engine:
     for width, height in [(320, 720), (393, 852), (1280, 850)]:
         page = browser.new_page(viewport={"width": width, "height": height}, locale="fr-CA", reduced_motion="reduce")
         page.set_default_timeout(16000)
+        page.add_init_script("localStorage.setItem('yo.practice.auto-next.v1', 'off')")
         page.goto(base + "/yo/langues?lang=fr", wait_until="domcontentloaded")
         consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
         page.add_locator_handler(consent, lambda button: button.click())
         page.locator('.yo-course-row[href="/yo/langues/espagnol"]').click()
-        expect(page.get_by_role("heading", name="Choisis ta destination")).to_be_visible()
-        expect(page.locator("a.es-destination")).to_have_count(2)
-        expect(page.locator("a.es-destination").first).to_have_attribute("href", hub + "/voyage")
+        for entry in ("/yo", hub):
+            page.goto(base + entry, wait_until="domcontentloaded")
+            for country in ("uruguay", "republique-dominicaine"):
+                expect(page.get_by_test_id("yo-course-" + country)).to_be_in_viewport(ratio=1)
+            expect(page.get_by_test_id("yo-paid-courses").get_by_role("link")).to_have_count(2)
+        expect(page.get_by_role("heading", name="Cours d’espagnol premium")).to_be_visible()
+        expect(page.get_by_role("link", name="Essayer le pilote de Montevideo", exact=False)).to_have_attribute("href", hub + "/voyage")
         expect(page.locator(".es-primary")).to_have_count(0)
         if consent.is_visible():
             consent.click()
         capture(page, f"catalog-{width}")
-        page.goto(base + hub + "/cours/uruguay?lang=fr", wait_until="domcontentloaded")
+        page.get_by_test_id("yo-course-republique-dominicaine").click()
+        expect(page).to_have_url(base + hub + "/pays/republique-dominicaine")
+        expect(page.get_by_test_id("yo-course-hero-primary-cta").first).to_have_attribute("href", hub + "/pays/republique-dominicaine/intro")
+        page.goto(base + hub)
+        page.get_by_test_id("yo-course-uruguay").click()
         expect(page.get_by_role("heading", name="Montevideo")).to_be_visible()
+        start = page.get_by_role("link", name="Commencer maintenant")
+        expect(start).to_be_in_viewport(ratio=1)
+        expect(page.get_by_role("main").get_by_role("link")).to_have_count(1)
+        start.click()
+        expect(page.get_by_text("Buen día, ¿qué te sirvo?", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Una empanada, por favor.", exact=True).click()
+        expect(page.get_by_role("button", name="Continuer", exact=True)).to_be_enabled()
+        page.get_by_role("link", name="Retour à la carte").click()
+        open_course_options(page)
         page.get_by_role("button", name="Teatro Solís").click()
         expect(page.locator("figcaption strong")).to_have_text("Teatro Solís")
         expect(page.locator(".es-postcards a")).to_have_count(6)
@@ -47,8 +71,12 @@ with sync_playwright() as engine:
         expect(page.get_by_text("Phrase en tuiles", exact=True)).to_be_visible()
         capture(page, f"mission-{width}")
         page.get_by_role("link", name="Retour à la carte").click()
+        open_course_options(page)
         expect(page.locator(".es-postcards a")).to_have_count(6)
-        page.goto(base + hub + "/cours/republique-dominicaine?lang=fr", wait_until="domcontentloaded")
+        page.get_by_role("link", name="Mon voyage", exact=True).click()
+        page.get_by_text("Cartes et autres cours d’espagnol", exact=True).click()
+        page.get_by_role("link", name="Carte de la République dominicaine Santo Domingo").click()
+        open_course_options(page)
         for index, code in enumerate(("a1", "a2", "b1", "b2", "c1", "c2")):
             expect(page.locator(".es-postcards a").nth(index)).to_have_attribute("href", f"{hub}/cours/republique-dominicaine/{code}")
         expect(page.get_by_role("link", name="Imprévus en voyage", exact=False)).to_have_attribute("href", hub + "/pays/republique-dominicaine/module-5")
@@ -60,10 +88,11 @@ with sync_playwright() as engine:
         print(f"Spanish course flow passed at {width}px", flush=True)
         page.close()
     page = browser.new_page()
-    for lang, heading in [("en", "Choose your destination"), ("es", "Elegí tu destino")]:
+    for lang, heading in [("en", "Premium Spanish courses"), ("es", "Cursos de español prémium")]:
         page.goto(base + hub + "?lang=" + lang)
         expect(page.get_by_role("heading", name=heading)).to_be_visible()
-        expect(page.locator("a.es-destination").first).to_have_attribute("href", hub + "/voyage?lang=" + lang)
+        expect(page.get_by_test_id("yo-course-uruguay")).to_have_attribute("href", hub + "/cours/uruguay?lang=" + lang)
+        expect(page.locator(f'a[href="{hub}/voyage?lang={lang}"]')).to_be_visible()
     for path in ("/cours/missing", "/cours/uruguay/z9", "/cours/republique-dominicaine/arrivee"):
         response = page.goto(base + hub + path)
         assert response.status == 404 or page.locator('meta[name="robots"][content*="noindex"]').count()

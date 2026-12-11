@@ -13,6 +13,7 @@
 import { createServerClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
 
+import { deriveDominicanRdCourseProgress } from "./dominicanRepublicCourseProgress";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import type { ProgressSnapshotRow } from "@/lib/yopratiqo/progressSnapshotPersistence";
 import { loadOwnerProgressSnapshots } from "@/lib/yopratiqo/bookingBridgeProgress";
@@ -51,4 +52,8 @@ export async function loadAuthenticatedProgressSnapshots(): Promise<
     console.error("[yopratiqo] loadAuthenticatedProgressSnapshots error:", err);
     return null;
   }
+}
+
+export async function loadDominicanCourseEntryProgress() {
+  return deriveDominicanRdCourseProgress(await loadAuthenticatedProgressSnapshots());
 }

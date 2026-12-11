@@ -18,6 +18,7 @@ const expectedDefault: Record<string, string> = {
   "portugais-bresil": "/yo/langues/portugais-bresil/parcours",
   japonais: "/yo/langues/japonais/parcours",
   mandarin: "/yo/langues/mandarin/parcours",
+  coreen: "/yo/langues/coreen/parcours",
 };
 let destinations = 0;
 for (const course of introCourses) {

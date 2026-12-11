@@ -13,7 +13,6 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import YoHubPage from "@/app/yo/page";
-import { getYoPublicLanguages } from "@/lib/yo/publicCatalog";
 import { buildYoLocaleHref } from "@/lib/yo/localize";
 import { SITE_URL } from "@/lib/seo/site";
 import { buildYoPratiqoMetadata } from "@/lib/yo/yopratiqoSeo";
@@ -231,11 +230,12 @@ test("the hub offers the catalog, the playable free intro and Québec French in 
     const dom = new JSDOM(html);
     try {
       const doc = dom.window.document;
-      const catalogLinks = Array.from(doc.querySelectorAll('[data-testid="yo-language-quick-start"] a'), link => link.getAttribute("href"));
-      for (const course of getYoPublicLanguages()) {
-        const target = course.inLanguage === "es" ? course.landingRoute : course.path;
-        assert.ok(catalogLinks.includes(buildYoLocaleHref(target, lang)), target);
-      }
+      const courseLinks = Array.from(doc.querySelectorAll('[data-testid="yo-paid-courses"] a'), link => link.getAttribute("href"));
+      assert.deepEqual(courseLinks, [
+        buildYoLocaleHref("/yo/langues/espagnol/cours/uruguay", lang),
+        buildYoLocaleHref("/yo/langues/espagnol/pays/republique-dominicaine", lang),
+      ]);
+      assert.ok(Array.from(doc.querySelectorAll("a")).some(link => link.getAttribute("href") === buildYoLocaleHref("/yo/langues", lang)));
       const about = Array.from(doc.querySelectorAll("details")).find(section =>
         section.querySelector("summary")?.textContent?.trim() === (lang === "fr" ? "Découvrir YoPratiqo" : "About YoPratiqo"));
       assert.ok(about);

@@ -30,12 +30,12 @@ const visibleText = (page: Document) => page.querySelector("main")?.textContent 
 for (const locale of ["fr", "en", "es"] as const) {
   test(`Spanish home leads with destinations, then free practice (${locale})`, async () => {
     const page = doc(renderToStaticMarkup(await SpanishHome({ searchParams: Promise.resolve({ lang: locale }) })));
-    const destinationsLinks = [...page.querySelectorAll("a.es-destination")].map(a => a.getAttribute("href"));
-    assert.deepEqual(destinationsLinks, [buildYoLocaleHref(tripPath, locale), buildYoLocaleHref(spanishHub + "/pays/republique-dominicaine", locale)]);
+    const destinationsLinks = [...page.querySelectorAll('[data-testid="yo-paid-courses"] a')].map(a => a.getAttribute("href"));
+    assert.deepEqual(destinationsLinks, [buildYoLocaleHref(mapPath("uruguay"), locale), buildYoLocaleHref(spanishHub + "/pays/republique-dominicaine", locale)]);
     assert.equal(page.querySelectorAll("a.es-primary, button.es-primary").length, 0, "a first visit spends nothing: choosing a destination comes first");
     const hrefs = [...page.querySelectorAll("a")].map(a => a.getAttribute("href"));
     const target = learningLanguageId("es")!;
-    for (const path of [...studyFocuses.map(focus => studyHref(target, focus, locale)),
+    for (const path of [buildYoLocaleHref(tripPath, locale), buildYoLocaleHref(mapPath("republique-dominicaine"), locale), ...studyFocuses.map(focus => studyHref(target, focus, locale)),
       buildYoLocaleHref("/yo/langues/espagnol/parcours?vue=carte#carte", locale), buildYoLocaleHref(spanishHub + "/intro?vue=carte", locale)])
       assert.ok(hrefs.includes(path), `home links to ${path}`);
     assert.doesNotMatch(visibleText(page), CEFR, "the home claims no CEFR level");

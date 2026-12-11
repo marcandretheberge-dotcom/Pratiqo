@@ -65,6 +65,18 @@ test("a hint survives reload and a checked answer cannot earn credit twice", asy
   } finally { cleanup(); }
 });
 
+test("an already finished legacy checkpoint retains its first-attempt result and onwards link", async () => {
+  localStorage.clear();
+  localStorage.setItem("yopratiqo:tap-game:v1:legacy-checkpoint", JSON.stringify({ position: 3, review: [1] }));
+  try {
+    render(React.createElement(TapGame, { rounds, gameId: "legacy-checkpoint", language: "ko", locale: "en",
+      checkpoint: true, completion: React.createElement("a", { href: "/next" }, "Next stop") }));
+    await settle();
+    assert.match(screen.getByTestId("yo-checkpoint-result").textContent ?? "", /Correct on the first try · 1\/2/);
+    assert.equal(screen.getByRole("link", { name: "Next stop" }).getAttribute("href"), "/next");
+  } finally { cleanup(); }
+});
+
 test("revealing the answer in review never awards the stamp, by click or Enter", async () => {
   const id = "review-stamp";
   let stamps = 0;

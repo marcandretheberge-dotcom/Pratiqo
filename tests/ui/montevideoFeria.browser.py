@@ -5,6 +5,12 @@ from playwright.sync_api import expect, sync_playwright
 base = os.environ.get("PRODUCT_QA_URL", "http://127.0.0.1:3485")
 hub = "/yo/langues/espagnol"
 map_path = hub + "/cours/uruguay"
+
+def open_course_options(page):
+    options = page.locator("details.es-course-options")
+    if not options.evaluate("element => element.open"):
+        options.locator("summary").first.click()
+
 with sync_playwright() as engine:
     browser_type = engine.webkit if os.environ.get("PRODUCT_QA_ENGINE") == "webkit" else engine.chromium
     browser = browser_type.launch(executable_path=os.environ.get("PRODUCT_QA_EXECUTABLE"))
@@ -22,6 +28,7 @@ with sync_playwright() as engine:
         page.goto(base + map_path)
         consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
         page.add_locator_handler(consent, lambda button: button.click())
+        open_course_options(page)
         page.get_by_role("link", name="Grammaire · le voseo").click()
         expect(page.locator("textarea, input[type=text], [contenteditable=true]")).to_have_count(0)
         # A first miss gives a hint, not the answer; the learner taps again.
@@ -50,6 +57,7 @@ with sync_playwright() as engine:
         expect(page.get_by_role("heading", name="Partie terminée")).to_be_visible()
         expect(page.locator(".yt-summary")).to_contain_text("2 / 3 du premier coup · 1 avec un indice")
         page.get_by_role("link", name="Retour à la carte").click()
+        open_course_options(page)
         expect(page.locator(".es-postcards a")).to_have_count(6)
         page.get_by_role("link", name="Vocabulaire du marché").click()
         for term in ["el cajón", "el puesto", "las peras maduras", "el vuelto", "el vuelto"]:
@@ -61,6 +69,7 @@ with sync_playwright() as engine:
         page.get_by_role("button", name="Rejouer").click()
         expect(page.get_by_text("la caisse de fruits", exact=True)).to_be_visible()
         page.get_by_role("link", name="Retour à la carte").click()
+        open_course_options(page)
         page.get_by_role("link", name="Expressions de voyage").click()
         expect(page.locator("blockquote")).to_contain_text("lector de tarjetas")
         expect(page.locator("textarea, input[type=text]")).to_have_count(0)
@@ -68,6 +77,7 @@ with sync_playwright() as engine:
         for variant in ("carte-postale", "fenetre"):
             page.goto(base + map_path + "?vue=" + variant + "&lang=en")
             expect(page.locator("[data-map-design]")).to_have_attribute("data-map-design", variant)
+            open_course_options(page)
             page.get_by_role("button", name="Teatro Solís").click()
             expect(page.locator("figcaption strong")).to_have_text("Teatro Solís")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
