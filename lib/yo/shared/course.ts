@@ -6,7 +6,7 @@ import language4 from "./content/portugais-bresil.json";
 import language5 from "./content/japonais.json";
 import language6 from "./content/mandarin.json";
 import korean from "./content/coreen.json";
-const definitions = [korean,language0,language1,language2,language3,language4,language5,language6];
+const definitions = [language0,language1,language2,language3,language4,language5,language6,korean];
 import shared from "./common.json";
 import { preparationExercises } from "./preparation";
 import type { IntroCourse, Phrase, Text, Concept, Mission, VocabularyGroup } from "./types";

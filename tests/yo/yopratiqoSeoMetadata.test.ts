@@ -113,6 +113,7 @@ test("YoPratiqo SEO config covers the language hub and all five intro routes", (
       "japaneseLanding",
       "languageHub",
       "mandarinLanding",
+      "koreanLanding",
       "portugueseLanding",
       "spanishIntro",
       "spanishLanding",
