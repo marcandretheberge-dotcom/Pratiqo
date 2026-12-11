@@ -107,13 +107,13 @@ def shared(page, item):
             expect(progress).to_have_attribute("value", "2")
             expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
     close_cinema(page, '[data-mission-film="mission-success"]', "Continue")
+    close_cinema(page, '[data-mission-film="mission-start"]', "Continue")
     expect(page.get_by_role("heading", name=course["missions"][1]["title"]["en"], exact=True)).to_be_visible()
     state = shared_state(page, language)
     assert state["step"] == len(first), state
     assert {step["id"] for step in first}.issubset(state["visited"]), state
     assert {q["id"] for q in mission["practice"]}.issubset(state["completed"]), state
     assert not state["answers"] and not state["best"], "The first mission awarded final results"
-    close_cinema(page, '[data-mission-film="mission-start"]', "Continue")
     button(page, "Leave and save my place").click()
     page.reload(wait_until="domcontentloaded")
     expect(journey).to_be_visible(timeout=30000)
