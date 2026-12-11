@@ -31,8 +31,7 @@ async function run() {
       const path = direct ? language.landingRoute : language.path;
       const link = list.locator('a[href="' + path + '?lang=en"]').first();
       if (!direct) {
-        const row = list.locator("li").filter({ has: link });
-        await row.getByRole("button", { name: new RegExp(language.name.en.split(" / ")[0]) }).click();
+        await list.getByRole("button", { name: new RegExp(language.name.en.split(" / ")[0]) }).click();
       }
       await link.click();
       await page.waitForURL(url => url.pathname === path || url.pathname.startsWith("/yo/langues/" + language.slug + "/"));
