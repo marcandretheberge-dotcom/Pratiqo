@@ -1,3 +1,4 @@
+import { pendingItalianCanDos } from "./canDo";
 import type { CourseAssessment, CourseUnit } from "./courseTypes";
 import { base, choice, dialogue, lesson, option, phrase, recall, t } from "./courseAuthoring";
 
@@ -13,7 +14,7 @@ const a1 = [
   phrase("Sì, grazie.", "Oui, merci.", "Yes, thank you.", "Sí, gracias."),
 ];
 const u01l1 = lesson({
-  id: "it1-u01-l1", title: t("Entrer dans la conversation", "Start a conversation", "Entrar en la conversación"),
+  id: "it1-u01-l1", meta: { canDoIds: ["it-a1-int-01", "it-a1-lis-01", "it-a1-rea-01"] }, title: t("Entrer dans la conversation", "Start a conversation", "Entrar en la conversación"),
   goal: t("Choisir une salutation et répondre à un remerciement.", "Choose a greeting and reply to thanks.", "Elegir un saludo y responder a un agradecimiento."),
   vocabulary: a1,
   grammar: { title: t("Une formule, une intention", "One phrase, one intention", "Una fórmula, una intención"), body: t(
@@ -50,7 +51,7 @@ const a2 = [
   phrase("Per favore.", "S’il vous plaît.", "Please.", "Por favor."),
 ];
 const u01l2 = lesson({
-  id: "it1-u01-l2", title: t("Les sons font sens", "Sounds make meaning", "Los sonidos tienen sentido"),
+  id: "it1-u01-l2", meta: { canDoIds: ["it-a1-rea-01"] }, title: t("Les sons font sens", "Sounds make meaning", "Los sonidos tienen sentido"),
   goal: t("Repérer des correspondances entre lettres et sons.", "Notice spelling–sound patterns.", "Reconocer relaciones entre letras y sonidos."), vocabulary: a2,
   grammar: { title: t("Lire des groupes de lettres", "Read letter groups", "Leer grupos de letras"), body: t(
     "Devant e ou i, c se prononce comme le début de ciao ; g comme le début de gelato. Le h de che, chi, ghe, ghi maintient un son dur : chiave, spaghetti. Gn forme un seul son, proche du gn de montagne : bagno. Les consonnes doubles sont plus longues : retiens brièvement celles de caffè et pizza. Apprends un caffè et una chiave comme des groupes ; les articles seront expliqués dans l’unité 3. Un gelato, per favore est une demande complète.",
@@ -86,7 +87,7 @@ const a3 = [
   phrase("Scusi.", "Excusez-moi.", "Excuse me.", "Disculpe."),
 ];
 const u01l3 = lesson({
-  id: "it1-u01-l3", title: t("Demander de l’aide", "Ask for help", "Pedir ayuda"),
+  id: "it1-u01-l3", meta: { canDoIds: ["it-a1-int-04"] }, title: t("Demander de l’aide", "Ask for help", "Pedir ayuda"),
   goal: t("Comprendre quatre consignes et demander une répétition.", "Understand four instructions and ask for repetition.", "Entender cuatro instrucciones y pedir una repetición."), vocabulary: a3,
   grammar: { title: t("Consigne, négation, demande polie", "Instruction, negative, polite request", "Instrucción, negación y petición cortés"), body: t(
     "Ascolta, leggi, scrivi et ripeti s’adressent ici à une personne tutoyée : nos jeux emploient ces formes. Apprends-les d’abord comme des actions. Non se place avant le verbe dans non capisco. Pour une personne vouvoyée, utilise Può ripetere, per favore? Scusi attire poliment l’attention. Nous n’apprenons pas encore toute la conjugaison de potere : retiens cette demande comme un outil complet. À l’écrit, le point d’interrogation marque la question ; à l’oral, l’intonation la rend reconnaissable.",
@@ -162,7 +163,7 @@ const u01: CourseUnit = {
     t("Lire des groupes de lettres fréquents.", "Read common letter groups.", "Leer grupos de letras frecuentes."),
     t("Utiliser une demande de répétition.", "Use a request for repetition.", "Usar una petición de repetición."),
   ], lessons: [u01l1, u01l2, u01l3], quiz: q01,
-  production: { id: "it1-u01-project", title: t("Ton premier mini-échange", "Your first mini-exchange", "Tu primer miniintercambio"), prompt: t("Écris puis joue quatre répliques : une salutation adaptée au moment, une demande polie, un remerciement et un départ. Choisis une boisson ou une glace connue ; invente ton interlocuteur si tu veux.", "Write and act out four lines: a greeting suited to the time, a polite request, thanks and a farewell. Choose a familiar drink or ice cream; invent your partner if you wish.", "Escribe y representa cuatro intervenciones: un saludo adecuado al momento, una petición cortés, un agradecimiento y una despedida. Elige una bebida o un helado conocido; inventa a tu interlocutor si quieres."), model: "Buongiorno! Un gelato, per favore. Grazie! Arrivederci!", rubric: [
+  production: { meta: { strand: "output", skill: "writing" }, id: "it1-u01-project", title: t("Ton premier mini-échange", "Your first mini-exchange", "Tu primer miniintercambio"), prompt: t("Écris puis joue quatre répliques : une salutation adaptée au moment, une demande polie, un remerciement et un départ. Choisis une boisson ou une glace connue ; invente ton interlocuteur si tu veux.", "Write and act out four lines: a greeting suited to the time, a polite request, thanks and a farewell. Choose a familiar drink or ice cream; invent your partner if you wish.", "Escribe y representa cuatro intervenciones: un saludo adecuado al momento, una petición cortés, un agradecimiento y una despedida. Elige una bebida o un helado conocido; inventa a tu interlocutor si quieres."), model: "Buongiorno! Un gelato, per favore. Grazie! Arrivederci!", rubric: [
     t("Mes quatre intentions sont reconnaissables.", "My four intentions are recognisable.", "Mis cuatro intenciones se reconocen."),
     t("J’utilise per favore et grazie.", "I use per favore and grazie.", "Uso per favore y grazie."),
     t("Je fais entendre les voyelles des mots.", "I make the words' vowels audible.", "Dejo oír las vocales de las palabras."),
@@ -180,7 +181,7 @@ const b1 = [
   phrase("Di dove sei?", "D’où es-tu ?", "Where are you from?", "¿De dónde eres?"),
 ];
 const u02l1 = lesson({
-  id: "it1-u02-l1", title: t("Un nom et une origine", "A name and an origin", "Un nombre y un origen"),
+  id: "it1-u02-l1", meta: pendingItalianCanDos, title: t("Un nom et une origine", "A name and an origin", "Un nombre y un origen"),
   goal: t("Se présenter et demander l’origine avec essere.", "Introduce yourself and ask about origin with essere.", "Presentarse y preguntar el origen con essere."), vocabulary: b1,
   grammar: { title: t("Essere et les sujets", "Essere and subjects", "Essere y los sujetos"), body: t(
     "Essere signifie être : io sono, tu sei, lui/lei è, noi siamo, voi siete, loro sono. Le verbe indique souvent le sujet : Sono canadese suffit sans io. Pour une ville d’origine, emploie di + ville : Sono di Montréal. Une nationalité suit essere : Sono canadese. Mi chiamo et Come ti chiami? sont deux formules pour le nom. Le Lei de politesse utilise la troisième personne : Lei è…? Les identités des exemples sont fictives.",
@@ -215,7 +216,7 @@ const b2 = [
   phrase("Hai una penna?", "As-tu un stylo ?", "Do you have a pen?", "¿Tienes un bolígrafo?"),
 ];
 const u02l2 = lesson({
-  id: "it1-u02-l2", title: t("L’âge et ce qu’on a", "Age and what we have", "La edad y lo que tenemos"),
+  id: "it1-u02-l2", meta: pendingItalianCanDos, title: t("L’âge et ce qu’on a", "Age and what we have", "La edad y lo que tenemos"),
   goal: t("Employer avere pour l’âge et la possession ; lire des nombres.", "Use avere for age and possession; read numbers.", "Usar avere para la edad y la posesión; leer números."), vocabulary: b2,
   grammar: { title: t("Avere et les nombres", "Avere and numbers", "Avere y los números"), body: t(
     "Avere : io ho, tu hai, lui/lei ha, noi abbiamo, voi avete, loro hanno. Pour l’âge, l’italien dit avoir : Ho ventotto anni. Non se place avant le verbe. De 0 à 10 : zero, uno, due, tre, quattro, cinque, sei, sette, otto, nove, dieci ; de 11 à 20 : undici, dodici, tredici, quattordici, quindici, sedici, diciassette, diciotto, diciannove, venti. Puis trenta, quaranta, cinquanta, sessanta, settanta, ottanta, novanta, cento. On combine trenta + due en trentadue. Venti perd sa dernière voyelle devant uno et otto : ventuno, ventotto.",
@@ -251,7 +252,7 @@ const b3 = [
   phrase("Sono studentessa.", "Je suis étudiante.", "I am a female student.", "Soy estudiante (femenino)."),
 ];
 const u02l3 = lesson({
-  id: "it1-u02-l3", title: t("Langues et occupations", "Languages and occupations", "Lenguas y ocupaciones"),
+  id: "it1-u02-l3", meta: pendingItalianCanDos, title: t("Langues et occupations", "Languages and occupations", "Lenguas y ocupaciones"),
   goal: t("Dire une occupation et les langues parlées.", "State an occupation and the languages you speak.", "Decir una ocupación y las lenguas que hablas."), vocabulary: b3,
   grammar: { title: t("Relier deux informations", "Connect two facts", "Relacionar dos informaciones"), body: t(
     "Après essere, une profession simple peut apparaître sans article : Sono insegnante. Studente et studentessa donnent deux formes ; insegnante peut désigner différents genres selon le contexte. Pour les langues, retiens io parlo et tu parli ; la conjugaison complète viendra dans l’unité 4. E relie deux informations : Parlo francese e italiano. Non précède aussi parlo : Non parlo inglese. Che lavoro fai? est ici une formule complète. Ne confonds pas le e de liaison avec è, une forme de essere.",
@@ -327,7 +328,7 @@ const u02: CourseUnit = {
     t("Présenter une identité réelle ou fictive.", "Present a real or fictional identity.", "Presentar una identidad real o inventada."),
     t("Poser des questions sur une personne.", "Ask questions about a person.", "Hacer preguntas sobre una persona."),
   ], lessons: [u02l1, u02l2, u02l3], quiz: q02,
-  production: { id: "it1-u02-project", title: t("Ton badge de rencontre", "Your meeting badge", "Tu identificación para un encuentro"), prompt: t("Rédige cinq phrases pour un personnage : prénom, ville, nationalité, âge et occupation ou langues. Termine par une question. Tu peux inventer tous les renseignements.", "Write five sentences for a character: name, city, nationality, age, and occupation or languages. End with a question. You may invent every detail.", "Escribe cinco frases para un personaje: nombre, ciudad, nacionalidad, edad y ocupación o lenguas. Termina con una pregunta. Puedes inventar todos los datos."), model: "Mi chiamo Elisa. Sono italiana, di Bologna. Ho trenta anni. Sono insegnante. Parlo italiano e francese. E tu, di dove sei?", rubric: [
+  production: { meta: { strand: "output", skill: "writing" }, id: "it1-u02-project", title: t("Ton badge de rencontre", "Your meeting badge", "Tu identificación para un encuentro"), prompt: t("Rédige cinq phrases pour un personnage : prénom, ville, nationalité, âge et occupation ou langues. Termine par une question. Tu peux inventer tous les renseignements.", "Write five sentences for a character: name, city, nationality, age, and occupation or languages. End with a question. You may invent every detail.", "Escribe cinco frases para un personaje: nombre, ciudad, nacionalidad, edad y ocupación o lenguas. Termina con una pregunta. Puedes inventar todos los datos."), model: "Mi chiamo Elisa. Sono italiana, di Bologna. Ho trenta anni. Sono insegnante. Parlo italiano e francese. E tu, di dove sei?", rubric: [
     t("J’inclus les cinq informations demandées.", "I include the five requested facts.", "Incluyo los cinco datos pedidos."),
     t("Je distingue sono et ho.", "I distinguish sono from ho.", "Distingo sono de ho."),
     t("J’écris au moins un nombre en lettres.", "I write at least one number in words.", "Escribo al menos un número con letras."),
@@ -348,7 +349,7 @@ const c1 = [
   phrase("Un amico.", "Un ami.", "A male friend.", "Un amigo."),
 ];
 const u03l1 = lesson({
-  id: "it1-u03-l1", title: t("Un objet, plusieurs objets", "One object, several objects", "Un objeto, varios objetos"),
+  id: "it1-u03-l1", meta: pendingItalianCanDos, title: t("Un objet, plusieurs objets", "One object, several objects", "Un objeto, varios objetos"),
   goal: t("Associer un article au genre et au nombre du nom.", "Match an article to the noun's gender and number.", "Relacionar el artículo con el género y número del nombre."), vocabulary: c1,
   grammar: { title: t("Articles et pluriels", "Articles and plurals", "Artículos y plurales"), body: t(
     "Les articles définis indiquent un nom identifié : il libro devient i libri ; la casa devient le case. Devant s + consonne, le masculin utilise lo et gli : lo studente, gli studenti. Devant une voyelle : l’amico, gli amici ; l’amica, le amiche. Au singulier indéfini : un libro, uno studente, una casa, un’amica. Un amico n’a pas d’apostrophe. Beaucoup de noms en -o font leur pluriel en -i, ceux en -a en -e, ceux en -e en -i. Apprends les exceptions avec leur article.",
@@ -387,7 +388,7 @@ const c2 = [
   phrase("Le case sono grandi.", "Les maisons sont grandes.", "The houses are big.", "Las casas son grandes."),
 ];
 const u03l2 = lesson({
-  id: "it1-u03-l2", title: t("Décrire avec précision", "Describe precisely", "Describir con precisión"),
+  id: "it1-u03-l2", meta: pendingItalianCanDos, title: t("Décrire avec précision", "Describe precisely", "Describir con precisión"),
   goal: t("Accorder des adjectifs avec les personnes et les objets.", "Make adjectives agree with people and objects.", "Concordar adjetivos con personas y objetos."), vocabulary: c2,
   grammar: { title: t("Quatre formes ou deux", "Four forms or two", "Cuatro formas o dos"), body: t(
     "Un adjectif en -o varie souvent en -o, -a, -i, -e : alto, alta, alti, alte. Il suit le genre et le nombre du nom, pas ceux de la personne qui parle. Un adjectif en -e a généralement une forme singulière commune et un pluriel en -i : interessante/interessanti, grande/grandi. Le verbe suit aussi le sujet : è au singulier, sono au pluriel. Pour montrer : questo libro, questa casa, questi libri, queste case. Apprends ces accords comme des groupes complets.",
@@ -423,7 +424,7 @@ const c3 = [
   phrase("Sua sorella.", "Sa sœur.", "His/her sister.", "Su hermana."),
 ];
 const u03l3 = lesson({
-  id: "it1-u03-l3", title: t("Les personnes importantes", "Important people", "Las personas importantes"),
+  id: "it1-u03-l3", meta: pendingItalianCanDos, title: t("Les personnes importantes", "Important people", "Las personas importantes"),
   goal: t("Présenter quelques relations avec les possessifs.", "Describe some relationships with possessives.", "Presentar algunas relaciones con posesivos."), vocabulary: c3,
   grammar: { title: t("Le possessif s’accorde avec le nom", "The possessive agrees with the noun", "El posesivo concuerda con el nombre"), body: t(
     "Mio, mia, miei, mie s’accordent avec ce qui est nommé : mio padre, mia sorella, i miei fratelli. Même logique pour tuo/tua/tuoi/tue, suo/sua/suoi/sue, nostro/nostra/nostri/nostre et vostro/vostra/vostri/vostre. Loro ne change pas. L’article accompagne généralement le possessif : la mia famiglia, i nostri amici. Avec un nom de parenté singulier non modifié, on l’omet souvent : mia madre, tuo padre ; au pluriel, on le retrouve. Sua peut signifier « sa » à lui ou à elle : le contexte précise la personne.",
@@ -503,7 +504,7 @@ const u03: CourseUnit = {
     t("Accorder des adjectifs simples.", "Make simple adjectives agree.", "Concordar adjetivos sencillos."),
     t("Parler de relations avec les possessifs.", "Talk about relationships with possessives.", "Hablar de relaciones con posesivos."),
   ], lessons: [u03l1, u03l2, u03l3], quiz: q03,
-  production: { id: "it1-u03-project", title: t("Un petit portrait de groupe", "A short group portrait", "Una pequeña descripción de grupo"), prompt: t("Décris en cinq phrases une famille, un groupe d’amis ou des personnages inventés. Donne deux relations, une occupation et deux descriptions. Inclus un groupe singulier et un groupe pluriel.", "Describe a family, a group of friends or fictional characters in five sentences. Give two relationships, an occupation and two descriptions. Include a singular group and a plural group.", "Describe en cinco frases una familia, un grupo de amigos o personajes inventados. Da dos relaciones, una ocupación y dos descripciones. Incluye un grupo singular y uno plural."), model: "Mia sorella è studentessa. Mio padre è insegnante. I nostri amici sono qui. Le ragazze sono alte. La mia famiglia è piccola.", rubric: [
+  production: { meta: { strand: "output", skill: "writing" }, id: "it1-u03-project", title: t("Un petit portrait de groupe", "A short group portrait", "Una pequeña descripción de grupo"), prompt: t("Décris en cinq phrases une famille, un groupe d’amis ou des personnages inventés. Donne deux relations, une occupation et deux descriptions. Inclus un groupe singulier et un groupe pluriel.", "Describe a family, a group of friends or fictional characters in five sentences. Give two relationships, an occupation and two descriptions. Include a singular group and a plural group.", "Describe en cinco frases una familia, un grupo de amigos o personajes inventados. Da dos relaciones, una ocupación y dos descripciones. Incluye un grupo singular y uno plural."), model: "Mia sorella è studentessa. Mio padre è insegnante. I nostri amici sono qui. Le ragazze sono alte. La mia famiglia è piccola.", rubric: [
     t("Mes relations utilisent des possessifs adaptés.", "My relationships use suitable possessives.", "Mis relaciones usan posesivos adecuados."),
     t("Un nom et un adjectif sont au pluriel.", "A noun and an adjective are plural.", "Un nombre y un adjetivo están en plural."),
     t("J’accorde è/sono avec le sujet.", "I match è/sono to the subject.", "Concuerdo è/sono con el sujeto."),
@@ -522,7 +523,7 @@ const d1 = [
   phrase("Capisco la domanda.", "Je comprends la question.", "I understand the question.", "Entiendo la pregunta."),
 ];
 const u04l1 = lesson({
-  id: "it1-u04-l1", title: t("Ce qu’on fait", "What we do", "Lo que hacemos"),
+  id: "it1-u04-l1", meta: pendingItalianCanDos, title: t("Ce qu’on fait", "What we do", "Lo que hacemos"),
   goal: t("Employer le présent des trois groupes de verbes.", "Use the present tense of the three verb groups.", "Usar el presente de los tres grupos verbales."), vocabulary: d1,
   grammar: { title: t("Trois terminaisons d’infinitif", "Three infinitive endings", "Tres terminaciones de infinitivo"), body: t(
     "Pour un verbe régulier, retire -are, -ere ou -ire et ajoute la terminaison du sujet. Parlare : parlo, parli, parla, parliamo, parlate, parlano. Prendere : prendo, prendi, prende, prendiamo, prendete, prendono. Dormire : dormo, dormi, dorme, dormiamo, dormite, dormono. Ces séries suivent io, tu, lui/lei, noi, voi, loro. Certains verbes en -ire ajoutent -isc- : capisco, capisci, capisce, capiamo, capite, capiscono. Le présent peut décrire une habitude. Non précède le verbe : non dormo.",
@@ -559,7 +560,7 @@ const d2 = [
   phrase("A che ora?", "À quelle heure ?", "At what time?", "¿A qué hora?"),
 ];
 const u04l2 = lesson({
-  id: "it1-u04-l2", title: t("Une semaine et une horloge", "A week and a clock", "Una semana y un reloj"),
+  id: "it1-u04-l2", meta: pendingItalianCanDos, title: t("Une semaine et une horloge", "A week and a clock", "Una semana y un reloj"),
   goal: t("Situer une routine dans le temps et exprimer sa fréquence.", "Locate a routine in time and express frequency.", "Situar una rutina en el tiempo y expresar su frecuencia."), vocabulary: d2,
   grammar: { title: t("Heure et fréquence", "Time and frequency", "Hora y frecuencia"), body: t(
     "Pour l’heure : È l’una, mais Sono le due/le otto. Pour le moment d’une action : all’una, alle nove. E mezza ajoute trente minutes ; e un quarto, quinze. Les jours sont lunedì, martedì, mercoledì, giovedì, venerdì, sabato, domenica. Il lunedì et la domenica expriment ici une habitude ; lundi prochain se repère par le contexte et lunedì sans article. Sempre signifie toujours, spesso souvent, qualche volta parfois. Avec mai dans notre phrase négative, garde non avant le verbe : Non lavoro mai la domenica.",
@@ -596,7 +597,7 @@ const d3 = [
   phrase("Faccio colazione.", "Je prends le petit-déjeuner.", "I have breakfast.", "Desayuno."),
 ];
 const u04l3 = lesson({
-  id: "it1-u04-l3", title: t("Du réveil au départ", "From waking up to leaving", "Del despertar a la salida"),
+  id: "it1-u04-l3", meta: pendingItalianCanDos, title: t("Du réveil au départ", "From waking up to leaving", "Del despertar a la salida"),
   goal: t("Raconter une courte routine avec des verbes pronominaux.", "Describe a short routine with reflexive verbs.", "Contar una rutina breve con verbos pronominales."), vocabulary: d3,
   grammar: { title: t("Mi, ti, si : l’action revient au sujet", "Mi, ti, si: the action returns to the subject", "Mi, ti, si: la acción vuelve al sujeto"), body: t(
     "Alzarsi se conjugue avec un pronom avant le verbe : mi alzo, ti alzi, si alza, ci alziamo, vi alzate, si alzano. Le pronom change avec le sujet. Svegliarsi, lavarsi et prepararsi suivent ici le même principe. Avec non : Non mi alzo presto. Deux verbes utiles sont irréguliers : andare donne vado, vai, va, andiamo, andate, vanno ; fare donne faccio, fai, fa, facciamo, fate, fanno. Apprends aussi les groupes al lavoro, « au travail », et fare colazione, « prendre le petit-déjeuner ».",
@@ -672,7 +673,7 @@ const u04: CourseUnit = {
     t("Dire une heure et une fréquence.", "Give a time and a frequency.", "Decir una hora y una frecuencia."),
     t("Raconter une routine avec des verbes pronominaux.", "Describe a routine with reflexive verbs.", "Contar una rutina con verbos pronominales."),
   ], lessons: [u04l1, u04l2, u04l3], quiz: q04,
-  production: { id: "it1-u04-project", title: t("Une journée sur mesure", "A day of your own", "Un día a tu medida"), prompt: t("Écris six phrases sur une journée réelle ou inventée. Donne deux heures, deux actions pronominales, une activité avec noi et une habitude négative. Lis ensuite le texte à Yoppo.", "Write six sentences about a real or invented day. Include two times, two reflexive actions, an activity with noi and a negative habit. Then read it to Yoppo.", "Escribe seis frases sobre un día real o inventado. Incluye dos horas, dos acciones pronominales, una actividad con noi y un hábito negativo. Después léelo a Yoppo."), model: "Mi sveglio alle sette. Mi preparo. Faccio colazione alle otto. Lavoro alle nove. Noi studiamo insieme. Non lavoro mai la domenica.", rubric: [
+  production: { meta: { strand: "output", skill: "writing" }, id: "it1-u04-project", title: t("Une journée sur mesure", "A day of your own", "Un día a tu medida"), prompt: t("Écris six phrases sur une journée réelle ou inventée. Donne deux heures, deux actions pronominales, une activité avec noi et une habitude négative. Lis ensuite le texte à Yoppo.", "Write six sentences about a real or invented day. Include two times, two reflexive actions, an activity with noi and a negative habit. Then read it to Yoppo.", "Escribe seis frases sobre un día real o inventado. Incluye dos horas, dos acciones pronominales, una actividad con noi y un hábito negativo. Después léelo a Yoppo."), model: "Mi sveglio alle sette. Mi preparo. Faccio colazione alle otto. Lavoro alle nove. Noi studiamo insieme. Non lavoro mai la domenica.", rubric: [
     t("J’indique deux heures avec la bonne formule.", "I give two times using the correct phrase.", "Indico dos horas con la fórmula adecuada."),
     t("Mes pronoms mi/ci correspondent aux verbes.", "My mi/ci pronouns match their verbs.", "Mis pronombres mi/ci corresponden a los verbos."),
     t("Je distingue une action personnelle et une action de groupe.", "I distinguish personal and group actions.", "Distingo una acción personal y otra de grupo."),
@@ -694,7 +695,7 @@ const e1 = [
   phrase("Una bottiglia d’acqua.", "Une bouteille d’eau.", "A bottle of water.", "Una botella de agua."),
 ];
 const u05l1 = lesson({
-  id: "it1-u05-l1", title: t("Une pause avec Yoppo", "A break with Yoppo", "Una pausa con Yoppo"),
+  id: "it1-u05-l1", meta: pendingItalianCanDos, title: t("Une pause avec Yoppo", "A break with Yoppo", "Una pausa con Yoppo"),
   goal: t("Commander deux produits et choisir une quantité dans un menu fictif.", "Order two items and select quantities from a fictional menu.", "Pedir dos productos y elegir cantidades en un menú ficticio."), vocabulary: e1,
   grammar: { title: t("Demander avec vorrei", "Request with vorrei", "Pedir con vorrei"), body: t(
     "Vorrei signifie « je voudrais » : retiens cette forme polie comme un outil, sans apprendre maintenant tout le conditionnel. Après vorrei, place le produit avec son article ou sa quantité : vorrei un caffè, vorrei due panini. Une demande courte peut aussi être un nom suivi de per favore. Per me indique à qui la commande est destinée ; e relie deux produits. Le singulier panino devient panini ; caffè garde la même forme au pluriel : un caffè, due caffè. Al banco et al tavolo sont des groupes utiles ; nous analyserons al dans l’unité suivante. Les montants de notre jeu sont inventés.",
@@ -741,7 +742,7 @@ const e2 = [
   phrase("Tre mele.", "Trois pommes.", "Three apples.", "Tres manzanas."),
 ];
 const u05l2 = lesson({
-  id: "it1-u05-l2", title: t("Le panier des quantités", "A basket of quantities", "La cesta de las cantidades"),
+  id: "it1-u05-l2", meta: pendingItalianCanDos, title: t("Le panier des quantités", "A basket of quantities", "La cesta de las cantidades"),
   goal: t("Distinguer nombre d’objets, poids et contenant.", "Distinguish item count, weight and container.", "Distinguir número de objetos, peso y recipiente."), vocabulary: e2,
   grammar: { title: t("Combien, et de quoi ?", "How much, and of what?", "¿Cuánto y de qué?"), body: t(
     "Un nombre précède directement un objet comptable : due panini, tre mele. Pour préciser un poids ou un contenant, on utilise di : un chilo di pomodori, un bicchiere di acqua. Di s’élide souvent devant une voyelle : d’acqua. Un etto vaut cent grammes ; due etti, deux cents grammes. Mezzo chilo vaut un demi-kilo. Un po’ di exprime une petite quantité non précise ; po’ s’écrit avec une apostrophe. La question quanto pane? porte sur une quantité ; quante mele? sur un nombre de pommes. Ne confonds pas due mele et due chili di mele : le chiffre ne mesure pas la même chose.",
@@ -778,7 +779,7 @@ const e3 = [
   phrase("Il resto è quattro euro.", "La monnaie à rendre est de quatre euros.", "The change is four euros.", "El cambio es de cuatro euros."),
 ];
 const u05l3 = lesson({
-  id: "it1-u05-l3", title: t("L’enquête des prix", "The price investigation", "La investigación de los precios"),
+  id: "it1-u05-l3", meta: pendingItalianCanDos, title: t("L’enquête des prix", "The price investigation", "La investigación de los precios"),
   goal: t("Demander un prix, comprendre un total et annoncer un mode de paiement.", "Ask a price, understand a total and state a payment method.", "Preguntar un precio, entender un total e indicar un medio de pago."), vocabulary: e3,
   grammar: { title: t("Costa, costano et les euros", "Costa, costano and euros", "Costa, costano y los euros"), body: t(
     "Le verbe costare suit le présent en -are. Un produit singulier costa ; plusieurs produits costano. La question utilise quanto : quanto costa questo panino? Quanto costano due caffè? Euro ne change pas au pluriel : un euro, sei euro. Un prix écrit 6,50 € se lit sei euro e cinquanta, avec centesimi compris ; on peut dire sei euro e cinquanta centesimi. Pour un total, sono sei euro est une formule utile. Pago vient de pagare : le g reste dur. Con la carta et in contanti décrivent deux moyens de paiement, sans garantir leur disponibilité dans un commerce réel. Ecco présente ce qu’on donne.",
@@ -840,7 +841,7 @@ const u05: CourseUnit = {
     t("Distinguer commande, total et monnaie.", "Distinguish an order, total and change.", "Distinguir pedido, total y cambio."),
   ],
   lessons: [u05l1, u05l2, u05l3], quiz: q05,
-  production: { id: "it1-u05-project", title: t("Ta pause à Bologne", "Your Bologna break", "Tu pausa en Bolonia"),
+  production: { meta: { strand: "output", skill: "writing" }, id: "it1-u05-project", title: t("Ta pause à Bologne", "Your Bologna break", "Tu pausa en Bolonia"),
     prompt: t("Écris un mini-dialogue de cinq à sept répliques. Choisis deux produits étudiés, donne les quantités, invente un prix total et précise ton paiement. Ajoute une salutation et une formule polie. Tu peux jouer les deux rôles avec Yoppo.", "Write a five-to-seven-turn mini-dialogue. Choose two studied items, give quantities, invent a total price and state your payment method. Include a greeting and a polite phrase. You can act both roles with Yoppo.", "Escribe un minidiálogo de cinco a siete intervenciones. Elige dos productos estudiados, indica cantidades, inventa un precio total y precisa el pago. Añade un saludo y una fórmula cortés. Puedes representar ambos papeles con Yoppo."),
     model: "— Buongiorno!\n— Buongiorno. Vorrei un tè e due panini, per favore.\n— Ecco. Sono dieci euro.\n— Pago con la carta.\n— Grazie!\n— Arrivederci!",
     rubric: [
@@ -868,7 +869,7 @@ const f1 = [
   phrase("Ci sono tre finestre.", "Il y a trois fenêtres.", "There are three windows.", "Hay tres ventanas."),
 ];
 const u06l1 = lesson({
-  id: "it1-u06-l1", title: t("La maison à explorer", "Explore the home", "Explorar la casa"),
+  id: "it1-u06-l1", meta: pendingItalianCanDos, title: t("La maison à explorer", "Explore the home", "Explorar la casa"),
   goal: t("Décrire les pièces présentes et celles qui manquent.", "Describe which rooms are present and which are missing.", "Describir qué habitaciones hay y cuáles faltan."), vocabulary: f1,
   grammar: { title: t("C’è ou ci sono ?", "C’è or ci sono?", "¿C’è o ci sono?"), body: t(
     "C’è présente un élément singulier : c’è una cucina. Ci sono présente plusieurs éléments : ci sono due camere. On emploie aussi c’è avec un nom non comptable singulier, comme c’è acqua. Non précède toute la construction : non c’è un balcone, non ci sono finestre. L’ordre peut rester le même dans une question : c’è un bagno? L’intonation et le point d’interrogation signalent la question. Compare il bagno è piccolo, qui décrit une pièce identifiée, et c’è un bagno piccolo, qui annonce son existence. Anche signifie aussi. Dans c’è, l’apostrophe et l’accent de è font partie de l’orthographe.",
@@ -904,7 +905,7 @@ const f2 = [
   phrase("Abito a Bologna.", "J’habite à Bologne.", "I live in Bologna.", "Vivo en Bolonia."),
 ];
 const u06l2 = lesson({
-  id: "it1-u06-l2", title: t("Où est la clé ?", "Where is the key?", "¿Dónde está la llave?"),
+  id: "it1-u06-l2", meta: pendingItalianCanDos, title: t("Où est la clé ?", "Where is the key?", "¿Dónde está la llave?"),
   goal: t("Situer un objet et un service dans leur environnement.", "Locate an object and a local service.", "Situar un objeto y un servicio en su entorno."), vocabulary: f2,
   grammar: { title: t("Les prépositions rencontrent les articles", "Prepositions meet articles", "Las preposiciones y los artículos"), body: t(
     "In signifie ici dans, su sur, sotto sous. Certaines prépositions fusionnent avec l’article : a + il = al, a + la = alla ; in + il = nel, in + la = nella ; su + il = sul, su + la = sulla. Devant une voyelle : all’, nell’, sull’. Avec i et le : ai/alle, nei/nelle, sui/sulle. Avec lo/gli : allo/agli, nello/negli, sullo/sugli. Di se combine aussi : del, della, dell’, dei, delle, dello, degli. Devant, à côté de et près de se construisent ici avec a : davanti a, accanto a, vicino a. En revanche, ici sotto prend directement l’article : sotto la sedia. Avec une ville, on emploie généralement a : abito a Bologna ; avec un pays, in : abito in Italia.",
@@ -941,7 +942,7 @@ const f3 = [
   phrase("Continua per due caselle.", "Continue pendant deux cases.", "Continue for two grid squares.", "Continúa durante dos casillas."),
 ];
 const u06l3 = lesson({
-  id: "it1-u06-l3", title: t("Guide Yoppo dans le quartier", "Guide Yoppo around the neighbourhood", "Guía a Yoppo por el barrio"),
+  id: "it1-u06-l3", meta: pendingItalianCanDos, title: t("Guide Yoppo dans le quartier", "Guide Yoppo around the neighbourhood", "Guía a Yoppo por el barrio"),
   goal: t("Demander un lieu et suivre un petit trajet sur une grille fictive.", "Ask about a place and follow a short route on a fictional grid.", "Preguntar por un lugar y seguir un trayecto breve en una cuadrícula ficticia."), vocabulary: f3,
   grammar: { title: t("Donner une consigne à tu", "Give an instruction to tu", "Dar una instrucción a tu"), body: t(
     "Pour guider Yoppo, que nous tutoyons, l’impératif des verbes réguliers en -are se termine en -a : gira, attraversa, continua. Les verbes en -ere et beaucoup de verbes en -ire ont -i : prendi, dormi. Tu as déjà rencontré leggi et scrivi. Certains verbes sont irréguliers : andare donne va’ ou vai ; notre cours utilise vai. Pour interdire une action à tu, place non devant l’infinitif : non girare. Ce sont des consignes familières, pas les formes de politesse pour Lei. Pour demander poliment un lieu, retiens Scusi, dov’è…? Dov’è réunit dove et è. Sur notre grille, casella signifie case ; per due caselle indique une distance de deux cases.",
@@ -1011,7 +1012,7 @@ const u06: CourseUnit = {
     t("Demander un lieu et donner un trajet court.", "Ask about a place and give a short route.", "Preguntar por un lugar y dar un trayecto breve."),
   ],
   lessons: [u06l1, u06l2, u06l3], quiz: q06,
-  production: { id: "it1-u06-project", title: t("Le quartier que tu inventes", "The neighbourhood you invent", "El barrio que inventas"),
+  production: { meta: { strand: "output", skill: "writing" }, id: "it1-u06-project", title: t("Le quartier que tu inventes", "The neighbourhood you invent", "El barrio que inventas"),
     prompt: t("Imagine un logement et son quartier. Écris six phrases : ce qu’il y a au singulier et au pluriel, deux positions d’objets ou de lieux, une question pour trouver un lieu et une consigne pour y aller. Utilise les mots étudiés ; aucune adresse personnelle n’est nécessaire.", "Imagine a home and its neighbourhood. Write six sentences: what exists in the singular and plural, two positions of objects or places, a question to find a place and one direction to reach it. Use the words studied; no personal address is needed.", "Imagina una vivienda y su barrio. Escribe seis frases: qué hay en singular y plural, dos posiciones de objetos o lugares, una pregunta para encontrar un lugar y una indicación para llegar. Usa las palabras estudiadas; no hace falta una dirección personal."),
     model: "C’è una cucina grande. Ci sono due camere. Il libro è sul tavolo. La farmacia è accanto alla banca. Scusi, dov’è la farmacia? Vai sempre dritto.",
     rubric: [
