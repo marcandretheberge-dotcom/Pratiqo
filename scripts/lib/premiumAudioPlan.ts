@@ -4,7 +4,7 @@ import { getYoAudioAccentProfile, type YoAudioAccentProfileId } from "../../lib/
 import type { YoTargetLanguage } from "../../lib/yo/types";
 import { introCourses } from "../../lib/yo/shared/course";
 import { introAudioPaths } from "../../lib/yo/shared/audio.server";
-import { courseSpeechLanguage } from "../../lib/yo/shared/speechLanguage";
+import { learningLanguageId } from "../../lib/yo/config/languages";
 import { personalizedItalianUnits, moduleBank, placementChecks } from "../../lib/yo/personalized/courseData";
 import { unitSpeech, activitySpeech, distinctSpeech } from "../../lib/yo/italian/course/courseSpeech";
 import { courseAudioPaths } from "../../lib/yo/italian/course/courseAudio.server";
@@ -19,7 +19,7 @@ export type PremiumAudioCoverage = { language: string; total: number; recorded: 
 const accents: Record<YoTargetLanguage, YoAudioAccentProfileId> = {
   en: "canadian_english", fr: "quebec_french", es: "latin_american_neutral",
   it: "italian_standard", de: "german_standard", pt: "brazilian_portuguese",
-  ja: "japanese_standard", zh: "mandarin_standard",
+  ja: "japanese_standard", zh: "mandarin_standard", ko: "korean_standard",
 };
 
 /** Offline inventory only. Planned object paths are never published as playable recordings. */
@@ -42,7 +42,7 @@ export function buildPremiumAudioPlan(scope: PremiumAudioScope): { items: Premiu
   }
   if (scope === "introductions" || scope === "all") {
     for (const course of introCourses) {
-      const language = courseSpeechLanguage(course.language);
+      const language = learningLanguageId(course.language);
       if (!language) throw new Error(`Unmapped curriculum language: ${course.language}`);
       collect(language, course.speechLocale, course.phrases.map(phrase => phrase.text), introAudioPaths(course));
     }
@@ -57,7 +57,7 @@ export function buildPremiumAudioPlan(scope: PremiumAudioScope): { items: Premiu
   }
   if (scope === "interests" || scope === "all") {
     for (const [key, corpus] of Object.entries(interestCorpus)) {
-      const language = courseSpeechLanguage(key);
+      const language = learningLanguageId(key);
       if (!language) throw new Error(`Unmapped interest language: ${key}`);
       const texts = [...Object.values(corpus.venues).map(v => v.question.text), ...Object.values(corpus.directions).map(d => d.text), corpus.exit.text, corpus.thanks.text, corpus.repeat.text];
       const recorded = Object.fromEntries(texts.flatMap(text => {

@@ -15,7 +15,7 @@ test("the recording plan is deterministic and contains only real unresolved curr
   assert.equal(new Set(plan.items.map(item => item.storagePath)).size, plan.items.length);
   assert.ok(plan.coverage.reduce((total, row) => total + row.missing, 0) >= plan.items.length);
   assert.ok(plan.coverage.every(row => row.total === row.recorded + row.missing));
-  assert.deepEqual(new Set(plan.coverage.map(row => row.language)), new Set(["en", "fr", "es", "de", "pt", "ja", "zh", "it"]));
+  assert.deepEqual(new Set(plan.coverage.map(row => row.language)), new Set(["en", "fr", "es", "de", "pt", "ja", "zh", "it", "ko"]));
   for (const item of plan.items) {
     const profile = getYoAudioAccentProfile(item.accentProfile);
     assert.equal(item.ttsInstructions, profile.ttsInstructions);
@@ -37,14 +37,15 @@ test("the recording plan is deterministic and contains only real unresolved curr
 
 test("scopes keep introductions, the current Italian route and interest practice isolated", () => {
   const intros = buildPremiumAudioPlan("introductions"), italian = buildPremiumAudioPlan("italian-current");
-  assert.equal(intros.coverage.length, 7);
+  assert.equal(intros.coverage.length, 8);
   assert.equal(italian.coverage.length, 1);
   assert.ok(intros.items.every(item => item.targetLanguage !== "it"));
   assert.ok(italian.items.every(item => item.locale === "it-IT" && item.accentProfile === "italian_standard"));
   const interests = buildPremiumAudioPlan("interests");
-  assert.equal(interests.coverage.length, 8);
-  assert.equal(interests.coverage.reduce((n, row) => n + row.total, 0), 96);
+  assert.equal(interests.coverage.length, 9);
+  assert.equal(interests.coverage.reduce((n, row) => n + row.total, 0), 108);
   assert.equal(interests.coverage.reduce((n, row) => n + row.recorded, 0), 96);
+  assert.deepEqual(interests.coverage.find(row => row.language === "ko"), { language: "ko", total: 12, recorded: 0, missing: 12 });
   const expected = [...new Map([...intros.items, ...italian.items, ...interests.items].map(item => [`${item.locale}:${item.text}`, item])).values()];
   assert.deepEqual(buildPremiumAudioPlan("all").items, expected);
 });
