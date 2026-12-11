@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BedDouble, BookOpen, DoorOpen, Flame, KeyRound, Luggage, MapPin, Play, Volume2, Waves } from "lucide-react";
 import type { YoLocale } from "@/lib/yo/types";
-import { arrivalKey, initialDraft, itinerary, montevideoVoicePath, outings, phrases, readDraft, sceneCues, scenes, voices, type PhraseId, type TravelDraft } from "@/lib/yo/spanish/montevideoArrival";
+import { arrivalKey, initialDraft, itinerary, montevideoVoicePath, outings, phrases, readDraft, sceneCues, scenePicture, scenes, voices, type PhraseId, type TravelDraft } from "@/lib/yo/spanish/montevideoArrival";
 import { interestLabels, readInterestPreferences, type InterestId } from "@/lib/yo/interests/preferences";
 import { foundationSettings } from "@/lib/yo/foundations/experience";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
@@ -83,6 +83,9 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
   const route=itinerary(draft.interest), id=route[draft.step];
   const scene=id==="choose"||id==="done"?null:scenes[id];
   const cue=id==="choose"||id==="done"?null:sceneCues[id];
+  const picture=scenePicture(id);
+  const pictureElement=<Image loading="eager" src={photoRoot+picture.file} width={picture.width} height={picture.height}
+    sizes="(max-width: 672px) 100vw, 672px" alt={picture.alt[locale]} className="h-full w-full object-cover"/>;
   const storedPreferences=readInterestPreferences("es");
   const options=outings(storedPreferences??interests);
   function save(change: Partial<TravelDraft>) {
@@ -103,18 +106,17 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
   }
   if(draft.closed && !mapHref)return <button type="button" data-uy-resume className={chip+" my-3 inline-flex items-center gap-2"} onClick={()=>move(draft.step,{closed:false,answered:draft.answered})}><MapPin size={18}/>Montevideo · {done?t("Mon carnet","My notebook","Mi cuaderno"):t("Reprendre l’escale","Resume the stop","Retomar la visita")}</button>;
   if(!started && scene)return <section className="mx-auto max-w-2xl overflow-hidden bg-white text-teal-950">
-    <Image src={photoRoot+"carte-illustree.webp"} width={960} height={640} alt="Ciudad Vieja · Montevideo" className="aspect-[2/1] w-full object-cover"/>
+    <div className="aspect-[2/1] w-full">{pictureElement}</div>
     <div className="space-y-3 p-5"><p className="text-sm font-semibold">Uruguay · Montevideo</p><h2 lang="es" className="font-serif text-3xl">{scene.title}</h2>
     <div className="flex flex-wrap gap-2"><button type="button" className={primary} onClick={()=>begin(!readInsteadPreferred())}><Play size={18}/>{draft.step||draft.answered?t("Reprendre la visite","Resume visit","Retomar la visita"):t("Commencer la visite","Start visit","Empezar la visita")}</button>
     <button type="button" className={chip} onClick={()=>begin(false)}>{t("Sans voix","Without narration","Sin narración")}</button></div></div></section>;
-  const visual=id==="music"?"candombe":id==="food"?"asado":"rambla";
-  const atHotel=id==="room"||id==="return"||id==="hotel";
   const content = <section data-uy-arrival={id} aria-label={t("Escale à Montevideo","Montevideo stop","Escala en Montevideo")} className="mx-auto mb-6 max-w-2xl overflow-hidden border-b border-stone-200 bg-white text-stone-900">
     <div className="relative isolate bg-teal-950">
       {film && id==="arrival" ? <><video ref={video} controls playsInline autoPlay preload="none" poster="/companion/travel/films/departure.webp" src="/companion/travel/films/departure.mp4" onEnded={()=>setFilm(false)} onError={()=>setFilm(false)} className="aspect-[2/1] w-full object-contain"/>
         <button className="absolute right-2 top-2 min-h-11 rounded-lg bg-white px-3 text-sm font-bold text-teal-950" onClick={()=>setFilm(false)}>{t("Passer le vol","Skip flight","Saltar el vuelo")}</button></>
         : <div className="relative h-44 overflow-hidden sm:h-60">
-          {id==="arrival" ? <Image src={photoRoot+"carte-illustree.webp"} alt="Ciudad Vieja · Montevideo" width={960} height={640} className="h-full w-full object-cover"/> : atHotel ? <Image loading="eager" src={photoRoot+"recepcion.jpg"} width={1280} height={512} sizes="(max-width: 672px) 100vw, 672px" className="h-full w-full object-cover" alt={t("À la réception : une clé sur le comptoir, une valise près de la porte fermée.","At reception: a key on the counter and a bag beside the closed door.","En recepción hay una llave sobre el mostrador y una valija junto a la puerta cerrada.")}/> : <Image loading="eager" src={photoRoot+visual+".jpg"} alt={visual==="rambla"?"Rambla de Pocitos, Montevideo":visual==="asado"?"Asado, Mercado del Puerto":"Candombe, Montevideo"} width={640} height={480} className="h-full w-full object-cover"/>}
+          {pictureElement}
+          {picture.showCityCaption&&<span className="absolute bottom-2 left-3 rounded bg-white/95 px-2 py-1 text-xs font-semibold text-teal-950">{picture.alt[locale]}</span>}
           {(id==="coast"||id==="nature"||id==="food")&&<SoundPostcard key={id} file={id==="food"?"parrilla-fire":"rambla-wash"} label={id==="food"?t("Le feu","The fire","El fuego"):t("Le clapotis","Water on the shore","El agua en la orilla")}/>}
           {id==="arrival"&&<div className="absolute inset-y-2 left-3 flex items-center rounded-lg bg-white/95 px-3">
             <Image src={photoRoot+"map.svg"} width={100} height={140} alt={t("Uruguay en Amérique du Sud, Montevideo sur la côte sud","Uruguay in South America, Montevideo on the southern coast","Uruguay en América del Sur, Montevideo en la costa sur")} className="h-full w-auto py-2"/></div>}
@@ -124,7 +126,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
     <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3 text-sm"><span className="font-bold text-teal-800">URUGUAY · {draft.step+1}/{route.length}</span>
         {mapHref ? <Link className="es-text" href={mapHref}>{t("Carte du cours","Course map","Mapa del curso")}</Link> : <button className="min-h-11 underline" onClick={()=>move(draft.step,{closed:true,answered:draft.answered})}>{t("Voir le parcours","Go to course","Ver el recorrido")}</button>}</div>
-      <h2 ref={title} tabIndex={-1} lang="es" className="font-serif text-3xl text-teal-950">{scene?.title??(done?t("Mon carnet de Montevideo","My Montevideo notebook","Mi cuaderno de Montevideo"):t("Ta première sortie","Your first outing","Tu primera salida"))}</h2>
+      <h2 ref={title} tabIndex={-1} lang={scene?"es":locale} className="font-serif text-3xl text-teal-950">{scene?.title??(done?t("Mon carnet de Montevideo","My Montevideo notebook","Mi cuaderno de Montevideo"):t("Ta première sortie","Your first outing","Tu primera salida"))}</h2>
       {id==="choose" && <div className="grid gap-2">{options.map(i=><button key={i} className={chip} onClick={()=>{if(!started)begin(!readInsteadPreferred());move(5,{interest:i});}}><span className="text-sm text-teal-800">{interestLabels[i][locale]}</span><br/><span lang="es">{scenes[i].title}</span></button>)}</div>}
       {scene && cue && id!=="choose" && id!=="done" && <>
         <div className="flex items-start gap-3">
@@ -140,7 +142,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
         <div className="flex flex-wrap gap-2">{(done?reviewWords:scene!.words).map(k=>{
           const Icon=symbols[k as keyof typeof symbols]??BookOpen;
           return <button type="button" key={k} lang="es" className={chip+" inline-flex items-center gap-2"} aria-pressed={word===k} onClick={()=>{stopLessonAudio();setWord(word===k?null:k);}}><Icon aria-hidden size={17}/>{phrases[k].es}</button>;
-        })}</div>{word&&<div className="mt-3 border-l-4 border-teal-600 pl-3"><p className="mb-1 font-semibold">{phrases[word][locale]}</p><AudioLine id={word} locale={locale} autoPlay={autoVoice} playbackElement={playbackElement}/></div>}
+        })}</div>{word&&<div className="mt-3 border-l-4 border-teal-600 pl-3"><dl className="mb-1"><dt lang="es" className="font-semibold">{phrases[word].es}</dt>{locale!=="es"&&<dd lang={locale}>{phrases[word][locale]}</dd>}</dl><AudioLine id={word} locale={locale} autoPlay={autoVoice} playbackElement={playbackElement}/></div>}
       </div>}
       {scene&&cue&&<fieldset className="border-t border-stone-200 pt-2"><legend lang={locale} className="pr-2 font-bold">{cue.task[locale]}</legend>
         <div className="grid gap-3">{scene.choices.map((answer,i)=>{
