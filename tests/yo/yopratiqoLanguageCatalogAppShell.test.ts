@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { createRequire } from "node:module";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { DominicanCourseEntry } from "@/components/yo/DominicanCourseEntry";
+import { PaidSpanishCourses } from "@/components/yo/PaidSpanishCourses";
 import { deriveDominicanRdCourseProgress, DOMINICAN_RD_ROUTES } from "@/lib/yopratiqo/dominicanRepublicCourseProgress";
 import { DOMINICAN_RD_COURSE_ID } from "@/lib/yo/dominicanRepublicProgressPayloads";
 import { buildYoLocaleHref } from "@/lib/yo/localize";
@@ -59,23 +59,24 @@ for (const locale of ["fr", "en", "es"] as const) test(`${locale}: all available
  assert.match(html, /min-w-0/);
  assert.match(html, /break-words/);
 });
-for (const locale of ["fr", "en", "es"] as const) test(`course entry in ${locale} opens the free lesson or next saved module in one tap`, () => {
- const entry = (ids: string[]) => {
-   const progress = deriveDominicanRdCourseProgress(ids.map(module_id => ({
-     course_id: DOMINICAN_RD_COURSE_ID, module_id, progress_state: "completed" as const,
-   })));
-   return new JSDOM(renderToStaticMarkup(React.createElement(DominicanCourseEntry, { locale, progress }))).window.document;
- };
- for (const [ids, route] of [[[], DOMINICAN_RD_ROUTES.intro], [["module-2"], DOMINICAN_RD_ROUTES["module-3"]]] as const) {
-   const document = entry([...ids]);
-   assert.equal(document.querySelector('[data-testid="yo-featured-lesson"]').getAttribute("href"), buildYoLocaleHref(route, locale));
-   assert.equal(document.querySelector('[data-testid="yo-full-course"]').getAttribute("href"), buildYoLocaleHref(DOMINICAN_RD_ROUTES.courseHome, locale));
-   assert.ok(document.body.textContent.includes({fr:"Inscriptions fermées",en:"Enrollment closed",es:"Inscripciones cerradas"}[locale]));
-   assert.equal(document.querySelector('a[href*="checkout"], a[href*="stripe.com"]'), null);
- }
- const done = entry(["module-2", "module-3", "module-4", "module-5"]);
- assert.equal(done.querySelectorAll("a").length, 1);
- assert.equal(done.querySelector("a").getAttribute("href"), buildYoLocaleHref(DOMINICAN_RD_ROUTES.courseHome, locale));
+for (const locale of ["fr", "en", "es"] as const) test(`both paid courses are one tap away in ${locale} with or without saved progress`, () => {
+  for (const ids of [[], ["module-2"], ["module-2", "module-3", "module-4", "module-5"]]) {
+    const progress = deriveDominicanRdCourseProgress(ids.map(module_id => ({
+      course_id: DOMINICAN_RD_COURSE_ID, module_id, progress_state: "completed" as const,
+    })));
+    const html = renderToStaticMarkup(React.createElement(PaidSpanishCourses, { locale, progress }));
+    const doc = new JSDOM(html).window.document as Document;
+    const links = [...doc.querySelectorAll("ul > li > a")];
+    assert.deepEqual(links.map(link => link.getAttribute("href")), [
+      "/yo/langues/espagnol/cours/uruguay", DOMINICAN_RD_ROUTES.courseHome,
+    ].map(path => buildYoLocaleHref(path, locale)));
+    assert.deepEqual(links.map(link => link.querySelector("strong")?.textContent), [
+      "Uruguay", { fr: "République dominicaine", en: "Dominican Republic", es: "República Dominicana" }[locale],
+    ]);
+    assert.equal(doc.querySelector("details, a[href*=checkout], a[href*='stripe.com']"), null);
+    assert.equal(doc.querySelector('[data-testid="yo-resume-dominican"]')?.getAttribute("href") ?? null,
+      ids.length === 1 ? buildYoLocaleHref(DOMINICAN_RD_ROUTES["module-3"], locale) : null);
+  }
 });
 test("the catalog header groups secondary destinations and the display language in one menu", () => {
  const html = renderToStaticMarkup(React.createElement(YoAppHeader, {
@@ -101,10 +102,11 @@ test("catalog uses a real viewport shell, a scrollable list, shared header and d
  assert.match(header, /<YoPratiqoLogo/);
  assert.match(header, /<YoLanguageSelector/);
 });
-test("public home and signed-in learner hub put the lesson before the alternate language catalog", () => {
+test("public home, Spanish catalog and learner hub put both paid courses before secondary choices", () => {
  const home=read("app/yo/page.tsx"), student=read("components/yo/YoStudentHubContent.tsx");
- assert.match(home, /<DominicanCourseEntry[\s\S]*?href=\{languesHref\}[\s\S]*?<details/);
- assert.match(student, /\{currentCourseBlock\}[\s\S]*?buildYoLocaleHref\("\/yo\/langues", l\)[\s\S]*?<details/);
+ assert.match(read("app/yo/langues/espagnol/page.tsx"), /<PaidSpanishCourses[\s\S]*?<details/);
+ assert.match(home, /<PaidSpanishCourses[\s\S]*?href=\{languesHref\}[\s\S]*?<details/);
+ assert.match(student, /<PaidSpanishCourses[\s\S]*?buildYoLocaleHref\("\/yo\/langues", l\)[\s\S]*?<details/);
  assert.match(home, /<YoLanguageSelector locale=\{locale\}/);
 });
 test("the live catalog keeps francisation within Quebec French and never advertises unfinished languages", () => {

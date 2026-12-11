@@ -37,7 +37,7 @@ import { YoAppHeroCard } from "@/components/yo/YoAppHeroCard";
 import { YoAppLandingShell } from "@/components/yo/YoAppLandingShell";
 import { YoAppValueStrip } from "@/components/yo/YoAppValueStrip";
 import { YoPratiqoLogo } from "@/components/yo/YoPratiqoLogo";
-import { DominicanCourseEntry } from "@/components/yo/DominicanCourseEntry";
+import { PaidSpanishCourses } from "@/components/yo/PaidSpanishCourses";
 import { loadDominicanCourseEntryProgress } from "@/lib/yopratiqo/loadAuthenticatedProgressSnapshots";
 import { YoLanguageSelector } from "@/components/yo/YoLanguageSelector";
 import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
@@ -284,7 +284,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
 
       <main>
         <div className="mx-auto max-w-5xl px-4 pb-3 pt-5 sm:px-8 sm:pt-9">
-          <DominicanCourseEntry locale={locale} progress={progress} />
+          <PaidSpanishCourses locale={locale} progress={progress} />
           <Link href={languesHref} className="mt-2 inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-[#244c3e]">
             <Globe2 size={17} aria-hidden /> {locale === "en" ? "Choose another language" : "Choisir une autre langue"}
           </Link>

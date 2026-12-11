@@ -19,18 +19,21 @@ with sync_playwright() as engine:
     for width, height in [(320, 720), (393, 852), (1280, 850)]:
         page = browser.new_page(viewport={"width": width, "height": height}, locale="fr-CA", reduced_motion="reduce")
         page.set_default_timeout(16000)
-        page.goto(base + "/yo/langues?lang=fr", wait_until="domcontentloaded")
+        page.goto(base + "/yo", wait_until="domcontentloaded")
         consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
         page.add_locator_handler(consent, lambda button: button.click())
-        page.locator('.yo-course-row[href="/yo/langues/espagnol"]').click()
-        expect(page.get_by_test_id("yo-featured-lesson")).to_have_attribute("href", hub + "/pays/republique-dominicaine/intro")
-        expect(page.get_by_test_id("yo-full-course")).to_have_attribute("href", hub + "/pays/republique-dominicaine")
-        page.get_by_text("Cartes et autres cours d’espagnol", exact=True).click()
-        expect(page.locator(".es-cover")).to_have_count(2)
-        if consent.is_visible():
-            consent.click()
+        for entry in ("/yo", hub):
+            page.goto(base + entry, wait_until="domcontentloaded")
+            for country in ("uruguay", "republique-dominicaine"):
+                card = page.get_by_test_id("yo-course-" + country)
+                expect(card).to_be_in_viewport(ratio=1)
+            expect(page.get_by_test_id("yo-paid-courses").get_by_role("link")).to_have_count(2)
         capture(page, f"catalog-{width}")
-        page.get_by_role("link", name="Uruguay Montevideo").click()
+        page.get_by_test_id("yo-course-republique-dominicaine").click()
+        expect(page).to_have_url(base + hub + "/pays/republique-dominicaine")
+        expect(page.get_by_test_id("yo-course-hero-primary-cta").first).to_have_attribute("href", hub + "/pays/republique-dominicaine/intro")
+        page.goto(base + hub)
+        page.get_by_test_id("yo-course-uruguay").click()
         expect(page.get_by_role("heading", name="Montevideo")).to_be_visible()
         page.get_by_role("button", name="Teatro Solís").click()
         expect(page.locator("figcaption strong")).to_have_text("Teatro Solís")
@@ -48,9 +51,8 @@ with sync_playwright() as engine:
         page.get_by_role("link", name="Retour à la carte").click()
         expect(page.locator(".es-levels [aria-current]")).to_have_text("B1")
         page.get_by_role("link", name="Cours d’espagnol", exact=True).click()
-        if not page.get_by_role("link", name="République dominicaine Santo Domingo").is_visible():
-            page.get_by_text("Cartes et autres cours d’espagnol", exact=True).click()
-        page.get_by_role("link", name="République dominicaine Santo Domingo").click()
+        page.get_by_text("Cartes et autres cours d'espagnol", exact=True).click()
+        page.get_by_role("link", name="Carte de la République dominicaine Santo Domingo").click()
         for code in ("A1", "A2", "B1", "B2", "C1", "C2"):
             page.locator(".es-levels a").filter(has_text=code).click()
             expect(page.locator(".es-levels [aria-current]")).to_have_text(code)
@@ -65,10 +67,10 @@ with sync_playwright() as engine:
         print(f"Spanish course flow passed at {width}px", flush=True)
         page.close()
     page = browser.new_page()
-    for lang, heading in [("en", "Choose your course"), ("es", "Elige tu curso")]:
+    for lang, heading in [("en", "Premium Spanish courses"), ("es", "Cursos de español prémium")]:
         page.goto(base + hub + "?lang=" + lang)
         expect(page.get_by_role("heading", name=heading)).to_be_visible()
-        expect(page.locator(".es-cover").first).to_have_attribute("href", hub + "/cours/uruguay?lang=" + lang)
+        expect(page.get_by_test_id("yo-course-uruguay")).to_have_attribute("href", hub + "/cours/uruguay?lang=" + lang)
     for path in ("/cours/missing", "/cours/uruguay/z9", "/cours/republique-dominicaine/arrivee"):
         response = page.goto(base + hub + path)
         assert response.status == 404 or page.locator('meta[name="robots"][content*="noindex"]').count()

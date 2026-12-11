@@ -1,5 +1,6 @@
 "use client";
 import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
+import { PaidSpanishCourses } from "@/components/yo/PaidSpanishCourses";
 import { TodayNavLink } from "@/components/yo/daily/TodayNavLink";
 
 /**
@@ -9,24 +10,7 @@ import { TodayNavLink } from "@/components/yo/daily/TodayNavLink";
  * composition layer so the route file stays a thin server shell with
  * metadata only.
  *
- * Layout strategy
- * ---------------
- *   • Mobile (`<lg`): button-driven step navigator. Branded
- *     header at the top, then four focused steps the learner
- *     advances with explicit Back / Next chrome:
- *       1. Companion (Yoppo · current state).
- *       2. Current course (DR A1 + Continue + Course Home).
- *       3. Learning path (Intro → Modules 2-5).
- *       4. Pratiqo bridges (full progress + find a teacher).
- *     The step navigator uses the `embedded` variant because
- *     the parent `(app)` AppShell already owns its own bottom
- *     student tab bar — stacking a second pinned bottom chrome
- *     would clash with the global nav.
- *   • Desktop (`lg:`): same two-column grid as before (companion
- *     + current course on the left; lesson path + bridges on
- *     the right). The desktop sub-tree is intentionally distinct
- *     from the mobile step navigator so each viewport gets the
- *     affordances best suited to it.
+ * Both paid Spanish courses are visible before the optional activity panels.
  *
  * Why a separate client file
  * --------------------------
@@ -43,9 +27,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpenCheck,
-  Compass,
   GraduationCap,
-  MapPin,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -56,7 +38,6 @@ import { YoStepNavigator } from "@/components/yo/YoStepNavigator";
 import type { StudentCompanionLocale } from "@/lib/yopratiqo/studentCompanionState";
 import {
   deriveDominicanRdCourseProgress,
-  dominicanRdContinueLabel,
   DOMINICAN_RD_ROUTES,
 } from "@/lib/yopratiqo/dominicanRepublicCourseProgress";
 import { fetchAuthenticatedProgressSnapshots } from "@/lib/yopratiqo/fetchAuthenticatedProgressSnapshots";
@@ -75,9 +56,6 @@ function safeLocale(input: string): HubLocale {
 type Copy = {
   title: string;
   companionHeading: string;
-  courseHeading: string;
-  courseTitle: string;
-  continueLabel: string;
   pathHeading: string;
   pathHelp: string;
   stepIntro: string;
@@ -89,7 +67,6 @@ type Copy = {
   bridgeHeading: string;
   fullProgress: string;
   fullProgressHelp: string;
-  courseHome: string;
   findTeacher: string;
   privacy: string;
   stepCompanionLabel: string;
@@ -101,9 +78,6 @@ const COPY: Record<HubLocale, Copy> = {
   fr: {
     title: "Mon espace d’apprentissage",
     companionHeading: "Yoppo · mon compagnon",
-    courseHeading: "Espagnol de voyage",
-    courseTitle: "Espagnol République dominicaine — A1",
-    continueLabel: "Continuer mon parcours",
     pathHeading: "Mon chemin d’apprentissage",
     pathHelp:
       "Cinq étapes, courtes et concentrées. Reprends là où tu t’es arrêté ou rejoue n’importe quelle étape.",
@@ -117,7 +91,6 @@ const COPY: Record<HubLocale, Copy> = {
     fullProgress: "Voir toute ma progression Pratiqo",
     fullProgressHelp:
       "Cours, devoirs, professeurs et compagnon classique — toute ta vie Pratiqo au même endroit.",
-    courseHome: "Voir le cours complet",
     findTeacher: "Trouver un professeur",
     privacy:
       "Les professeurs voient seulement un résumé utile lorsque tu choisis de le partager lors d’une réservation. Les réponses brutes aux quiz ne sont pas partagées.",
@@ -128,9 +101,6 @@ const COPY: Record<HubLocale, Copy> = {
   en: {
     title: "My learning space",
     companionHeading: "Yoppo · my companion",
-    courseHeading: "Travel Spanish",
-    courseTitle: "Dominican Republic Spanish — A1",
-    continueLabel: "Continue learning",
     pathHeading: "My learning path",
     pathHelp:
       "Five short, focused steps. Pick up where you left off or replay any step.",
@@ -144,7 +114,6 @@ const COPY: Record<HubLocale, Copy> = {
     fullProgress: "View my full Pratiqo progress",
     fullProgressHelp:
       "Lessons, homework, teachers, and the classic Pratiqo companion — your whole Pratiqo life in one place.",
-    courseHome: "View full course",
     findTeacher: "Find a teacher",
     privacy:
       "Teachers only see a useful summary when you choose to share it during a booking. Raw quiz answers are not shared.",
@@ -155,9 +124,6 @@ const COPY: Record<HubLocale, Copy> = {
   es: {
     title: "Mi espacio de aprendizaje",
     companionHeading: "Yoppo · mi compañero",
-    courseHeading: "Español para viajar",
-    courseTitle: "Español República Dominicana — A1",
-    continueLabel: "Continuar mi aprendizaje",
     pathHeading: "Mi camino de aprendizaje",
     pathHelp:
       "Cinco pasos cortos y enfocados. Retoma donde lo dejaste o repite cualquier paso.",
@@ -171,7 +137,6 @@ const COPY: Record<HubLocale, Copy> = {
     fullProgress: "Ver todo mi progreso Pratiqo",
     fullProgressHelp:
       "Clases, tareas, profesores y el compañero clásico de Pratiqo — toda tu vida Pratiqo en un solo lugar.",
-    courseHome: "Ver el curso completo",
     findTeacher: "Encontrar un profesor",
     privacy:
       "Los profesores solo ven un resumen útil cuando eliges compartirlo durante una reserva. Las respuestas brutas de los cuestionarios no se comparten.",
@@ -189,7 +154,6 @@ const COPY: Record<HubLocale, Copy> = {
 // same paths the public /yo hub, the Course Home and the bottom-tab
 // nav use. We do not invent any new route.
 const HREFS = {
-  courseHome: DOMINICAN_RD_ROUTES.courseHome,
   intro: DOMINICAN_RD_ROUTES.intro,
   module2: DOMINICAN_RD_ROUTES["module-2"],
   module3: DOMINICAN_RD_ROUTES["module-3"],
@@ -237,12 +201,6 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
     return deriveDominicanRdCourseProgress(snapshots);
   }, [progressFetch]);
 
-  const continueHref = buildYoLocaleHref(progressFetch.status === "loading" ? HREFS.courseHome : courseProgress.continueHref, l);
-  const continueLabel =
-    progressFetch.status === "loading"
-      ? copy.continueLabel
-      : dominicanRdContinueLabel(l, courseProgress);
-
   const companionInitialSnapshots =
     progressFetch.status === "ready" ? progressFetch.snapshots : undefined;
 
@@ -272,40 +230,6 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
         initialSnapshots={companionInitialSnapshots}
       />
       <p className="text-xs leading-relaxed text-[#4a645a]">{copy.privacy}</p>
-    </section>
-  );
-
-  const currentCourseBlock = (
-    <section
-      data-testid="yo-student-hub-course-card"
-      className="rounded-3xl border border-[#E7DFCF] bg-white p-5 shadow-[0_10px_28px_rgba(23,38,66,0.06)] sm:p-6"
-    >
-      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#13A085]">
-        {copy.courseHeading}
-      </p>
-      <h3 className="mt-1 text-xl font-semibold tracking-tight text-[#172642]">
-        {copy.courseTitle}
-      </h3>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <Link
-          data-testid="yo-student-hub-continue-cta"
-          data-yo-student-hub-continue-href={continueHref}
-          href={continueHref}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#13A085] px-5 py-3 text-sm font-bold text-white shadow-[0_12px_28px_rgba(19,160,133,0.24)] transition hover:bg-[#16B597]"
-        >
-          <Compass className="size-4" aria-hidden />
-          {continueLabel}
-        </Link>
-        <Link
-          data-testid="yo-student-hub-course-home-link"
-          href={buildYoLocaleHref(HREFS.courseHome, l)}
-          className="inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-[#185d46] underline underline-offset-4"
-        >
-          <MapPin className="size-4 text-[#1D9E75]" aria-hidden />
-          {copy.courseHome}
-        </Link>
-      </div>
-
     </section>
   );
 
@@ -400,7 +324,7 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
       className="mx-auto w-full max-w-6xl space-y-6 pb-12"
     >
       <h1 data-testid="yo-student-hub-title" className="text-xl font-bold tracking-tight text-[#173e33]">{copy.title}</h1>
-      {currentCourseBlock}
+      <PaidSpanishCourses locale={l} progress={courseProgress} heading="h2" />
       <Link data-testid="yo-other-languages" href={buildYoLocaleHref("/yo/langues", l)} className="inline-flex min-h-11 items-center font-semibold text-[#195c45] underline underline-offset-4">
         {{ fr: "Choisir une autre langue", en: "Choose another language", es: "Elegir otro idioma" }[l]}
       </Link>

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { isYoPremiumModuleCheckoutEnabled } from "@/lib/yo/yopratiqoProductConfig";
 import { cn } from "@/lib/utils";
 import type { YoLocale } from "@/lib/yo/types";
 
@@ -9,22 +10,26 @@ type Copy = {
   title: string;
   ctaPrimary: string;
   level: string;
+  enrollmentClosed: string;
 };
 
 const COPY: Record<YoLocale, Copy> = {
   fr: {
     title: "Espagnol pour ton voyage en République dominicaine",
     ctaPrimary: "Commencer gratuitement",
+    enrollmentClosed: "Inscriptions au cours complet fermées",
     level: "Niveau A1 · 5 étapes",
   },
   en: {
     title: "Spanish for your Dominican Republic trip",
     ctaPrimary: "Start for free",
+    enrollmentClosed: "Full course enrollment closed",
     level: "A1 · 5 stages",
   },
   es: {
     title: "Español para tu viaje a República Dominicana",
     ctaPrimary: "Empezar gratis",
+    enrollmentClosed: "Inscripciones al curso completo cerradas",
     level: "Nivel A1 · 5 etapas",
   },
 };
@@ -113,7 +118,9 @@ export function YoCourseHero({
           aria-hidden
         />
       </Link>
-
+      {!isYoPremiumModuleCheckoutEnabled("dr-spanish-a1") && (
+        <p className="text-sm text-[#526458]">{copy.enrollmentClosed}</p>
+      )}
     </article>
   );
 }

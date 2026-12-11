@@ -84,16 +84,8 @@ assert.match(
   /fetchAuthenticatedProgressSnapshots/,
   "student hub must fetch authenticated snapshots client-side",
 );
-assert.match(
-  hubSrc,
-  /href=\{continueHref\}/,
-  "student hub Continue CTA must bind to resolved continue href",
-);
-assert.doesNotMatch(
-  hubSrc,
-  /href=\{HREFS\.intro\}[\s\S]*data-testid=["']yo-student-hub-continue-cta["']/,
-  "student hub Continue must not be hardcoded to Intro",
-);
+assert.match(hubSrc, /<PaidSpanishCourses locale=\{l\} progress=\{courseProgress\}/);
+assert.match(read("components/yo/PaidSpanishCourses.tsx"), /buildYoLocaleHref\(progress\.continueHref, locale\)/);
 ok("student hub Continue uses resolver (not always Intro)");
 
 assert.match(
