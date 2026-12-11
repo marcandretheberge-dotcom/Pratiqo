@@ -1,22 +1,73 @@
-.yo-tap { color: #183e36; background: #fffdf6; border: 1px solid #d8dfce; border-radius: 1.25rem; padding: clamp(1rem, 3vw, 1.65rem); margin-block: 1rem; }
+/* Shared touch-only practice game (TapGame). Answer states always pair colour with an icon and text. */
+.yo-tap { --yt-ink: #183e36; --yt-muted: #4c625a; --yt-line: #c9d6cc; --yt-ok: #1d7a4e; --yt-ok-bg: #e5f5ea; --yt-bad: #b3401f; --yt-bad-bg: #fdece6; --yt-hint-bg: #fff6dc;
+  color: var(--yt-ink); background: #fffdf6; border: 1px solid #d8dfce; border-radius: 1.25rem; padding: clamp(1rem, 3vw, 1.65rem); margin-block: 1rem; }
 .yo-tap h2 { font-size: clamp(1.25rem, 3vw, 1.65rem); font-weight: 700; line-height: 1.25; margin: 1rem 0; }
 .yt-top, .yt-top span, .yt-main, .yt-assembled { display: flex; align-items: center; gap: .5rem; }
 .yt-top, .yt-assembled { justify-content: space-between; }
 .yt-top { font-size: .88rem; font-weight: 650; }
-.yt-progress { appearance: none; border: 0; border-radius: 1rem; width: 100%; height: .35rem; margin-top: .65rem; background: #d9e3d8; color: #287765; }
-.yt-progress::-webkit-progress-bar { border-radius: 1rem; background: #d9e3d8; }
-.yt-progress::-webkit-progress-value { border-radius: 1rem; background: #287765; }
-.yt-progress::-moz-progress-bar { background: #287765; }
+.yt-top-end { gap: .35rem; }
+.yt-sound { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--yt-muted); }
+.yt-sound:hover { background: #eef2e9; }
+
+/* Progress: a custom bar so it can move smoothly when an answer is right. */
+.yt-progress { position: relative; width: 100%; height: .5rem; margin-top: .65rem; border-radius: 1rem; background: #d9e3d8; overflow: hidden; }
+.yt-progress > span { display: block; height: 100%; border-radius: inherit; background: #287765; transition: width .45s cubic-bezier(.34, 1.56, .64, 1); }
+
 .yo-tap blockquote { font-size: 1.1rem; border-inline-start: 3px solid #d7b371; margin: 1rem 0 .25rem; padding-inline-start: .8rem; }
-.yt-options { display: grid; gap: .55rem; }
+.yt-options { display: grid; gap: .6rem; }
 .yt-tiles { display: flex; flex-wrap: wrap; gap: .5rem; }
-.yo-tap button { min-height: 46px; cursor: pointer; }
+.yo-tap button { min-height: 48px; cursor: pointer; font: inherit; }
 .yo-tap button:focus-visible { outline: 3px solid #126c68; outline-offset: 2px; }
-.yt-options button, .yt-tiles button { color: #183e36; background: white; text-align: start; padding: .65rem .9rem; border: 1px solid #a1b7ab; border-radius: .8rem; line-height: 1.4; }
-.yt-options [data-selected] { outline: 2px solid #367663; }
-.yt-tiles [data-selected], .yt-main:disabled { opacity: .5; }
-.yt-assembled { background: #eef2e9; padding: .4rem .8rem; border-radius: .65rem; margin-bottom: .8rem; min-height: 56px; }
-.yt-assembled button { min-width: 44px; display: grid; place-items: center; }
-.yt-main { background: #1d6150; color: white; padding: .65rem 1rem; border-radius: .85rem; justify-content: center; font-weight: 650; margin-top: .9rem; width: 100%; }
+.yo-tap button:disabled { cursor: default; }
+
+/* Answer cards. */
+.yt-options button, .yt-tiles button { display: flex; align-items: center; gap: .65rem; color: var(--yt-ink); background: white; text-align: start;
+  padding: .7rem .9rem; border: 2px solid var(--yt-line); border-bottom-width: 4px; border-radius: .9rem; line-height: 1.4;
+  transition: transform .12s ease, border-color .15s ease, background-color .15s ease; }
+.yt-options button > span { flex: 1; }
+.yt-options button:not(:disabled):hover, .yt-tiles button:not(:disabled):hover { border-color: #7fa596; background: #f7fbf8; }
+.yt-options button:not(:disabled):active, .yt-tiles button:not(:disabled):active { transform: translateY(2px); border-bottom-width: 2px; }
+.yt-options kbd { display: grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border: 1px solid var(--yt-line); border-radius: .4rem;
+  font: 600 .8rem/1 inherit; color: var(--yt-muted); background: #f6f8f4; }
+.yt-options button[data-state=correct] { border-color: var(--yt-ok); background: var(--yt-ok-bg); color: #0f4a2e; opacity: 1; animation: yt-pop .32s ease-out; }
+.yt-options button[data-state=wrong] { border-color: var(--yt-bad); background: var(--yt-bad-bg); color: #6e2410; opacity: 1; animation: yt-shake .32s ease-in-out; }
+.yt-options button[data-state=removed] { opacity: .35; text-decoration: line-through; }
+.yt-options button[data-state] kbd { border-color: currentColor; color: inherit; background: transparent; }
+.yt-mark { flex: none; }
+.yt-options button:disabled:not([data-state]) { opacity: .55; }
+.yt-tiles [data-selected] { opacity: .35; }
+
+/* Phrase being built from tiles. */
+.yt-assembled { background: #eef2e9; padding: .4rem .5rem .4rem .8rem; border-radius: .75rem; margin-bottom: .8rem; min-height: 56px; }
+.yt-assembled-text { display: flex; flex-wrap: wrap; gap: .35rem; }
+.yt-placed { padding: .25rem .55rem; border-radius: .5rem; background: white; border: 1px solid var(--yt-line); animation: yt-in .2s ease-out; }
+.yt-assembled button { min-width: 44px; display: grid; place-items: center; border: 0; background: transparent; }
+
+.yt-main { background: #1d6150; color: white; padding: .7rem 1rem; border: 0; border-radius: .9rem; justify-content: center; font-weight: 650; margin-top: .9rem; width: 100%; }
+.yt-main:disabled { opacity: .45; }
+
+/* Hint after a first miss, and the result panel. */
+.yt-hint { display: flex; gap: .55rem; align-items: flex-start; margin: .9rem 0 0; padding: .7rem .85rem; border-radius: .8rem; background: var(--yt-hint-bg); color: #5a4100; animation: yt-in .2s ease-out; }
+.yt-hint svg { flex: none; margin-top: .1rem; }
+.yt-feedback { margin-top: .9rem; padding: .85rem 1rem; border-radius: 1rem; animation: yt-rise .24s ease-out; }
+.yt-feedback[data-kind=correct] { background: var(--yt-ok-bg); color: #0f4a2e; }
+.yt-feedback[data-kind=revealed] { background: var(--yt-hint-bg); color: #5a4100; }
+.yt-feedback > p:first-child { display: flex; gap: .6rem; align-items: flex-start; margin: 0; }
+.yt-feedback > p:first-child > span { display: grid; gap: .15rem; }
+.yt-feedback [lang] { font-size: 1.05rem; }
+.yt-feedback .yt-main { margin-top: .75rem; }
+.yt-cheer { display: inline-block; margin: .6rem 0 0; padding: .3rem .75rem; border-radius: 999px; background: white; font-weight: 700; color: var(--yt-ok); animation: yt-pop .35s ease-out; }
+
+/* End of game. */
+.yt-summary { margin: .4rem 0 1rem; font-size: 1.05rem; }
 .yt-result p, .yo-tap-complete dl div { display: grid; gap: .2rem; margin: .8rem 0; }
 .yo-tap-complete dt { font-weight: 650; }
+.yo-tap-complete > svg { color: var(--yt-ok); animation: yt-pop .4s ease-out; }
+
+@keyframes yt-pop { 0% { transform: scale(.96); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+@keyframes yt-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes yt-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes yt-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .yo-tap *, .yo-tap { animation: none !important; transition: none !important; }
+}

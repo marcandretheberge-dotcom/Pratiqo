@@ -11,33 +11,50 @@ with sync_playwright() as engine:
     for width, height in [(320, 720), (393, 852)]:
         page = browser.new_page(viewport={"width": width, "height": height}, locale="fr-CA", has_touch=True, is_mobile=True)
         page.set_default_timeout(30000)
-        page.goto(base + "/yo/langues?lang=fr")
+        # This scenario uses manual Continue. Advance past the real trailing-tap guard
+        # before the next deliberate input, without depending on the machine's speed.
+        page.add_init_script("localStorage.setItem('yo.practice.auto-next.v1', 'off')")
+        page.clock.install()
+        def advance():
+            page.get_by_role("button", name="Continuer", exact=True).click()
+            page.clock.fast_forward(301)
+
+        page.goto(base + map_path)
         consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
         page.add_locator_handler(consent, lambda button: button.click())
-        page.locator('.yo-course-row[href="/yo/langues/espagnol"]').click()
-        page.get_by_role("link", name="Uruguay Montevideo").click()
         page.get_by_role("link", name="Grammaire · le voseo").click()
         expect(page.locator("textarea, input[type=text], [contenteditable=true]")).to_have_count(0)
+        # A first miss gives a hint, not the answer; the learner taps again.
         page.get_by_role("button", name="tienes", exact=True).click()
-        expect(page.get_by_role("status")).to_contain_text("tenés")
-        page.get_by_role("button", name="Continuer", exact=True).click()
+        expect(page.locator(".yt-hint")).to_contain_text("Pas tout à fait")
+        page.reload()
+        page.get_by_role("button", name="tenés", exact=True).click()
+        expect(page.locator(".yt-feedback")).to_contain_text("Trouvé")
+        advance()
         page.reload()
         page.get_by_role("button", name="podés", exact=True).click()
-        page.get_by_role("button", name="Continuer", exact=True).click()
+        advance()
         for piece in ["¿Me podés", "guardar", "un kilo?"]:
             page.get_by_role("button", name=piece, exact=True).click()
         page.get_by_role("button", name="Vérifier").click()
-        page.get_by_role("button", name="Continuer", exact=True).click()
+        advance()
+        expect(page.locator(".yt-top")).to_contain_text("Révision")
+        for wrong in ["tienes", "tiene"]:
+            page.get_by_role("button", name=wrong, exact=True).click()
+        expect(page.get_by_text("La bonne réponse", exact=True)).to_be_visible()
+        expect(page.get_by_role("button", name="Continuer", exact=True)).to_have_count(0)
+        page.get_by_role("button", name="Réessayer", exact=True).click()
         expect(page.locator(".yt-top")).to_contain_text("Révision")
         page.get_by_role("button", name="tenés", exact=True).click()
-        page.get_by_role("button", name="Continuer", exact=True).click()
+        advance()
         expect(page.get_by_role("heading", name="Partie terminée")).to_be_visible()
+        expect(page.locator(".yt-summary")).to_contain_text("2 / 3 du premier coup · 1 avec un indice")
         page.get_by_role("link", name="Retour à la carte").click()
-        expect(page.locator(".es-levels [aria-current]")).to_have_text("B1")
+        expect(page.locator(".es-postcards a")).to_have_count(6)
         page.get_by_role("link", name="Vocabulaire du marché").click()
         for term in ["el cajón", "el puesto", "las peras maduras", "el vuelto", "el vuelto"]:
             page.get_by_role("button", name=term, exact=True).click()
-            page.get_by_role("button", name="Continuer", exact=True).click()
+            advance()
         expect(page.locator(".yo-tap-complete dt")).to_have_count(4)
         page.reload()
         expect(page.locator(".yo-tap-complete dt")).to_have_count(4)
@@ -50,7 +67,6 @@ with sync_playwright() as engine:
 
         for variant in ("carte-postale", "fenetre"):
             page.goto(base + map_path + "?vue=" + variant + "&lang=en")
-            page.get_by_role("link", name="B2 · Upper intermediate", exact=True).click()
             expect(page.locator("[data-map-design]")).to_have_attribute("data-map-design", variant)
             page.get_by_role("button", name="Teatro Solís").click()
             expect(page.locator("figcaption strong")).to_have_text("Teatro Solís")
@@ -63,8 +79,7 @@ with sync_playwright() as engine:
             with open(download.value.path(), "rb") as audio:
                 header = audio.read(3)
                 assert header == b"ID3" or (header[0] == 0xFF and header[1] & 0xE0 == 0xE0)
-            page.get_by_text("Find my level", exact=True).click()
-            page.get_by_role("link", name="B1 · Change your plans", exact=True).click()
+            page.locator(".es-postcards a").nth(2).click()
             expect(page.get_by_role("heading", name="Change your plans")).to_be_visible()
             expect(page.locator("textarea")).to_have_count(0)
 

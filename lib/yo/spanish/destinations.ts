@@ -53,3 +53,9 @@ export function mapPath(id: Destination, level?: SpanishLevel) {
 export function postcardNumber(level: SpanishLevel): number {
   return levels.indexOf(level) + 1;
 }
+
+/** In-game encouragements in each destination's own Spanish (shown after three first-try answers). */
+export const destinationCheers: Record<Destination, string[]> = {
+  uruguay: ["¡Bárbaro!", "¡Bien ahí!", "¡Muy bien!"],
+  "republique-dominicaine": ["¡Qué chévere!", "¡Excelente!", "¡Muy bien!"],
+};

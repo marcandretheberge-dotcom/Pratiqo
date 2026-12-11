@@ -7,6 +7,7 @@ import { TapGame } from "../practice/TapGame";
 import { PassCount, TripSaveNotice } from "./UruguayTripBoard";
 import { useUruguayTrip } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
+import { destinationCheers } from "@/lib/yo/spanish/destinations";
 import {
   hasVisited, isStamped, montevideoStops, stamp, stopById, stopPath, pilotDoneMessage, travel, travelBlocker, tripHomeAction, tripPath, type StopId,
 } from "@/lib/yo/spanish/uruguayTrip";
@@ -57,7 +58,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
     <PassCount passes={trip.passes} locale={locale} verifying={verifying} />
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <p className="es-trip-goal">{t(stop.goal, locale)}</p>
-    <TapGame key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale}
+    <TapGame key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale} cheers={destinationCheers.uruguay}
       onComplete={() => { setRetryTarget(null); update(state => stamp(state, stopId)); }} />
 
     {stamped && <section className="es-stamp" role="status" aria-live="polite">
@@ -75,7 +76,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
       </div>
       {stop.interests.filter(item => item.id === interest).map(item => <div key={item.id} className="es-interest">
         <p>{t(item.body, locale)}</p>
-        <TapGame gameId={`uruguay-trip:${stopId}:${item.id}`} rounds={item.rounds} language="es" locale={locale} />
+        <TapGame gameId={`uruguay-trip:${stopId}:${item.id}`} rounds={item.rounds} language="es" locale={locale} cheers={destinationCheers.uruguay} />
       </div>)}
     </section>}
 
