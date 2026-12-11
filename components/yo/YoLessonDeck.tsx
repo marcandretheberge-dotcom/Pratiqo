@@ -484,7 +484,7 @@ export function YoLessonDeck({
           <div
             data-no-deck-swipe="true"
             data-no-deck-tap="true"
-            className="flex shrink-0 items-center gap-3 px-[18px] pb-[10px] pt-[52px] lg:sticky lg:top-0 lg:z-40 lg:bg-[var(--pq-bg)] lg:pt-6"
+            className="flex shrink-0 items-center gap-3 px-[18px] pb-[10px] pt-[max(0.375rem,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:z-40 lg:bg-[var(--pq-bg)] lg:pt-6"
           >
             <Link
               href={backHref}
@@ -531,7 +531,7 @@ export function YoLessonDeck({
           <footer
             data-no-deck-swipe="true"
             data-no-deck-tap="true"
-            className="shrink-0 px-[22px] pb-[30px] pt-3 lg:sticky lg:bottom-0 lg:bg-[var(--pq-bg)]"
+            className="shrink-0 px-[22px] pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:sticky lg:bottom-0 lg:bg-[var(--pq-bg)]"
           >
             <div className="flex items-center gap-3">
               {!isFirst ? (

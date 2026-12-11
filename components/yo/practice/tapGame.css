@@ -119,3 +119,49 @@ html:has(.yt-focus-dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .yt-focus-dialog .yt-commands[data-feedback] { animation: yt-rise .18s ease-out; }
 }
+
+.journey-frame { color: #193c33; background: #f9fbf8; border: 0; padding: 0; }
+.journey-frame[open][data-journey-mode="focus"] {
+  position: fixed; inset: 0; display: flex; flex-direction: column;
+  width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; overflow: hidden;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+.journey-frame::backdrop { background: #f9fbf8; }
+html:has(.journey-frame:modal) { overflow: hidden; }
+.journey-bar { flex: none; display: flex; align-items: center; gap: 12px; margin-inline: auto; width: min(100%, 44rem);
+  padding: max(env(safe-area-inset-top), 4px) 16px 4px; font-size: .875rem; font-weight: 700; }
+.journey-bar > button, .journey-resume { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; }
+.journey-bar progress { appearance: none; flex: 1; min-width: 0; height: 7px; border: none; background: #dce6df; color: #19705b; border-radius: 99px; }
+.journey-bar progress::-webkit-progress-bar { background: #dce6df; border-radius: 99px; }
+.journey-bar progress::-webkit-progress-value { background: #19705b; border-radius: 99px; }
+.journey-bar progress::-moz-progress-bar { background: #19705b; border-radius: 99px; }
+.journey-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.journey-stage { margin: auto; width: min(100%, 38rem); padding: 20px 18px max(24px, env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
+.journey-label { font-size: .8125rem; font-weight: 700; color: #346252; margin-bottom: 12px; }
+.journey-stage h2, .journey-stage h3 { color: #183d32; line-height: 1.25; }
+.journey-stage button[data-answer-id], .journey-stage button[data-journey-option] { min-height: 56px; border-bottom-width: 3px; }
+.journey-stage button[aria-pressed="true"]:not(:disabled) { outline: 2px solid #397961; outline-offset: -2px; }
+.journey-frame:modal .journey-check, .journey-frame:modal [data-journey-check] {
+  min-height: 50px; width: 100%; border-radius: 8px; background: #165e4b; color: white; font-weight: 700;
+}
+.journey-frame:modal:not(:has(.journey-footer)) [data-journey-check]:not([hidden]) {
+  position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 36px), 36rem); z-index: 2;
+}
+.journey-frame:modal:not(:has(.journey-footer)):has([data-journey-check]) .journey-scroll { margin-bottom: calc(68px + env(safe-area-inset-bottom)); }
+.journey-footer { flex: none; border-top: 1px solid #d8e4db; padding: 10px 18px max(12px, env(safe-area-inset-bottom)); text-align: center; background: #f9fbf8; }
+.journey-footer > button { width: min(100%, 36rem); min-height: 50px; border-radius: 8px; background: #165e4b; color: white; font-weight: 700; }
+.journey-frame button:disabled { opacity: .55; }
+.journey-frame[open][data-journey-mode="inline"] { display: block; position: static; margin: 0; width: 100%; max-width: none; }
+.journey-frame[data-journey-mode="inline"] .journey-bar { display: none; }
+.journey-resume { padding: 0 12px; font-weight: 700; color: #165e4b; }
+
+@media (max-width: 767px) {
+  .yo-mission-window[data-journey-italian="true"] {
+    height: 100dvh; max-height: 100dvh; border-radius: 0;
+    padding: env(safe-area-inset-top) 18px max(16px,env(safe-area-inset-bottom));
+  }
+  .yo-mission-window[data-journey-italian="true"] .yo-mission-header { padding-block: 4px; margin-bottom: 12px; }
+  .yo-mission-window[data-journey-italian="true"] .yo-mission-body > h1 { font-size: .875rem; letter-spacing: 0; margin-bottom: 12px; }
+  .yo-mission-window[data-journey-italian="true"] [data-guided-game] .yo-answer-option { min-height: 56px; border-bottom-width: 3px; }
+  .yo-mission-window[data-journey-italian="true"] [data-journey-check] { position: sticky; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 1; }
+}

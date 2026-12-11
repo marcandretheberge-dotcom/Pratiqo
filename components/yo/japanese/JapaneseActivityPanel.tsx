@@ -174,7 +174,7 @@ export function JapaneseActivityPanel({ activity, locale, state, onChange, onRes
       </div>
     </div> : null}
     {!state.checked ? <div className="flex flex-wrap items-center justify-between gap-3">
-      <button ref={checkRef} type="button" disabled={!ready} onClick={check} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-700 px-6 font-semibold text-white hover:bg-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"><Check size={17} aria-hidden />{c.check}</button>
+      <button data-journey-check ref={checkRef} type="button" disabled={!ready} onClick={check} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-700 px-6 font-semibold text-white hover:bg-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"><Check size={17} aria-hidden />{c.check}</button>
       <button type="button" onClick={() => change({ showHint: !state.showHint, assisted: true })} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-indigo-800 underline underline-offset-4"><Lightbulb size={16} aria-hidden />{c.hint}</button>
     </div> : null}
     {state.showHint ? <aside className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">{activity.hint[locale]}</aside> : null}

@@ -1,4 +1,5 @@
 "use client";
+import { JourneyLessonFrame } from "@/components/yo/practice/JourneyLessonFrame";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -42,6 +43,7 @@ function SoundPostcard({file,label}:{file:string;label:string}) {
 export function MontevideoArrival({locale, returning=false, interests=[], mapHref}: {locale:YoLocale; returning?:boolean; interests?:readonly InterestId[]; mapHref?:string}) {
   const t = (fr:string,en:string,es:string)=>({fr,en,es})[locale];
   const [draft,setDraft]=useState<TravelDraft|null>(null);
+  const [selection,setSelection]=useState<number|null>(null);
   const [wrong,setWrong]=useState(false),[word,setWord]=useState<PhraseId|null>(null);
   const [film,setFilm]=useState(false),[notebook,setNotebook]=useState(false);
   const title=useRef<HTMLHeadingElement>(null), video=useRef<HTMLVideoElement>(null);
@@ -71,7 +73,7 @@ export function MontevideoArrival({locale, returning=false, interests=[], mapHre
     setDraft(next);
   }
   function move(step:number,change:Partial<TravelDraft>={}) {
-    stopLessonAudio();setFilm(false);setWord(null);setWrong(false);setNotebook(false);
+    stopLessonAudio();setFilm(false);setSelection(null);setWord(null);setWrong(false);setNotebook(false);
     save({step,answered:false,...change});
     requestAnimationFrame(()=>title.current?.focus());
   }
@@ -80,7 +82,7 @@ export function MontevideoArrival({locale, returning=false, interests=[], mapHre
   if(draft.closed && !mapHref)return <button type="button" data-uy-resume className={chip+" my-3 inline-flex items-center gap-2"} onClick={()=>move(draft.step,{closed:false,answered:draft.answered})}><MapPin size={18}/>Montevideo · {done?t("Mon carnet","My notebook","Mi cuaderno"):t("Reprendre l’escale","Resume the stop","Retomar la visita")}</button>;
   const visual=id==="music"?"candombe":id==="food"?"asado":"rambla";
   const atHotel=id==="room"||id==="return"||id==="hotel";
-  return <section data-uy-arrival={id} aria-label={t("Escale à Montevideo","Montevideo stop","Escala en Montevideo")} className="mx-auto mb-6 max-w-2xl overflow-hidden border-b border-stone-200 bg-white text-stone-900">
+  const content = <section data-uy-arrival={id} aria-label={t("Escale à Montevideo","Montevideo stop","Escala en Montevideo")} className="mx-auto mb-6 max-w-2xl overflow-hidden border-b border-stone-200 bg-white text-stone-900">
     <div className="relative isolate bg-teal-950">
       {film && id==="arrival" ? <><video ref={video} controls playsInline autoPlay preload="none" poster="/companion/travel/films/departure.webp" src="/companion/travel/films/departure.mp4" onEnded={()=>setFilm(false)} onError={()=>setFilm(false)} className="aspect-[2/1] w-full object-contain"/>
         <button className="absolute right-2 top-2 min-h-11 rounded-lg bg-white px-3 text-sm font-bold text-teal-950" onClick={()=>setFilm(false)}>{t("Passer le vol","Skip flight","Saltar el vuelo")}</button></>
@@ -112,15 +114,15 @@ export function MontevideoArrival({locale, returning=false, interests=[], mapHre
         })}</div>{word&&<div className="mt-3 border-l-4 border-teal-600 pl-3"><p className="mb-1 font-semibold">{phrases[word][locale]}</p><AudioLine id={word} locale={locale}/></div>}
       </div>}
       {scene&&<fieldset className="border-t border-stone-200 pt-2"><legend lang="es" className="pr-2 font-bold">{scene.ask}</legend>
-        <div className={"grid gap-2 "+(id==="return"?"grid-cols-3":"sm:grid-cols-3")}>{scene.choices.map((answer,i)=>{
+        <div className="grid gap-3">{scene.choices.map((answer,i)=>{
           const Picture=id==="return"?[Luggage,KeyRound,DoorOpen][i]:null;
-          return <button type="button" key={answer} lang="es" disabled={draft.answered} className={chip+(draft.answered&&i===scene.answer?" border-teal-800 bg-teal-50":"")} onClick={()=>{setWrong(i!==scene.answer);if(i===scene.answer)save({answered:true});}}>{Picture&&<Picture size={32} className="mx-auto text-teal-800" aria-hidden/>}<span className={Picture&&!draft.answered?"sr-only":""}>{answer}</span></button>;
+          return <button type="button" key={answer} data-journey-option aria-pressed={draft.answered ? i===scene.answer : selection===i} lang="es" disabled={draft.answered} className={chip+(draft.answered&&i===scene.answer?" border-teal-800 bg-teal-50":"")} onClick={()=>{setSelection(i);setWrong(false);}}>{Picture&&<Picture size={32} className="mx-auto text-teal-800" aria-hidden/>}<span className={Picture&&!draft.answered?"sr-only":""}>{answer}</span></button>;
         })}</div>
         <p aria-live="polite" className="mt-2 text-sm font-semibold">{draft.answered?t("Bien compris.","You got it.","¡Eso es!"):wrong?t("Pas tout à fait. Réécoute ou relis le passage.","Not quite. Listen again or reread the passage.","Escuchá o leé el pasaje otra vez."):""}</p>
       </fieldset>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         {draft.step>0&&<button aria-label={t("Revenir à l’étape précédente","Previous stop","Volver al paso anterior")} className={chip} onClick={()=>move(draft.step-1)}><ArrowLeft size={19}/></button>}
-        {scene&&draft.answered&&<button className={primary} onClick={()=>move(draft.step+1)}>{t("Poursuivre le voyage","Continue the journey","Seguir el viaje")}<ArrowRight size={17}/></button>}
+
         {done && mapHref && <Link className={primary} href={mapHref}>{t("Retrouver ma carte","Return to my map","Volver a mi mapa")}<ArrowRight size={17}/></Link>}
         {done&&!mapHref&&<button className={primary} onClick={()=>move(7,{closed:true})}>{t("Retrouver ma carte","Return to my map","Volver a mi mapa")}<ArrowRight size={17}/></button>}
       </div>
@@ -129,6 +131,15 @@ export function MontevideoArrival({locale, returning=false, interests=[], mapHre
         {notebook&&<p className="text-sm">Ministerio de Turismo del Uruguay · UNESCO (Candombe). Rambla: Adriano Pesce (PD); Candombe: Larrycox54 (CC0); Asado: Gonzalo Velasco (<a href="https://creativecommons.org/licenses/by/3.0/" className="underline">CC BY 3.0</a>). Natural Earth. <Volume2 className="inline-block" size={14}/> {t("Voix de synthèse espagnole","Synthetic Spanish voice","Voz sintética en español")} · Kokoro.</p>}</>}
     </div>
   </section>;
+  if (!scene) return content;
+  return <JourneyLessonFrame locale={locale} title={t("Escale à Montevideo","Montevideo stop","Escala en Montevideo")} current={draft.step+1} total={route.length} startOpen={Boolean(mapHref)}
+    footer={draft.answered
+      ? <button type="button" onClick={()=>move(draft.step+1)}>{t("Poursuivre le voyage","Continue the journey","Seguir el viaje")}</button>
+      : <button type="button" disabled={selection===null || wrong} onClick={()=>{
+          if (selection===null) return;
+          setWrong(selection!==scene.answer);
+          if (selection===scene.answer) save({answered:true});
+        }}>{t("Vérifier","Check","Comprobar")}</button>}>{content}</JourneyLessonFrame>;
 }
 
 function HotelCounter() {

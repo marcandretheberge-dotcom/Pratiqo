@@ -224,6 +224,7 @@ def verify(browser, engine):
         panel(a).get_by_role("button", name="Start again without help", exact=True).click()
         fill_words(a, parts[:2])
         panel(b, reply).locator('[data-answer-id="' + reply["answer"] + '"]').click()
+        panel(b, reply).get_by_role("button", name="Check", exact=True).click()
         expect(panel(b, reply).get_by_text("Well done!", exact=True)).to_be_visible()
         expect_words(a, parts[:2])
         separate = evidence(a)

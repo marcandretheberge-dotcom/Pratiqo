@@ -1,4 +1,5 @@
 "use client";
+import { JourneyLessonFrame } from "@/components/yo/practice/JourneyLessonFrame";
 import { AdventureProgress } from "../journey/AdventureProgress";
 
 import Link from "next/link";
@@ -258,7 +259,9 @@ export function JapaneseCoursePlayer({ unit, locale, sources, journeyUnits, fina
               <p className="text-xs leading-relaxed text-slate-500">{C.audio[locale]}</p>
               {showRomaji ? <p className="text-xs text-indigo-700">{C.listeningAid[locale]}</p> : null}
             </div> : null}
-            {studyPanels.map((panel) => <div key={panel.id} hidden={stage.id !== panel.id} inert={stage.id !== panel.id} aria-hidden={stage.id !== panel.id}>{panel.content}</div>)}
+            <JourneyLessonFrame locale={locale} title={stage.title[locale]} current={index + 1} total={stages.length} suspended={Boolean(scene) || stage.kind === "mission" || stage.kind === "summary"}
+                footer={stage.kind !== "mission" && stage.kind !== "summary" && (!currentActivity || currentState?.checked) && index + 1 < stages.length ? <button type="button" onClick={() => go(index + 1)}>{C.next[locale]}</button> : undefined}>
+              {studyPanels.map((panel) => <div key={panel.id} hidden={stage.id !== panel.id} inert={stage.id !== panel.id} aria-hidden={stage.id !== panel.id}>{panel.content}</div>)}
             {stage.kind === "grammar" ? <div className="space-y-5">{unit.grammar.map((point, i) => <article key={point.id} className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6"><p className="text-xs font-bold uppercase tracking-widest text-indigo-500">0{i + 1}</p><h2 className="mt-2 text-xl font-semibold">{point.title[locale]}</h2><p className="my-4 text-sm leading-relaxed text-slate-600">{point.explanation[locale]}</p><div className="border-t border-slate-100 pt-4"><JapanesePhraseView phrase={point.example} locale={locale} showRomaji={showRomaji} /></div></article>)}</div> : null}
             {currentActivity && currentState ? <div>
               {stage.kind === "roleplay" ? <p className="mb-5 rounded-2xl bg-indigo-50 p-4 text-sm leading-relaxed text-indigo-900">{unit.roleplay.context[locale]}</p> : null}
@@ -271,7 +274,8 @@ export function JapaneseCoursePlayer({ unit, locale, sources, journeyUnits, fina
               <label className="block text-xs font-semibold text-slate-600">{C.note[locale]}<textarea value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={1200} rows={4} className="mt-2 w-full rounded-2xl border border-slate-300 bg-white p-4 text-base font-normal focus:outline focus:outline-2 focus:outline-indigo-500" /></label>
               <details className="rounded-xl border border-slate-200 bg-white p-4 text-sm"><summary className="cursor-pointer font-semibold">{C.sources[locale]}</summary><ul className="mt-3 space-y-3">{sources.filter((source) => unit.culture.sourceIds.includes(source.id)).map((source) => <li key={source.id}><a href={source.url} target="_blank" rel="noreferrer" className="font-medium text-indigo-800 underline">{source.title}</a><p className="mt-1 text-xs text-slate-500">{source.purpose[locale]}</p></li>)}</ul></details>
             </div> : null}
-            {stage.kind === "summary" ? <div className="space-y-5">
+            </JourneyLessonFrame>
+              {stage.kind === "summary" ? <div className="space-y-5">
               <div className="rounded-3xl border border-indigo-100 bg-white p-6"><GraduationCap size={27} className="mb-4 text-indigo-600" aria-hidden /><h2 className="text-xl font-semibold">{counts.complete ? C.complete[locale] : C.pending[locale]}</h2><p className="mt-3 text-lg font-semibold text-indigo-700">{counts.passed} / {counts.total} · {C.practices[locale]}</p><p className="mt-1 text-sm text-slate-600">{counts.independent} {C.independent[locale]} · {counts.review} {C.review[locale].toLowerCase()}</p></div>
               {uncompleted.length ? <div><h3 className="mb-3 text-sm font-semibold">{C.remaining[locale]}</h3><div className="flex flex-wrap gap-2">{uncompleted.map((item) => <button key={item.id} onClick={() => go(stages.findIndex((s) => s.id === item.id))} className="rounded-full border border-indigo-200 bg-white px-4 py-2 text-xs text-indigo-900">{item.title[locale]}</button>)}</div></div> : null}
               {reviewStages.length ? <button onClick={() => coachAction("review")} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-indigo-300 bg-indigo-50 px-5 text-sm font-semibold text-indigo-900"><RotateCcw size={15} aria-hidden />{C.reviewAction[locale]}</button> : null}
