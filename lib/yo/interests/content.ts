@@ -115,6 +115,25 @@ export const interestCorpus: Record<InterestLanguage, InterestCorpus> = {
     directions: { left: line("左に曲がってください。", "Hidari ni magatte kudasai."), right: line("右に曲がってください。", "Migi ni magatte kudasai."), straight: line("まっすぐ進んでください。", "Massugu susunde kudasai.") },
     exit: line("すみません、出口はどこですか。", "Sumimasen, deguchi wa doko desu ka."), thanks: line("ありがとうございます。", "Arigatō gozaimasu."), repeat: line("もう一度お願いします。", "Mō ichido onegaishimasu."),
   },
+  ko: {
+    speechLocale: "ko-KR",
+    venues: venues({
+      music: ["공연장", "실례합니다. 공연장이 어디예요?", "Sillyehamnida. Gongyeonjangi eodiyeyo?"],
+      art: ["화랑", "실례합니다. 화랑이 어디예요?", "Sillyehamnida. Hwarangi eodiyeyo?"],
+      history: ["박물관", "실례합니다. 박물관이 어디예요?", "Sillyehamnida. Bangmulgwani eodiyeyo?"],
+      sport: ["경기장", "실례합니다. 경기장이 어디예요?", "Sillyehamnida. Gyeonggijangi eodiyeyo?"],
+      food: ["시장", "실례합니다. 시장이 어디예요?", "Sillyehamnida. Sijangi eodiyeyo?"],
+      nature: ["공원", "실례합니다. 공원이 어디예요?", "Sillyehamnida. Gongwoni eodiyeyo?"],
+    }),
+    directions: {
+      left: line("왼쪽으로 도세요.", "Oenjjogeuro doseyo."),
+      right: line("오른쪽으로 도세요.", "Oreunjjogeuro doseyo."),
+      straight: line("쭉 가세요.", "Jjuk gaseyo."),
+    },
+    exit: line("출구가 어디예요?", "Chulguga eodiyeyo?"),
+    thanks: line("감사합니다.", "Gamsahamnida."),
+    repeat: line("다시 말씀해 주세요.", "Dasi malsseumhae juseyo."),
+  },
   "zh-CN": {
     speechLocale: "zh-CN",
     venues: venues({

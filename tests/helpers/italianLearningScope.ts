@@ -44,6 +44,7 @@ export const journeyLearningFiles = new Set([
   "lib/yo/config/languages.ts",
   "lib/yo/daily/learningHome.ts",
   "lib/yo/interests/preferences.ts",
+  "lib/yo/interests/content.ts",
   "lib/yo/korean/course.ts",
   "lib/yo/practice/tapProgress.ts",
   "lib/yo/scenarios/productionTransfer.ts",
