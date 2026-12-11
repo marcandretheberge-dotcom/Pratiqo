@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BedDouble, BookOpen, DoorOpen, Flame, KeyRound, Luggage, MapPin, Play, Volume2, Waves } from "lucide-react";
 import type { YoLocale } from "@/lib/yo/types";
-import { arrivalKey, initialDraft, itinerary, montevideoVoicePath, outings, phrases, readDraft, sceneCues, scenePicture, scenes, voices, type PhraseId, type TravelDraft } from "@/lib/yo/spanish/montevideoArrival";
+import { arrivalKey, initialDraft, itinerary, landmarkPhotos, montevideoVoicePath, outings, phrases, readDraft, sceneCues, scenePicture, scenes, voices, type PhraseId, type TravelDraft } from "@/lib/yo/spanish/montevideoArrival";
 import { interestLabels, readInterestPreferences, type InterestId } from "@/lib/yo/interests/preferences";
 import { foundationSettings } from "@/lib/yo/foundations/experience";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
@@ -84,6 +84,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
   const scene=id==="choose"||id==="done"?null:scenes[id];
   const cue=id==="choose"||id==="done"?null:sceneCues[id];
   const picture=scenePicture(id);
+  const place="place" in picture ? picture.place : undefined;
   const pictureElement=<Image loading="eager" src={photoRoot+picture.file} width={picture.width} height={picture.height}
     sizes="(max-width: 672px) 100vw, 672px" alt={picture.alt[locale]} className="h-full w-full object-cover"/>;
   const storedPreferences=readInterestPreferences("es");
@@ -106,7 +107,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
   }
   if(draft.closed && !mapHref)return <button type="button" data-uy-resume className={chip+" my-3 inline-flex items-center gap-2"} onClick={()=>move(draft.step,{closed:false,answered:draft.answered})}><MapPin size={18}/>Montevideo · {done?t("Mon carnet","My notebook","Mi cuaderno"):t("Reprendre l’escale","Resume the stop","Retomar la visita")}</button>;
   if(!started && scene)return <section className="mx-auto max-w-2xl overflow-hidden bg-white text-teal-950">
-    <div className="aspect-[2/1] w-full">{pictureElement}</div>
+    <div className={place?"aspect-video w-full":"aspect-[2/1] w-full"}>{pictureElement}</div>
     <div className="space-y-3 p-5"><p className="text-sm font-semibold">Uruguay · Montevideo</p><h2 lang="es" className="font-serif text-3xl">{scene.title}</h2>
     <div className="flex flex-wrap gap-2"><button type="button" className={primary} onClick={()=>begin(!readInsteadPreferred())}><Play size={18}/>{draft.step||draft.answered?t("Reprendre la visite","Resume visit","Retomar la visita"):t("Commencer la visite","Start visit","Empezar la visita")}</button>
     <button type="button" className={chip} onClick={()=>begin(false)}>{t("Sans voix","Without narration","Sin narración")}</button></div></div></section>;
@@ -114,9 +115,8 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
     <div className="relative isolate bg-teal-950">
       {film && id==="arrival" ? <><video ref={video} controls playsInline autoPlay preload="none" poster="/companion/travel/films/departure.webp" src="/companion/travel/films/departure.mp4" onEnded={()=>setFilm(false)} onError={()=>setFilm(false)} className="aspect-[2/1] w-full object-contain"/>
         <button className="absolute right-2 top-2 min-h-11 rounded-lg bg-white px-3 text-sm font-bold text-teal-950" onClick={()=>setFilm(false)}>{t("Passer le vol","Skip flight","Saltar el vuelo")}</button></>
-        : <div className="relative h-44 overflow-hidden sm:h-60">
+        : <div className={"relative overflow-hidden "+(place?"aspect-video":"h-44 sm:h-60")}>
           {pictureElement}
-          {picture.showCityCaption&&<span className="absolute bottom-2 left-3 rounded bg-white/95 px-2 py-1 text-xs font-semibold text-teal-950">{picture.alt[locale]}</span>}
           {(id==="coast"||id==="nature"||id==="food")&&<SoundPostcard key={id} file={id==="food"?"parrilla-fire":"rambla-wash"} label={id==="food"?t("Le feu","The fire","El fuego"):t("Le clapotis","Water on the shore","El agua en la orilla")}/>}
           {id==="arrival"&&<div className="absolute inset-y-2 left-3 flex items-center rounded-lg bg-white/95 px-3">
             <Image src={photoRoot+"map.svg"} width={100} height={140} alt={t("Uruguay en Amérique du Sud, Montevideo sur la côte sud","Uruguay in South America, Montevideo on the southern coast","Uruguay en América del Sur, Montevideo en la costa sur")} className="h-full w-auto py-2"/></div>}
@@ -124,7 +124,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
         </div>}
     </div>
     <div className="space-y-4 p-4 sm:p-6">
-      <div className="flex items-center justify-between gap-3 text-sm"><span className="font-bold text-teal-800">URUGUAY · {draft.step+1}/{route.length}</span>
+      <div className="flex items-center justify-between gap-3 text-sm"><span className="font-bold text-teal-800">{place??"URUGUAY"} · {draft.step+1}/{route.length}</span>
         {mapHref ? <Link className="es-text" href={mapHref}>{t("Carte du cours","Course map","Mapa del curso")}</Link> : <button className="min-h-11 underline" onClick={()=>move(draft.step,{closed:true,answered:draft.answered})}>{t("Voir le parcours","Go to course","Ver el recorrido")}</button>}</div>
       <h2 ref={title} tabIndex={-1} lang={scene?"es":locale} className="font-serif text-3xl text-teal-950">{scene?.title??(done?t("Mon carnet de Montevideo","My Montevideo notebook","Mi cuaderno de Montevideo"):t("Ta première sortie","Your first outing","Tu primera salida"))}</h2>
       {id==="choose" && <div className="grid gap-2">{options.map(i=><button key={i} className={chip} onClick={()=>{if(!started)begin(!readInsteadPreferred());move(5,{interest:i});}}><span className="text-sm text-teal-800">{interestLabels[i][locale]}</span><br/><span lang="es">{scenes[i].title}</span></button>)}</div>}
@@ -164,7 +164,11 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
       </div>
       {done&&<><button className="min-h-11 text-sm underline" onClick={()=>move(0)}>{t("Rejouer l’arrivée","Replay the arrival","Repetir la llegada")}</button>
         <button className="ml-3 min-h-11 text-sm underline" aria-expanded={notebook} onClick={()=>setNotebook(!notebook)}>{t("Sources et voix","Sources and voice","Fuentes y voz")}</button>
-        {notebook&&<p className="text-sm">Ministerio de Turismo del Uruguay · UNESCO (Candombe). Rambla: Adriano Pesce (PD); Candombe: Larrycox54 (CC0); Asado: Gonzalo Velasco (<a href="https://creativecommons.org/licenses/by/3.0/" className="underline">CC BY 3.0</a>). Natural Earth. <Volume2 className="inline-block" size={14}/> {t("Voix de synthèse espagnole","Synthetic Spanish voice","Voz sintética en español")} · Valeria (ElevenLabs).</p>}</>}
+        {notebook&&<><p className="text-sm">Ministerio de Turismo del Uruguay · UNESCO (Candombe). Rambla: Adriano Pesce (PD); Candombe: Larrycox54 (CC0); Asado: Gonzalo Velasco (<a href="https://creativecommons.org/licenses/by/3.0/" className="underline">CC BY 3.0</a>). Natural Earth. <Volume2 className="inline-block" size={14}/> {t("Voix de synthèse espagnole","Synthetic Spanish voice","Voz sintética en español")} · Valeria (ElevenLabs).</p>
+          <p className="text-sm font-semibold">{t("Photos des escales (recadrées)", "Stop photos (cropped)", "Fotos de las paradas (recortadas)")}</p>
+          <ul className="space-y-1 text-sm">{Object.values(landmarkPhotos).map(photo=><li key={photo.file}>
+            <a href={photo.original} className="underline" lang="es">{photo.place}</a> · {photo.author} · <a href={photo.licenseUrl} className="underline">{photo.license}</a>
+          </li>)}</ul></>}</>}
     </div>
   </section>;
   if (!scene) return content;

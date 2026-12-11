@@ -65,22 +65,41 @@ export const sceneCues = {
   return: cue("return", "yoppo", "Yoppo te demande de l’aide. Que lui tends-tu pour ouvrir la porte ?", "Yoppo asks for your help. What do you hand him to open the door?"),
 } satisfies Record<keyof typeof scenes, ReturnType<typeof cue>>;
 export const itinerary = (interest: InterestId) => ["arrival","coast","hotel","room","choose",interest,"return","done"] as const;
+export const landmarkPhotos = {
+  art: {
+    file:"museo-torres-garcia.webp", place:"Museo Torres García", width:1120, height:630,
+    alt:tr("L’entrée du musée Torres García et son enseigne rouge", "The entrance to the Torres García Museum and its red sign", "La entrada del Museo Torres García y su cartel rojo"),
+    author:"Fedaro", original:"https://commons.wikimedia.org/wiki/File:MuseoTorresGarcia.jpg",
+    license:"CC BY-SA 3.0", licenseUrl:"https://creativecommons.org/licenses/by-sa/3.0/",
+  },
+  history: {
+    file:"puerta-de-la-ciudadela.webp", place:"Puerta de la Ciudadela", width:1120, height:630,
+    alt:tr("L’arche en pierre de la Puerta de la Ciudadela, entre deux palmiers", "The stone arch of the Puerta de la Ciudadela between two palm trees", "El arco de piedra de la Puerta de la Ciudadela entre dos palmeras"),
+    author:"Santiago Mazzarovich / Intendencia de Montevideo", original:"https://commons.wikimedia.org/wiki/File:Puerta_de_la_Ciudadela_-_20230613dicimouysm17884.jpg",
+    license:"CC BY-SA 4.0", licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  sport: {
+    file:"estadio-centenario.webp", place:"Estadio Centenario", width:1120, height:630,
+    alt:tr("La pelouse et la tribune olympique du Centenario, dominée par la Torre de los Homenajes", "The Centenario pitch and Olympic stand beneath the Torre de los Homenajes", "La cancha y la Tribuna Olímpica del Centenario con la Torre de los Homenajes"),
+    author:"Uwebart", original:"https://commons.wikimedia.org/wiki/File:Estadio_Centenario_(Montevideo)_Tribuna_Olimpica_with_Torre_de_los_Homenajes.jpg",
+    license:"CC BY-SA 3.0", licenseUrl:"https://creativecommons.org/licenses/by-sa/3.0/",
+  },
+};
 const pictures = {
+  ...landmarkPhotos,
   city: { file:"carte-illustree.webp", width:1536, height:1024, alt:tr("Vue illustrée de Montevideo", "Illustrated view of Montevideo", "Vista ilustrada de Montevideo") },
   coast: { file:"rambla.jpg", width:640, height:480, alt:tr("La rambla de Pocitos, à Montevideo", "The Pocitos waterfront in Montevideo", "La rambla de Pocitos, Montevideo") },
   hotel: { file:"recepcion.jpg", width:1280, height:512, alt:tr("À la réception : une clé sur le comptoir, une valise près de la porte fermée.", "At reception: a key on the counter and a bag beside the closed door.", "En recepción hay una llave sobre el mostrador y una valija junto a la puerta cerrada.") },
   market: { file:"asado.jpg", width:489, height:356, alt:tr("Asado au Mercado del Puerto", "Asado at the Mercado del Puerto", "Asado en el Mercado del Puerto") },
   music: { file:"candombe.jpg", width:1126, height:635, alt:tr("Candombe à Montevideo", "Candombe in Montevideo", "Candombe en Montevideo") },
 };
-// The museum, the gate and the stadium have no dedicated approved photo.
 const scenePictures = {
   arrival:"city", coast:"coast", hotel:"hotel", room:"hotel", choose:"city",
-  food:"market", music:"music", nature:"coast", art:"city", history:"city", sport:"city",
+  food:"market", music:"music", nature:"coast", art:"art", history:"history", sport:"sport",
   return:"hotel", done:"city",
 } as const satisfies Record<ReturnType<typeof itinerary>[number], keyof typeof pictures>;
 export function scenePicture(id: keyof typeof scenePictures) {
-  const key = scenePictures[id];
-  return { ...pictures[key], showCityCaption: key === "city" && (id === "art" || id === "history" || id === "sport") };
+  return pictures[scenePictures[id]];
 }
 export type TravelDraft = {step:number; interest:InterestId; closed:boolean; answered:boolean};
 export const initialDraft:TravelDraft = { step:0, interest:"nature", closed:false, answered:false };

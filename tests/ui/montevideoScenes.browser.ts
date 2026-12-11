@@ -7,8 +7,8 @@ const cases = [
   ["arrival", "yoppo", "carte-illustree.webp"], ["coast", "yoppo", "rambla.jpg"],
   ["hotel", "lucia", "recepcion.jpg"], ["room", "lucia", "recepcion.jpg"],
   ["food", "yoppo", "asado.jpg"], ["music", "yoppo", "candombe.jpg"], ["nature", "yoppo", "rambla.jpg"],
-  ["art", "yoppo", "carte-illustree.webp"], ["history", "yoppo", "carte-illustree.webp"],
-  ["sport", "narrator", "carte-illustree.webp"], ["return", "yoppo", "recepcion.jpg"],
+  ["art", "yoppo", "museo-torres-garcia.webp"], ["history", "yoppo", "puerta-de-la-ciudadela.webp"],
+  ["sport", "narrator", "estadio-centenario.webp"], ["return", "yoppo", "recepcion.jpg"],
 ] as const;
 const route = "/yo/langues/espagnol/cours/uruguay/arrivee";
 
@@ -47,7 +47,11 @@ async function main() {
           await expect(scene.locator("details")).toHaveCount(0);
         }
         if (id==="art" || id==="sport" || id==="history") {
-          await expect(scene.getByText({fr:"Vue illustrée de Montevideo",en:"Illustrated view of Montevideo",es:"Vista ilustrada de Montevideo"}[locale],{exact:true})).toBeVisible();
+          const place = {art:"Museo Torres García",history:"Puerta de la Ciudadela",sport:"Estadio Centenario"}[id];
+          await expect(scene.getByText(place+" · 6/8",{exact:true})).toBeVisible();
+          const box = await scene.locator("img").first().boundingBox();
+          expect(box).not.toBeNull();
+          expect(box!.width/box!.height).toBeCloseTo(16/9, 1);
         }
         const word = scenes[id].words[0];
         if (word) {
