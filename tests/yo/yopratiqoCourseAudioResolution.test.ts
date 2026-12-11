@@ -26,8 +26,11 @@ test("recording reuse never substitutes another name, numeral, accent or free-fo
   assert.equal(courseAudioPaths(["Nina."])["Nina."], exact.storagePath);
 });
 
-test("all eight curriculum languages map explicitly to speech without a default language", () => {
-  assert.deepEqual(new Set([...introCourses.map(course => courseSpeechLanguage(course.language)), courseSpeechLanguage("it")]), new Set(["en", "fr", "es", "de", "pt", "ja", "zh", "it"]));
+test("each curriculum language uses its configured speech service or its own device voice", () => {
+  const routes = Object.fromEntries(introCourses.map(course => [course.language, courseSpeechLanguage(course.language)]));
+  assert.deepEqual(routes, { en: "en", "fr-CA": "fr", es: "es", de: "de", "pt-BR": "pt", ja: "ja", "zh-Hans": "zh", ko: null });
+  assert.equal(introCourses.find(course => course.language === "ko")?.speechLocale, "ko-KR");
+  assert.equal(courseSpeechLanguage("it"), "it");
   assert.equal(courseSpeechLanguage("fr-CA"), "fr");
   assert.equal(courseSpeechLanguage("pt-BR"), "pt");
   assert.equal(courseSpeechLanguage("zh-Hans"), "zh");

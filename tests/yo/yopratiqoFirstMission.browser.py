@@ -268,7 +268,8 @@ def verify(browser, engine, item, width, legacy=False):
 if __name__ == "__main__":
     items = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     selected = set(os.environ.get("YO_FIRST_MISSION_LANGUAGES", "").split(",")) - {""}
-    assert len(items) == 7
+    assert len(items) == 8
+    assert "ko" in {item["course"]["language"] for item in items}
     with sync_playwright() as playwright:
         for engine in os.environ.get("YO_JOURNAL_BROWSERS", "chromium,webkit").split(","):
             executable = os.environ.get("YO_CHROMIUM") if engine == "chromium" else None
