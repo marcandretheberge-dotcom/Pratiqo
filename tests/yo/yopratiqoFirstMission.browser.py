@@ -66,6 +66,7 @@ def course_question(page, course, item, reading_selected):
         expect(answer).to_be_enabled()
         page.wait_for_timeout(320)  # The player ignores a trailing tap after Continue.
         answer.press("Enter")
+        button(box, "Check").click()
     expect(box.get_by_text("Well done!", exact=True)).to_be_visible()
     button(box, "Continue").click()
     return reading_selected
@@ -82,11 +83,11 @@ def shared(page, item):
     journey.click()
     close_cinema(page, '[data-mission-film="mission-start"]', "Continue")
     progress = page.get_by_role("progressbar", name=mission["title"]["en"], exact=True)
-    expect(progress).to_have_attribute("aria-valuenow", "0")
+    expect(progress).to_have_attribute("value", "1")
     first = [step for step in steps if step["mission"] == 0]
     reading_selected = False
     for index, step in enumerate(first):
-        expect(progress).to_have_attribute("aria-valuenow", str(index))
+        expect(progress).to_have_attribute("value", str(index + 1))
         kind = step["kind"]
         if kind == "recall":
             reading_selected = course_question(page, course, mission["preparation"][step["index"] - 1], reading_selected)
@@ -96,14 +97,14 @@ def shared(page, item):
             label = {"study": "Let’s practise", "words": "Enter the mission"}.get(kind, "Continue")
             button(page, label).click()
         if index == 0:
-            expect(progress).to_have_attribute("aria-valuenow", "1")
+            expect(progress).to_have_attribute("value", "2")
             button(page, "Leave and save my place").click()
             saved = shared_state(page, language)
             assert saved["resume"] == "lesson" and saved["step"] == 1, saved
             page.reload(wait_until="domcontentloaded")
             expect(journey).to_be_visible(timeout=30000)
             journey.click()
-            expect(progress).to_have_attribute("aria-valuenow", "1")
+            expect(progress).to_have_attribute("value", "2")
             expect(page.locator("[data-travel-film], [data-mission-film]")).to_have_count(0)
     close_cinema(page, '[data-mission-film="mission-success"]', "Continue")
     expect(page.get_by_role("heading", name=course["missions"][1]["title"]["en"], exact=True)).to_be_visible()
@@ -142,6 +143,7 @@ def italian_exercise(page, activity):
             answer = button(box, correct.get("it") or correct["label"]["en"])
             page.wait_for_timeout(320)  # Ignore the same double-tap window as the real UI.
             answer.press("Enter")
+            button(box, "Check").click()
             if index < len(turns) - 1:
                 button(box, "Continue the conversation").click()
     expect(box.get_by_text("Well done!", exact=True)).to_be_visible()

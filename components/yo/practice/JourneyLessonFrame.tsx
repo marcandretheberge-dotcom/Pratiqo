@@ -22,7 +22,7 @@ export function JourneyLessonFrame({ locale, title, current, total, suspended = 
   useLayoutEffect(() => {
     const el = dialog.current;
     if (!el) return;
-    if (typeof el.showModal !== "function") {
+    if (typeof el.showModal !== "function" || typeof el.show !== "function" || typeof el.close !== "function") {
       el.setAttribute("open", "");
       return () => el.removeAttribute("open");
     }
@@ -36,7 +36,7 @@ export function JourneyLessonFrame({ locale, title, current, total, suspended = 
   function leave() { stopLessonAudio(); if (onExit) onExit(); else setPaused(true); }
   return <>
     {paused && !suspended && <button ref={resume} type="button" className="journey-resume" onClick={() => setPaused(false)}><Maximize2 size={18} aria-hidden/>{labels[locale][1]}</button>}
-    <dialog ref={dialog} className="journey-frame" role={paused || suspended ? "region" : undefined} data-journey-mode={paused || suspended ? "inline" : "focus"} aria-labelledby={titleId}
+    <dialog ref={dialog} className="journey-frame" role={paused || suspended ? "region" : undefined} data-journey-mode={paused || suspended ? "inline" : "focus"} aria-label={suspended ? title : undefined} aria-labelledby={suspended ? undefined : titleId}
       onCancel={event => { event.preventDefault(); leave(); }}>
       <header className="journey-bar">
         <button type="button" aria-label={exitLabel ?? labels[locale][0]} onClick={leave}><X size={23} aria-hidden/></button>

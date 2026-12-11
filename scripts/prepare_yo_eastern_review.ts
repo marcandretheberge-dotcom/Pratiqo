@@ -77,7 +77,7 @@ async function main() {
     // Generated build artifacts stay outside the tracked product and never replace its app.
     ".gitignore": "*\n",
     "app/page.tsx": "import {redirect} from 'next/navigation'; export default function Page(){redirect('/yo/langues/japonais/parcours');}\n",
-    "app/layout.tsx": "import './globals.css'; export default function Layout({children}:{children:React.ReactNode}){return <html lang='en'><body>{children}</body></html>}\n",
+    "app/layout.tsx": "import './globals.css'; import '../../components/yo/practice/tapGame.css'; export default function Layout({children}:{children:React.ReactNode}){return <html lang='en'><body>{children}</body></html>}\n",
     "app/globals.css": "@import '../../app/globals.css';\n@source '../../components';\n@source '../../lib';\nbody{font-family:Arial,sans-serif;margin:0}\n",
     "next.config.mjs": "export default {images:{unoptimized:true},experimental:{externalDir:true},devIndicators:false};\n",
     "postcss.config.mjs": "export default {plugins:{'@tailwindcss/postcss':{}}};\n",
