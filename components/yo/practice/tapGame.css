@@ -71,3 +71,51 @@
 @media (prefers-reduced-motion: reduce) {
   .yo-tap *, .yo-tap { animation: none !important; transition: none !important; }
 }
+
+/* The native modal keeps the stop sheet, account footer and map controls inert. */
+html:has(.yt-focus-dialog[open]) { overflow: hidden; }
+.yt-focus-dialog {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0; box-sizing: border-box;
+  width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none;
+  overflow: hidden; background: #fbfcf8; color: #183e36; overscroll-behavior: contain;
+}
+.yt-focus-dialog::backdrop { background: #fbfcf8; }
+.yt-focus-dialog .yo-tap {
+  display: flex; flex-direction: column; box-sizing: border-box; height: 100%; width: min(100%, 40rem);
+  margin: auto; border: 0; border-radius: 0; background: transparent;
+  padding: env(safe-area-inset-top, 0px) max(1rem, env(safe-area-inset-right, 0px)) 0 max(1rem, env(safe-area-inset-left, 0px));
+}
+.yt-focus-top { display: flex; flex: none; align-items: center; gap: .65rem; height: 3.5rem; font-size: .875rem; font-weight: 650; }
+.yt-focus-top > button, .yt-focus-dialog .yt-sound {
+  display: grid; place-items: center; width: 44px; min-height: 44px; flex: none;
+  border: 0; border-radius: 50%; background: transparent; color: #336456;
+}
+.yt-focus-top .yt-progress { flex: 1; margin: 0; }
+.yt-focus-top > span { white-space: nowrap; }
+.yt-pass { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .55rem; color: #245d4b; background: #e4efe7; border-radius: 1rem; }
+.yt-focus-dialog .yt-stage { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; overscroll-behavior: contain; }
+.yt-focus-dialog .yt-stage-content { width: 100%; margin-block: auto; padding: 1.25rem .25rem; }
+.yt-focus-dialog .yt-category { display: flex; align-items: center; gap: .45rem; margin: 0; color: #48655a; font-size: .875rem; font-weight: 650; }
+.yt-focus-dialog .yt-prompt { display: flex; align-items: center; gap: .55rem; margin: .5rem 0 1.25rem; }
+.yt-focus-dialog .yt-prompt h2 { font-size: 1.75rem; line-height: 1.18; margin: 0; overflow-wrap: anywhere; }
+.yt-focus-dialog .yt-sound { color: var(--yt-muted); }
+.yt-focus-dialog [data-pronunciation-state] { margin-block: .5rem; }
+.yt-start { min-height: 52px; }
+.yt-focus-dialog .yt-options button { width: 100%; min-height: 56px; padding-inline: 1rem; border-radius: .75rem; }
+.yt-focus-dialog .yt-options button[data-state=selected] { background: #e7f3eb; border-color: #287765; color: #164b3d; }
+.yt-focus-dialog .yt-options button[data-state=selected]::after { content: ""; width: .7rem; height: .7rem; border-radius: 50%; background: currentColor; }
+.yt-focus-dialog .yt-commands {
+  flex: none; position: sticky; bottom: 0; padding: .8rem .25rem max(1rem, env(safe-area-inset-bottom, 0px));
+  background: #fbfcf8; border-top: 1px solid #d6e1d9; max-height: 48%; overflow-y: auto;
+}
+.yt-focus-dialog .yt-commands .yt-main { min-height: 52px; margin-top: 0; border-bottom: 3px solid #124837; }
+.yt-focus-dialog .yt-commands[data-feedback] { padding-inline: 1rem; }
+.yt-focus-dialog .yt-commands[data-feedback=correct] { background: var(--yt-ok-bg); }
+.yt-focus-dialog .yt-commands[data-feedback=wrong] { background: var(--yt-bad-bg); }
+.yt-focus-dialog .yt-feedback, .yt-focus-dialog .yt-hint { margin: 0; padding: 0; background: transparent; }
+.yt-focus-dialog .yt-hint, .yt-focus-dialog .yt-feedback > p { margin: 0 0 .65rem; }
+.yt-focus-dialog .yt-commands[data-feedback=wrong] :is(.yt-hint,.yt-feedback) { color: #792d1d; }
+@media (max-width: 767px), (pointer: coarse) { .yt-options kbd { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .yt-focus-dialog .yt-commands[data-feedback] { animation: yt-rise .18s ease-out; }
+}

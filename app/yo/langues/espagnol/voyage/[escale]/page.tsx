@@ -27,7 +27,7 @@ export default async function UruguayStopPage({ params, searchParams }: Props) {
     <article className="es-reading">
       <p className="es-kicker">Montevideo · {stop.name}</p>
       <h1>{t(stop.title, locale)}</h1>
-      <UruguayTripStop stopId={stop.id} locale={locale} />
+      <UruguayTripStop key={stop.id} stopId={stop.id} locale={locale} />
     </article>
   </SpanishScreen>;
 }

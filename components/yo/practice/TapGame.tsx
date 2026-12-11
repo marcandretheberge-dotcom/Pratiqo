@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { ArrowRight, Check, Layers, Lightbulb, Puzzle, RotateCcw, Undo2, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowRight, Bell, BellOff, Check, Layers, Lightbulb, Puzzle, RotateCcw, Ticket, Undo2, X } from "lucide-react";
+import { TapFocusDialog } from "./TapFocusDialog";
 import { LearningFeedbackProvider, YoppoAnswerReaction, useAnswerFeedback, useLearningFeedback } from "@/components/yo/feedback/LearningFeedback";
 import { PracticeAdvanceStatus, acceptPracticeTap, usePracticeAdvance } from "@/components/yo/learning/PracticeAdvance";
 import { scrambleItalianItems } from "@/lib/yo/italian/italianModuleLogic";
@@ -14,7 +15,8 @@ import type { YoLocale } from "@/lib/yo/types";
  * Touch-only practice game shared by destination stops, postcards, feria
  * games and focused practice.
  *
- * Answer loop (aligned with docs/yo/TAP_TO_CHECK.md):
+ * Focus mode separates selection, verification and manual continuation.
+ * The embedded player retains its tap-to-check loop:
  * - Tapping a choice submits it. Correct: green + check, soft-wood sound,
  *   optional vibration, Yoppo reacts, then the next question comes after
  *   1.2 s ("Rester ici" holds it; the preference is shared with the courses).
@@ -52,6 +54,7 @@ type TapGameProps = {
   cheers?: string[];
   completion?: ReactNode;
   checkpoint?: boolean;
+  focus?: { active: boolean; label: string; passes?: number; open: () => void; close: () => void; audio?: (text: string) => ReactNode };
 };
 
 /** Uses the page's sound and vibration settings when present, or provides them. */
@@ -60,11 +63,12 @@ export function TapGame(props: TapGameProps) {
   return feedback.present ? <TapGameBoard {...props} /> : <LearningFeedbackProvider><TapGameBoard {...props} /></LearningFeedbackProvider>;
 }
 
-function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, completion, checkpoint }: TapGameProps) {
+function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, completion, checkpoint, focus }: TapGameProps) {
   const key = tapProgressKey(gameId);
   const [progress, setProgress] = useState(start);
   const [ready, setReady] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
   const [misses, setMisses] = useState<number[]>([]);
   /** A wrong choice the hint took away (not a miss). */
   const [removed, setRemoved] = useState<number | null>(null);
@@ -82,7 +86,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
   useEffect(() => {
     function sync() {
       setProgress(restore(key, rounds.length));
-      setRevealed(false); setPicked([]); setMisses([]); setRemoved(null);
+      setRevealed(false); setPicked([]); setSelected(null); setMisses([]); setRemoved(null);
       setReady(true);
     }
     const frame = requestAnimationFrame(sync);
@@ -131,7 +135,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
   }
   function move(next: Progress) {
     focusNext.current = true;
-    setPicked([]); setMisses([]); setRemoved(null); setRevealed(false); setCheer(null);
+    setPicked([]); setSelected(null); setMisses([]); setRemoved(null); setRevealed(false); setCheer(null);
     save(next);
   }
   function goNext() {
@@ -149,7 +153,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
     if (solved) return;
     played.current = true;
     answer.correct(`${gameId}:${run}:${position}`);
-    flow.arm();
+    if (!focus) flow.arm();
     const stats = firstPass ? (helped ? { helped: progress.helped + 1 } : { firstTry: progress.firstTry + 1 }) : {};
     save({ ...progress, ...stats, answered: true });
     const nextStreak = helped ? 0 : streak + 1;
@@ -174,12 +178,17 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
       </p>
       {complete && completion}
       {words.length > 0 && <dl>{words.map(r => r.kind === "word" && <div key={r.answer}><dt lang={language}>{r.answer}</dt><dd>{t(r.prompt, locale)}</dd></div>)}</dl>}
-      <button type="button" className="yt-main" onClick={() => { setRun(n => n + 1); setStreak(0); move(start); }}><RotateCcw size={17}/>{label("Rejouer", "Play again", "Volver a jugar")}</button>
+      <button type="button" className="yt-main" onClick={() => { focus?.open(); setRun(n => n + 1); setStreak(0); move(start); }}><RotateCcw size={17}/>{label("Rejouer", "Play again", "Volver a jugar")}</button>
     </section>;
   }
 
   const pool = scrambleItalianItems(ordering ? round.pieces : [round.answer, ...round.alternatives], gameId + ":" + position);
   const model = ordering ? round.pieces.join(" ") : round.answer;
+  if (focus && !focus.active) {
+    const resume = position > 0 || helped || solved;
+    return <button type="button" className="yt-main yt-start" onClick={focus.open} disabled={!ready}>
+      {resume ? label("Reprendre l’exercice", "Resume exercise", "Retomar el ejercicio") : label("Commencer l’exercice", "Start exercise", "Empezar el ejercicio")}<ArrowRight size={18} aria-hidden /></button>;
+  }
   const title = ordering ? label("Phrase en tuiles", "Phrase tiles", "Frase en fichas")
     : round.kind === "word" ? label("Cartes de vocabulaire", "Vocabulary cards", "Tarjetas de vocabulario") : "Quiz";
   const hint = !ordering && misses.length > 0 && outcome === null
@@ -190,6 +199,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
 
   function choose(i: number, detail = 1) {
     if (!ready || ordering || outcome || misses.includes(i) || i === removed || !acceptPracticeTap(detail)) return;
+    setSelected(null);
     if (pool[i] === model) { succeed(); return; }
     played.current = true;
     const nextMisses = [...misses, i];
@@ -210,25 +220,37 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
     else { setRevealed(true); played.current = true; setStreak(0); setCheer(null); requeue(); }
   }
   const optionState = (i: number) => !ordering && outcome && pool[i] === model ? "correct"
-    : misses.includes(i) ? "wrong" : i === removed ? "removed" : undefined;
+    : misses.includes(i) ? "wrong" : i === removed ? "removed" : focus && i === selected ? "selected" : undefined;
 
-  return <TapKeys onDigit={n => n < pool.length && (ordering ? !picked.includes(n) && tilesResult === null && setPicked([...picked, n]) : choose(n))}
-    onEnter={() => { if (solved) flow.next(); else if (revealed) afterReveal(); else if (ordering && picked.length === pool.length) checkTiles(); }}
+  function pickChoice(i: number, detail = 1) {
+    if (!focus) return choose(i, detail);
+    if (!outcome && !misses.includes(i) && i !== removed && acceptPracticeTap(detail)) setSelected(i);
+  }
+  const sound = feedback.ready && <button type="button" className="yt-sound" aria-pressed={feedback.sound}
+    title={label("Effets sonores", "Sound effects", "Efectos de sonido")}
+    aria-label={label("Effets sonores", "Sound effects", "Efectos de sonido")}
+    onClick={() => feedback.set({ sound: !feedback.sound })}>{feedback.sound ? <Bell size={18}/> : <BellOff size={18}/>}</button>;
+  const progressBar = <div className="yt-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={position + (solved ? 1 : 0)}
+    aria-label={label("Progression dans le jeu","Game progress","Progreso del juego")}>
+    <span style={{ width: `${Math.round(((position + (solved ? 1 : 0)) / Math.max(total, 1)) * 100)}%` }} /></div>;
+  const count = <span>{firstPass ? "" : label("Révision", "Review", "Repaso") + " · "}{position + 1} / {total}</span>;
+  const board = <TapKeys onDigit={n => ready && n < pool.length && (ordering ? !picked.includes(n) && tilesResult === null && setPicked([...picked, n]) : pickChoice(n))}
+    onEnter={() => { if (solved) flow.next(); else if (revealed) afterReveal(); else if (ordering && picked.length === pool.length) checkTiles(); else if (focus && selected !== null) choose(selected); }}
     onBack={() => { if (ordering && tilesResult === null) setPicked(picked.slice(0, -1)); }}>
     <section className="yo-tap" aria-label={title} data-outcome={solved ? "correct" : outcome === "revealed" || tilesResult === false ? "revealed" : undefined}>
-      <div className="yt-top"><span>{ordering ? <Puzzle size={17}/> : <Layers size={17}/>} {title}</span>
-        <span className="yt-top-end">
-          <span>{firstPass ? "" : label("Révision", "Review", "Repaso") + " · "}{position + 1} / {total}</span>
-          {feedback.ready && <button type="button" className="yt-sound" aria-pressed={feedback.sound}
-            aria-label={feedback.sound ? label("Couper les sons", "Mute sounds", "Silenciar sonidos") : label("Activer les sons", "Turn sounds on", "Activar sonidos")}
-            onClick={() => feedback.set({ sound: !feedback.sound })}>{feedback.sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>}
-        </span></div>
-      <div className="yt-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={position + (solved ? 1 : 0)}
-        aria-label={label("Progression dans le jeu","Game progress","Progreso del juego")}>
-        <span style={{ width: `${Math.round(((position + (solved ? 1 : 0)) / Math.max(total, 1)) * 100)}%` }} />
-      </div>
+      {focus ? <header className="yt-focus-top">
+        <button type="button" onClick={focus.close} aria-label={label("Fermer l’exercice", "Close exercise", "Cerrar el ejercicio")}><X size={21} /></button>
+        {progressBar}{count}{focus.passes !== undefined && <span className="yt-pass" aria-label={label(`${focus.passes} passes d’essai`, `${focus.passes} trial passes`, `${focus.passes} pases de prueba`)}><Ticket size={16} aria-hidden />{focus.passes}</span>}
+        {sound}
+      </header> : <><div className="yt-top"><span>{ordering ? <Puzzle size={17}/> : <Layers size={17}/>} {title}</span>
+        <span className="yt-top-end">{count}{sound}</span></div>{progressBar}</>}
+      <div className="yt-stage"><div className="yt-stage-content">
+      {focus && <p className="yt-category">{ordering ? <Puzzle size={16}/> : <Layers size={16}/>} {title}</p>}
       {round.cue && <blockquote lang={language}>{round.cue}</blockquote>}
+      <div className="yt-prompt">
       <h2 ref={heading} tabIndex={-1}>{t(round.prompt, locale)}</h2>
+      </div>
+      {round.cue && focus?.audio?.(round.cue)}
       {ordering && <div className="yt-assembled" aria-live="polite">
         <span lang={language} className="yt-assembled-text">{picked.length ? picked.map(i => <span key={i} className="yt-placed">{pool[i]}</span>) : "…"}</span>
         <button type="button" disabled={!picked.length || tilesResult !== null} onClick={() => setPicked(picked.slice(0,-1))}
@@ -238,12 +260,13 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
         {pool.map((word, i) => {
           const state = optionState(i);
           return <button type="button" lang={language} key={i}
+            aria-pressed={focus && !ordering ? selected === i : undefined}
             disabled={!ready || (ordering ? tilesResult !== null || picked.includes(i) : outcome !== null || misses.includes(i) || i === removed)}
             data-selected={(ordering && picked.includes(i)) || undefined} data-state={state}
             aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
             onClick={(event: MouseEvent<HTMLButtonElement>) => {
               if (ordering) { if (acceptPracticeTap(event.detail)) setPicked([...picked, i]); }
-              else choose(i, event.detail);
+              else pickChoice(i, event.detail);
             }}>
             {!ordering && i < 9 && <kbd aria-hidden>{i + 1}</kbd>}
             <span>{word}</span>
@@ -252,9 +275,9 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
           </button>;
         })}
       </div>
-      {ordering && tilesResult === null && <button type="button" className="yt-main" disabled={picked.length !== pool.length}
-        onClick={checkTiles}>{label("Vérifier","Check","Comprobar")}<Check size={18}/></button>}
-
+      {!round.cue && focus?.audio?.(solved || revealed ? model : selected !== null ? pool[selected] : "")}
+      </div></div>
+      <div className="yt-commands" data-feedback={focus && (solved ? "correct" : revealed || hint ? "wrong" : undefined) || undefined}>
       <div className="yt-live" role="status" aria-live="polite">
         {hint && <p className="yt-hint"><Lightbulb size={18} aria-hidden/><span><strong>{label("Pas tout à fait.", "Not quite.", "Casi.")}</strong> {hint}</span></p>}
         {(solved || outcome === "revealed" || tilesResult === false) && <div className="yt-feedback" data-kind={solved ? "correct" : "revealed"}>
@@ -266,16 +289,20 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
               <span lang={language}>{model}</span></span>
           </p>
           {cheer && <p className="yt-cheer" lang={language}>{cheer}</p>}
-          <YoppoAnswerReaction revision={answer.reaction} locale={locale}/>
+          {!focus && <YoppoAnswerReaction revision={answer.reaction} locale={locale}/>}
           {revealed && !firstPass
             ? <button type="button" className="yt-main" onClick={afterReveal}>{label("Réessayer", "Try again", "Volver a intentar")}<RotateCcw size={17}/></button>
             : <button type="button" className="yt-main" onClick={solved ? flow.next : afterReveal}>{label("Continuer", "Continue", "Continuar")}<ArrowRight size={18}/></button>}
           {solved && <PracticeAdvanceStatus flow={flow} locale={locale}/>}
         </div>}
       </div>
+      {!outcome && (ordering || focus) && <button type="button" className="yt-main" disabled={ordering ? picked.length !== pool.length : selected === null}
+        onClick={() => { if (ordering) checkTiles(); else if (selected !== null) choose(selected); }}>{label("Vérifier","Check","Comprobar")}<Check size={18}/></button>}
       {memoryOnly && <small role="status">{label("Progression gardée pour cette visite.", "Progress kept for this visit.", "Progreso guardado durante esta visita.")}</small>}
+      </div>
     </section>
   </TapKeys>;
+  return focus ? <TapFocusDialog label={focus.label} onClose={focus.close} ready={ready}>{board}</TapFocusDialog> : board;
 }
 
 /** Keyboard shortcuts while a game is on screen and the learner is not typing elsewhere. */
@@ -289,7 +316,8 @@ function TapKeys({ onDigit, onEnter, onBack, children }: {
       const target = event.target as Partial<HTMLElement> | null;
       const element = typeof target?.closest === "function" ? target as HTMLElement : null;
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-        element?.closest("input, textarea, select, [contenteditable=true], dialog")) return;
+        element?.closest("input, textarea, select, [contenteditable=true]") ||
+        element?.closest("dialog:not(.yt-focus-dialog)")) return;
       if (/^[1-9]$/.test(event.key)) { event.preventDefault(); handlers.current.onDigit(Number(event.key) - 1); }
       // A focused button already handles Enter itself.
       else if (event.key === "Enter" && element?.tagName !== "BUTTON") { event.preventDefault(); handlers.current.onEnter(); }

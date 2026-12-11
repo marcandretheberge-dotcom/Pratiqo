@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, BadgeCheck, Ticket } from "lucide-react";
-import { TapGame } from "../practice/TapGame";
+import { FocusedTapGame, useExerciseView } from "../practice/FocusedTapGame";
+import { IntroAudio } from "../shared/IntroAudio";
+import { phrases } from "@/lib/yo/spanish/montevideoArrival";
 import { PassCount, TripSaveNotice } from "./UruguayTripBoard";
 import { useUruguayTrip } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
@@ -16,6 +18,7 @@ import type { YoLocale } from "@/lib/yo/types";
 /** One stop: the core Spanish game stamps it; interests are optional; the next trip costs one pass. */
 export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: YoLocale }) {
   const router = useRouter();
+  const exercise = useExerciseView();
   const { trip, ready, unknown, saveFailure, verifying, update } = useUruguayTrip();
   const [interest, setInterest] = useState<string | null>(null);
   /** Where a retried save should take the learner (the next stop after a trip), or nowhere after a stamp. */
@@ -53,12 +56,18 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
     if (saveFailure?.retry() && retryTarget) open(retryTarget);
   };
   const finished = tripHomeAction(trip).kind === "done";
+  const recordedAudio = (text: string) => {
+    const clip = Object.entries(phrases).find(([, phrase]) => phrase.es === text);
+    return clip ? <IntroAudio key={clip[0]} locale={locale} path={`/audio/yo/es/montevideo/${clip[0]}.mp3`}
+      text={text} label={text} speechLocale="es-UY" recordedOnly /> : null;
+  };
 
   return <>
     <PassCount passes={trip.passes} locale={locale} verifying={verifying} />
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <p className="es-trip-goal">{t(stop.goal, locale)}</p>
-    <TapGame key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale} cheers={destinationCheers.uruguay}
+    <FocusedTapGame key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale} cheers={destinationCheers.uruguay}
+      exerciseId="core" passes={trip.passes} focusTitle={t(stop.title, locale)} audio={recordedAudio}
       onComplete={() => { setRetryTarget(null); update(state => stamp(state, stopId)); }} />
 
     {stamped && <section className="es-stamp" role="status" aria-live="polite">
@@ -74,9 +83,10 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
         <button type="button" key={item.id} className="es-focus-link" aria-pressed={interest === item.id}
           onClick={() => setInterest(interest === item.id ? null : item.id)}>{t(item.title, locale)}</button>)}
       </div>
-      {stop.interests.filter(item => item.id === interest).map(item => <div key={item.id} className="es-interest">
+      {stop.interests.filter(item => item.id === (stop.interests.some(i => i.id === exercise) ? exercise : interest)).map(item => <div key={item.id} className="es-interest">
         <p>{t(item.body, locale)}</p>
-        <TapGame gameId={`uruguay-trip:${stopId}:${item.id}`} rounds={item.rounds} language="es" locale={locale} cheers={destinationCheers.uruguay} />
+        <FocusedTapGame gameId={`uruguay-trip:${stopId}:${item.id}`} rounds={item.rounds} language="es" locale={locale} cheers={destinationCheers.uruguay}
+          exerciseId={item.id} passes={trip.passes} focusTitle={t(item.title, locale)} audio={recordedAudio} />
       </div>)}
     </section>}
 

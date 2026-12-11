@@ -8,7 +8,7 @@ import { learningLanguageId, learningLanguages } from "@/lib/yo/config/languages
 import { getYoLocale, lstr, t } from "@/lib/yo/localize";
 import { loadStudyMaterial } from "@/lib/yo/study/material";
 import { sceneTitles, studyFocuses, studyHref, studyScenes, studyTracks } from "@/lib/yo/study/navigation";
-import { TapGame } from "@/components/yo/practice/TapGame";
+import { FocusedTapGame } from "@/components/yo/practice/FocusedTapGame";
 import { wordRounds, type TapRound } from "@/lib/yo/practice/tapRounds";
 import { tasks } from "@/lib/yo/study/tasks";
 
@@ -61,7 +61,7 @@ export default async function StudyPage({ params, searchParams }: Props) {
       </nav>
       <article key={`${language}-${focus}-${scene}-${locale}`} className="space-y-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-7">
         <h2 className="text-xl font-bold">{t(sceneTitles[scene], locale)}</h2>
-        <TapGame key={gameId} gameId={gameId} rounds={rounds} language={target.speechLocale} locale={locale}/>
+        <FocusedTapGame key={gameId} gameId={gameId} rounds={rounds} language={target.speechLocale} locale={locale} focusTitle={title} startOpen/>
         {focus === "grammar" && <details className="rounded-lg border border-emerald-100 p-3">
           <summary className="cursor-pointer font-semibold">{copy("Étudier la règle", "Study the pattern", "Estudiar la regla")}</summary>
           <p className="mt-2 text-sm leading-relaxed">{t(lesson.grammarNote, locale)}</p>

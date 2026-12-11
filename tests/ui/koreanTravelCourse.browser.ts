@@ -13,9 +13,11 @@ async function play(page: Page, round: TapRound, miss = false) {
     const options = page.locator(".yt-options");
     if (miss) {
       await options.getByRole("button", { name: round.alternatives[0], exact: true }).click();
+      await page.getByRole("button", { name: "Check", exact: true }).click();
       await page.locator(".yt-hint").waitFor();
     }
     await options.getByRole("button", { name: round.answer, exact: true }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
   }
   await page.locator(".yt-feedback").getByRole("button", { name: "Continue", exact: true }).click();
   await page.clock.fastForward(301);
@@ -34,6 +36,7 @@ async function run() {
     await page.getByRole("link", { name: "Start learning now", exact: true }).click();
     for (const [i, stop] of koreanStops.entries()) {
       await page.getByRole("heading", { name: stop.title.en, exact: true }).waitFor();
+      await page.getByRole("button", { name: "Start exercise", exact: true }).click();
       for (const round of koreanRounds(stop)) await play(page, round);
       if (i === 0) {
         await page.getByRole("link", { name: "Back to course" }).click();
@@ -42,6 +45,7 @@ async function run() {
         await page.locator(".yo-tap-complete").getByRole("link").click();
       }
     }
+    await page.getByRole("button", { name: "Start exercise", exact: true }).click();
     for (const [i, round] of koreanCheckpoint.entries()) await play(page, round, i === 0);
     await play(page, koreanCheckpoint[0]);
     const result = page.getByTestId("yo-checkpoint-result");

@@ -18,6 +18,7 @@ async function run() {
     await page.getByTestId("yo-course-uruguay").click();
     await page.getByRole("link", { name: "Start learning now", exact: true }).click();
     await page.getByRole("button", { name: "Una empanada, por favor.", exact: true }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).waitFor();
     console.log("Uruguay: first market order accepted.");
 
