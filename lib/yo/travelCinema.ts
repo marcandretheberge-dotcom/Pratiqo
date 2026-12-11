@@ -9,7 +9,7 @@ export type MissionCinemaKind = "mission-start" | "mission-success" | "artifact"
 export type MissionCinemaScene = { id: string; kind: MissionCinemaKind; title: string; detail?: string; scope?: string };
 
 const countries: Record<string, string> = {
-  en: "CA", "fr-CA": "CA", de: "DE", es: "UY", ja: "JP", "pt-BR": "BR", "zh-Hans": "CN",
+  en: "CA", "fr-CA": "CA", de: "DE", es: "UY", ja: "JP", "pt-BR": "BR", "zh-Hans": "CN", ko: "KR",
 };
 export function introPlace(language: string, city: string): TravelPlace | null {
   const country = countries[language];

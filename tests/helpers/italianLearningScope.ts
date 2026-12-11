@@ -32,6 +32,29 @@ const sharedImports = new Set([
 ]);
 
 export const journeyLearningFiles = new Set([
+  "app/yo/aujourdhui/page.tsx",
+  "app/yo/langues/coreen/page.tsx",
+  "app/yo/langues/coreen/parcours/page.tsx",
+  "app/yo/langues/coreen/parcours/[unitId]/page.tsx",
+  "app/yo/langues/espagnol/cours/[cours]/page.tsx",
+  "components/yo/PaidSpanishCourses.tsx",
+  "components/yo/practice/KoreanCourseStart.tsx",
+  "components/yo/practice/TapGame.tsx",
+  "components/yo/spanish/spanishTravel.css",
+  "lib/yo/config/languages.ts",
+  "lib/yo/daily/learningHome.ts",
+  "lib/yo/interests/preferences.ts",
+  "lib/yo/korean/course.ts",
+  "lib/yo/practice/tapProgress.ts",
+  "lib/yo/scenarios/productionTransfer.ts",
+  "lib/yo/shared/content/coreen.json",
+  "lib/yo/shared/continuation.ts",
+  "lib/yo/shared/course.ts",
+  "lib/yo/shared/speechLanguage.ts",
+  "lib/yo/study/languages/ko.ts",
+  "lib/yo/study/material.ts",
+  "lib/yo/studyPlan.ts",
+  "lib/yo/travelCinema.ts",
   // Phase 5 presentation and saved-result adapters; the same AST guard applies.
   "components/yo/journey/AdventureProgress.tsx",
   "components/yo/journey/AdventureScenery.tsx",
@@ -91,7 +114,13 @@ export function assertJourneyLearningSurface(file: string, source: string): void
 }
 
 function assertLearningSurface(file: string, source: string): void {
-  assert.doesNotMatch(source, /["']use server["']|\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|eval)\s*\(|\bimport\s*\(|\brequire\s*\(|SUPABASE_SERVICE_ROLE_KEY|OPENAI_API_KEY|STRIPE_SECRET_KEY|\/api\//, file);
+  // Only literal imports of the authored study modules can be loaded on demand.
+  const checked = file === "lib/yo/study/material.ts"
+    ? source.replace(/\bimport\("\.\/languages\/(?:de|en|es|fr|it|ja|ko|pt|zh)"\)/g, "lessonModule")
+    : source;
+  if (file.endsWith(".json")) JSON.parse(source);
+  if (file.endsWith(".css")) assert.doesNotMatch(source, /@import\b|url\(\s*["']?(?:https?:|\/\/)/i);
+  assert.doesNotMatch(checked, /["']use server["']|\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|eval)\s*\(|\bimport\s*\(|\brequire\s*\(|SUPABASE_SERVICE_ROLE_KEY|OPENAI_API_KEY|STRIPE_SECRET_KEY|\/api\//, file);
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   for (const statement of ast.statements) {
     if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
@@ -103,7 +132,8 @@ function assertLearningSurface(file: string, source: string): void {
       : specifier.replace(/^@\//, "");
     const serverRouteImport = journeyLearningFiles.has(file) && file.startsWith("app/yo/") && ["next", "next/navigation"].includes(resolved);
     const localePathRead = file === "components/yo/YoLanguageSelector.tsx" && resolved === "next/navigation";
-    assert.ok(serverRouteImport || localePathRead || sharedImports.has(resolved) || resolved.startsWith("components/yo/") || resolved.startsWith("lib/yo/"),
+    const koreanOutline = file === "app/yo/langues/coreen/page.tsx" && resolved === "app/yo/langues/coreen/parcours/page";
+    assert.ok(serverRouteImport || localePathRead || koreanOutline || sharedImports.has(resolved) || resolved.startsWith("components/yo/") || resolved.startsWith("lib/yo/"),
       `Outside learning boundary: ${file} imports ${specifier}`);
     assert.doesNotMatch(resolved, /stripe|supabase|(?:^|\/)(?:auth|payments?|checkout|consent|sharing)(?:\/|$)/i,
       `Privileged dependency in ${file}`);

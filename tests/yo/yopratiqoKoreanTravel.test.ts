@@ -35,3 +35,18 @@ test("the travel checkpoint uses a separate transfer question from every stop", 
     for (const locale of ["fr", "en", "es"] as const) assert.ok(round.prompt[locale]);
   });
 });
+
+test("the travel maps are distinct 3:2 illustrations with an ordered stop list", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { default: sharp } = await import("sharp");
+  const root = "public/images/yo/voyage/atlas/";
+  const atlas = JSON.parse(readFileSync(root + "anchors.json", "utf8"));
+  for (const [id, count] of [["dominican-republic", 5], ["montevideo", 5], ["punta-del-este", 3]] as const) {
+    const map = atlas.maps[id];
+    assert.equal(map.stops.length, count);
+    assert.equal(new Set(map.stops.map(([name]: [string, number, number]) => name)).size, count);
+    for (const [, x, y] of map.stops) assert.ok(x > 0 && x < 1 && y > 0 && y < 1);
+    const image = await sharp(root + map.image).metadata();
+    assert.deepEqual([image.format, image.width, image.height], ["webp", 1536, 1024]);
+  }
+});

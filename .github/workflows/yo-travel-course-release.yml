@@ -1,0 +1,42 @@
+name: Yo travel course release
+on:
+  pull_request:
+    paths:
+      - 'app/yo/langues/coreen/**'
+      - 'lib/yo/korean/**'
+      - 'lib/yo/shared/content/coreen.json'
+      - 'components/yo/practice/**'
+      - 'public/images/yo/voyage/atlas/**'
+      - '.github/workflows/yo-travel-course-release.yml'
+
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx next typegen && npx tsc --noEmit
+      - run: npm run test:launch-critical
+      - run: >-
+          node --import tsx --test
+          tests/yo/yopratiqoKoreanTravel.test.ts
+          tests/yo/yopratiqoLanguageCatalogAppShell.test.ts
+          tests/yo/yopratiqoIntroContinuation.test.ts
+          tests/yo/yopratiqoEnglishFoundations.test.ts
+          tests/yo/yopratiqoSpanishFoundations.test.ts
+          tests/yo/yopratiqoFrenchQuebecFoundations.test.ts
+          tests/yo/yopratiqoItalianCourseContent.test.ts
+          tests/yo/yopratiqoGermanCourseContent.test.ts
+          tests/yo/yopratiqoPortugueseCourse.test.ts
+          tests/yo/yopratiqoJapaneseCourseContent.test.ts
+          tests/yo/yopratiqoMandarinCourse.test.ts
+          tests/yo/yopratiqoPremiumCheckoutScaffold.test.ts

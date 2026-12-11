@@ -68,9 +68,9 @@ export const yoPublicCatalog: readonly YoPublicLanguage[] = [
   },
   {
     slug: "coreen", badge: "ko", name: lstr("Coréen", "Korean", "Coreano"),
-    detail: lstr("Voyage en Corée · 12 étapes", "Travel Korean · 12 stops", "Coreano para viajar · 12 etapas"),
+    detail: lstr("De Séoul à Busan · 12 étapes", "Travel Korean · 12 stops", "Coreano para viajar · 12 etapas"),
     description: lstr("Lis le hangeul et pratique les rencontres, les repas et les trajets de Séoul à Busan.", "Read Hangul and practise introductions, meals and travel from Seoul to Busan.", "Lee hangul y practica encuentros, comidas y viajes de Seúl a Busan."),
-    path: "/yo/langues/coreen/demarrer", landingRoute: "/yo/langues/coreen/parcours", inLanguage: "ko-KR", presentationLocales: ["fr","en","es"],
+    path: "/yo/langues/coreen/demarrer", landingRoute: "/yo/langues/coreen", inLanguage: "ko-KR", presentationLocales: ["fr","en","es"],
   },
 ];
 

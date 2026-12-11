@@ -32,6 +32,7 @@ export type YoPratiqoSeoRouteId =
   | "germanLanding"
   | "portugueseLanding"
   | "mandarinLanding"
+  | "koreanLanding"
   | "languageHub"
   | "englishLanding"
   | "frenchQuebecLanding"
@@ -67,7 +68,7 @@ export type YoPratiqoSeoEntry = {
    * landing/intro entries, omitted for the hub. Drives both indexing
    * and Course schema decisions per-module.
    */
-  slug?: YoPratiqoModuleSlug | "allemand" | "portugais-bresil" | "mandarin";
+  slug?: YoPratiqoModuleSlug | "allemand" | "portugais-bresil" | "mandarin" | "coreen";
   /**
    * Stable id of the future premium module this entry represents.
    * Required for `pageType: "future_premium"` entries; ignored
@@ -79,7 +80,7 @@ export type YoPratiqoSeoEntry = {
 
 const DEFAULT_OG_IMAGE = `${SITE_URL}/branding/pratiqo-logo.png`;
 
-function publishedLanding(slug: "allemand" | "portugais-bresil" | "mandarin"): YoPratiqoSeoEntry {
+function publishedLanding(slug: "allemand" | "portugais-bresil" | "mandarin" | "coreen"): YoPratiqoSeoEntry {
   const course = yoPublicCatalog.find((entry) => entry.slug === slug)!;
   return {
     route: course.landingRoute, defaultLocale: "fr", pageType: "landing", slug,
@@ -102,6 +103,7 @@ export const yopratiqoSeoEntries = {
   germanLanding: publishedLanding("allemand"),
   portugueseLanding: publishedLanding("portugais-bresil"),
   mandarinLanding: publishedLanding("mandarin"),
+  koreanLanding: publishedLanding("coreen"),
   languageHub: {
     route: "/yo/langues",
     defaultLocale: "fr",
