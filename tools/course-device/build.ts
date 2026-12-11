@@ -89,8 +89,9 @@ async function main(){
     const publicMedia=(key:string)=>add("media/"+key,fs.readFileSync("public/"+key),"public/"+key);
     if(s.language==="es"){
       // Pack the complete stop locally; review builds do not depend on a public branch URL.
-      for(const dir of ["images/yo/montevideo","audio/yo/es/montevideo"])
-        for(const name of fs.readdirSync("public/"+dir).sort())if(/\.(?:jpg|svg|mp3)$/.test(name))
+      for(const dir of ["images/yo/montevideo","audio/yo/es/montevideo","audio/yo/es/montevideo/valeria-v1"])
+        for(const name of fs.readdirSync("public/"+dir).sort())if(/\.(?:jpg|svg|webp|mp3)$/.test(name) &&
+          (dir!=="audio/yo/es/montevideo" || ["rambla-wash.mp3","parrilla-fire.mp3"].includes(name)))
           add("media/"+dir+"/"+name,fs.readFileSync("public/"+dir+"/"+name));
     }
     for(const key of s.media)if(key.startsWith("/"))publicMedia(key.slice(1));else add("media/"+key,await original(key));

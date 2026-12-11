@@ -1,0 +1,138 @@
+{
+  "model": "speech/elevenlabs-v4",
+  "voice": "Valeria",
+  "recordings": {
+    "playa": {
+      "text": "la playa",
+      "sha256": "38c7032694ca149bec8f5f77885c562ad8f1d4fdae67662a01bfa35a2cfbbb0d"
+    },
+    "arena": {
+      "text": "la arena",
+      "sha256": "dd801e88c757a53bd927eeed0e70690ce3a1b3c3f8ff3af9258f6a595b655b9c"
+    },
+    "nature": {
+      "text": "Caminamos por la rambla. Sentí la brisa. Desde acá vemos el agua y la arena de la playa de Pocitos.",
+      "sha256": "9f6a19e231056486a6be163199296170ff5a3ff06ebb53e9cfede78e3f6b3811"
+    },
+    "arrival": {
+      "text": "¡Hola! ¿Cómo estás? Soy Yoppo. Mirá el mapa: estamos en Uruguay. Montevideo es la capital. Primero vamos al hotel.",
+      "sha256": "74e8d48099a2d484b5906ca521db3fc9ceb60fb26ae288e7ae88946b2e33ccd5"
+    },
+    "coast": {
+      "text": "Desde la ventana veo el agua. No es el mar: es el Río de la Plata. La gente pasea por la rambla.",
+      "sha256": "7279cf6491c37040c5862fae33fec869c6c61dd4e318d9c7ddbcd465e86c2ae8"
+    },
+    "hotel": {
+      "text": "Buenas tardes. ¿Cómo te llamás? ¿De dónde sos? Yo soy Lucía. Trabajo en este hotel.",
+      "sha256": "85095ea660b97a99108e68c43db8e369543d4055b9625a63fc9731c667974ae2"
+    },
+    "room": {
+      "text": "Acá tenés la llave de tu habitación. ¿Ves tu valija? Está al lado de la puerta.",
+      "sha256": "36ed4ba93813d612d337804b4cb9498c0a02f6db7a1ce807268e2373e57363a7"
+    },
+    "food": {
+      "text": "¿Sentís el olor del fuego? En el Mercado del Puerto, la carne se cocina en la parrilla. Un asado también es una ocasión para reunirse.",
+      "sha256": "81aedb5275250d607af93cd6bf148e7cf1f4ed8626b3d4aca11b810a9de2df35"
+    },
+    "music": {
+      "text": "Escuchá los tambores. En Barrio Sur y Palermo, el candombe es parte de la vida de la comunidad afrouruguaya. Vamos a escuchar, sin interrumpir.",
+      "sha256": "b112707b99a1e5773b801d3b6c1b4e21b63002045785c164c6f3c4d7a25503e9"
+    },
+    "art": {
+      "text": "Hoy vamos al Museo Torres García. Mirá el cuadro. ¿Qué ves primero: un color o una forma?",
+      "sha256": "dd6b63a2917a8252906792ae7b5a6d1a9312fafb50ac6e10666044dd81fdfe8a"
+    },
+    "history": {
+      "text": "Entramos en la Ciudad Vieja. Buscá la Puerta de la Ciudadela: es un recuerdo de la antigua ciudad amurallada.",
+      "sha256": "aa08f9fa8544499b41cd6d938336d2a77f8f09787bf3a3e794237056fbe1f39d"
+    },
+    "sport": {
+      "text": "Vamos a ver un partido de fútbol. En la entrada, Yoppo muestra su entrada y busca su asiento.",
+      "sha256": "bb5600884acae8da8efe691813a760fd92562e739775aa417c5285644dad625a"
+    },
+    "return": {
+      "text": "Volvemos al hotel. Tengo la valija, pero no puedo abrir la puerta. ¿Qué necesito?",
+      "sha256": "1fc0351f73a0692f4bcf02a1ea8dd039681c7cc891ebc90400da88c9668e98d2"
+    },
+    "llave": {
+      "text": "la llave",
+      "sha256": "b7236f960aacc8cd16fd7f53a12284593055424b9e07e3309576e2389e1576f2"
+    },
+    "puerta": {
+      "text": "la puerta",
+      "sha256": "5de28b756c5b2af17edceb801ad658f671b2f09f9b8829ebf3e50bfcac3cfe3d"
+    },
+    "valija": {
+      "text": "la valija",
+      "sha256": "fa52f17a60def5e7cab8760a74ba44fdab8ea9773e6a9c43019f7012ba0300ac"
+    },
+    "habitacion": {
+      "text": "la habitación",
+      "sha256": "747ae3a59bffc42c2fdda2e64e3da53c30c4aaa48464510abd033bf3a1fb2b54"
+    },
+    "rambla": {
+      "text": "la rambla",
+      "sha256": "fb5b07c26715efb8e228ed1c73432aa234b9945d4840cf787010aab1ae3514bb"
+    },
+    "agua": {
+      "text": "el agua",
+      "sha256": "73882f5bafe7daa02a423752358e749479b0b994f7cecb7ef7ea8154e4e7505b"
+    },
+    "ventana": {
+      "text": "la ventana",
+      "sha256": "2bf512ef652f63cbaf67d3daf095255b0c4273e08da9146740a58e79ca93e744"
+    },
+    "fuego": {
+      "text": "el fuego",
+      "sha256": "77272a9628ced8c42c3dee11fdd10efea5e3daec8afba710b41a8e3a5b923258"
+    },
+    "carne": {
+      "text": "la carne",
+      "sha256": "61616fd9224c7e843c1bb2edf7636a4bbe1be4d151d4119ad0350ca1594ad1dd"
+    },
+    "parrilla": {
+      "text": "la parrilla",
+      "sha256": "1901d7a41328f4ed905f4eacbe104a6785fba08b9519d01af28630dc8fe79f63"
+    },
+    "tambor": {
+      "text": "el tambor",
+      "sha256": "4174b9662582a65438908676af6592ca8df89c971875b35927c89285f6170679"
+    },
+    "escuchar": {
+      "text": "escuchar",
+      "sha256": "e3d1ef2ce9d185545c5095379beef5f28f31477176798b2f2d0de9b505574a54"
+    },
+    "brisa": {
+      "text": "la brisa",
+      "sha256": "1441cbb3b415dcc1bbed12257b5c7442d23290124f82884f6ea68f1f366eba40"
+    },
+    "cuadro": {
+      "text": "el cuadro",
+      "sha256": "913fabf50d4f8886219f209c74189aa2a65b348d67c62251edd9b19f56fbe7fc"
+    },
+    "color": {
+      "text": "el color",
+      "sha256": "8542bbcf3f8ea1060babf76d48395f7e09c0a2dda9e41f4c269cdeb3cbe18353"
+    },
+    "ciudad": {
+      "text": "la ciudad",
+      "sha256": "39be577a3fc707ff0b803dfe201e9adbba6308f654f8fa96aed6d3c1d04e8460"
+    },
+    "antigua": {
+      "text": "antigua",
+      "sha256": "422c3e93c9400bc851944caf5ed9b981d02733eeec1693df0a4e8e6d9b62eb14"
+    },
+    "entrada": {
+      "text": "la entrada",
+      "sha256": "8fecf52bdf69fa81a7e43c5ebd21cd6d6c300e235eecbf08a4d6baa0ed96c252"
+    },
+    "asiento": {
+      "text": "el asiento",
+      "sha256": "4c9cbae4432be23412824641bec0fb5c3f089e3bbad8fd7d02ac27c3e42c0033"
+    },
+    "present": {
+      "text": "Me llamo Ana. Soy de Canadá.",
+      "sha256": "f73a56b111729ce8bdd965ef69b1c47127eba3b33c140c304f5c75f56b5b1da3"
+    }
+  }
+}

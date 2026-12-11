@@ -26,6 +26,7 @@ export const phrases = {
   present: line("Me llamo Ana. Soy de Canadá.", "Je m’appelle Ana. Je viens du Canada.", "My name is Ana. I'm from Canada."),
 };
 export type PhraseId = keyof typeof phrases;
+export const montevideoVoicePath = (id: PhraseId) => `/audio/yo/es/montevideo/valeria-v1/${id}.mp3`;
 type Scene = { title: string; words: PhraseId[]; ask: string; choices: [string, string, string]; answer: number };
 export const scenes = {
   arrival: {title:"Destino: Montevideo",words:[],ask:"¿En qué capital aterrizamos?",choices:["Lima","Montevideo","Buenos Aires"],answer:1},

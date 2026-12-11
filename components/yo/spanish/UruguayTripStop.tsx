@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ArrowRight, BadgeCheck, Ticket } from "lucide-react";
 import { FocusedTapGame, useExerciseView } from "../practice/FocusedTapGame";
 import { IntroAudio } from "../shared/IntroAudio";
-import { phrases } from "@/lib/yo/spanish/montevideoArrival";
+import { montevideoVoicePath, phrases, type PhraseId } from "@/lib/yo/spanish/montevideoArrival";
 import { PassCount, TripSaveNotice } from "./UruguayTripBoard";
 import { useUruguayTrip } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
@@ -58,7 +58,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
   const finished = tripHomeAction(trip).kind === "done";
   const recordedAudio = (text: string) => {
     const clip = Object.entries(phrases).find(([, phrase]) => phrase.es === text);
-    return clip ? <IntroAudio key={clip[0]} locale={locale} path={`/audio/yo/es/montevideo/${clip[0]}.mp3`}
+    return clip ? <IntroAudio key={clip[0]} locale={locale} path={montevideoVoicePath(clip[0] as PhraseId)}
       text={text} label={text} speechLocale="es-UY" recordedOnly /> : null;
   };
 

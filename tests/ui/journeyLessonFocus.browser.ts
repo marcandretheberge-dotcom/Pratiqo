@@ -1,38 +1,69 @@
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
+import { expect } from "playwright/test";
 
 async function main() {
   const browser = await (process.env.QA_ENGINE === "webkit" ? webkit : chromium).launch({
     executablePath: process.env.QA_EXECUTABLE,
   });
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: "fr-CA" });
     const base = process.env.PRODUCT_QA_URL ?? "http://127.0.0.1:54859";
     const errors: string[] = [];
     page.on("pageerror", e => errors.push(e.message));
-    await page.goto(base + "/yo/langues/espagnol/cours/uruguay/arrivee?lang=fr", {timeout: 120000});
+    // Observe native playback, including detached audio elements. Do not synthesize media events.
+    await page.addInitScript(() => {
+      const NativeAudio = window.Audio;
+      window.Audio = class extends NativeAudio {
+        constructor(src?: string) {
+          super(src);
+          for (const event of ["playing","ended"]) this.addEventListener(event, () => {
+            if (this.currentSrc.includes("/valeria-v1/")) {
+              const log = document.body.dataset.voiceEvents ?? "";
+              document.body.dataset.voiceEvents = log + "|" + this.currentSrc.split("/").pop() + ":" + event;
+            }
+          });
+        }
+      };
+    });
+    await page.goto(base + "/yo/langues/espagnol/cours/uruguay/arrivee?lang=fr", {timeout: 120000, waitUntil: "domcontentloaded"});
+    const consent = page.getByRole("button", {name: "Nécessaires seulement", exact: true});
+    await page.addLocatorHandler(consent, () => consent.click());
     const frame = page.locator("dialog.journey-frame:modal");
-    const check = frame.getByRole("button", {name: "Vérifier", exact: true});
-    await frame.waitFor({timeout: 60000});
-    assert.equal(await check.isEnabled(), false);
-    await frame.getByRole("button", {name: "Lima", exact: true}).click();
-    assert.equal(await frame.getByText("Pas tout à fait.", {exact: false}).count(), 0);
-    await check.click();
-    await frame.getByText("Pas tout à fait.", {exact: false}).waitFor();
-    await frame.getByRole("button", {name: "Montevideo", exact: true}).click();
-    await check.click();
-    const next = frame.getByRole("button", {name: "Poursuivre le voyage", exact: true});
-    await next.waitFor();
-    const box = await next.boundingBox();
-    assert.ok(box && box.height >= 44 && box.y >= 0 && box.y + box.height <= 845);
-    await page.reload();
+    const at = (id: string) => frame.locator('[data-uy-arrival="' + id + '"]');
+    const click = (name: string) => frame.getByRole("button", {name,exact:true}).click();
+    await page.getByRole("button", {name:"Commencer la visite"}).click();
+    await expect(at("arrival")).toBeVisible();
+    await expect(page.locator("body")).toHaveAttribute("data-voice-events", /arrival\.mp3:playing/);
+    await click("Lima");
+    await expect(at("arrival")).toContainText("Pas tout à fait");
+    await expect(frame.getByRole("button",{name:"Vérifier", exact:true})).toHaveCount(0);
+    await click("Montevideo");
+    await expect(at("arrival")).toContainText("Bien compris");
+    await expect(at("coast")).toBeVisible({timeout:35000});
+    await expect(page.locator("body")).toHaveAttribute("data-voice-events", /arrival\.mp3:ended\|coast\.mp3:playing/);
+    await click("El Río de la Plata");
+    await click("Rester ici");
+    await expect(page.locator("body")).toHaveAttribute("data-voice-events", /coast\.mp3:ended/, {timeout:30000});
+    await page.waitForTimeout(1600);
+    await expect(at("coast")).toBeVisible();
+    const next=frame.getByRole("button",{name:"Poursuivre le voyage",exact:true});
+    const box=await next.boundingBox();
+    assert.ok(box && box.height>=44 && box.y>=0 && box.y+box.height<=845);
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.getByRole("button",{name:"Reprendre la visite"}).click();
+    await expect(at("coast")).toBeVisible();
+    await page.waitForTimeout(1600);
+    await expect(next).toBeVisible();
     await next.click();
-    await frame.getByRole("heading", {name: "Por la ventanilla"}).first().waitFor();
-    await frame.getByRole("button", {name: "Quitter le mode concentration"}).click();
-    await page.getByRole("button", {name: "Reprendre la leçon"}).click();
-    assert.equal(await frame.locator("progress").getAttribute("value"), "2");
+    await expect(at("hotel")).toBeVisible();
+    await click("Quitter le mode concentration");
+    await page.getByRole("button",{name:"Sans voix"}).click();
+    await expect(frame.locator("progress")).toHaveAttribute("value","3");
+    await click("Me llamo Leo. Soy de México.");
+    await expect(at("room")).toBeVisible();
     assert.deepEqual(errors, []);
-    console.log("PASS Montevideo: selection, wrong answer, retry, checked reload, advancement, exit/resume, mobile footer");
+    console.log("PASS: real Valeria playback, one-tap retry, advance after ended, hold, checked reload, mobile footer, exit and silent resume.");
   } finally { await browser.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

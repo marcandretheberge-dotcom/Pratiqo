@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type {Browser,Page} from "playwright";
-import { arrivalKey, phrases, readDraft, scenes } from "../../lib/yo/spanish/montevideoArrival";
+import { arrivalKey, montevideoVoicePath, phrases, readDraft, scenes, type PhraseId } from "../../lib/yo/spanish/montevideoArrival";
 import { interestPreferenceKey } from "../../lib/yo/interests/preferences";
 import { foundationSettings } from "../../lib/yo/foundations/experience";
 
@@ -10,18 +10,19 @@ export async function testMontevideo(launch:()=>Promise<{page:Page;browser:Brows
   async function answer(p:Page,id:keyof typeof scenes) {
     const s=scenes[id], box=stop(p,id);
     await box.getByRole("group").getByRole("button",{name:s.choices[s.answer],exact:true}).click();
-    await box.getByRole("button",{name:"Poursuivre le voyage",exact:true}).click();
+    await box.waitFor({state:"detached"});
   }
   state[interestPreferenceKey("es")]='["food","music"]';
   const first=await launch();
   try{
     const p=first.page, box=stop(p,"arrival");
-    await box.waitFor();
+    await p.getByRole("button",{name:"Commencer la visite"}).waitFor();
     assert.equal(await p.evaluate(()=>document.body.dataset.heard),undefined);
+    await p.getByRole("button",{name:"Commencer la visite"}).click();
+    await p.waitForFunction(()=>document.body.dataset.heard?.endsWith("/valeria-v1/arrival.mp3"));
+    await box.waitFor();
     await box.getByRole("button",{name:"Voir le vol"}).click();
     await box.getByRole("button",{name:"Passer le vol"}).click();
-    await box.getByRole("button",{name:/^Écouter/}).click();
-    await p.waitForFunction(()=>document.body.dataset.heard?.endsWith("/montevideo/arrival.mp3"));
     await box.getByRole("button",{name:"Lima",exact:true}).click();
     assert.equal(await box.getByRole("button",{name:"Poursuivre le voyage"}).count(),0);
     await answer(p,"arrival");
@@ -38,13 +39,13 @@ export async function testMontevideo(launch:()=>Promise<{page:Page;browser:Brows
   const second=await launch();
   try{
     const p=second.page;
-    await stop(p,"room").getByRole("button",{name:"Poursuivre le voyage"}).click();
+    await p.getByRole("button",{name:"Reprendre la visite"}).click();
+    await p.getByRole("button",{name:"Poursuivre le voyage"}).click();
     const choice=stop(p,"choose");
     assert.equal(await choice.getByRole("button",{name:/Sport/}).count(),0);
     await choice.getByRole("button",{name:/Cuisine/}).click();
     await stop(p,"food").getByRole("button",{name:"la parrilla",exact:true}).first().click();
-    await stop(p,"food").getByRole("button",{name:"Écouter : la parrilla",exact:true}).click();
-    await p.waitForFunction(()=>document.body.dataset.heard?.endsWith("/montevideo/parrilla.mp3"));
+    await p.waitForFunction(()=>document.body.dataset.heard?.endsWith("/valeria-v1/parrilla.mp3"));
     await answer(p,"food");await answer(p,"return");
     const notebook=stop(p,"done");
     await notebook.getByRole("button",{name:"la parrilla",exact:true}).waitFor();
@@ -52,14 +53,14 @@ export async function testMontevideo(launch:()=>Promise<{page:Page;browser:Brows
     await notebook.getByRole("button",{name:"Retrouver ma carte",exact:true}).click();
     assert.equal(state[foundationSettings.es.progressKey],progress);
     // Decode every shipped lesson clip, including all alternative outings, from local media.
-    const durations=await p.evaluate(async ids=>{
+    const durations=await p.evaluate(async paths=>{
       const lengths=[];
-      for(const id of ids){
-        const a=new Audio("./media/audio/yo/es/montevideo/"+id+".mp3");
-        lengths.push(await new Promise<number>((resolve,reject)=>{a.onloadedmetadata=()=>resolve(a.duration);a.onerror=()=>reject(Error(id));a.load();}));
+      for(const path of paths){
+        const a=new Audio("./media"+path);
+        lengths.push(await new Promise<number>((resolve,reject)=>{a.onloadedmetadata=()=>resolve(a.duration);a.onerror=()=>reject(Error(path));a.load();}));
       }
       return lengths;
-    },Object.keys(phrases));
+    },(Object.keys(phrases) as PhraseId[]).map(montevideoVoicePath));
     assert.ok(durations.every(n=>Number.isFinite(n)&&n>0.25));
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }finally{await second.browser.close();}

@@ -11,8 +11,9 @@ import { selectIntroVoice } from "@/lib/yo/shared/releaseChoices";
 /** One cancellable playback session. Recordings first; a matching device voice is the fallback.
  * A buffer stall, failed play, hidden page or unmount always releases the pronunciation lock.
  * Neither a play request nor a failed recording counts as listening. */
-export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPlay = false, suppressAutoPlay, label, recordedOnly = false }: {
+export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPlay = false, suppressAutoPlay, label, recordedOnly = false, playbackElement, onUnavailable }: {
   text: string; speechLocale: string; path?: string; locale: YoLocale; onListen?: () => void; autoPlay?: boolean; suppressAutoPlay?: () => boolean; label?: string; recordedOnly?: boolean;
+  playbackElement?: () => HTMLAudioElement; onUnavailable?: () => void;
 }) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle"), [failed, setFailed] = useState(false), [needsTap, setNeedsTap] = useState(false), [slow, setSlow] = useState(false);
   const cleanup = useRef<(() => void) | null>(null), heard = useRef(onListen);
@@ -40,7 +41,7 @@ export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPla
     let disposed = false, counted = false, usingVoice = false;
     const current = () => !disposed && run === generation.current;
     cleanup.current = () => { disposed = true; clearTimeout(timer); mediaCleanup?.(); voiceCleanup?.(); release(); };
-    const fail = (blocked = false) => { if (current()) { stop(); if (blocked || automatic) setNeedsTap(true); else setFailed(true); } };
+    const fail = (blocked = false) => { if (current()) { stop(); onUnavailable?.(); if (blocked || automatic) setNeedsTap(true); else setFailed(true); } };
     const ready = () => {
       if (!current()) return;
       clearTimeout(timer); setState("playing");
@@ -74,7 +75,8 @@ export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPla
     const url = legacyLocalPath ? path : path ? buildPublicAudioUrl(path) : null;
     if (!url) { deviceVoice(); return; }
     try {
-      const audio = new window.Audio(url);
+      const audio = playbackElement ? playbackElement() : new window.Audio(url);
+      if (playbackElement) audio.src = url;
       audio.preload = "none"; audio.playbackRate = slow ? .78 : 1; audio.preservesPitch = true;
       const waiting = () => { if (current() && !usingVoice) { setState("loading"); arm(deviceVoice); } };
       const mediaError = () => { if (current() && !usingVoice) deviceVoice(); };
