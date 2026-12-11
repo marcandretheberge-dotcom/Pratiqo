@@ -40,3 +40,14 @@ jobs:
           tests/yo/yopratiqoJapaneseCourseContent.test.ts
           tests/yo/yopratiqoMandarinCourse.test.ts
           tests/yo/yopratiqoPremiumCheckoutScaffold.test.ts
+      - run: npx playwright install --with-deps chromium
+      - name: Finish and resume the Korean course on mobile
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: local-test-anon-placeholder
+        run: |
+          npx next dev --hostname 127.0.0.1 --port 3510 > "$RUNNER_TEMP/yo-travel-next.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 20 --retry-delay 2 --retry-all-errors --fail -s -o /dev/null http://127.0.0.1:3510/yo/langues/coreen
+          node --import tsx tests/ui/koreanTravelCourse.browser.ts
