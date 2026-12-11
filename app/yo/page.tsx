@@ -269,11 +269,11 @@ export default async function YoHubPage({ searchParams }: PageProps) {
       <YoDocumentLanguage locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildYoCatalogItemList(locale)) }} />
       <header className="sticky top-0 z-50 border-b border-emerald-100 bg-white pt-[env(safe-area-inset-top,0px)]">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/yo" aria-label="YoPratiqo" className="shrink-0">
-            <YoPratiqoLogo size="sm" priority={false} />
+        <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:px-8">
+          <Link href="/yo" aria-label="YoPratiqo" className="min-w-0">
+            <YoPratiqoLogo size="sm" priority={false} className="max-w-full [&_img]:max-w-full" />
           </Link>
-          <nav aria-label="YoPratiqo" className="flex items-center gap-2">
+          <nav aria-label="YoPratiqo" className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Link href={`/yo/aujourdhui${langSuffix}`} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[#305846]">
               {locale === "en" ? "My learning" : "Ma pratique"}
             </Link>
