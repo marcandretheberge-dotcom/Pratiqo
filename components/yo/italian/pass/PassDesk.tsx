@@ -6,7 +6,7 @@ import {ItalianCityArtwork} from "@/components/yo/italian/guided/ItalianCityArtw
 import {LearningAudio} from "@/components/yo/personalized/LearningAudio";
 import {passCities, type PassCity} from "@/lib/yo/passPilot/cities";
 import {pilotPath,submitRounds} from "@/lib/yo/passPilot/proof.client";
-import type {Order,Sku} from "@/lib/yo/passPilot/wallet";
+import {isSpanishCourse,type Order,type Sku} from "@/lib/yo/passPilot/wallet";
 import type {RailRun} from "@/lib/yo/passPilot/rail";
 import {trackPassPilot} from "@/lib/analytics/events";
 const api="/api/yo/pass-pilot",home="/yo/langues/italien/parcours";
@@ -25,8 +25,8 @@ export function PassDesk({city}:{city:PassCity}){
    let state=await call({...values, city: city.unit});
    if(values.action==="login"||values.action==="state"){await submitRounds(async(round,answers)=>{const previous=state;state=await call({action:"evidence",round,answers,city:city.unit});if(!previous.final&&state.final)trackPassPilot("free_final");if(!previous.half&&state.half)trackPassPilot("checkpoint_win");return true;});}
    if(values.action==="redeem"&&s&&!s.access&&state.access)trackPassPilot("pass_redeemed");
-   if(values.action==="order"&&state.waiting&&!s?.waiting)trackPassPilot("checkout_start",state.waiting.sku);
-   if(values.action==="confirm"&&s?.waiting&&!state.waiting)trackPassPilot("purchase_confirmed",s.waiting.sku);
+   if(values.action==="order"&&state.waiting&&!s?.waiting&&!isSpanishCourse(state.waiting.sku))trackPassPilot("checkout_start",state.waiting.sku);
+   if(values.action==="confirm"&&s?.waiting&&!state.waiting&&!isSpanishCourse(s.waiting.sku))trackPassPilot("purchase_confirmed",s.waiting.sku);
    if(values.action==="play"&&s&&!s.run&&state.run)trackPassPilot("covered_mission_started");
    if(values.action==="answer"&&s&&!s.complete&&state.complete)trackPassPilot("covered_mission_completed");
    set(state);ask(false);
