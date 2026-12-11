@@ -98,7 +98,7 @@ ok("student hub Continue uses resolver (not always Intro)");
 
 assert.match(
   serverLoaderSrc,
-  /\.eq\(\s*["']user_id["']\s*,\s*user\.id\s*\)/,
+  /loadOwnerProgressSnapshots\(getSupabaseAdmin\(\), user\.id\)/,
   "server loader must scope snapshots to auth uid only",
 );
 assert.doesNotMatch(
@@ -106,6 +106,7 @@ assert.doesNotMatch(
   /searchParams|req\.json|body\.user_id/,
   "server loader must not accept client-provided user id",
 );
+assert.match(read("lib/yopratiqo/bookingBridgeProgress.ts"), /\.eq\("user_id", userId\)/);
 ok("server-side progress load is owner-scoped");
 
 assert.match(

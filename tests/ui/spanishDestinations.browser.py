@@ -23,7 +23,9 @@ with sync_playwright() as engine:
         consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
         page.add_locator_handler(consent, lambda button: button.click())
         page.locator('.yo-course-row[href="/yo/langues/espagnol"]').click()
-        expect(page.get_by_role("heading", name="Choisis ton cours")).to_be_visible()
+        expect(page.get_by_test_id("yo-featured-lesson")).to_have_attribute("href", hub + "/pays/republique-dominicaine/intro")
+        expect(page.get_by_test_id("yo-full-course")).to_have_attribute("href", hub + "/pays/republique-dominicaine")
+        page.get_by_text("Cartes et autres cours d’espagnol", exact=True).click()
         expect(page.locator(".es-cover")).to_have_count(2)
         if consent.is_visible():
             consent.click()
@@ -46,6 +48,8 @@ with sync_playwright() as engine:
         page.get_by_role("link", name="Retour à la carte").click()
         expect(page.locator(".es-levels [aria-current]")).to_have_text("B1")
         page.get_by_role("link", name="Cours d’espagnol", exact=True).click()
+        if not page.get_by_role("link", name="République dominicaine Santo Domingo").is_visible():
+            page.get_by_text("Cartes et autres cours d’espagnol", exact=True).click()
         page.get_by_role("link", name="République dominicaine Santo Domingo").click()
         for code in ("A1", "A2", "B1", "B2", "C1", "C2"):
             page.locator(".es-levels a").filter(has_text=code).click()

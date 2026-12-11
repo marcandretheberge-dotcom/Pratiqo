@@ -194,12 +194,11 @@ assert.ok(
   ),
   "Intro deck page must exist at /yo/langues/espagnol/pays/republique-dominicaine/intro (no fake routes)",
 );
-// And the secondary "Skip to module 2" CTA must reach the real
-// module-2 route.
+// Module 2 is available in the roadmap. The hero points to the next lesson.
 const MODULE_2_PATH = "/yo/langues/espagnol/pays/republique-dominicaine/module-2";
 assert.ok(
-  heroSrc.includes(MODULE_2_PATH),
-  "YoCourseHero must offer a secondary CTA to the real module-2 route",
+  countrySrc.includes(MODULE_2_PATH),
+  "Course roadmap must link to the real module-2 route",
 );
 // The actual module-2 page file must exist (no fake route).
 assert.ok(
@@ -218,7 +217,7 @@ assert.doesNotMatch(
   /<YoStickyCourseCta[^>]*href=\{?\s*["']#yo-intro-experience["']/,
   "Course Home sticky CTA must not point at the legacy `#yo-intro-experience` anchor anymore",
 );
-ok("5) primary CTA + roadmap step 01 + sticky CTA all launch the real Intro deck route + secondary CTA reaches Module 2");
+ok("5) primary CTA + roadmap step 01 + sticky CTA all launch the real Intro deck route + roadmap reaches Module 2");
 
 // ─────────────────────────────────────────────────────────────────────────
 // 6. Page renders course path / roadmap
