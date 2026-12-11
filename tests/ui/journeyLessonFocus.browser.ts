@@ -62,6 +62,15 @@ async function main() {
     await click("Quitter le mode concentration");
     await page.getByRole("button",{name:"Sans voix"}).click();
     await expect(frame.locator("progress")).toHaveAttribute("value","3");
+    const hotel = at("hotel");
+    await expect(hotel.getByText("Lucía · Réceptionniste", {exact:true})).toBeVisible();
+    const reception = hotel.getByRole("img", {name:/À la réception/});
+    await expect.poll(() => reception.evaluate(img => img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0 && decodeURIComponent(img.currentSrc).includes("recepcion.jpg"))).toBe(true);
+    await hotel.getByText("Traduction des paroles de Lucía", {exact:true}).click();
+    await expect(hotel.locator("details p")).toContainText("Moi, c’est Lucía.");
+    await expect(hotel.locator("fieldset")).toHaveAccessibleName("À toi : tu es Leo et tu viens du Mexique. Que réponds-tu à Lucía ?");
+    await expect(hotel).not.toContainText("Ana");
+    await expect(hotel.getByRole("img",{name:"Yoppo"})).toHaveCount(0);
     await page.waitForTimeout(350);
     await click("Me llamo Leo. Soy de México.");
     await expect(at("room")).toBeVisible();

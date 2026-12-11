@@ -1,4 +1,5 @@
 import { interestIds, type InterestId } from "../interests/preferences";
+import { tr } from "../scenarios/practice";
 
 const line = (es: string, fr: string, en: string) => ({ es, fr, en });
 export const phrases = {
@@ -31,17 +32,38 @@ type Scene = { title: string; words: PhraseId[]; ask: string; choices: [string, 
 export const scenes = {
   arrival: {title:"Destino: Montevideo",words:[],ask:"¿En qué capital aterrizamos?",choices:["Lima","Montevideo","Buenos Aires"],answer:1},
   coast: {title:"Por la ventanilla",words:["ventana","agua","rambla"],ask:"¿Qué agua ve Yoppo?",choices:["El Río de la Plata","El océano Pacífico","Un lago"],answer:0},
-  hotel: {title:"Buenas tardes",words:["present"],ask:"Tu pasaporte: Leo · México. ¿Cómo te presentás?",choices:["Tengo la llave.","Me llamo Ana. Soy de Canadá.","Me llamo Leo. Soy de México."],answer:2},
-  room: {title:"Tu habitación",words:["llave","habitacion","valija","puerta"],ask:"¿Qué está al lado de la puerta?",choices:["La valija","La recepción","La llave"],answer:0},
+  hotel: {title:"Buenas tardes",words:[],ask:"Sos Leo y venís de México. ¿Cómo le respondés a Lucía?",choices:["Me llamo Leo. Soy de Uruguay.","Me llamo Lucía. Soy de México.","Me llamo Leo. Soy de México."],answer:2},
+  room: {title:"Tu habitación",words:["llave","habitacion","valija","puerta"],ask:"Según Lucía, ¿qué está al lado de la puerta?",choices:["La valija","La recepción","La llave"],answer:0},
   food: {title:"Mercado del Puerto",words:["parrilla","carne","fuego"],ask:"¿Dónde se cocina la carne?",choices:["En la mesa","En la parrilla","En la entrada"],answer:1},
   music: {title:"Una llamada de tambores",words:["tambor","escuchar"],ask:"¿Qué instrumento escuchamos en el candombe?",choices:["El piano de cola","La guitarra eléctrica","El tambor"],answer:2},
   nature: {title:"La playa de Pocitos",words:["playa","arena","brisa"],ask:"¿Qué sentimos al caminar junto al agua?",choices:["El fuego","La brisa","El humo"],answer:1},
-  art: {title:"Museo Torres García",words:["cuadro","color"],ask:"¿Qué miramos en el museo?",choices:["Un cuadro","Un boleto","Una maleta"],answer:0},
-  history: {title:"Ciudad Vieja",words:["ciudad","antigua","puerta"],ask:"¿Qué buscamos en la Ciudad Vieja?",choices:["La playa","El estadio","La Puerta de la Ciudadela"],answer:2},
+  art: {title:"Museo Torres García",words:["cuadro","color"],ask:"¿Qué objeto te muestra Yoppo en el museo?",choices:["Un cuadro","Un boleto","Una maleta"],answer:0},
+  history: {title:"Ciudad Vieja",words:["ciudad","antigua","puerta"],ask:"¿Qué te propone buscar Yoppo en la Ciudad Vieja?",choices:["La playa","El estadio","La Puerta de la Ciudadela"],answer:2},
   sport: {title:"Día de partido",words:["entrada","asiento"],ask:"¿Qué muestra Yoppo para entrar?",choices:["Su llave","Su entrada","Su valija"],answer:1},
   return: {title:"De vuelta al hotel",words:[],ask:"¿Qué le pasás a Yoppo?",choices:["La valija","La llave","La puerta"],answer:1},
 } satisfies Record<string, Scene>;
 export const arrivalKey = "yo.es.montevideo.arrival.v1";
+export const voices = {
+  yoppo: { label: tr("Yoppo · Ton guide", "Yoppo · Your guide", "Yoppo · Tu guía"), translation: tr("Traduction des paroles de Yoppo", "Translate Yoppo’s words", "Traducción de lo que dice Yoppo") },
+  lucia: { label: tr("Lucía · Réceptionniste", "Lucía · Receptionist", "Lucía · Recepcionista"), translation: tr("Traduction des paroles de Lucía", "Translate Lucía’s words", "Traducción de lo que dice Lucía") },
+  narrator: { label: tr("Au stade · Narration", "At the stadium · Narration", "En el estadio · Narración"), translation: tr("Traduction du récit", "Translate the narration", "Traducción del relato") },
+};
+function cue(id: keyof typeof scenes, voice: keyof typeof voices, fr: string, en: string) {
+  return { voice, task: tr(fr, en, scenes[id].ask) };
+}
+export const sceneCues = {
+  arrival: cue("arrival", "yoppo", "Repère sur la carte la capitale où tu atterris avec Yoppo.", "Find the capital where you and Yoppo are landing on the map."),
+  coast: cue("coast", "yoppo", "D’après Yoppo, quelle étendue d’eau voit-il de sa fenêtre ?", "Which body of water does Yoppo see from his window?"),
+  hotel: cue("hotel", "lucia", "À toi : tu es Leo et tu viens du Mexique. Que réponds-tu à Lucía ?", "Your turn: you’re Leo and you’re from Mexico. How do you answer Lucía?"),
+  room: cue("room", "lucia", "Tu viens de recevoir ta clé. D’après Lucía, qu’y a-t-il à côté de la porte ?", "You have your key. What does Lucía say is beside the door?"),
+  food: cue("food", "yoppo", "Au marché avec Yoppo, sur quoi voit-on cuire la viande ?", "At the market with Yoppo, what is the meat cooking on?"),
+  music: cue("music", "yoppo", "Quel instrument Yoppo t’invite-t-il à écouter ?", "Which instrument does Yoppo invite you to listen to?"),
+  nature: cue("nature", "yoppo", "À Pocitos, qu’est-ce que Yoppo t’invite à sentir au bord de l’eau ?", "At Pocitos, what does Yoppo invite you to feel by the water?"),
+  art: cue("art", "yoppo", "Au musée, quel objet Yoppo te montre-t-il ?", "At the museum, which object does Yoppo show you?"),
+  history: cue("history", "yoppo", "Quel monument Yoppo te propose-t-il de chercher ?", "Which landmark does Yoppo suggest you look for?"),
+  sport: cue("sport", "narrator", "Tu accompagnes Yoppo au stade. Que montre-t-il pour entrer ?", "You’re with Yoppo at the stadium. What does he show to get in?"),
+  return: cue("return", "yoppo", "Yoppo te demande de l’aide. Que lui tends-tu pour ouvrir la porte ?", "Yoppo asks for your help. What do you hand him to open the door?"),
+} satisfies Record<keyof typeof scenes, ReturnType<typeof cue>>;
 export const itinerary = (interest: InterestId) => ["arrival","coast","hotel","room","choose",interest,"return","done"] as const;
 export type TravelDraft = {step:number; interest:InterestId; closed:boolean; answered:boolean};
 export const initialDraft:TravelDraft = { step:0, interest:"nature", closed:false, answered:false };

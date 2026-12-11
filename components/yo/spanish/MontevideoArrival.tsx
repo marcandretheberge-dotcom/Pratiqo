@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BedDouble, BookOpen, DoorOpen, Flame, KeyRound, Luggage, MapPin, Play, Volume2, Waves } from "lucide-react";
 import type { YoLocale } from "@/lib/yo/types";
-import { arrivalKey, initialDraft, itinerary, montevideoVoicePath, outings, phrases, readDraft, scenes, type PhraseId, type TravelDraft } from "@/lib/yo/spanish/montevideoArrival";
+import { arrivalKey, initialDraft, itinerary, montevideoVoicePath, outings, phrases, readDraft, sceneCues, scenes, voices, type PhraseId, type TravelDraft } from "@/lib/yo/spanish/montevideoArrival";
 import { interestLabels, readInterestPreferences, type InterestId } from "@/lib/yo/interests/preferences";
 import { foundationSettings } from "@/lib/yo/foundations/experience";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
@@ -82,6 +82,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
   if(!draft)return null;
   const route=itinerary(draft.interest), id=route[draft.step];
   const scene=id==="choose"||id==="done"?null:scenes[id];
+  const cue=id==="choose"||id==="done"?null:sceneCues[id];
   const storedPreferences=readInterestPreferences("es");
   const options=outings(storedPreferences??interests);
   function save(change: Partial<TravelDraft>) {
@@ -113,7 +114,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
       {film && id==="arrival" ? <><video ref={video} controls playsInline autoPlay preload="none" poster="/companion/travel/films/departure.webp" src="/companion/travel/films/departure.mp4" onEnded={()=>setFilm(false)} onError={()=>setFilm(false)} className="aspect-[2/1] w-full object-contain"/>
         <button className="absolute right-2 top-2 min-h-11 rounded-lg bg-white px-3 text-sm font-bold text-teal-950" onClick={()=>setFilm(false)}>{t("Passer le vol","Skip flight","Saltar el vuelo")}</button></>
         : <div className="relative h-44 overflow-hidden sm:h-60">
-          {id==="arrival" ? <Image src={photoRoot+"carte-illustree.webp"} alt="Ciudad Vieja · Montevideo" width={960} height={640} className="h-full w-full object-cover"/> : atHotel ? <HotelCounter/> : <Image loading="eager" src={photoRoot+visual+".jpg"} alt={visual==="rambla"?"Rambla de Pocitos, Montevideo":visual==="asado"?"Asado, Mercado del Puerto":"Candombe, Montevideo"} width={640} height={480} className="h-full w-full object-cover"/>}
+          {id==="arrival" ? <Image src={photoRoot+"carte-illustree.webp"} alt="Ciudad Vieja · Montevideo" width={960} height={640} className="h-full w-full object-cover"/> : atHotel ? <Image loading="eager" src={photoRoot+"recepcion.jpg"} width={1280} height={512} sizes="(max-width: 672px) 100vw, 672px" className="h-full w-full object-cover" alt={t("À la réception : une clé sur le comptoir, une valise près de la porte fermée.","At reception: a key on the counter and a bag beside the closed door.","En recepción hay una llave sobre el mostrador y una valija junto a la puerta cerrada.")}/> : <Image loading="eager" src={photoRoot+visual+".jpg"} alt={visual==="rambla"?"Rambla de Pocitos, Montevideo":visual==="asado"?"Asado, Mercado del Puerto":"Candombe, Montevideo"} width={640} height={480} className="h-full w-full object-cover"/>}
           {(id==="coast"||id==="nature"||id==="food")&&<SoundPostcard key={id} file={id==="food"?"parrilla-fire":"rambla-wash"} label={id==="food"?t("Le feu","The fire","El fuego"):t("Le clapotis","Water on the shore","El agua en la orilla")}/>}
           {id==="arrival"&&<div className="absolute inset-y-2 left-3 flex items-center rounded-lg bg-white/95 px-3">
             <Image src={photoRoot+"map.svg"} width={100} height={140} alt={t("Uruguay en Amérique du Sud, Montevideo sur la côte sud","Uruguay in South America, Montevideo on the southern coast","Uruguay en América del Sur, Montevideo en la costa sur")} className="h-full w-auto py-2"/></div>}
@@ -125,22 +126,23 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
         {mapHref ? <Link className="es-text" href={mapHref}>{t("Carte du cours","Course map","Mapa del curso")}</Link> : <button className="min-h-11 underline" onClick={()=>move(draft.step,{closed:true,answered:draft.answered})}>{t("Voir le parcours","Go to course","Ver el recorrido")}</button>}</div>
       <h2 ref={title} tabIndex={-1} lang="es" className="font-serif text-3xl text-teal-950">{scene?.title??(done?t("Mon carnet de Montevideo","My Montevideo notebook","Mi cuaderno de Montevideo"):t("Ta première sortie","Your first outing","Tu primera salida"))}</h2>
       {id==="choose" && <div className="grid gap-2">{options.map(i=><button key={i} className={chip} onClick={()=>{if(!started)begin(!readInsteadPreferred());move(5,{interest:i});}}><span className="text-sm text-teal-800">{interestLabels[i][locale]}</span><br/><span lang="es">{scenes[i].title}</span></button>)}</div>}
-      {scene && id!=="choose" && id!=="done" && <>
+      {scene && cue && id!=="choose" && id!=="done" && <>
         <div className="flex items-start gap-3">
-          <Image src="/companion/travel/companion-travel-teacher-ready.png" width={64} height={64} alt="Yoppo" className="h-16 w-16 shrink-0 object-contain"/>
-          <p className="text-lg leading-relaxed" lang="es">{phrases[id].es}</p></div>
+          {cue.voice==="yoppo" && <Image src="/companion/travel/companion-travel-teacher-ready.png" width={64} height={64} alt="Yoppo" className="h-16 w-16 shrink-0 object-contain"/>}
+          <div><p className="mb-1 text-sm font-bold text-teal-800">{voices[cue.voice].label[locale]}</p>
+            <p className="text-lg leading-relaxed" lang="es">{phrases[id].es}</p></div></div>
         <AudioLine id={id} locale={locale} autoPlay={autoVoice&&!draft.answered&&!film} playbackElement={playbackElement}
           onListen={()=>setUnavailable(false)} onUnavailable={()=>{setUnavailable(true);flow.hold();}}/>
-        {locale!=="es"&&<details key={id}><summary className="w-fit cursor-pointer py-2 text-sm underline">{t("Traduction","Translation","Traducción")}</summary><p>{phrases[id][locale]}</p></details>}
+        {locale!=="es"&&<details key={id}><summary className="w-fit cursor-pointer py-2 text-sm underline">{voices[cue.voice].translation[locale]}</summary><p lang={locale}>{phrases[id][locale]}</p></details>}
       </>}
       {((scene?.words.length??0)>0||done)&&<div>
-        {done&&<p className="mb-3">{t("Les mots de ton voyage","Words from your trip","Las palabras de tu viaje")}</p>}
+        <p className="mb-2 text-sm font-semibold">{done?t("Les mots de ton voyage","Words from your trip","Las palabras de tu viaje"):t("Vocabulaire de la scène","Scene vocabulary","Vocabulario de la escena")}</p>
         <div className="flex flex-wrap gap-2">{(done?reviewWords:scene!.words).map(k=>{
           const Icon=symbols[k as keyof typeof symbols]??BookOpen;
           return <button type="button" key={k} lang="es" className={chip+" inline-flex items-center gap-2"} aria-pressed={word===k} onClick={()=>{stopLessonAudio();setWord(word===k?null:k);}}><Icon aria-hidden size={17}/>{phrases[k].es}</button>;
         })}</div>{word&&<div className="mt-3 border-l-4 border-teal-600 pl-3"><p className="mb-1 font-semibold">{phrases[word][locale]}</p><AudioLine id={word} locale={locale} autoPlay={autoVoice} playbackElement={playbackElement}/></div>}
       </div>}
-      {scene&&<fieldset className="border-t border-stone-200 pt-2"><legend lang="es" className="pr-2 font-bold">{scene.ask}</legend>
+      {scene&&cue&&<fieldset className="border-t border-stone-200 pt-2"><legend lang={locale} className="pr-2 font-bold">{cue.task[locale]}</legend>
         <div className="grid gap-3">{scene.choices.map((answer,i)=>{
           const Picture=id==="return"?[Luggage,KeyRound,DoorOpen][i]:null;
           return <button type="button" key={answer} data-journey-option aria-pressed={draft.answered?i===scene.answer:i===miss} lang="es" disabled={draft.answered} className={chip+(draft.answered&&i===scene.answer?" border-teal-800 bg-teal-50":i===miss?" border-red-700 bg-red-50":"")} onClick={event=>{
@@ -168,22 +170,4 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
     onExit={()=>{flow.hold();setStarted(false);}}
     footer={draft.answered && (flow.pending ? <PracticeAdvanceStatus flow={flow} locale={locale}/> :
       <button type="button" onClick={flow.next}>{t("Poursuivre le voyage","Continue the journey","Seguir el viaje")}</button>)}>{content}</JourneyLessonFrame>;
-}
-
-function HotelCounter() {
-  return <svg aria-hidden="true" viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
-    <rect width="480" height="180" fill="#efc98b"/>
-    <path d="M0 0h215L65 150H0z" fill="#ffebba"/>
-    <path d="M32 142V54a37 37 0 0 1 74 0v88" fill="#227277" stroke="#695348" strokeWidth="5"/>
-    <path d="M67 20v120M32 72h74" stroke="#ede4ba" strokeWidth="5"/>
-    <rect x="151" y="24" width="118" height="34" rx="4" fill="#174d50"/>
-    <text x="210" y="47" textAnchor="middle" fontSize="17" fill="#fff6e0" fontFamily="serif">RECEPCIÓN</text>
-    <path d="M344 139V29h90v110" fill="#934e40" stroke="#623c35" strokeWidth="5"/>
-    <rect x="359" y="41" width="59" height="83" rx="3" fill="#ad6650"/><circle cx="414" cy="88" r="4" fill="#f2d367"/>
-    <path d="M0 143h480v45H0z" fill="#326263"/><path d="M0 139h480v7H0z" fill="#f5ddba"/>
-    <rect x="283" y="102" width="51" height="41" rx="6" fill="#cf7e42" stroke="#663e32" strokeWidth="3"/>
-    <path d="M300 101v-7h16v7M294 103v38m29-38v38" fill="none" stroke="#704136" strokeWidth="3"/>
-    <g transform="translate(204 133) rotate(-14)" fill="none" stroke="#9d601c" strokeWidth="4">
-      <circle r="6"/><path d="M6 0h27m-8 0v5m6-5v4"/></g>
-  </svg>;
 }

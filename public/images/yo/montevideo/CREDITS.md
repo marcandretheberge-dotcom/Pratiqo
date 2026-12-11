@@ -7,7 +7,7 @@ Original files (displayed with responsive cropping, not recoloured):
 - `candombe.jpg`: Larrycox54, *Candombe Uruguay*, Montevideo, 2011. [Original and CC0 dedication](https://commons.wikimedia.org/wiki/File:Candombe_Uruguay.jpg). A city photograph, not a claim that this picture was taken in Barrio Sur.
 - `map.svg`: simplified outlines from [Natural Earth, 1:110m](https://www.naturalearthdata.com/about/terms-of-use/), public domain. Dot at Montevideo (approximately 34.9 S, 56.2 W).
 
-The hotel is an illustrated fictional location. The approved Yoppo and departure clip are unchanged.
+- `recepcion.jpg`: original AI-generated teaching scene (built-in image generation). Brief: a small Montevideo-style hotel reception in afternoon light, with a brass key on a wooden counter, a travel bag on a bench and a closed door. Not a photograph of an identified hotel. The approved Yoppo and departure clip are unchanged.
 
 ## Cultural references
 
