@@ -1,5 +1,7 @@
 # Montevideo : devis des prises Valeria, 11 décembre 2026
 
+**Version historique, remplacée par le [devis complet des cinq escales](DEVIS-COMPLET-VALERIA.md). Ne pas additionner les deux devis.**
+
 **Aucune commande passée.** Modèle `speech/elevenlabs-v4`, voix Valeria approuvée. Devis obtenu avec l’estimateur Creative Claw pour chaque texte, un fichier par texte, une prise, sans retake. Ce sont des **crédits Creative Claw**, pas des dollars canadiens ni des points de voyage. Le total réel serait confirmé à l’exécution. Les autorisations antérieures ne couvrent pas ces nouvelles prises.
 
 ## Périmètre et priorités

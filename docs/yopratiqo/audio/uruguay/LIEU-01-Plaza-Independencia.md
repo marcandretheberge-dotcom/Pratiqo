@@ -1,5 +1,7 @@
 # LIEU 1 — Plaza Independencia et Palacio Salvo (Montevideo, unité U1)
 
+[2. Continuer au Mercado del Puerto](LIEU-02-Mercado-del-Puerto.md) · [Devis des cinq escales](DEVIS-COMPLET-VALERIA.md)
+
 Fiche éditoriale à relire, pas un chapitre déjà publié. Le billet d’avion inclut ce lieu ; le taxi montré dans le récit d’arrivée ne coûte pas un deuxième billet. Dans le voyage complet, les trois leçons de U1 suivent le guide et les mots entendus. L’exercice ci-dessous complète U1, il ne la remplace pas.
 
 ## GUIDE YOPPO
