@@ -72,6 +72,8 @@ async function completeFive() {
           const answers=p.getByRole("group",{name:"Réponses"});
           for(const piece of r.kind==="tiles"?r.pieces:[r.answer]) await answers.getByRole("button",{name:piece,exact:true}).first().click();
           await button(p,"Continuer").click();
+          // A human reads the next prompt; the shared player ignores trailing taps for 300 ms.
+          await p.waitForTimeout(350);
         }
       };
       await solve(practice(stop,"fr"));
