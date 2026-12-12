@@ -188,12 +188,19 @@ for (const locale of ["en", "fr", "es"] as const) {
       const label = choice.label[locale];
       assert.ok(label);
       fireEvent.click(view.getByRole("button", { name: text => text.includes(label) }));
+      if (index === 2) {
+        assert.equal(view.queryByRole("button", {name:finishLabel}),null);
+        assert.ok(view.getByText(question.retryHint[locale]!));
+        assert.equal(view.queryByText(question.explanation[locale]!),null);
+        const retry = question.options.find(option => option.id === question.correctOptionId)!;
+        fireEvent.click(view.getByRole("button", {name:text=>text.includes(retry.label[locale]!)}));
+      }
       if (index === 1) fireEvent.click(read); // Reading after answering does not change the original response.
       fireEvent.click(view.getByRole("button", { name: index === practice.items.length - 1 ? finishLabel : nextLabel }));
       assert.equal(document.activeElement?.tagName, index === practice.items.length - 1 ? "H3" : "H4");
     }
-    const total = { en: "Correct answers", fr: "Bonnes réponses", es: "Respuestas correctas" }[locale];
-    const independent = { en: "Correct before opening the transcript", fr: "Bonnes réponses sans ouvrir le texte", es: "Respuestas correctas sin abrir el texto" }[locale];
+    const total = { en: "Correct on the first try", fr: "Bonnes réponses du premier coup", es: "Aciertos al primer intento" }[locale];
+    const independent = { en: "First try without the transcript", fr: "Du premier coup sans lire le texte", es: "Al primer intento sin leer el texto" }[locale];
     assert.ok(view.getByText(`${total} · 2 / 3`));
     assert.ok(view.getByText(`${independent} · 1 / 3`));
     assert.ok(audioCalls.every(audio => audio.playCalls === 0));

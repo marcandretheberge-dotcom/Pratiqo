@@ -71,7 +71,7 @@ async function run() {
       await exercise.getByRole("button", { name: index === demo.items.length - 1 ? "Finish" : "Next", exact: true }).click();
     }
     await exercise.getByRole("heading", { name: "Practice complete" }).waitFor();
-    assert.match(await exercise.innerText(), /Correct answers\s*·\s*3\s*\/\s*3/i);
+    assert.match(await exercise.innerText(), /Correct on the first try\s*·\s*3\s*\/\s*3/i);
     console.log("Dominican Republic: all three recordings played, transcripts matched, 3/3 and checkout closed.");
   } finally {
     await browser.close();

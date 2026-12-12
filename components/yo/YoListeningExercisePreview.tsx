@@ -23,6 +23,7 @@ export type YoListeningExerciseItem = {
   prompt: YoLocalizedString;
   options: YoListeningExerciseOption[];
   correctOptionId: string;
+  retryHint?: YoLocalizedString;
   explanation?: YoLocalizedString;
 };
 
@@ -39,15 +40,15 @@ export interface YoListeningExercisePreviewProps {
   locale: YoLocale;
 }
 
-type Answer = { optionId: string; correct: boolean; readFirst: boolean };
+type Answer = { optionId: string; firstTry: boolean; readFirst: boolean };
 
 const copy = {
   listen: lstr("Écouter la phrase", "Play the phrase", "Escuchar la frase"),
   transcript: lstr("Lire la phrase", "Read the phrase", "Leer la frase"),
   hide: lstr("Masquer la phrase", "Hide the phrase", "Ocultar la frase"),
   complete: lstr("Exercice terminé", "Practice complete", "Práctica terminada"),
-  correct: lstr("Bonnes réponses", "Correct answers", "Respuestas correctas"),
-  unaided: lstr("Bonnes réponses sans ouvrir le texte", "Correct before opening the transcript", "Respuestas correctas sin abrir el texto"),
+  correct: lstr("Bonnes réponses du premier coup", "Correct on the first try", "Aciertos al primer intento"),
+  unaided: lstr("Du premier coup sans lire le texte", "First try without the transcript", "Al primer intento sin leer el texto"),
 };
 
 export function YoListeningExercisePreview({
@@ -59,6 +60,7 @@ export function YoListeningExercisePreview({
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [reading, setReading] = useState(false);
   const [readFirst, setReadFirst] = useState(false);
+  const [misses, setMisses] = useState<string[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
   const focusNext = useRef(false);
   const total = data.items.length;
@@ -76,14 +78,19 @@ export function YoListeningExercisePreview({
     focusNext.current = true;
     setReading(false);
     setReadFirst(false);
+    setMisses([]);
     setIndex(next);
   }
 
   function handlePick(option: YoListeningExerciseOption) {
-    if (!item || answer) return;
+    if (!item || answer || misses.includes(option.id)) return;
     const correct = option.id === item.correctOptionId;
-    setAnswers(previous => previous[index] ? previous : [...previous, { optionId: option.id, correct, readFirst }]);
     void playFeedback(correct ? "correct" : "incorrect");
+    if (!correct) {
+      setMisses(previous => previous.includes(option.id) ? previous : [...previous, option.id]);
+      return;
+    }
+    setAnswers(previous => previous[index] ? previous : [...previous, { optionId: option.id, firstTry: misses.length === 0, readFirst }]);
   }
 
   function handleNext() {
@@ -103,14 +110,14 @@ export function YoListeningExercisePreview({
   if (total === 0) return null;
 
   if (!item) {
-    const correctCount = answers.filter(response => response.correct).length;
-    const unaidedCount = answers.filter(response => response.correct && !response.readFirst).length;
+    const correctCount = answers.filter(response => response.firstTry).length;
+    const unaidedCount = answers.filter(response => response.firstTry && !response.readFirst).length;
     return (
       <section
         aria-labelledby={`${data.id}-title`}
         className="mx-auto flex w-full max-w-xl flex-col gap-4 px-2"
       >
-        <YoYoppoReward show={correctCount > 0} locale={locale} variant="step" />
+        <YoYoppoReward show={answers.length === total} locale={locale} variant="step" />
         <div className="rounded-[1.75rem] border border-teal-100 bg-white p-5 shadow-[0_14px_34px_rgba(23,38,66,0.08)]">
           <p className="text-xs font-black uppercase tracking-[0.14em] text-[#13A085]">
             {t(copy.correct, locale)} · {correctCount} / {total}
@@ -194,7 +201,7 @@ export function YoListeningExercisePreview({
             const isPicked = picked === option.id;
             const isCorrect = option.id === item.correctOptionId;
             const showCorrect = isAnswered && isCorrect;
-            const showWrong = isAnswered && isPicked && !isCorrect;
+            const showWrong = !isAnswered && misses.includes(option.id);
             const optionLetter = String.fromCharCode(
               "A".charCodeAt(0) + optionIndex,
             );
@@ -204,7 +211,7 @@ export function YoListeningExercisePreview({
                 <button
                   type="button"
                   onClick={() => handlePick(option)}
-                  disabled={isAnswered}
+                  disabled={isAnswered || showWrong}
                   aria-pressed={isPicked}
                   className={cn(
                     "flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4B400]",
@@ -236,18 +243,16 @@ export function YoListeningExercisePreview({
             );
           })}
         </ul>
+        {!isAnswered && misses.length > 0 && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-950" role="status">
+          {t(item.retryHint ?? lstr("Réécoute ou lis la phrase, puis réessaie.", "Listen again or read the phrase, then retry.", "Vuelve a escuchar o lee la frase e inténtalo de nuevo."), locale)}
+        </p>}
 
         {isAnswered ? (
           <div className="mt-4 flex flex-col gap-3">
             <div
               role="status"
               aria-live="polite"
-              className={cn(
-                "rounded-2xl px-4 py-3 text-sm font-medium ring-1",
-                answer?.correct
-                  ? "bg-[#e6f4ec] text-[#1f6a45] ring-[#bfe1cd]"
-                  : "bg-[#fff8ef] text-[#8a5a17] ring-[#f3dcb4]",
-              )}
+              className="rounded-2xl bg-[#e6f4ec] px-4 py-3 text-sm font-medium text-[#1f6a45] ring-1 ring-[#bfe1cd]"
             >
               {item.explanation ? t(item.explanation, locale) : null}
             </div>
