@@ -41,7 +41,7 @@ export default async function CountryMap({ params, searchParams }: Props) {
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
   const name = t(course.name, locale);
   const extra = cours === "uruguay"
-    ? { path: mapPath(cours) + "/arrivee", title: label("En visite avec Yoppo", "Visit with Yoppo", "De visita con Yoppo"), subtitle: label("Arrivée à Montevideo", "Arrival in Montevideo", "Llegada a Montevideo") }
+    ? { path: mapPath(cours) + "/arrivee", title: label("Revoir l’arrivée avec Yoppo", "Review the arrival with Yoppo", "Repasar la llegada con Yoppo"), subtitle: label("Arrivée à Montevideo", "Arrival in Montevideo", "Llegada a Montevideo") }
     : { path: spanishHub + "/pays/republique-dominicaine", title: label("Parcours de voyage", "Travel course", "Curso de viaje"), subtitle: label("5 modules pour voyager", "5 travel modules", "5 módulos de viaje") };
   const travelModule = cours === "republique-dominicaine"
     ? dominicanRepublicA1.lessonPath.find(step => step.href === DOMINICAN_RD_ROUTES["module-5"] && step.status === "available")
@@ -64,7 +64,7 @@ export default async function CountryMap({ params, searchParams }: Props) {
     <details className="es-disclosure es-course-options" id={cours === "uruguay" ? "carnet" : undefined} open={cours === "uruguay" && (query.vue === "carnet" || isLevel(requested)) || undefined}>
       <summary>{cours === "uruguay" ? label("Carnet de révision", "Review notebook", "Cuaderno de repaso") : label("Options du cours", "Course options", "Opciones del curso")}</summary>
     <div className="es-map-layout">
-      <DestinationMap id={cours} locale={locale}/>
+      {cours !== "uruguay" && <DestinationMap id={cours} locale={locale}/>}
       <div className="es-map-actions">
         <h2 className="es-list-title">{label("Cartes postales", "Postcards", "Postales")}</h2>
         <nav className="es-rows es-postcards" aria-label={label("Cartes postales", "Postcards", "Postales")}>
@@ -94,6 +94,7 @@ export default async function CountryMap({ params, searchParams }: Props) {
         <Link className="es-row" href={buildYoLocaleHref(extra.path, locale)}>
           <span><strong>{extra.title}</strong><small>{extra.subtitle}</small></span><ChevronRight size={17} aria-hidden/></Link>
       </div>
+      {cours === "uruguay" && <DestinationMap id={cours} locale={locale}/>}
     </div>
     </details>
     </div>

@@ -46,7 +46,7 @@ with sync_playwright() as engine:
         expect(page.get_by_test_id("yo-course-hero-primary-cta").first).to_have_attribute("href", hub + "/pays/republique-dominicaine/intro")
         page.goto(base + hub)
         page.get_by_test_id("yo-course-uruguay").click()
-        expect(page.get_by_role("heading", name="Montevideo")).to_be_visible()
+        expect(page.get_by_role("heading", level=1, name="Montevideo", exact=True)).to_be_visible()
         start = page.get_by_role("button", name="Commencer mon voyage")
         expect(start).to_be_in_viewport(ratio=1)
         expect(page.locator(".es-trip-yoppo svg")).to_be_visible()

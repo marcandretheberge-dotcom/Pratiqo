@@ -112,7 +112,7 @@ export function UruguayTripBoard({ locale, arrival }: { locale: YoLocale; arriva
       : label("Voyage d’abord jusqu’à l’escale précédente.", "Travel to the previous stop first.", "Primero viajá a la escala anterior.");
   }
 
-  return <section className="es-trip-board" data-trip-ready={ready ? "true" : "false"}>
+  return <section className={arrival ? "es-trip-board es-country-board" : "es-trip-board"} data-trip-ready={ready ? "true" : "false"}>
     {!firstLeg && <PassCount passes={trip.passes} locale={locale} verifying={!ready || verifying} />}
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <div className="es-trip-map">

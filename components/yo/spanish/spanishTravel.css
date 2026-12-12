@@ -154,6 +154,19 @@
 .es-trip-place p { margin: 0; }
 .es-trip-place-status { color: var(--es-accent); font-weight: 650; }
 .es-trip-place .es-primary { margin-top: .35rem; }
+.es-country-board { margin-top: .85rem; }
+@media (min-width: 768px) {
+  .es-country-board { display: grid; grid-template-columns: minmax(0, 3fr) minmax(15rem, 2fr); column-gap: 1.5rem;
+    grid-template-areas: "balance balance" "notice notice" "map action" "location action" "stops stops" "done done" "note note"; }
+  .es-country-board > .es-trip-map { grid-area: map; }
+  .es-country-board > .es-trip-where { grid-area: location; }
+  .es-country-board > .es-trip-place { grid-area: action; align-self: center; margin: 0; }
+  .es-country-board > .es-passes { grid-area: balance; }
+  .es-country-board > .es-save-error { grid-area: notice; }
+  .es-country-board > .es-trip-stops { grid-area: stops; }
+  .es-country-board > .es-trip-soon { grid-area: done; }
+  .es-country-board > .es-trip-note { grid-area: note; }
+}
 .es-trip-stop { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--es-line); text-align: left; font: inherit; cursor: pointer; }
 .es-trip-stop[aria-pressed=true] { background: #f0f6f3; }
 .es-save-error { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .4rem 0 1rem; padding: .75rem 1rem; border-radius: .85rem; border: 1px solid #b4532a; background: #fff3ec; color: #6e2a0c; }
