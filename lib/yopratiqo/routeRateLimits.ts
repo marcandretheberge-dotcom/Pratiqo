@@ -21,7 +21,9 @@ import {
  * that uses `rateLimitByIp`.
  */
 
-export type YoRateLimitRoute = "progress-read" | "progress-write" | "bridge-read" | "bridge-write";
+export type YoRateLimitRoute =
+  | "progress-read" | "progress-write" | "bridge-read" | "bridge-write"
+  | "tutor-tags-read" | "tutor-tags-write" | "tutor-reviews-read";
 
 type Window = { readonly limit: number; readonly windowSeconds: number };
 
@@ -41,6 +43,19 @@ export const YO_ROUTE_RATE_LIMITS: Record<YoRateLimitRoute, { ip: Window; accoun
   "bridge-write": {
     ip: { limit: 60, windowSeconds: 60 },
     account: [{ limit: 10, windowSeconds: 60 }, { limit: 60, windowSeconds: 3600 }],
+  },
+  // Roadmap item 12: a tutor tags a lesson once; the learner reads the queue while practising.
+  "tutor-tags-read": {
+    ip: { limit: 120, windowSeconds: 60 },
+    account: [{ limit: 30, windowSeconds: 60 }, { limit: 300, windowSeconds: 3600 }],
+  },
+  "tutor-tags-write": {
+    ip: { limit: 60, windowSeconds: 60 },
+    account: [{ limit: 10, windowSeconds: 60 }, { limit: 60, windowSeconds: 3600 }],
+  },
+  "tutor-reviews-read": {
+    ip: { limit: 120, windowSeconds: 60 },
+    account: [{ limit: 60, windowSeconds: 60 }, { limit: 600, windowSeconds: 3600 }],
   },
 };
 
