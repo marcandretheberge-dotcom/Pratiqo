@@ -12,7 +12,7 @@ test("the two stops use the 14 actual recordings, with speaking roles separate f
     assert.equal(rounds.length, id === "airport" ? 4 : 7);
     for (const line of scene.lines) used.add(line.audioSrc);
     for (const [i,r] of rounds.entries()) {
-      assert.ok(r.alternatives.length >= 2);
+      assert.equal(r.alternatives.length,2,"three choices fit the mobile focus screen");
       assert.ok(!r.alternatives.includes(r.answer));
       const model = journeyLine(scene,r.answer);
       assert.ok(model && existsSync("public"+model.audioSrc));

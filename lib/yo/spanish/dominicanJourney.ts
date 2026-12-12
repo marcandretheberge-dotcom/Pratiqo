@@ -39,7 +39,7 @@ export function journeyRounds(scene: ArrivalListeningScene): Extract<TapRound, {
       prompt: turn.id === "roleplay-hotel-name" ? lstr("La réservation est au nom d’Alex Martín. Que dis-tu ?", "Your booking is under Alex Martín. What do you say?", "Tu reserva está a nombre de Alex Martín. ¿Qué dices?") : turn.instruction,
       cue: lines.find(line => line.id === turn.promptLineIds[0])?.target,
       answer: model.target,
-      alternatives: lines.filter(line => line.isLearner && line !== model).map(line => line.target),
+      alternatives: lines.filter(line => line.isLearner && line !== model).slice(0, 2).map(line => line.target),
     };
   });
   return [...turns, ...scene.questions.map(q => ({
