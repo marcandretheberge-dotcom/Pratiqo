@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { webkit, chromium, type Page } from "playwright";
 import { expect } from "playwright/test";
 import { route, recording, practice, cultureQuiz } from "../../lib/yo/spanish/valeriaPreview/course";
+declare global { interface Window { recordPlayback(file:string,event:string):Promise<void>; } }
 
 const host = process.env.PRODUCT_QA_URL || "http://127.0.0.1:54859";
 if (!["127.0.0.1", "localhost"].includes(new URL(host).hostname) && !new URL(host).hostname.endsWith(".vercel.app")) throw Error("Use the local or branch preview only");
@@ -25,7 +26,7 @@ async function mobileAudio() {
       const Base = window.Audio;
       window.Audio = class extends Base {
         constructor(src?:string) { super(src);
-          for(const event of ["playing","ended"]) this.addEventListener(event,()=>void (window as Window & {recordPlayback:(file:string,e:string)=>void}).recordPlayback(new URL(this.currentSrc).pathname,event));
+          for(const event of ["playing","ended"]) this.addEventListener(event,()=>void window.recordPlayback(new URL(this.currentSrc).pathname,event));
         }
       };
     });
