@@ -72,6 +72,16 @@ async function run() {
     }
     await exercise.getByRole("heading", { name: "Practice complete" }).waitFor();
     assert.match(await exercise.innerText(), /Correct on the first try\s*·\s*3\s*\/\s*3/i);
+    await exercise.getByRole("button",{name:"Restart",exact:true}).click();
+    const first = demo.items[0];
+    const wrong = first.options.find(option => option.id !== first.correctOptionId)!;
+    const right = first.options.find(option => option.id === first.correctOptionId)!;
+    await exercise.getByRole("button",{name:new RegExp(wrong.label.en + "$")}).click();
+    await exercise.getByText(first.retryHint.en!,{exact:true}).waitFor();
+    assert.equal(await exercise.getByRole("button",{name:"Next",exact:true}).count(),0);
+    await exercise.getByRole("button",{name:new RegExp(right.label.en + "$")}).click();
+    await exercise.getByRole("button",{name:"Next",exact:true}).click();
+    await exercise.getByRole("heading",{name:demo.items[1].prompt.en,exact:true}).waitFor();
     console.log("Dominican Republic: all three recordings played, transcripts matched, 3/3 and checkout closed.");
   } finally {
     await browser.close();
