@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
 import { validateMp3 } from "../../scripts/generate-yopratiqo-audio";
 import valeria from "../../docs/yopratiqo/audio/montevideo-valeria-v1/manifest.json";
+import fiveStops from "../../docs/yopratiqo/audio/uruguay/MASTER-ESCALES-VALERIA.json";
 
 const dir = "public/audio/yo/es/montevideo/";
 // Approved as additions for #417, never as replacements.
@@ -54,8 +55,14 @@ const palacio = new Map(Object.entries({
 }).map(([id, hash]) => [dir + "palacio-valeria-v1/" + id + ".mp3", hash]));
 for (const [file, hash] of palacio) approved.set(file, hash);
 
+const stopsDir = dir + "escales-valeria-v1/";
+const stopsFingerprint = createHash("sha256").update(fiveStops.takes.map(t => t.file + ":" + t.sha256).sort().join("\n")).digest("hex");
+if (stopsFingerprint === "1264f51f38828cbebe6e722a466e7c8e1740baca86346ba4162646ac7cc74927") {
+  for (const take of fiveStops.takes) approved.set(stopsDir + take.file, take.sha256);
+}
+
 export function hasOnlyValeriaAudioAddition(file: string, base: string): boolean {
-  return (file.startsWith(dir + "valeria-v1/") || palacio.has(file)) && hasOnlyMontevideoAudioAddition(file, base);
+  return (file.startsWith(dir + "valeria-v1/") || file.startsWith(stopsDir) || palacio.has(file)) && hasOnlyMontevideoAudioAddition(file, base);
 }
 // The approved set is pinned separately: editing the manifest cannot authorize a different take.
 const takes = Object.entries(valeria.recordings);

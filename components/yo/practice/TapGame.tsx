@@ -55,7 +55,7 @@ type TapGameProps = {
   completion?: ReactNode;
   checkpoint?: boolean;
   singleTap?: boolean;
-  focus?: { active: boolean; label: string; passes?: number; open: () => void; close: () => void; audio?: (text: string, onUnavailable: () => void) => ReactNode };
+  focus?: { active: boolean; label: string; passes?: number; speakModelAfterCue?: boolean; open: () => void; close: () => void; audio?: (text: string, onUnavailable: () => void) => ReactNode };
 };
 
 /** Uses the page's sound and vibration settings when present, or provides them. */
@@ -261,7 +261,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
       <div className="yt-prompt">
       <h2 ref={heading} tabIndex={-1}>{t(round.prompt, locale)}</h2>
       </div>
-      {round.cue && focus?.audio?.(round.cue, flow.hold)}
+      {round.cue && !(focus?.speakModelAfterCue && (solved || revealed)) && focus?.audio?.(round.cue, flow.hold)}
       {ordering && <div className="yt-assembled" aria-live="polite">
         <span lang={language} className="yt-assembled-text">{picked.length ? picked.map(i => <span key={i} className="yt-placed">{pool[i]}</span>) : "…"}</span>
         <button type="button" disabled={!picked.length || tilesResult !== null} onClick={() => setPicked(picked.slice(0,-1))}
@@ -286,7 +286,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
           </button>;
         })}
       </div>
-      {!round.cue && focus?.audio?.(solved || revealed ? model : selected !== null ? pool[selected] : "", flow.hold)}
+      {(!round.cue || (focus?.speakModelAfterCue && (solved || revealed))) && focus?.audio?.(solved || revealed ? model : selected !== null ? pool[selected] : "", flow.hold)}
       </div></div>
       <div className="yt-commands" data-feedback={focus && (solved ? "correct" : revealed || hint ? "wrong" : undefined) || undefined}>
       <div className="yt-live" role="status" aria-live="polite">

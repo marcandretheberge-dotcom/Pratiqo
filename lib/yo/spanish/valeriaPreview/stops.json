@@ -1,0 +1,662 @@
+[
+  {
+    "name": "Palacio Salvo",
+    "image": "carte-illustree.webp",
+    "guide": {
+      "fr": "Salut, bonjour ! Moi, c’est Yoppo. Je descends de l’avion à Montevideo et je prends un taxi jusqu’à la Plaza Independencia. Au centre de la place, je vois la statue d’Artigas. L’avenue 18 de Julio commence au coin de la place. Regarde la tour du Palacio Salvo d’ici. Je suis à la porte du Palacio Salvo. Je pose ma valise à côté de moi pour saluer Ana. Elle me dit son prénom. Et toi, comment t’appelles-tu ?",
+      "en": "Hi, good morning! I’m Yoppo. I get off the plane in Montevideo and take a taxi to Plaza Independencia. In the middle of the square, I see the statue of Artigas. Avenida 18 de Julio starts at the corner. Look at the tower of Palacio Salvo from here. I’m at the door of Palacio Salvo. I put my suitcase down beside me to say hello to Ana. She tells me her name. And you, what’s your name?",
+      "es": "Hola, buen día. Soy Yoppo. Bajo del avión en Montevideo y tomo un taxi hasta la Plaza Independencia. En el centro de la plaza veo la estatua de Artigas. En la esquina empieza la avenida 18 de Julio. Mirá la torre del Palacio Salvo desde acá. Estoy en la puerta del Palacio Salvo. Dejo la valija a mi lado para saludar a Ana. Ella me dice su nombre. ¿Y vos, cómo te llamás?"
+    },
+    "vocab": [
+      {
+        "term": "la valija",
+        "meaning": {
+          "fr": "la valise",
+          "en": "the suitcase",
+          "es": "donde llevás tu ropa de viaje"
+        }
+      },
+      {
+        "term": "En el centro",
+        "meaning": {
+          "fr": "au centre",
+          "en": "in the middle",
+          "es": "en la parte del medio"
+        }
+      },
+      {
+        "term": "la estatua",
+        "meaning": {
+          "fr": "la statue",
+          "en": "the statue",
+          "es": "figura de una persona, por ejemplo la de Artigas"
+        }
+      },
+      {
+        "term": "En la esquina",
+        "meaning": {
+          "fr": "au coin",
+          "en": "on the corner",
+          "es": "donde se encuentran dos calles"
+        }
+      },
+      {
+        "term": "la torre",
+        "meaning": {
+          "fr": "la tour",
+          "en": "the tower",
+          "es": "la parte alta del edificio que ves desde lejos"
+        }
+      },
+      {
+        "term": "la puerta",
+        "meaning": {
+          "fr": "la porte",
+          "en": "the door",
+          "es": "la abrís para entrar"
+        }
+      }
+    ],
+    "scene": {
+      "cue": "Estoy en la puerta del Palacio Salvo.",
+      "who": {
+        "fr": "Yoppo",
+        "en": "Yoppo",
+        "es": "Yoppo"
+      },
+      "roles": {
+        "fr": "Yoppo parle à Ana.",
+        "en": "Yoppo is speaking to Ana.",
+        "es": "Yoppo le habla a Ana."
+      },
+      "prompt": {
+        "fr": "Tu es Ana. Quel repère cherches-tu pour retrouver Yoppo ?",
+        "en": "You’re Ana. Which landmark are you looking for to meet Yoppo?",
+        "es": "Sos Ana. ¿Qué buscás para encontrarte con Yoppo?"
+      },
+      "hint": {
+        "fr": "Il t’attend là où on entre.",
+        "en": "He’s waiting where you go in.",
+        "es": "Te espera por donde se entra."
+      },
+      "answer": "La puerta.",
+      "alternatives": [
+        "La torre.",
+        "La estatua."
+      ],
+      "tiles": [
+        "Estoy",
+        "en la puerta",
+        "del Palacio Salvo."
+      ]
+    },
+    "facts": [
+      {
+        "fr": "Au centre de la Plaza Independencia, le monument représente José Gervasio Artigas.",
+        "en": "The monument in the centre of Plaza Independencia depicts José Gervasio Artigas.",
+        "es": "En el centro de la Plaza Independencia está el monumento a José Gervasio Artigas."
+      },
+      {
+        "fr": "Le Palacio Salvo se trouve au coin de la place, là où commence l’avenue 18 de Julio.",
+        "en": "Palacio Salvo stands on the corner of the square where Avenida 18 de Julio begins.",
+        "es": "El Palacio Salvo está en la esquina de la plaza, donde empieza la avenida 18 de Julio."
+      }
+    ],
+    "quiz": [
+      {
+        "cue": "¿A quién ves en el monumento del centro de la plaza?",
+        "prompt": {
+          "fr": "Qui reconnais-tu sur le monument au centre de la place ?",
+          "en": "Who is depicted on the monument in the middle of the square?",
+          "es": "¿A quién ves en el monumento del centro de la plaza?"
+        },
+        "answer": "José Gervasio Artigas",
+        "alternatives": [
+          "Mario Palanti",
+          "Carlos Gardel"
+        ]
+      },
+      {
+        "cue": "¿Qué avenida empieza en la esquina del Palacio?",
+        "prompt": {
+          "fr": "Quelle avenue commence au coin du Palacio ?",
+          "en": "Which avenue begins on the corner by the Palacio?",
+          "es": "¿Qué avenida empieza en la esquina del Palacio?"
+        },
+        "answer": "Avenida 18 de Julio",
+        "alternatives": [
+          "Avenida Italia",
+          "Avenida 8 de Octubre"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Mercado del Puerto",
+    "image": "asado.jpg",
+    "guide": {
+      "fr": "Je descends du taxi et j’entre au Mercado del Puerto. Avant même de voir le gril, je sens la chaleur sur mon visage. Derrière le comptoir, le serveur retourne la viande. Je m’assois sur un tabouret haut et je regarde la fumée monter. Je commande un verre d’eau. Ana a faim et montre les empanadas. Tu vois la serviette à côté de ton assiette ? Prends-en une, le repas arrive.",
+      "en": "I get out of the taxi and go into the Mercado del Puerto. Before I even see the grill, I feel the heat on my face. Behind the counter, the waiter turns the meat. I sit on a tall stool and watch the smoke rise. I order a glass of water. Ana is hungry and points to the empanadas. See that napkin beside your plate? Grab one; the food’s coming.",
+      "es": "Me bajo del taxi y entro al Mercado del Puerto. Antes de ver la parrilla, ya siento el calor en la cara. Detrás de la barra, el mozo da vuelta la carne. Me siento en un banco alto y miro cómo sube el humo. Pido un vaso de agua. Ana tiene hambre y señala las empanadas. ¿Ves esa servilleta al lado de tu plato? Agarrá una, que ya llega la comida."
+    },
+    "vocab": [
+      {
+        "term": "la parrilla",
+        "meaning": {
+          "fr": "le gril",
+          "en": "the grill",
+          "es": "donde se cocina la carne al fuego"
+        }
+      },
+      {
+        "term": "la barra",
+        "meaning": {
+          "fr": "le comptoir",
+          "en": "the counter",
+          "es": "la mesa alta donde te atienden"
+        }
+      },
+      {
+        "term": "el mozo",
+        "meaning": {
+          "fr": "le serveur",
+          "en": "the waiter",
+          "es": "la persona que te atiende en la mesa"
+        }
+      },
+      {
+        "term": "el humo",
+        "meaning": {
+          "fr": "la fumée",
+          "en": "the smoke",
+          "es": "lo que ves subir del fuego"
+        }
+      },
+      {
+        "term": "un vaso de agua",
+        "meaning": {
+          "fr": "un verre d’eau",
+          "en": "a glass of water",
+          "es": "agua servida en un vaso"
+        }
+      },
+      {
+        "term": "esa servilleta",
+        "meaning": {
+          "fr": "cette serviette de table",
+          "en": "that napkin",
+          "es": "ese papel o paño para limpiarte la boca"
+        }
+      }
+    ],
+    "scene": {
+      "cue": "¿Y para tomar?",
+      "who": {
+        "fr": "Le serveur",
+        "en": "The waiter",
+        "es": "El mozo"
+      },
+      "roles": {
+        "fr": "Le serveur s’adresse à toi ; tu commandes pour toi, pas pour Ana.",
+        "en": "The waiter is speaking to you. Order for yourself, not for Ana.",
+        "es": "El mozo te habla a vos. Pedís para vos, no para Ana."
+      },
+      "prompt": {
+        "fr": "Tu veux la même chose que Yoppo. Que commandes-tu ?",
+        "en": "You want the same drink as Yoppo. What do you order?",
+        "es": "Querés tomar lo mismo que Yoppo. ¿Qué pedís?"
+      },
+      "hint": {
+        "fr": "Écoute « tomar » : le serveur attend une boisson.",
+        "en": "Listen for « tomar »: the waiter wants to know which drink.",
+        "es": "Escuchá « tomar »: el mozo te pregunta por la bebida."
+      },
+      "answer": "Un vaso de agua.",
+      "alternatives": [
+        "Una empanada, por favor.",
+        "La cuenta, por favor."
+      ],
+      "tiles": [
+        "Un",
+        "vaso",
+        "de agua."
+      ]
+    },
+    "facts": [
+      {
+        "fr": "Au Mercado del Puerto, on mange de l’asado cuit sur le gril.",
+        "en": "At the Mercado del Puerto, people eat asado cooked on the grill.",
+        "es": "En el Mercado del Puerto se come asado a la parrilla."
+      },
+      {
+        "fr": "La structure en fer du marché vient de Liverpool.",
+        "en": "The market’s iron structure comes from Liverpool.",
+        "es": "La estructura de hierro del mercado viene de Liverpool."
+      }
+    ],
+    "quiz": [
+      {
+        "cue": "¿Dónde se cocina el asado del mercado?",
+        "prompt": {
+          "fr": "Sur quoi fait-on cuire l’asado du marché ?",
+          "en": "What is the market’s asado cooked on?",
+          "es": "¿Dónde se cocina el asado del mercado?"
+        },
+        "answer": "En la parrilla.",
+        "alternatives": [
+          "En el horno.",
+          "En una olla."
+        ]
+      },
+      {
+        "cue": "¿De dónde viene la estructura de hierro?",
+        "prompt": {
+          "fr": "D’où vient la structure en fer ?",
+          "en": "Where does the iron structure come from?",
+          "es": "¿De dónde viene la estructura de hierro?"
+        },
+        "answer": "De Liverpool.",
+        "alternatives": [
+          "De Montevideo.",
+          "De Madrid."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Ciudad Vieja",
+    "image": "puerta-de-la-ciudadela.webp",
+    "guide": {
+      "fr": "Le taxi me dépose à côté de la Plaza Independencia. Je cherche la porte de la citadelle. Je passe sous l’arche et j’entre dans la rue piétonne Sarandí. Je mets le plan dans ma poche : ici, je vais à pied. Regarde les calebasses à maté dans cette vitrine. Ana s’arrête un instant pour les regarder. Moi, je continue tout droit jusqu’à la Plaza Matriz. Si tu ne me vois pas, demande-moi où je suis.",
+      "en": "The taxi drops me off beside Plaza Independencia. I look for the Citadel Gate. I pass under the arch and enter the pedestrian street, Sarandí. I put the map in my pocket: I’m on foot here. Look at the mate gourds in that shop window. Ana stops for a moment to look at them. I go straight on to Plaza Matriz. If you can’t see me, ask me where I am.",
+      "es": "El taxi me deja al lado de la Plaza Independencia. Busco la Puerta de la Ciudadela. Paso por el arco y entro a la peatonal Sarandí. Guardo el mapa en el bolsillo: acá voy a pie. Mirá los mates en esa vidriera. Ana se queda un momento para verlos. Yo sigo derecho hasta la Plaza Matriz. Si no me ves, preguntame dónde estoy."
+    },
+    "vocab": [
+      {
+        "term": "el arco",
+        "meaning": {
+          "fr": "l’arche",
+          "en": "the arch",
+          "es": "la parte curva de la puerta"
+        }
+      },
+      {
+        "term": "la peatonal",
+        "meaning": {
+          "fr": "la rue piétonne",
+          "en": "the pedestrian street",
+          "es": "la calle para caminar"
+        }
+      },
+      {
+        "term": "el mapa",
+        "meaning": {
+          "fr": "le plan",
+          "en": "the map",
+          "es": "el dibujo que muestra calles y plazas"
+        }
+      },
+      {
+        "term": "a pie",
+        "meaning": {
+          "fr": "à pied",
+          "en": "on foot",
+          "es": "caminando"
+        }
+      },
+      {
+        "term": "los mates",
+        "meaning": {
+          "fr": "les calebasses à maté",
+          "en": "the mate gourds",
+          "es": "los recipientes para tomar mate"
+        }
+      },
+      {
+        "term": "esa vidriera",
+        "meaning": {
+          "fr": "cette vitrine",
+          "en": "that shop window",
+          "es": "la ventana de ese negocio donde ves productos"
+        }
+      }
+    ],
+    "scene": {
+      "cue": "Seguí derecho hasta la plaza.",
+      "who": {
+        "fr": "Yoppo",
+        "en": "Yoppo",
+        "es": "Yoppo"
+      },
+      "roles": {
+        "fr": "Tu es avec Ana devant la vitrine. Yoppo t’indique comment le rejoindre.",
+        "en": "You’re with Ana at the shop window. Yoppo tells you how to reach him.",
+        "es": "Estás con Ana frente a la vidriera. Yoppo te explica cómo llegar hasta él."
+      },
+      "prompt": {
+        "fr": "Yoppo t’attend à la Plaza Matriz. Quel trajet suis-tu ?",
+        "en": "Yoppo is waiting at Plaza Matriz. Which way do you go?",
+        "es": "Yoppo te espera en la Plaza Matriz. ¿Por dónde vas?"
+      },
+      "hint": {
+        "fr": "Tu es déjà dans la bonne rue. Écoute si Yoppo te dit de tourner.",
+        "en": "You’re already on the right street. Listen for whether Yoppo tells you to turn.",
+        "es": "La calle ya es la correcta. Escuchá la dirección que te da Yoppo."
+      },
+      "answer": "Sigo derecho por Sarandí.",
+      "alternatives": [
+        "Vuelvo al taxi.",
+        "Doblo en la esquina."
+      ],
+      "tiles": [
+        "Sigo",
+        "derecho",
+        "por Sarandí."
+      ]
+    },
+    "facts": [
+      {
+        "fr": "La porte de la citadelle marque l’entrée de la promenade dans la vieille ville.",
+        "en": "The Citadel Gate marks the start of the walk into the old town.",
+        "es": "La Puerta de la Ciudadela marca la entrada al paseo por la Ciudad Vieja."
+      },
+      {
+        "fr": "La rue piétonne Sarandí relie la Plaza Independencia à la Plaza Matriz.",
+        "en": "The pedestrian street Sarandí connects Plaza Independencia and Plaza Matriz.",
+        "es": "La peatonal Sarandí une la Plaza Independencia con la Plaza Matriz."
+      }
+    ],
+    "quiz": [
+      {
+        "cue": "¿Qué puerta marca la entrada al paseo?",
+        "prompt": {
+          "fr": "Quelle porte marque le début de la promenade ?",
+          "en": "Which gate marks the start of the walk?",
+          "es": "¿Qué puerta marca la entrada al paseo?"
+        },
+        "answer": "La Puerta de la Ciudadela.",
+        "alternatives": [
+          "La puerta del teatro.",
+          "La puerta del mercado."
+        ]
+      },
+      {
+        "cue": "Desde la Plaza Independencia, ¿a qué plaza llegás por Sarandí?",
+        "prompt": {
+          "fr": "En partant de la Plaza Independencia, sur quelle place arrives-tu par Sarandí ?",
+          "en": "Starting at Plaza Independencia, which square do you reach along Sarandí?",
+          "es": "Desde la Plaza Independencia, ¿a qué plaza llegás por Sarandí?"
+        },
+        "answer": "A la Plaza Matriz.",
+        "alternatives": [
+          "A la Plaza Zabala.",
+          "A la Plaza Independencia."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Teatro Solís",
+    "image": "map.svg",
+    "guide": {
+      "fr": "Je descends du taxi devant le Teatro Solís. Sous les colonnes, j’entends l’écho de mes pas. Ana m’attend à la porte avec deux billets à la main. Je regarde ma montre : il est six heures et demie. Et Lucía ? Un message d’elle apparaît sur mon téléphone. Elle fait la file au guichet ; elle n’est pas à la porte. Je lui réponds : « Je t’attends à l’entrée. » Maintenant, on a tous les trois le même point de rendez-vous.",
+      "en": "I get out of the taxi in front of Teatro Solís. Under the columns I hear my footsteps echo. Ana is waiting at the door with two tickets in her hand. I check my watch: it’s half past six. Where’s Lucía? A message from her pops up on my phone. She’s in line at the box office, not at the door. I text back, “I’ll wait for you at the entrance.” Now all three of us have the same meeting place.",
+      "es": "Me bajo del taxi frente al Teatro Solís. Debajo de las columnas se escucha el eco de mis pasos. Ana me espera en la puerta con dos entradas en la mano. Miro mi reloj: son las seis y media. ¿Y Lucía? En mi teléfono aparece un mensaje suyo. Está en la fila de la boletería, no en la puerta. Le contesto: «Te espero en la entrada». Ahora los tres tenemos el mismo punto de encuentro."
+    },
+    "vocab": [
+      {
+        "term": "las columnas",
+        "meaning": {
+          "fr": "les colonnes",
+          "en": "the columns",
+          "es": "los apoyos altos que ves frente al teatro"
+        }
+      },
+      {
+        "term": "dos entradas",
+        "meaning": {
+          "fr": "deux billets",
+          "en": "two tickets",
+          "es": "dos boletos para entrar"
+        }
+      },
+      {
+        "term": "mi reloj",
+        "meaning": {
+          "fr": "ma montre",
+          "en": "my watch",
+          "es": "lo que uso para ver la hora"
+        }
+      },
+      {
+        "term": "las seis y media",
+        "meaning": {
+          "fr": "six heures et demie",
+          "en": "half past six",
+          "es": "treinta minutos después de las seis"
+        }
+      },
+      {
+        "term": "la fila",
+        "meaning": {
+          "fr": "la file d’attente",
+          "en": "the line",
+          "es": "las personas que esperan por turno"
+        }
+      },
+      {
+        "term": "la boletería",
+        "meaning": {
+          "fr": "le guichet",
+          "en": "the box office",
+          "es": "donde comprás entradas"
+        }
+      }
+    ],
+    "scene": {
+      "cue": "Te espero en la entrada.",
+      "who": {
+        "fr": "Yoppo",
+        "en": "Yoppo",
+        "es": "Yoppo"
+      },
+      "roles": {
+        "fr": "Tu es Lucía. Tu lis le message de Yoppo au guichet.",
+        "en": "You’re Lucía, at the box office. You read Yoppo’s message.",
+        "es": "Sos Lucía. Estás en la boletería y leés el mensaje de Yoppo."
+      },
+      "prompt": {
+        "fr": "Tu veux rejoindre le groupe. Que réponds-tu à Yoppo ?",
+        "en": "You want to join the group. What do you reply to Yoppo?",
+        "es": "Querés juntarte con el grupo. ¿Qué le contestás a Yoppo?"
+      },
+      "hint": {
+        "fr": "La file est l’endroit où tu es. Cherche où Yoppo t’attend.",
+        "en": "The line is where you are now. Look for where Yoppo is waiting.",
+        "es": "La fila es donde estás ahora. Fijate dónde te espera Yoppo."
+      },
+      "answer": "Voy para la entrada.",
+      "alternatives": [
+        "Me quedo en la boletería.",
+        "Te espero en el taxi."
+      ],
+      "tiles": [
+        "Voy",
+        "para",
+        "la entrada."
+      ]
+    },
+    "facts": [
+      {
+        "fr": "La façade du Teatro Solís donne sur la rue Buenos Aires.",
+        "en": "The front of Teatro Solís faces Buenos Aires Street.",
+        "es": "El frente del Teatro Solís da a la calle Buenos Aires."
+      },
+      {
+        "fr": "Dans la salle principale, les loges dessinent un fer à cheval autour du parterre.",
+        "en": "In the main hall, the boxes form a horseshoe around the stalls.",
+        "es": "En la sala principal, los palcos forman una herradura alrededor de la platea."
+      }
+    ],
+    "quiz": [
+      {
+        "cue": "¿A qué calle da el frente del Solís?",
+        "prompt": {
+          "fr": "Sur quelle rue donne la façade du Solís ?",
+          "en": "Which street does the front of the Solís face?",
+          "es": "¿A qué calle da el frente del Solís?"
+        },
+        "answer": "A la calle Buenos Aires.",
+        "alternatives": [
+          "A la calle Sarandí.",
+          "A la calle Tristán Narvaja."
+        ]
+      },
+      {
+        "cue": "¿Qué forma dibujan los palcos?",
+        "prompt": {
+          "fr": "Quelle forme dessinent les loges ?",
+          "en": "What shape do the boxes form?",
+          "es": "¿Qué forma dibujan los palcos?"
+        },
+        "answer": "Una herradura.",
+        "alternatives": [
+          "Un círculo completo.",
+          "Una línea recta."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Feria y Rambla",
+    "image": "rambla.jpg",
+    "guide": {
+      "fr": "C’est dimanche matin. Je descends du taxi près de la foire de Tristán Narvaja. À un étal, je feuillette un livre d’occasion. À un autre, je trouve des poires à partager. Je dis à Ana : « À une heure, à côté des livres. » Plus tard, on va ensemble sur la rambla. J’ouvre le sac face au Río de la Plata. Entre la brise et le froissement du papier, j’entends à peine Ana. Elle me demande la plus grosse poire.",
+      "en": "It’s Sunday morning. I get out of the taxi near the Tristán Narvaja street market. At one stall I leaf through a second-hand book. At another I find some pears to share. I tell Ana, “One o’clock, beside the books.” Later we go to the waterfront together. I open the bag facing the Río de la Plata. Between the breeze and the rustle of paper, I can barely hear Ana. She asks for the biggest pear.",
+      "es": "Es domingo de mañana. Me bajo del taxi cerca de la feria de Tristán Narvaja. En un puesto hojeo un libro usado. En otro encuentro unas peras para compartir. Le digo a Ana: «A la una, al lado de los libros». Más tarde vamos juntos a la rambla. Abro la bolsa frente al Río de la Plata. Entre la brisa y el ruido del papel, casi no escucho a Ana. Me pide la pera más grande."
+    },
+    "vocab": [
+      {
+        "term": "la feria",
+        "meaning": {
+          "fr": "le marché de rue",
+          "en": "the street market",
+          "es": "el mercado con puestos en la calle"
+        }
+      },
+      {
+        "term": "un puesto",
+        "meaning": {
+          "fr": "un étal",
+          "en": "a stall",
+          "es": "un lugar donde alguien vende cosas"
+        }
+      },
+      {
+        "term": "un libro usado",
+        "meaning": {
+          "fr": "un livre d’occasion",
+          "en": "a second-hand book",
+          "es": "un libro de segunda mano, no uno nuevo"
+        }
+      },
+      {
+        "term": "unas peras",
+        "meaning": {
+          "fr": "quelques poires",
+          "en": "some pears",
+          "es": "unas frutas que podés compartir"
+        }
+      },
+      {
+        "term": "la bolsa",
+        "meaning": {
+          "fr": "le sac",
+          "en": "the bag",
+          "es": "donde llevás la compra"
+        }
+      },
+      {
+        "term": "la brisa",
+        "meaning": {
+          "fr": "la brise",
+          "en": "the breeze",
+          "es": "un viento suave"
+        }
+      }
+    ],
+    "scene": {
+      "cue": "A la una, al lado de los libros.",
+      "who": {
+        "fr": "Yoppo",
+        "en": "Yoppo",
+        "es": "Yoppo"
+      },
+      "roles": {
+        "fr": "Tu es Ana, encore à la feria. Tu dois choisir à la fois le lieu et l’heure ; la rambla vient après.",
+        "en": "You’re Ana, still at the market. You need both the place and the time; the waterfront comes later.",
+        "es": "Sos Ana y todavía estás en la feria. Necesitás el lugar y la hora; a la rambla van después."
+      },
+      "prompt": {
+        "fr": "Quel rendez-vous notes-tu avant de partir pour la rambla ?",
+        "en": "Which meeting details do you note before you go to the waterfront?",
+        "es": "¿Qué encuentro anotás antes de ir a la rambla?"
+      },
+      "hint": {
+        "fr": "Un choix a la bonne heure, un autre a le bon lieu. Il te faut les deux.",
+        "en": "One choice has the right time, another the right place. You need both.",
+        "es": "Una opción tiene la hora correcta y otra el lugar correcto. Buscá las dos cosas juntas."
+      },
+      "answer": "A la una, al lado de los libros.",
+      "alternatives": [
+        "A la una, en la rambla.",
+        "A las dos, al lado de los libros."
+      ],
+      "tiles": [
+        "A la una,",
+        "al lado",
+        "de los libros."
+      ]
+    },
+    "facts": [
+      {
+        "fr": "La foire de Tristán Narvaja s’installe le dimanche.",
+        "en": "The Tristán Narvaja street market sets up on Sundays.",
+        "es": "La feria de Tristán Narvaja se arma los domingos."
+      },
+      {
+        "fr": "La rambla de Montevideo longe le Río de la Plata.",
+        "en": "Montevideo’s waterfront promenade runs along the Río de la Plata.",
+        "es": "La rambla de Montevideo bordea el Río de la Plata."
+      }
+    ],
+    "quiz": [
+      {
+        "cue": "¿Qué día se arma la feria de Tristán Narvaja?",
+        "prompt": {
+          "fr": "Quel jour la foire de Tristán Narvaja s’installe-t-elle ?",
+          "en": "On which day does the Tristán Narvaja market set up?",
+          "es": "¿Qué día se arma la feria de Tristán Narvaja?"
+        },
+        "answer": "Los domingos.",
+        "alternatives": [
+          "Los viernes.",
+          "Los sábados."
+        ]
+      },
+      {
+        "cue": "¿Qué agua ves desde la rambla de Montevideo?",
+        "prompt": {
+          "fr": "Quel plan d’eau vois-tu depuis la rambla de Montevideo ?",
+          "en": "What body of water do you see from Montevideo’s waterfront?",
+          "es": "¿Qué agua ves desde la rambla de Montevideo?"
+        },
+        "answer": "El Río de la Plata.",
+        "alternatives": [
+          "El río Santa Lucía.",
+          "El lago Merín."
+        ]
+      }
+    ]
+  }
+]
