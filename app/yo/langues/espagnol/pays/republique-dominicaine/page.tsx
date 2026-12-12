@@ -70,6 +70,8 @@ import { BookOpenCheck, ChevronRight } from "lucide-react";
 
 import { SITE_URL } from "@/lib/seo/site";
 import { dominicanRepublicA1 } from "@/lib/yo/dominicanRepublicA1";
+import { journeyPath } from "@/lib/yo/spanish/dominicanJourney";
+import { dominicanJourneyPreviewEnabled } from "@/lib/yo/spanish/dominicanJourneyPreview";
 import { buildYoLocaleHref, getYoLocale, t } from "@/lib/yo/localize";
 import { YoCourseAppHeader } from "@/components/yo/YoCourseAppHeader";
 import { YoCourseCompanionPanel } from "@/components/yo/YoCourseCompanionPanel";
@@ -345,6 +347,7 @@ export default async function YoEspagnolRepubliqueDominicainePage({
   const continueLabel = dominicanRdContinueLabel(locale, courseProgress);
 
   const heroBlock = (
+    <>
     <YoCourseHero
       locale={locale}
       heroImagePath={module.heroImagePath ?? "/images/yo/app/hero.png"}
@@ -352,6 +355,10 @@ export default async function YoEspagnolRepubliqueDominicainePage({
       primaryHref={continueHref}
       primaryLabel={continueLabel}
     />
+    {dominicanJourneyPreviewEnabled() && <Link className="flex min-h-12 items-center justify-between rounded-lg border border-teal-700 px-4 py-2 font-semibold text-teal-900" href={buildYoLocaleHref(journeyPath,locale)}>
+      {locale==="fr" ? "Voyager avec Yoppo : de l’aéroport à l’hôtel" : locale==="en" ? "Travel with Yoppo: from airport to hotel" : "Viaja con Yoppo: del aeropuerto al hotel"}<ChevronRight size={18}/>
+    </Link>}
+    </>
   );
   const pathBlock = (
     <div

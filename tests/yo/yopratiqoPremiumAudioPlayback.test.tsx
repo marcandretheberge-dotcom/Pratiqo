@@ -69,6 +69,24 @@ test("the actual intro resolver supplies a local recording, with no eager audio 
   assert.equal(lessonAudioIsBusy(), false);
 });
 
+test("dialogue advances only after a played recording ends, not on pause, failure or stale events", () => {
+  let advances = 0;
+  const view = render(<IntroAudio text="Buenas tardes." path="/audio/yo/es/do/module-2/arrival-v1/hotel-01.mp3"
+    speechLocale="es-DO" locale="fr" recordedOnly onRecordingEnded={()=>advances++}/>);
+  const start = () => {
+    fireEvent.click(view.getByRole("button", {name:"Écouter le message"}));
+    return audioCalls[audioCalls.length-1];
+  };
+  for (const event of ["pause","error"]) {
+    const clip = start();
+    act(()=>{clip.emit("playing"); clip.emit(event); clip.emit("ended");});
+  }
+  assert.equal(advances,0);
+  const clip = start();
+  act(()=>{clip.emit("playing"); clip.emit("ended"); clip.emit("ended");});
+  assert.equal(advances,1);
+});
+
 test("the Italian provider plays its published local MP3 and stops cleanly", () => {
   const text = "Sto così così.";
   const paths = courseAudioPaths([text]);
@@ -188,12 +206,19 @@ for (const locale of ["en", "fr", "es"] as const) {
       const label = choice.label[locale];
       assert.ok(label);
       fireEvent.click(view.getByRole("button", { name: text => text.includes(label) }));
+      if (index === 2) {
+        assert.equal(view.queryByRole("button", {name:finishLabel}),null);
+        assert.ok(view.getByText(question.retryHint[locale]!));
+        assert.equal(view.queryByText(question.explanation[locale]!),null);
+        const retry = question.options.find(option => option.id === question.correctOptionId)!;
+        fireEvent.click(view.getByRole("button", {name:text=>text.includes(retry.label[locale]!)}));
+      }
       if (index === 1) fireEvent.click(read); // Reading after answering does not change the original response.
       fireEvent.click(view.getByRole("button", { name: index === practice.items.length - 1 ? finishLabel : nextLabel }));
       assert.equal(document.activeElement?.tagName, index === practice.items.length - 1 ? "H3" : "H4");
     }
-    const total = { en: "Correct answers", fr: "Bonnes réponses", es: "Respuestas correctas" }[locale];
-    const independent = { en: "Correct before opening the transcript", fr: "Bonnes réponses sans ouvrir le texte", es: "Respuestas correctas sin abrir el texto" }[locale];
+    const total = { en: "Correct on the first try", fr: "Bonnes réponses du premier coup", es: "Aciertos al primer intento" }[locale];
+    const independent = { en: "First try without the transcript", fr: "Du premier coup sans lire le texte", es: "Al primer intento sin leer el texto" }[locale];
     assert.ok(view.getByText(`${total} · 2 / 3`));
     assert.ok(view.getByText(`${independent} · 1 / 3`));
     assert.ok(audioCalls.every(audio => audio.playCalls === 0));

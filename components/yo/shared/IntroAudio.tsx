@@ -11,9 +11,9 @@ import { selectIntroVoice } from "@/lib/yo/shared/releaseChoices";
 /** One cancellable playback session. Recordings first; a matching device voice is the fallback.
  * A buffer stall, failed play, hidden page or unmount always releases the pronunciation lock.
  * Neither a play request nor a failed recording counts as listening. */
-export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPlay = false, suppressAutoPlay, label, recordedOnly = false, playbackElement, onUnavailable }: {
+export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPlay = false, suppressAutoPlay, label, recordedOnly = false, playbackElement, onUnavailable, onRecordingEnded }: {
   text: string; speechLocale: string; path?: string; locale: YoLocale; onListen?: () => void; autoPlay?: boolean; suppressAutoPlay?: () => boolean; label?: string; recordedOnly?: boolean;
-  playbackElement?: () => HTMLAudioElement; onUnavailable?: () => void;
+  playbackElement?: () => HTMLAudioElement; onUnavailable?: () => void; onRecordingEnded?: () => void;
 }) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle"), [failed, setFailed] = useState(false), [needsTap, setNeedsTap] = useState(false), [slow, setSlow] = useState(false);
   const cleanup = useRef<(() => void) | null>(null), heard = useRef(onListen);
@@ -82,12 +82,17 @@ export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPla
       const mediaError = () => { if (current() && !usingVoice) deviceVoice(); };
       // At the end WebKit can emit pause before ended. Keep the media source and audio lock until ended.
       const paused = () => { if (!audio.ended) end(); };
+      const recordedEnd = () => {
+        if (!current()) return;
+        stop();
+        if (counted && !document.hidden) onRecordingEnded?.();
+      };
       mediaCleanup = () => {
-        audio.removeEventListener("playing", ready); audio.removeEventListener("ended", end); audio.removeEventListener("error", mediaError);
+        audio.removeEventListener("playing", ready); audio.removeEventListener("ended", recordedEnd); audio.removeEventListener("error", mediaError);
         audio.removeEventListener("waiting", waiting); audio.removeEventListener("stalled", waiting); audio.removeEventListener("pause", paused);
         try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch { /* cleanup */ }
       };
-      audio.addEventListener("playing", ready); audio.addEventListener("ended", end); audio.addEventListener("error", mediaError);
+      audio.addEventListener("playing", ready); audio.addEventListener("ended", recordedEnd); audio.addEventListener("error", mediaError);
       audio.addEventListener("waiting", waiting); audio.addEventListener("stalled", waiting); audio.addEventListener("pause", paused);
       arm(deviceVoice);
       void audio.play().catch(error => {

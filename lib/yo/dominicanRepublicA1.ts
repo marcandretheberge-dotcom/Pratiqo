@@ -1227,6 +1227,7 @@ export const dominicanRepublicA1ListeningDemo = {
   items: [
     {
       id: "rd-intro-airport-exit",
+      retryHint: lstr("Réécoute le mot après « dónde está ». La personne cherche un lieu.", "Listen for the word after « dónde está ». The traveller is looking for a place.", "Escucha la palabra después de « dónde está ». La persona busca un lugar."),
       audioText: "Disculpe, ¿dónde está la salida?",
       prompt: lstr("À l’aéroport, que cherche la personne ?", "At the airport, what is the traveller looking for?", "En el aeropuerto, ¿qué busca la persona?"),
       options: [
@@ -1239,6 +1240,7 @@ export const dominicanRepublicA1ListeningDemo = {
     },
     {
       id: "rd-intro-street-direction",
+      retryHint: lstr("La personne te dit de tourner. Écoute le dernier mot pour choisir le côté.", "You’re being told to turn. Listen to the last word to choose the side.", "Te indican que gires. Escucha la última palabra para elegir el lado."),
       audioText: "Gire a la izquierda.",
       prompt: lstr("Dans la rue, quelle direction te donne-t-on ?", "In the street, which direction are you given?", "En la calle, ¿qué indicación te dan?"),
       options: [
@@ -1251,6 +1253,7 @@ export const dominicanRepublicA1ListeningDemo = {
     },
     {
       id: "rd-intro-repeat",
+      retryHint: lstr("Écoute le verbe juste après « puede ». « Por favor » marque la politesse.", "Listen for the verb after « puede ». « Por favor » makes the request polite.", "Escucha el verbo después de « puede ». « Por favor » expresa cortesía."),
       audioText: "¿Puede repetir, por favor?",
       prompt: lstr("Que demande la personne qui vient d’entendre l’itinéraire ?", "What does the traveller ask after hearing the directions?", "¿Qué pide la persona después de escuchar las indicaciones?"),
       options: [
