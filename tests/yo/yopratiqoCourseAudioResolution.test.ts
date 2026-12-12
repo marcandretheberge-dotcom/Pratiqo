@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { courseAudioPaths } from "@/lib/yo/italian/course/courseAudio.server";
 import { getItalianCourseAudioItem } from "@/lib/yo/audio/italianCourseAudio";
+import { italianViolettaPath } from "@/lib/yo/audio/italianPremium";
 import { courseSpeechLanguage } from "@/lib/yo/shared/speechLanguage";
 import { introCourses } from "@/lib/yo/shared/course";
 
-test("current Italian words reuse the same recorded words despite presentation case or terminal punctuation", () => {
+test("Italian presentation variants prefer exact Violetta clips and retain matching legacy recordings otherwise", () => {
+  const replaced = new Set(["Lei", "uno", "due", "tre", "ventotto"]);
   const pairs = [
     ["Nina", "Nina."], ["Omar", "Omar."], ["Roma", "Roma."], ["Lei", "Lei."],
     ["uno", "Uno."], ["due", "Due."], ["tre", "Tre."], ["ventotto", "Ventotto"],
@@ -15,7 +17,10 @@ test("current Italian words reuse the same recorded words despite presentation c
     assert.ok(item, recorded);
     assert.equal(item.targetLanguage, "it");
     assert.equal(item.accentProfile, "italian_standard");
-    assert.equal(courseAudioPaths([display])[display], item.storagePath);
+    const clip = italianViolettaPath(display);
+    if (replaced.has(display)) assert.ok(clip, display);
+    else assert.equal(clip, undefined, display);
+    assert.equal(courseAudioPaths([display])[display], clip ?? item.storagePath);
   }
 });
 

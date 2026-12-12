@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import * as React from "react";
 import { IntroAudio } from "@/components/yo/shared/IntroAudio";
 import { ItalianModuleAudio } from "@/components/yo/italian/ItalianModuleAudio";
+import { YoItalianAudioButton } from "@/components/yo/YoItalianAudioButton";
 import { ItalianAudioProvider } from "@/components/yo/italian/ItalianAudioProvider";
 import { introCourses } from "@/lib/yo/shared/course";
 import { introAudioPaths } from "@/lib/yo/shared/audio.server";
@@ -17,6 +18,8 @@ import { YoPronunciationButton } from "@/components/yo/YoPronunciationButton";
 import { YoListeningExercisePreview } from "@/components/yo/YoListeningExercisePreview";
 import { dominicanRepublicA1ListeningDemo } from "@/lib/yo/dominicanRepublicA1";
 import { publishedPremiumAudioPath } from "@/lib/yo/audio/premiumPublished";
+import { italianBolognaAudio } from "@/lib/yo/audio/italianBolognaAudio";
+import { italianViolettaPath } from "@/lib/yo/audio/italianPremium";
 import { existsSync } from "node:fs";
 
 const require = createRequire(`${process.cwd()}/package.json`);
@@ -69,10 +72,53 @@ test("the actual intro resolver supplies a local recording, with no eager audio 
   assert.equal(lessonAudioIsBusy(), false);
 });
 
+test("a previously missing instrument word plays Violetta without device speech", () => {
+  const text = "il liutaio";
+  const paths = courseAudioPaths([text]);
+  assert.ok(paths[text]?.startsWith("/audio/yo/italian-voice/v1/"));
+  const view = render(<ItalianAudioProvider paths={paths}><ItalianModuleAudio text={text} locale="en"/></ItalianAudioProvider>);
+  fireEvent.click(view.getByRole("button", { name: `Listen : ${text}` }));
+  assert.equal(audioCalls[0]?.initialSrc, paths[text]);
+  assert.equal(voiceReads, 0);
+});
+
+test("unavailable legacy remote storage never falls back to a device voice", () => {
+  const { text, storagePath } = italianBolognaAudio[0];
+  const view = render(
+    <ItalianAudioProvider paths={{ [text]: storagePath }}>
+      <ItalianModuleAudio text={text} locale="en" />
+    </ItalianAudioProvider>
+  );
+  fireEvent.click(view.getByRole("button", { name: `Listen : ${text}` }));
+  assert.match(view.getByRole("status").textContent ?? "", /recording is unavailable/);
+  assert.equal(audioCalls.length, 0);
+  assert.equal(voiceReads, 0);
+});
+
+test("Italian replay without a unit map uses the registered Violetta clip", () => {
+  const text = "Sono sei strumenti.";
+  const path = courseAudioPaths([text])[text];
+  assert.ok(path.startsWith("/audio/yo/italian-interests/"));
+  const view = render(<ItalianModuleAudio text={text} locale="en"/>);
+  fireEvent.click(view.getByRole("button", { name: `Listen : ${text}` }));
+  assert.equal(audioCalls[0]?.initialSrc, path);
+  assert.equal(voiceReads, 0);
+});
+
+test("Italian intro chooses the bundled premium clip without a device voice", () => {
+  const text = "Sto così così.";
+  const view = render(<YoItalianAudioButton text={text} locale="en"/>);
+  fireEvent.click(view.getAllByRole("button")[0]);
+  const path = italianViolettaPath(text);
+  assert.ok(path);
+  assert.equal(audioCalls[0]?.initialSrc, path);
+  assert.equal(voiceReads, 0);
+});
+
 test("the Italian provider plays its published local MP3 and stops cleanly", () => {
   const text = "Sto così così.";
   const paths = courseAudioPaths([text]);
-  assert.ok(paths[text]?.startsWith("/audio/yo/premium/"));
+  assert.ok(paths[text]?.startsWith("/audio/yo/italian-voice/v1/"));
   let listened = 0;
   const view = render(<ItalianAudioProvider paths={paths}><ItalianModuleAudio text={text} locale="en" onListen={() => listened++}/></ItalianAudioProvider>);
   assert.equal(audioCalls.length, 0);
@@ -94,7 +140,7 @@ test("the eight recorded interest corpora play their exact locale without a devi
   for (const corpus of recorded) {
     const text = corpus.venues.art.question.text;
     const path = interestAudioPath(corpus.speechLocale, text);
-    assert.ok(path?.startsWith("/audio/yo/premium/"), corpus.speechLocale);
+    assert.ok(path?.startsWith(corpus.speechLocale === "it-IT" ? "/audio/yo/italian-voice/v1/" : "/audio/yo/premium/"), corpus.speechLocale);
     const before = audioCalls.length;
     const view = render(<IntroAudio text={text} speechLocale={corpus.speechLocale} path={path} locale="en"/>);
     fireEvent.click(view.getByRole("button", { name: "Listen to the message" }));

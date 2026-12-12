@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {chromium} from "playwright";
+import {italianViolettaPath} from "../../lib/yo/audio/italianPremium";
 import {personalizedItalianCatalog as catalog,personalizedItalianLegacyUnits,personalizedItalianUnits} from "../../lib/yo/personalized/courseData";
 import {italianInterestAllUnits} from "../../lib/yo/italian/interests/unitOne";
 import {ITALIAN_INTEREST_SELECTION_KEY,parseItalianInterestSelection,selectedItalianUnitOne,projectItalianUnitOne} from "../../lib/yo/italian/interests/selection";
@@ -70,7 +71,16 @@ async function test(){
     expression=await second.page.locator(".yo-expression-text").innerText();
     await second.page.locator("[data-vocabulary-study]").getByRole("button",{name:/^Écouter/}).click();
     await second.page.waitForFunction(()=>document.documentElement.dataset.testHeard?.startsWith("file:"));
-    const audio=await second.page.evaluate(async()=>{const a=new Audio("./media/yo/it/italian-course-a1/v1/italian-standard/sentence/18-4ec9599fc203.mp3");return new Promise<number>((res,rej)=>{a.onloadedmetadata=()=>res(a.duration);a.onerror=()=>rej(Error("Offline audio decode"));a.load();});});
+    const numberClip=italianViolettaPath("Diciotto.");
+    assert.ok(numberClip, "Missing Violetta number recording");
+    const audio=await second.page.evaluate(async path=>{
+      const a=new Audio("./media"+path);
+      return new Promise<number>((res,rej)=>{
+        a.onloadeddata=()=>res(a.duration);
+        a.onerror=()=>rej(Error("Offline audio decode"));
+        a.load();
+      });
+    },numberClip);
     assert.ok(audio>0);console.log("Second unit and recorded audio from disk:",audio,"seconds");
   } finally {await second.browser.close();}
   const last=await launch();
