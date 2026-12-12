@@ -69,6 +69,24 @@ test("the actual intro resolver supplies a local recording, with no eager audio 
   assert.equal(lessonAudioIsBusy(), false);
 });
 
+test("dialogue advances only after a played recording ends, not on pause, failure or stale events", () => {
+  let advances = 0;
+  const view = render(<IntroAudio text="Buenas tardes." path="/audio/yo/es/do/module-2/arrival-v1/hotel-01.mp3"
+    speechLocale="es-DO" locale="fr" recordedOnly onRecordingEnded={()=>advances++}/>);
+  const start = () => {
+    fireEvent.click(view.getByRole("button", {name:"Écouter le message"}));
+    return audioCalls[audioCalls.length-1];
+  };
+  for (const event of ["pause","error"]) {
+    const clip = start();
+    act(()=>{clip.emit("playing"); clip.emit(event); clip.emit("ended");});
+  }
+  assert.equal(advances,0);
+  const clip = start();
+  act(()=>{clip.emit("playing"); clip.emit("ended"); clip.emit("ended");});
+  assert.equal(advances,1);
+});
+
 test("the Italian provider plays its published local MP3 and stops cleanly", () => {
   const text = "Sto così così.";
   const paths = courseAudioPaths([text]);
