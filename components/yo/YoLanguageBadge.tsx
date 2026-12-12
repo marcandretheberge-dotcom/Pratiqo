@@ -18,7 +18,7 @@
 import type { ReactElement } from "react";
 import { cn } from "@/lib/utils";
 
-export type YoLanguageBadgeId = "es" | "fr-ca" | "en" | "ja" | "it" | "de" | "pt-br" | "do" | "zh" | "ko";
+export type YoLanguageBadgeId = "es" | "fr-ca" | "en" | "ja" | "it" | "de" | "pt-br" | "do" | "zh" | "ko" | "ar";
 
 export interface YoLanguageBadgeProps {
   language: YoLanguageBadgeId;
@@ -184,6 +184,7 @@ const LANGUAGE_FLAGS: Record<YoLanguageBadgeId, () => ReactElement> = {
   do: FlagDominicanRepublic,
   zh: FlagChina,
   ko: () => <span aria-hidden="true" lang="ko" className="font-bold">한</span>,
+  ar: () => <span aria-hidden="true" lang="ar" dir="rtl" className="font-bold">ع</span>,
 };
 
 const SIZE_STYLES = {

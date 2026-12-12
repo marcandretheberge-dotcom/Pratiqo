@@ -1,7 +1,7 @@
 import type { YoLocale } from "@/lib/yo/types";
 import { REVIEW_INTERVAL_DAYS } from "@/lib/yo/srs/intervals";
 
-export const YO_LANGUAGE_IDS = ["it", "en", "fr", "es", "de", "pt", "ja", "zh", "ko"] as const;
+export const YO_LANGUAGE_IDS = ["it", "en", "fr", "es", "de", "pt", "ja", "zh", "ko", "ar"] as const;
 export type YoLearningLanguage = typeof YO_LANGUAGE_IDS[number];
 
 export interface LearningLanguage {
@@ -32,6 +32,8 @@ export const learningLanguages: Readonly<Record<YoLearningLanguage, LearningLang
   ja: language("ja", ["ja-JP"], { fr: "Japonais", en: "Japanese", es: "Japonés" }, "japonais", "ja-JP"),
   ko: language("ko", ["ko-KR"], { fr: "Coréen", en: "Korean", es: "Coreano" }, "coreen", "ko-KR"),
   zh: language("zh", ["zh-Hans", "zh-CN"], { fr: "Mandarin", en: "Mandarin", es: "Mandarín" }, "mandarin", "zh-CN"),
+  // Reading follows Modern Standard Arabic; speaking follows Levantine (Amman first). Not public yet.
+  ar: language("ar", ["ar-JO", "ar-LB", "ar-SY", "apc"], { fr: "Arabe levantin", en: "Levantine Arabic", es: "Árabe levantino" }, "arabe", "ar-JO"),
 };
 
 /** Never guess another course for an unknown language. Existing target-locale aliases share one queue. */
@@ -39,4 +41,15 @@ export function learningLanguageId(value: unknown): YoLearningLanguage | null {
   if (typeof value !== "string") return null;
   const normalized = value.toLowerCase();
   return YO_LANGUAGE_IDS.find((id) => id === normalized || learningLanguages[id].aliases.some((alias) => alias.toLowerCase() === normalized)) ?? null;
+}
+
+/**
+ * Registered so the code, types and tests cover them, but not shown to learners
+ * until a native speaker has reviewed the content. Pages must 404 for these.
+ */
+const YO_DRAFT_LANGUAGE_IDS: ReadonlySet<YoLearningLanguage> = new Set<YoLearningLanguage>(["ar"]);
+
+export function isYoDraftLanguage(value: unknown): boolean {
+  const id = learningLanguageId(value);
+  return id !== null && YO_DRAFT_LANGUAGE_IDS.has(id);
 }
