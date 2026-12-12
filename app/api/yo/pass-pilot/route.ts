@@ -3,8 +3,8 @@ import {cookies} from "next/headers";
 import {getSupabaseAdmin} from "@/lib/supabaseAdmin";
 import {createClient} from "@supabase/supabase-js";
 import {account,pilotEnabled} from "@/lib/yo/passPilot/account.server";
-import {balance,cheapest,covered,owned,quote,redeem} from "@/lib/yo/passPilot/wallet";
-import {prepare,reconcile} from "@/lib/yo/passPilot/stripe.server";
+import {balance,cheapest,covered,isSpanishCourse,owned,quote,redeem} from "@/lib/yo/passPilot/wallet";
+import {prepare,reconcile,restoreSpanishCourse} from "@/lib/yo/passPilot/stripe.server";
 import {passedRound} from "@/lib/yo/passPilot/assessment";
 import {cityForRound, cityForUnit, halfWin, passCities} from "@/lib/yo/passPilot/cities";
 import {situationBeat} from "@/lib/yo/passPilot/situations";
@@ -34,13 +34,17 @@ export async function POST(req:Request){
     const {data}=await getSupabaseAdmin().auth.getUser(token);
     if(!data.user||data.user.app_metadata.yo_pass_pilot!==true)return reply({error:"login"},401);
     const uid=data.user.id,now=Date.now();let feedback="";
+    if(b.action==="restore_course"){
+      if(!isSpanishCourse(b.course))return reply({error:"unknown_course"},400);
+      return reply({course:b.course,access:await restoreSpanishCourse(uid,b.course)});
+    }
     if(b.action==="balance")return reply({balance:await account(uid,balance)});
     if(b.action==="evidence"){
       if((b.round!=="bologna"&&!cityForRound(b.round))||!passedRound(b.round,b.answers))return reply({error:"retry_checkpoint"},422);
       await account(uid, w => recordCheckpoint(w, b.round));
     }else if(b.action==="redeem")await account(uid,w=>redeem(w,city.stage,now));
     else if(b.action==="order"){
-      if(!["single","explorer","italy"].includes(b.sku)||!/^[-a-f0-9]{36}$/.test(b.id))return reply({},400);
+      if((!isSpanishCourse(b.sku)&&!["single","explorer","italy"].includes(b.sku))||!/^[-a-f0-9]{36}$/.test(b.id))return reply({},400);
       await prepare(uid,b.sku,b.id);
     }else if(["confirm","cancel","refresh"].includes(b.action)){
       if(typeof b.id!=="string")return reply({},400);await reconcile(uid,b.id,b.action==="refresh"?"read":b.action);
