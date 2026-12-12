@@ -48,3 +48,14 @@ export function isDestination(value: string): value is Destination {
 export function mapPath(id: Destination, level?: SpanishLevel) {
   return spanishHub + "/cours/" + id + (level ? "?niveau=" + level : "");
 }
+
+/** Position of a destination mini-lesson in its city (1–6). Shown instead of a CEFR label. */
+export function postcardNumber(level: SpanishLevel): number {
+  return levels.indexOf(level) + 1;
+}
+
+/** In-game encouragements in each destination's own Spanish (shown after three first-try answers). */
+export const destinationCheers: Record<Destination, string[]> = {
+  uruguay: ["¡Bárbaro!", "¡Bien ahí!", "¡Muy bien!"],
+  "republique-dominicaine": ["¡Qué chévere!", "¡Excelente!", "¡Muy bien!"],
+};

@@ -3,7 +3,11 @@ import type { YoLocalizedString } from "../types";
 
 export type VocabularyCard = { term: string; meaning: YoLocalizedString };
 export type TapRound =
-  | { kind: "quiz" | "word"; prompt: YoLocalizedString; answer: string; alternatives: string[]; cue?: string }
+  | {
+      kind: "quiz" | "word"; prompt: YoLocalizedString; answer: string; alternatives: string[]; cue?: string;
+      /** Shown after a first miss, before the answer is revealed. Without one, the answer's first letters are offered. */
+      hint?: YoLocalizedString;
+    }
   | { kind: "tiles"; prompt: YoLocalizedString; pieces: string[]; cue?: string };
 
 export function wordRounds(cards: VocabularyCard[]): TapRound[] {

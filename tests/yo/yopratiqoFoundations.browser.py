@@ -150,6 +150,9 @@ def verify(browser, engine, course, locale, width):
         expect(page.get_by_role("textbox")).to_have_count(0)
         restored = page.evaluate("args=>JSON.parse(localStorage.getItem(args[0])).activities[args[1]]", [course["progressKey"], exercise["id"]])
         assert restored == practice, "restoring a checked exercise must not submit it again"
+        focus = page.locator("dialog.journey-frame:modal")
+        expect(focus).to_be_visible()
+        focus.locator(".journey-bar button").first.click()
         page.get_by_role("button", name=c["quiz"], exact=True).click()
         panel = page.locator('[data-course-assessment="' + checkpoint["id"] + '"]')
         expect(panel).to_be_visible()

@@ -34,12 +34,17 @@ def settle(page):
     page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
 
 
+def reveal_lesson_tools(page):
+    close = page.locator("dialog.journey-frame:modal").get_by_role("button", name="Leave focus mode", exact=True)
+    if close.count():
+        close.click()
+
 def player_ready(page):
     # A cinematic dialog makes the mounted player aria-hidden. Wait only for its
     # mount, skip the actual presentation, then require its accessible controls.
     expect(page.get_by_role("combobox", name="Step", exact=True, include_hidden=True)).to_be_attached(timeout=45000)
     dismiss_films(page)
-    expect(page.get_by_role("combobox", name="Step", exact=True)).to_be_visible()
+    expect(page.get_by_role("combobox", name="Step", exact=True).or_(page.locator("dialog.journey-frame:modal")).first).to_be_visible()
 
 
 def saved(page, course):
@@ -72,6 +77,7 @@ def exercise_panel(page, course, exercise):
 
 
 def select_recall(page, course, exercise, expected_draft=""):
+    reveal_lesson_tools(page)
     select = page.get_by_role("combobox", name="Step", exact=True)
     expect(select).to_be_visible()
     options = select.locator("option").evaluate_all(
@@ -80,6 +86,10 @@ def select_recall(page, course, exercise, expected_draft=""):
     matches = [option for option in options if option["text"].endswith(". " + exercise["stepLabel"])]
     assert len(matches) == 1, (exercise["stepLabel"], options)
     select.select_option(matches[0]["value"])
+    resume = page.get_by_role("button", name="Resume lesson", exact=True)
+    if resume.count():
+        resume.click()
+    expect(page.locator("dialog.journey-frame:modal")).to_be_visible()
     panel = exercise_panel(page, course, exercise)
     expect(panel).to_be_visible()
     expect(panel.get_by_role("textbox", name=course["inputLabel"], exact=True)).to_have_value(expected_draft)

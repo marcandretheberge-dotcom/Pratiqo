@@ -1,4 +1,5 @@
 "use client";
+import { JourneyLessonFrame } from "@/components/yo/practice/JourneyLessonFrame";
 import { CourseAdventure } from "../journey/AdventureProgress";
 import { useCourseExperience } from "./CourseExperience";
 import Link from "next/link";
@@ -732,7 +733,7 @@ function GermanUnitSession({
               </nav>
             ) : null}
             {view === "learn" ? (
-              <section key={lesson.id}>
+              <JourneyLessonFrame key={`${lesson.id}:${study === 0 ? "intro" : "study"}`} locale={locale} title={lesson.title[locale]} current={study + 1} total={panels.length} startOpen={study !== 0} suspended={Boolean(scene)}>
                 <nav aria-label={c.learn} className="mb-5 flex flex-wrap gap-2">
                   {panels.map((title, i) => (
                     <button
@@ -888,7 +889,7 @@ function GermanUnitSession({
                     {c.previous}
                   </button>
                   <button
-                    type="button"
+                    type="button" data-journey-check
                     className={button}
                     onClick={() => {
                       stopLessonAudio();
@@ -900,13 +901,11 @@ function GermanUnitSession({
                     <ArrowRight size={16} aria-hidden />
                   </button>
                 </div>
-              </section>
+              </JourneyLessonFrame>
             ) : null}
             {view === "practice" ? (
-              <section>
-                <p className="mb-3 text-xs font-bold text-emerald-700">
-                  {activityIndex + 1}/{lesson.activities.length}
-                </p>
+              <JourneyLessonFrame locale={locale} title={c.practice} current={activityIndex + 1} total={lesson.activities.length} suspended={Boolean(scene)}
+                footer={solved ? <button type="button" onClick={nextActivity}>{c.next}</button> : undefined}>
                 {activity.id === lesson.readingActivityId ? (
                   <p
                     lang={experience.language}
@@ -956,15 +955,6 @@ function GermanUnitSession({
                     <RotateCcw size={16} aria-hidden />
                     {c.replay}
                   </button>
-                  <button
-                    type="button"
-                    disabled={!solved}
-                    className={button}
-                    onClick={nextActivity}
-                  >
-                    {c.next}
-                    <ArrowRight size={16} aria-hidden />
-                  </button>
                 </nav>
                 <button
                   type="button"
@@ -979,7 +969,7 @@ function GermanUnitSession({
                     )[locale]
                   }
                 </button>
-              </section>
+              </JourneyLessonFrame>
             ) : null}
             {view === "quiz" ? (
               <GermanAssessment

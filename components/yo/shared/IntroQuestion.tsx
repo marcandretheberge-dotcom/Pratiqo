@@ -14,9 +14,9 @@ import { acceptPracticeTap, PracticeAdvanceStatus, usePracticeAdvance } from "..
 import { primary, secondary } from "../italian/guided/copy";
 import { IntroAudio } from "./IntroAudio";
 
-export function IntroQuestion({ course, locale, audio, exercise, visual, value, onChange, onContinue, onAttempt, onSubmit, onRestart, assessment = false, paused = false }: {
+export function IntroQuestion({ course, locale, audio, exercise, visual, value, onChange, onContinue, onAttempt, onSubmit, onRestart, focused = false, assessment = false, paused = false }: {
   course: IntroCourse; locale: YoLocale; audio: Record<string,string>; exercise?: Exercise; visual?: Mission["visuals"][number]; audioFirst?: boolean;
-  value: Draft; onChange: (draft: Draft) => void | Draft | null; onContinue: () => void; assessment?: boolean; paused?: boolean;
+  value: Draft; onChange: (draft: Draft) => void | Draft | null; onContinue: () => void; assessment?: boolean; paused?: boolean; focused?: boolean;
   onAttempt?: (result: { correct: boolean; assisted: boolean }) => void;
   onSubmit?: (draft: Draft, before: Draft) => Draft | null;
   onRestart?: () => void;
@@ -61,14 +61,14 @@ export function IntroQuestion({ course, locale, audio, exercise, visual, value, 
     if (!accepted) return;
     last.current = accepted;
     onAttempt?.({ correct: accepted.correct, assisted: accepted.assisted });
-    if (accepted.correct) { feedback.correct(id); flow.arm(); }
+    if (accepted.correct) { feedback.correct(id); if (!focused) flow.arm(); }
   }
-  function choose(selected: string, detail: number) { if (acceptPracticeTap(detail)) submit(selected); }
+  function choose(selected: string, detail: number) { if (!acceptPracticeTap(detail) || paused) return; if (focused) edit({ selected, checked: false, correct: false }); else submit(selected); }
   const cue = exercise?.cue && course.phrases.find(p => p.id === exercise.cue);
   const explanation = exercise && value.checked ? introAnswerExplanation(course, exercise, value) : null;
   // A content error must not silently bring back labelled portraits or age/flag guessing.
   if (visual && !validObjectChoices(visual.pictures)) throw new Error("Vocabulary image questions require four distinct, unlabelled concrete objects.");
-  const selectedStyle = (selected: boolean) => selected && value.checked ? value.correct ? "border-emerald-700 bg-emerald-50 text-emerald-950" : "border-red-700 bg-red-50 text-red-950" : "border-stone-200 bg-white text-stone-800";
+  const selectedStyle = (selected: boolean) => selected && value.checked ? value.correct ? "border-emerald-700 bg-emerald-50 text-emerald-950" : "border-red-700 bg-red-50 text-red-950" : selected ? "border-emerald-700 bg-emerald-50" : "border-stone-200 bg-white text-stone-800";
   return <section data-intro-question={id}>
     <h2 className="mb-5 text-xl font-bold leading-relaxed">{visual ? say("Écoute et choisis l’objet.","Listen and choose the object.","Escucha y elige el objeto.") : exercise!.prompt[locale]}</h2>
     {cue && <div className="mb-5 rounded-2xl bg-emerald-50 p-4"><p lang={course.language} className="text-xl font-semibold">{cue.text}</p>{cue.reading && <p className="mt-1 text-sm text-stone-600">{cue.reading}</p>}<IntroAudio text={cue.text} speechLocale={course.speechLocale} path={audio[cue.text]} locale={locale}/></div>}
@@ -112,7 +112,7 @@ export function IntroQuestion({ course, locale, audio, exercise, visual, value, 
     </details>}
     <YoppoAnswerReaction revision={value.correct?feedback.reaction:0} locale={locale}/>
     <PracticeAdvanceStatus flow={flow} locale={locale}/>
-    {answered && !flow.pending ? <button type="button" className={`${primary} mt-5 w-full`} onClick={flow.next}>{say("Continuer","Continue","Continuar")}</button> : exercise?.kind==='order'&&!answered ? <button type="button" className={`${primary} mt-5 w-full`} disabled={value.tiles.length!==parts.length} onClick={()=>submit()}>{say("Vérifier la phrase","Check sentence","Comprobar la frase")}</button> : null}
+    {answered && !flow.pending ? <button type="button" data-journey-check className={`${primary} mt-5 w-full`} onClick={flow.next}>{say("Continuer","Continue","Continuar")}</button> : (focused || exercise?.kind==='order')&&!answered ? <button type="button" className={`${primary} mt-5 w-full`} data-journey-check disabled={paused || (listen && !value.heard && !value.transcript) || (exercise?.kind==='order' ? value.tiles.length!==parts.length : !value.selected || value.checked)} onClick={()=>submit()}>{exercise?.kind==="order" ? say("Vérifier la phrase","Check sentence","Comprobar la frase") : say("Vérifier","Check","Comprobar")}</button> : null}
     {value.checked && !assessment && onRestart ? <button type="button" className={secondary + " mt-3 w-full"} onClick={onRestart}>{say("Recommencer sans aide", "Start again without help", "Empezar de nuevo sin ayuda")}</button> : null}
   </section>;
 }

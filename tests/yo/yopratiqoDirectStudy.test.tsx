@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import SpanishCourses from "@/app/yo/langues/espagnol/page";
+import KoreanCourse from "@/app/yo/langues/coreen/page";
 import StudyPage from "@/app/yo/pratique/[language]/[focus]/page";
 import { YoLanguageQuickStart } from "@/components/yo/YoLanguageQuickStart";
 import { StudyLinks } from "@/components/yo/study/StudyLinks";
@@ -20,9 +21,10 @@ for (const locale of ["fr", "en", "es"] as const) {
       const language = learningLanguageId(course.inLanguage);
       assert.ok(language);
       let entry = home;
-      if (language === "es") {
+      if (language === "es" || language === "ko") {
         assert.ok(home.querySelector(`a[href="${buildYoLocaleHref(course.landingRoute, locale)}"]`));
-        entry = doc(renderToStaticMarkup(await SpanishCourses({ searchParams: Promise.resolve({ lang: locale }) })));
+        const courseHome = language === "es" ? SpanishCourses : KoreanCourse;
+        entry = doc(renderToStaticMarkup(await courseHome({ searchParams: Promise.resolve({ lang: locale }) })));
       }
       assert.ok(entry.querySelector(`a[href="${studyHref(language, "intermediate", locale)}"]`));
       const links = doc(renderToStaticMarkup(<StudyLinks language={course.inLanguage} locale={locale}/>));
@@ -36,6 +38,7 @@ for (const locale of ["fr", "en", "es"] as const) {
           assert.ok(html.includes(t(sceneTitles[scene], locale)));
           assert.doesNotMatch(html, /<textarea|contenteditable="true"|<input[^>]+type="text"/);
           assert.match(html, /class="yt-options"/);
+          assert.match(html, /<dialog[^>]+class="yt-focus-dialog"/);
           assert.match(html, /<button[^>]*lang=/);
           assert.ok(html.includes(`lang="${learningLanguages[language].speechLocale}"`));
           assert.ok(html.includes(studyHref(language, "travel", locale, scene).replaceAll("&", "&amp;")));

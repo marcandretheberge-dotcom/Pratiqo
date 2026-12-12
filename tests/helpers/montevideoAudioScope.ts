@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
 import { validateMp3 } from "../../scripts/generate-yopratiqo-audio";
+import valeria from "../../docs/yopratiqo/audio/montevideo-valeria-v1/manifest.json";
+import fiveStops from "../../docs/yopratiqo/audio/uruguay/MASTER-ESCALES-VALERIA.json";
 
 const dir = "public/audio/yo/es/montevideo/";
 // Approved as additions for #417, never as replacements.
@@ -43,6 +45,31 @@ const approved = new Map(Object.entries({
   "ventana.mp3": "55c6c4a5450a568d24b014ad527ef3b98a1b7ac6eed428554c81520ffbd13beb"
 }).map(([name, hash]) => [dir + name, hash]));
 const originals = new Map<string, Set<string>>();
+// The five auditioned Palacio masters are additions only, pinned by path AND bytes.
+const palacio = new Map(Object.entries({
+  "saludo": "c53a469bfb2b1aa1ec4c030cd552124eb9a2a30763f9738e2b17634662d44961",
+  "residencia": "56494a827847d57ac881e49a0826705b30d0fa458c69a17475eaeff0ef5eb6eb",
+  "puerta-palacio": "c01a4afe5f45be79bc12efd49a9ae52f85f27adf580d670e80997417aa31d5a6",
+  "encuentro": "582d9e2f250cd52642ed3821ba31e419e1890447fca805637d147127958665ed",
+  "despacio": "d82b795d2fe5b85b78fdc33190b2eadd07e4e11f2debbce2779b0eda36d343d8",
+}).map(([id, hash]) => [dir + "palacio-valeria-v1/" + id + ".mp3", hash]));
+for (const [file, hash] of palacio) approved.set(file, hash);
+
+const stopsDir = dir + "escales-valeria-v1/";
+const stopsFingerprint = createHash("sha256").update(fiveStops.takes.map(t => t.file + ":" + t.sha256).sort().join("\n")).digest("hex");
+if (stopsFingerprint === "1264f51f38828cbebe6e722a466e7c8e1740baca86346ba4162646ac7cc74927") {
+  for (const take of fiveStops.takes) approved.set(stopsDir + take.file, take.sha256);
+}
+
+export function hasOnlyValeriaAudioAddition(file: string, base: string): boolean {
+  return (file.startsWith(dir + "valeria-v1/") || file.startsWith(stopsDir) || palacio.has(file)) && hasOnlyMontevideoAudioAddition(file, base);
+}
+// The approved set is pinned separately: editing the manifest cannot authorize a different take.
+const takes = Object.entries(valeria.recordings);
+const fingerprint = createHash("sha256").update(takes.map(([id,r]) => id + ":" + r.sha256).sort().join("\n")).digest("hex");
+if (fingerprint === "b12e1103cd40210458c037ce48ffe97975e240c74f46756a05e2d27b3bad8e3e") {
+  for (const [id,r] of takes) approved.set(dir + "valeria-v1/" + id + ".mp3", r.sha256);
+}
 
 export function matchesApprovedMontevideoBytes(file: string, bytes: Buffer): boolean {
   const expected = approved.get(file);

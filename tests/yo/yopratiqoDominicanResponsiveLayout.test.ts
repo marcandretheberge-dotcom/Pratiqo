@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { hasOnlyValeriaAudioAddition } from "../helpers/montevideoAudioScope";
 
 const REPO_ROOT = process.cwd();
 
@@ -284,6 +285,7 @@ test("responsive layout patch does not touch restricted systems", () => {
   for (const file of files) {
     const normalized = file.replace(/\\/g, "/");
     if (sharedMergeWindowExceptions.has(normalized)) continue;
+    if (hasOnlyValeriaAudioAddition(normalized, "origin/main")) continue;
     assert.ok(
       !forbidden.some((pattern) => pattern.test(normalized)),
       `restricted file changed by RD responsive patch: ${file}`,

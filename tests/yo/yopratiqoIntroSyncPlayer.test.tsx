@@ -59,7 +59,10 @@ const scope = (view: View) => within(view.container);
 function question(view: View) { const result = view.container.querySelector<HTMLElement>("[data-intro-question]"); assert.ok(result); return result; }
 function select(view: View, exercise: Exercise, correct = true) {
   const id = correct ? exercise.answer : exercise.options.find(value => value !== exercise.answer)!;
-  const button = question(view).querySelector<HTMLButtonElement>('[data-answer-id="' + id + '"]'); assert.ok(button); click(button);
+  const surface = question(view);
+  const button = surface.querySelector<HTMLButtonElement>('[data-answer-id="' + id + '"]'); assert.ok(button); click(button);
+  const check = within(surface).queryByRole("button", { name: "Check" });
+  if (check) click(check);
 }
 function resume(view: View) { click(scope(view).getByRole("button", { name: "Continue" })); }
 function receipts() {

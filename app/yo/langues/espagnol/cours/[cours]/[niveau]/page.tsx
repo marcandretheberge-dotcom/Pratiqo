@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { SpanishScreen } from "@/components/yo/spanish/SpanishScreen";
 import { MontevideoArrival } from "@/components/yo/spanish/MontevideoArrival";
 import { DestinationLesson } from "@/components/yo/spanish/DestinationLesson";
-import { destinations, isDestination, isLevel, mapPath } from "@/lib/yo/spanish/destinations";
+import { destinations, isDestination, isLevel, mapPath, postcardNumber } from "@/lib/yo/spanish/destinations";
+
+const postcardLabel = { fr: "Carte postale", en: "Postcard", es: "Postal" } as const;
 import { destinationLessons } from "@/lib/yo/spanish/destinationLessons";
 import { buildYoLocaleHref, getYoLocale, t } from "@/lib/yo/localize";
 
@@ -14,7 +16,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   if (cours === "uruguay" && niveau === "arrivee") return { title: "Montevideo · YoPratiqo" };
   const level = niveau.toUpperCase();
   if (!isLevel(level)) notFound();
-  return { title: t(destinationLessons[cours][level].title, locale) + " · " + level + " · YoPratiqo" };
+  return { title: t(destinationLessons[cours][level].title, locale) + " · YoPratiqo" };
 }
 export default async function MissionPage({ params, searchParams }: Props) {
   const { cours, niveau } = await params;
@@ -29,8 +31,8 @@ export default async function MissionPage({ params, searchParams }: Props) {
   const level = niveau.toUpperCase();
   if (!isLevel(level)) notFound();
   const lesson = destinationLessons[cours][level];
-  return <SpanishScreen locale={locale} path={path} back={mapPath(cours,level)} backLabel={backLabel}>
-    <article className="es-reading"><p className="es-kicker">{t(destinations[cours].name,locale)} · {level}</p>
+  return <SpanishScreen locale={locale} path={path} back={mapPath(cours)} backLabel={backLabel}>
+    <article className="es-reading"><p className="es-kicker">{t(destinations[cours].name,locale)} · {postcardLabel[locale]} {postcardNumber(level)}</p>
       <h1>{t(lesson.title,locale)}</h1>
       <DestinationLesson key={cours + level} id={cours} level={level} locale={locale} lesson={lesson}/>
     </article>

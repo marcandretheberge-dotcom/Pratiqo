@@ -1,0 +1,306 @@
+id	premier_lot	usage_et_renvois	texte_es_exact	credits_estimes	base_du_devis	fichier_existant
+MV-001	M1	M1 / Guide ; Contenu existant / M1 · nouveau guide et lexique	Hola, buen día. Soy Yoppo. Bajo del avión en Montevideo y tomo un taxi hasta la Plaza Independencia. En el centro de la plaza veo la estatua de Artigas. En la esquina empieza la avenida 18 de Julio. Mirá la torre del Palacio Salvo desde acá. Estoy en la puerta del Palacio Salvo. Dejo la valija a mi lado para saludar a Ana. Ella me dice su nombre. ¿Y vos, cómo te llamás?	8	estimateur, cette révision	—
+MV-002	M1	M1 / Lexique ; Corpus approuvé / arrivée, carnet ou réécoute	la valija	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/valija.mp3
+MV-003	M1	M1 / Lexique ; Contenu existant / M1 · nouveau guide et lexique	En el centro	1	devis par texte identique du 11 décembre	—
+MV-004	M1	M1 / Lexique ; Contenu existant / M1 · jeu et écoutes	la estatua	1	devis par texte identique du 11 décembre	—
+MV-005	M1	M1 / Lexique ; Contenu existant / M1 · nouveau guide et lexique	En la esquina	1	devis par texte identique du 11 décembre	—
+MV-006	M1	M1 / Lexique ; Contenu existant / M1 · nouveau guide et lexique	la torre	1	devis par texte identique du 11 décembre	—
+MV-007	M1	M1 / Lexique ; M1 / Jeu · modèle ; Corpus approuvé / arrivée, carnet ou réécoute	la puerta	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/puerta.mp3
+MV-008	M1	M1 / Jeu · réplique ; Corpus approuvé / arrivée, carnet ou réécoute	Estoy en la puerta del Palacio Salvo.	0	master approuvé	/audio/yo/es/montevideo/palacio-valeria-v1/puerta-palacio.mp3
+MV-009	M1	M1 / Culture	En el centro de la Plaza Independencia está el monumento a José Gervasio Artigas.	2	estimateur, cette révision	—
+MV-010	M1	M1 / Culture	El Palacio Salvo está en la esquina de la plaza, donde empieza la avenida 18 de Julio.	2	estimateur, cette révision	—
+MV-011	M1	M1 / Quiz · question	¿A quién ves en el monumento del centro de la plaza?	2	estimateur, cette révision	—
+MV-012	M1	M1 / Quiz · modèle	José Gervasio Artigas.	1	estimateur, cette révision	—
+MV-013	M1	M1 / Quiz · question	¿Qué avenida empieza en la esquina del Palacio?	1	estimateur, cette révision	—
+MV-014	M1	M1 / Quiz · modèle	Avenida 18 de Julio.	1	estimateur, cette révision	—
+MV-015	M2	M2 / Guide	Me bajo del taxi y entro al Mercado del Puerto. Antes de ver la parrilla, ya siento el calor en la cara. Detrás de la barra, el mozo da vuelta la carne. Me siento en un banco alto y miro cómo sube el humo. Pido un vaso de agua. Ana tiene hambre y señala las empanadas. ¿Ves esa servilleta al lado de tu plato? Agarrá una, que ya llega la comida.	7	estimateur, cette révision	—
+MV-016	M2	M2 / Lexique ; Corpus approuvé / arrivée, carnet ou réécoute	la parrilla	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/parrilla.mp3
+MV-017	M2	M2 / Lexique	la barra	1	estimateur, cette révision	—
+MV-018	M2	M2 / Lexique ; Contenu existant / M2 · jeu et carte 1	el mozo	1	devis par texte identique du 11 décembre	—
+MV-019	M2	M2 / Lexique	el humo	1	estimateur, cette révision	—
+MV-020	M2	M2 / Lexique ; M2 / Jeu · modèle ; Contenu existant / U2 · trois leçons	un vaso de agua	1	devis par texte identique du 11 décembre	—
+MV-021	M2	M2 / Lexique	esa servilleta	1	estimateur, cette révision	—
+MV-022	M2	M2 / Jeu · réplique ; Contenu existant / M2 · jeu et carte 1	¿Y para tomar?	1	devis par texte identique du 11 décembre	—
+MV-023	M2	M2 / Culture	En el Mercado del Puerto se come asado a la parrilla.	2	estimateur, cette révision	—
+MV-024	M2	M2 / Culture	La estructura de hierro del mercado viene de Liverpool.	2	estimateur, cette révision	—
+MV-025	M2	M2 / Quiz · question	¿Dónde se cocina el asado del mercado?	1	estimateur, cette révision	—
+MV-026	M2	M2 / Quiz · modèle ; Contenu existant / Arrivée · réponses modèles	En la parrilla.	1	devis par texte identique du 11 décembre	—
+MV-027	M2	M2 / Quiz · question	¿De dónde viene la estructura de hierro?	1	estimateur, cette révision	—
+MV-028	M2	M2 / Quiz · modèle ; Contenu existant / M2 · jeu et carte 1	De Liverpool.	1	devis par texte identique du 11 décembre	—
+MV-029	M3	M3 / Guide	El taxi me deja al lado de la Plaza Independencia. Busco la Puerta de la Ciudadela. Paso por el arco y entro a la peatonal Sarandí. Guardo el mapa en el bolsillo: acá voy a pie. Mirá los mates en esa vidriera. Ana se queda un momento para verlos. Yo sigo derecho hasta la Plaza Matriz. Si no me ves, preguntame dónde estoy.	7	estimateur, cette révision	—
+MV-030	M3	M3 / Lexique	el arco	1	estimateur, cette révision	—
+MV-031	M3	M3 / Lexique	la peatonal	1	estimateur, cette révision	—
+MV-032	M3	M3 / Lexique	el mapa	1	estimateur, cette révision	—
+MV-033	M3	M3 / Lexique	a pie	1	estimateur, cette révision	—
+MV-034	M3	M3 / Lexique	los mates	1	estimateur, cette révision	—
+MV-035	M3	M3 / Lexique	esa vidriera	1	estimateur, cette révision	—
+MV-036	M3	M3 / Jeu · réplique ; Contenu existant / U3 · trois leçons	Seguí derecho hasta la plaza.	1	devis par texte identique du 11 décembre	—
+MV-037	M3	M3 / Jeu · modèle	Sigo derecho por Sarandí.	1	estimateur, cette révision	—
+MV-038	M3	M3 / Culture	La Puerta de la Ciudadela marca la entrada al paseo por la Ciudad Vieja.	2	estimateur, cette révision	—
+MV-039	M3	M3 / Culture	La peatonal Sarandí une la Plaza Independencia con la Plaza Matriz.	2	estimateur, cette révision	—
+MV-040	M3	M3 / Quiz · question	¿Qué puerta marca la entrada al paseo?	1	estimateur, cette révision	—
+MV-041	M3	M3 / Quiz · modèle ; Contenu existant / Arrivée · réponses modèles	La Puerta de la Ciudadela.	1	devis par texte identique du 11 décembre	—
+MV-042	M3	M3 / Quiz · question	Desde la Plaza Independencia, ¿a qué plaza llegás por Sarandí?	2	estimateur, cette révision	—
+MV-043	M3	M3 / Quiz · modèle	A la Plaza Matriz.	1	estimateur, cette révision	—
+MV-044	M4	M4 / Guide	Me bajo del taxi frente al Teatro Solís. Debajo de las columnas se escucha el eco de mis pasos. Ana me espera en la puerta con dos entradas en la mano. Miro mi reloj: son las seis y media. ¿Y Lucía? En mi teléfono aparece un mensaje suyo. Está en la fila de la boletería, no en la puerta. Le contesto: «Te espero en la entrada». Ahora los tres tenemos el mismo punto de encuentro.	8	estimateur, cette révision	—
+MV-045	M4	M4 / Lexique	las columnas	1	estimateur, cette révision	—
+MV-046	M4	M4 / Lexique	dos entradas	1	estimateur, cette révision	—
+MV-047	M4	M4 / Lexique	mi reloj	1	estimateur, cette révision	—
+MV-048	M4	M4 / Lexique	las seis y media	1	estimateur, cette révision	—
+MV-049	M4	M4 / Lexique ; Contenu existant / M4 · carte 2	la fila	1	devis par texte identique du 11 décembre	—
+MV-050	M4	M4 / Lexique	la boletería	1	estimateur, cette révision	—
+MV-051	M4	M4 / Jeu · réplique ; Contenu existant / U4 · trois leçons	Te espero en la entrada.	1	devis par texte identique du 11 décembre	—
+MV-052	M4	M4 / Jeu · modèle	Voy para la entrada.	1	estimateur, cette révision	—
+MV-053	M4	M4 / Culture	El frente del Teatro Solís da a la calle Buenos Aires.	2	estimateur, cette révision	—
+MV-054	M4	M4 / Culture	En la sala principal, los palcos forman una herradura alrededor de la platea.	2	estimateur, cette révision	—
+MV-055	M4	M4 / Quiz · question	¿A qué calle da el frente del Solís?	1	estimateur, cette révision	—
+MV-056	M4	M4 / Quiz · modèle	A la calle Buenos Aires.	1	estimateur, cette révision	—
+MV-057	M4	M4 / Quiz · question	¿Qué forma dibujan los palcos?	1	estimateur, cette révision	—
+MV-058	M4	M4 / Quiz · modèle	Una herradura.	1	estimateur, cette révision	—
+MV-059	M5	M5 / Guide	Es domingo de mañana. Me bajo del taxi cerca de la feria de Tristán Narvaja. En un puesto hojeo un libro usado. En otro encuentro unas peras para compartir. Le digo a Ana: «A la una, al lado de los libros». Más tarde vamos juntos a la rambla. Abro la bolsa frente al Río de la Plata. Entre la brisa y el ruido del papel, casi no escucho a Ana. Me pide la pera más grande.	8	estimateur, cette révision	—
+MV-060	M5	M5 / Lexique	la feria	1	estimateur, cette révision	—
+MV-061	M5	M5 / Lexique	un puesto	1	estimateur, cette révision	—
+MV-062	M5	M5 / Lexique	un libro usado	1	estimateur, cette révision	—
+MV-063	M5	M5 / Lexique	unas peras	1	estimateur, cette révision	—
+MV-064	M5	M5 / Lexique	la bolsa	1	estimateur, cette révision	—
+MV-065	M5	M5 / Lexique ; Corpus approuvé / arrivée, carnet ou réécoute	la brisa	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/brisa.mp3
+MV-066	M5	M5 / Jeu · réplique ; M5 / Jeu · modèle	A la una, al lado de los libros.	1	estimateur, cette révision	—
+MV-067	M5	M5 / Culture	La feria de Tristán Narvaja se arma los domingos.	1	estimateur, cette révision	—
+MV-068	M5	M5 / Culture	La rambla de Montevideo bordea el Río de la Plata.	1	estimateur, cette révision	—
+MV-069	M5	M5 / Quiz · question	¿Qué día se arma la feria de Tristán Narvaja?	1	estimateur, cette révision	—
+MV-070	M5	M5 / Quiz · modèle	Los domingos.	1	estimateur, cette révision	—
+MV-071	M5	M5 / Quiz · question	¿Qué agua ves desde la rambla de Montevideo?	1	estimateur, cette révision	—
+MV-072	M5	M5 / Quiz · modèle ; Contenu existant / Arrivée · réponses modèles	El Río de la Plata.	1	devis par texte identique du 11 décembre	—
+MV-073	Contenu existant	Contenu existant / M1 · jeu et écoutes	¿Nos vemos frente al Palacio Salvo a las cinco?	1	devis par texte identique du 11 décembre	—
+MV-074	Contenu existant	Contenu existant / M1 · jeu et écoutes	Frente al Palacio Salvo, a las cinco.	1	devis par texte identique du 11 décembre	—
+MV-075	Contenu existant	Contenu existant / M1 · jeu et écoutes	Ya estoy en la plaza, al lado de la estatua de Artigas. ¿Y vos?	2	devis par texte identique du 11 décembre	—
+MV-076	Contenu existant	Contenu existant / M1 · jeu et écoutes	Llego en cinco minutos.	1	devis par texte identique du 11 décembre	—
+MV-077	Contenu existant	Contenu existant / M1 · jeu et écoutes	Te espero en la puerta del Palacio Salvo.	1	devis par texte identique du 11 décembre	—
+MV-078	Contenu existant	Contenu existant / M1 · jeu et écoutes	la plaza	1	devis par texte identique du 11 décembre	—
+MV-079	Contenu existant	Contenu existant / M1 · jeu et écoutes	La fecha de inauguración del Palacio Salvo es mil novecientos veintiocho.	2	estimateur, cette révision	—
+MV-080	Contenu existant	Contenu existant / M1 · jeu et écoutes	En la Plaza Independencia.	1	devis par texte identique du 11 décembre	—
+MV-081	Contenu existant	Contenu existant / M1 · jeu et écoutes	Acá recordamos el café La Giralda.	1	estimateur, cette révision	—
+MV-082	Contenu existant	Contenu existant / M1 · jeu et écoutes	La Cumparsita.	1	devis par texte identique du 11 décembre	—
+MV-083	Contenu existant	Contenu existant / M1 · jeu et écoutes	De mañana.	1	devis par texte identique du 11 décembre	—
+MV-084	Contenu existant	Contenu existant / M1 · jeu et écoutes	De Canadá.	1	devis par texte identique du 11 décembre	—
+MV-085	Contenu existant	Contenu existant / M1 · jeu et écoutes	Vivo en Montevideo.	1	devis par texte identique du 11 décembre	—
+MV-086	Contenu existant	Contenu existant / M1 · jeu et écoutes	Sí, mañana puedo.	1	devis par texte identique du 11 décembre	—
+MV-087	Contenu existant	Contenu existant / M1 · jeu et écoutes	La velocidad al hablar.	1	devis par texte identique du 11 décembre	—
+MV-088	Contenu existant	Contenu existant / M2 · jeu et carte 1	Buen día, ¿qué te sirvo?	1	devis par texte identique du 11 décembre	—
+MV-089	Contenu existant	Contenu existant / M2 · jeu et carte 1	Un chivito, por favor.	1	devis par texte identique du 11 décembre	—
+MV-090	Contenu existant	Contenu existant / M2 · jeu et carte 1	Un agua sin gas, por favor.	1	devis par texte identique du 11 décembre	—
+MV-091	Contenu existant	Contenu existant / M2 · jeu et carte 1	¿Puedo pagar con tarjeta?	1	devis par texte identique du 11 décembre	—
+MV-092	Contenu existant	Contenu existant / M2 · jeu et carte 1	la cuenta	1	devis par texte identique du 11 décembre	—
+MV-093	Contenu existant	Contenu existant / M2 · jeu et carte 1	Mirá la estructura de hierro del mercado.	1	estimateur, cette révision	—
+MV-094	Contenu existant	Contenu existant / M2 · jeu et carte 1	En la parrilla se cocina a la leña.	1	devis par texte identique du 11 décembre	—
+MV-095	Contenu existant	Contenu existant / M2 · jeu et carte 1	Una empanada, por favor.	1	devis par texte identique du 11 décembre	—
+MV-096	Contenu existant	Contenu existant / M2 · jeu et carte 1	Una empanada de carne, por favor.	1	devis par texte identique du 11 décembre	—
+MV-097	Contenu existant	Contenu existant / M2 · jeu et carte 1	el puesto	1	devis par texte identique du 11 décembre	—
+MV-098	Contenu existant	Contenu existant / M2 · jeu et carte 1	el precio	1	devis par texte identique du 11 décembre	—
+MV-099	Contenu existant	Contenu existant / M4 · carte 2	Nos vemos a las seis en el Solís. ¿Te queda bien?	1	devis par texte identique du 11 décembre	—
+MV-100	Contenu existant	Contenu existant / M4 · carte 2	A las seis.	1	devis par texte identique du 11 décembre	—
+MV-101	Contenu existant	Contenu existant / M4 · carte 2	¿Nos vemos en la puerta del teatro?	1	devis par texte identique du 11 décembre	—
+MV-102	Contenu existant	Contenu existant / M4 · carte 2	la función	1	devis par texte identique du 11 décembre	—
+MV-103	Contenu existant	Contenu existant / M5 · feria	tenés	1	devis par texte identique du 11 décembre	—
+MV-104	Contenu existant	Contenu existant / M5 · feria	podés	1	devis par texte identique du 11 décembre	—
+MV-105	Contenu existant	Contenu existant / M5 · feria	¿Me podés guardar un kilo?	1	devis par texte identique du 11 décembre	—
+MV-106	Contenu existant	Contenu existant / M5 · feria	el cajón	1	devis par texte identique du 11 décembre	—
+MV-107	Contenu existant	Contenu existant / M5 · feria	las peras maduras	1	devis par texte identique du 11 décembre	—
+MV-108	Contenu existant	Contenu existant / M5 · feria	el vuelto	1	devis par texte identique du 11 décembre	—
+MV-109	Contenu existant	Contenu existant / M5 · feria	Pagás con doscientos pesos. El kilo cuesta ciento ochenta.	2	devis par texte identique du 11 décembre	—
+MV-110	Contenu existant	Contenu existant / M5 · feria	Hoy no me anda el lector de tarjetas.	1	devis par texte identique du 11 décembre	—
+MV-111	Contenu existant	Contenu existant / M5 · feria	¿Sabés si hay un cajero cerca?	1	devis par texte identique du 11 décembre	—
+MV-112	Contenu existant	Contenu existant / M5 · feria	¿Me guardás la bolsa hasta el mediodía?	1	estimateur, cette révision	—
+MV-113	Contenu existant	Contenu existant / M5 · feria	Sí, te la guardo hasta el mediodía.	1	devis par texte identique du 11 décembre	—
+MV-114	Contenu existant	Contenu existant / M5 · feria	Reservar la compra hasta las doce.	1	devis par texte identique du 11 décembre	—
+MV-115	Contenu existant	Contenu existant / M5 · feria	¿Vos tenés tomates para salsa?	1	devis par texte identique du 11 décembre	—
+MV-116	Contenu existant	Contenu existant / Arrivée · réponses modèles	Montevideo	1	devis par texte identique du 11 décembre	—
+MV-117	Contenu existant	Contenu existant / Arrivée · réponses modèles	Me llamo Leo. Soy de México.	1	devis par texte identique du 11 décembre	—
+MV-118	Contenu existant	Contenu existant / Arrivée · réponses modèles	Un cuadro	1	devis par texte identique du 11 décembre	—
+MV-119	Contenu existant	Contenu existant / Arrivée · réponses modèles	Su entrada	1	devis par texte identique du 11 décembre	—
+MV-120	Contenu existant	Contenu existant / U1 · trois leçons	Me llamo Elena.	1	devis par texte identique du 11 décembre	—
+MV-121	Contenu existant	Contenu existant / U1 · trois leçons	¿Dónde vivís?	1	devis par texte identique du 11 décembre	—
+MV-122	Contenu existant	Contenu existant / U1 · trois leçons	Soy de Canadá.	1	devis par texte identique du 11 décembre	—
+MV-123	Contenu existant	Contenu existant / U1 · trois leçons	Mucho gusto.	1	devis par texte identique du 11 décembre	—
+MV-124	Contenu existant	Contenu existant / U1 · trois leçons	¿Y vos?	1	devis par texte identique du 11 décembre	—
+MV-125	Contenu existant	Contenu existant / U1 · trois leçons	Somos del mismo grupo.	1	devis par texte identique du 11 décembre	—
+MV-126	Contenu existant	Contenu existant / U1 · trois leçons	Hola, soy Lucía. ¿Cómo te llamás?	1	devis par texte identique du 11 décembre	—
+MV-127	Contenu existant	Contenu existant / U1 · trois leçons	Vivo en Montevideo. ¿Y vos?	1	devis par texte identique du 11 décembre	—
+MV-128	Contenu existant	Contenu existant / U1 · trois leçons	Vivo en Montevideo también.	1	devis par texte identique du 11 décembre	—
+MV-129	Contenu existant	Contenu existant / U1 · trois leçons	Soy Lucía. Soy de Perú, pero vivo en Montevideo. Elena es de Canadá y también vive acá.	2	devis par texte identique du 11 décembre	—
+MV-130	Contenu existant	Contenu existant / U1 · trois leçons ; Synthèse / esf-u01-q04	¿Cuál es tu correo?	1	devis par texte identique du 11 décembre	—
+MV-131	Contenu existant	Contenu existant / U1 · trois leçons	¿Cómo se escribe?	1	devis par texte identique du 11 décembre	—
+MV-132	Contenu existant	Contenu existant / U1 · trois leçons	Mi apellido es Paz.	1	devis par texte identique du 11 décembre	—
+MV-133	Contenu existant	Contenu existant / U1 · trois leçons	Se escribe con z.	1	devis par texte identique du 11 décembre	—
+MV-134	Contenu existant	Contenu existant / U1 · trois leçons	Arroba.	1	devis par texte identique du 11 décembre	—
+MV-135	Contenu existant	Contenu existant / U1 · trois leçons	Punto.	1	devis par texte identique du 11 décembre	—
+MV-136	Contenu existant	Contenu existant / U1 · trois leçons	¿Está correcto?	1	devis par texte identique du 11 décembre	—
+MV-137	Contenu existant	Contenu existant / U1 · trois leçons	Con z. ¿Qué tenés anotado?	1	devis par texte identique du 11 décembre	—
+MV-138	Contenu existant	Contenu existant / U1 · trois leçons	Paz, con z. ¿Está correcto?	1	devis par texte identique du 11 décembre	—
+MV-139	Contenu existant	Contenu existant / U1 · trois leçons	Mi apellido es Paz, con z. Para anotar mi correo de práctica, escribí «elena punto paz, arroba example punto com». Fijate dónde va el punto.	3	devis par texte identique du 11 décembre	—
+MV-140	Contenu existant	Contenu existant / U1 · trois leçons	No entiendo la última palabra.	1	devis par texte identique du 11 décembre	—
+MV-141	Contenu existant	Contenu existant / U1 · trois leçons	¿Podés repetir, por favor?	1	devis par texte identique du 11 décembre	—
+MV-142	Contenu existant	Contenu existant / U1 · trois leçons ; Synthèse / esf-u01-q05	Más despacio, por favor.	1	devis par texte identique du 11 décembre	—
+MV-143	Contenu existant	Contenu existant / U1 · trois leçons	¿Qué significa salida?	1	devis par texte identique du 11 décembre	—
+MV-144	Contenu existant	Contenu existant / U1 · trois leçons	¿Puede escribirlo?	1	devis par texte identique du 11 décembre	—
+MV-145	Contenu existant	Contenu existant / U1 · trois leçons ; Synthèse / esf-u01-q06	Ahora entiendo.	1	devis par texte identique du 11 décembre	—
+MV-146	Contenu existant	Contenu existant / U1 · trois leçons	Gracias por la ayuda.	1	devis par texte identique du 11 décembre	—
+MV-147	Contenu existant	Contenu existant / U1 · trois leçons	La entrada está por la otra calle y la salida…	1	devis par texte identique du 11 décembre	—
+MV-148	Contenu existant	Contenu existant / U1 · trois leçons	Salida. ¿Así está claro?	1	devis par texte identique du 11 décembre	—
+MV-149	Contenu existant	Contenu existant / U1 · trois leçons	La guía habla rápido. Entiendo el lugar, pero no la última palabra. La guía la escribe: salida. Ahora puedo seguir la señal.	3	devis par texte identique du 11 décembre	—
+MV-150	Contenu existant	Contenu existant / U2 · trois leçons	Quiero un café chico, por favor.	1	devis par texte identique du 11 décembre	—
+MV-151	Contenu existant	Contenu existant / U2 · trois leçons	Dos tés, por favor.	1	devis par texte identique du 11 décembre	—
+MV-152	Contenu existant	Contenu existant / U2 · trois leçons	¿Grande o chico?	1	devis par texte identique du 11 décembre	—
+MV-153	Contenu existant	Contenu existant / U2 · trois leçons	Para mí, un té.	1	devis par texte identique du 11 décembre	—
+MV-154	Contenu existant	Contenu existant / U2 · trois leçons	Para ella, un café.	1	devis par texte identique du 11 décembre	—
+MV-155	Contenu existant	Contenu existant / U2 · trois leçons	Eso es todo.	1	devis par texte identique du 11 décembre	—
+MV-156	Contenu existant	Contenu existant / U2 · trois leçons	Buenas tardes. ¿Qué desean?	1	devis par texte identique du 11 décembre	—
+MV-157	Contenu existant	Contenu existant / U2 · trois leçons	¿Algo más para su compañera?	1	devis par texte identique du 11 décembre	—
+MV-158	Contenu existant	Contenu existant / U2 · trois leçons	Para ella, un té. Eso es todo.	1	devis par texte identique du 11 décembre	—
+MV-159	Contenu existant	Contenu existant / U2 · trois leçons	En este café, Ana pide un té grande. Yo pido un café chico y un vaso de agua. Somos dos y pedimos tres bebidas.	3	devis par texte identique du 11 décembre	—
+MV-160	Contenu existant	Contenu existant / U2 · trois leçons	Prefiero el café sin azúcar.	1	devis par texte identique du 11 décembre	—
+MV-161	Contenu existant	Contenu existant / U2 · trois leçons	¿Tiene leche?	1	devis par texte identique du 11 décembre	—
+MV-162	Contenu existant	Contenu existant / U2 · trois leçons	Con hielo, por favor.	1	devis par texte identique du 11 décembre	—
+MV-163	Contenu existant	Contenu existant / U2 · trois leçons	Sin hielo, por favor.	1	devis par texte identique du 11 décembre	—
+MV-164	Contenu existant	Contenu existant / U2 · trois leçons	No quiero azúcar.	1	devis par texte identique du 11 décembre	—
+MV-165	Contenu existant	Contenu existant / U2 · trois leçons	¿Hay otra opción?	1	devis par texte identique du 11 décembre	—
+MV-166	Contenu existant	Contenu existant / U2 · trois leçons	Así está bien.	1	devis par texte identique du 11 décembre	—
+MV-167	Contenu existant	Contenu existant / U2 · trois leçons	El café de la casa lleva leche.	1	devis par texte identique du 11 décembre	—
+MV-168	Contenu existant	Contenu existant / U2 · trois leçons ; Synthèse / esf-u02-q03	¿Hay otra opción sin leche?	1	devis par texte identique du 11 décembre	—
+MV-169	Contenu existant	Contenu existant / U2 · trois leçons	Sí, tenemos café solo. ¿Con azúcar?	1	devis par texte identique du 11 décembre	—
+MV-170	Contenu existant	Contenu existant / U2 · trois leçons	No quiero azúcar, gracias.	1	devis par texte identique du 11 décembre	—
+MV-171	Contenu existant	Contenu existant / U2 · trois leçons	El jugo viene con hielo. Sara lo prefiere sin hielo. Su café ya tiene leche, pero ella pregunta por otra opción sin leche.	3	devis par texte identique du 11 décembre	—
+MV-172	Contenu existant	Contenu existant / U2 · trois leçons	La cuenta, por favor.	1	devis par texte identique du 11 décembre	—
+MV-173	Contenu existant	Contenu existant / U2 · trois leçons ; Synthèse / esf-u02-q06	Pago en efectivo.	1	devis par texte identique du 11 décembre	—
+MV-174	Contenu existant	Contenu existant / U2 · trois leçons	¿Cuánto es en total?	1	devis par texte identique du 11 décembre	—
+MV-175	Contenu existant	Contenu existant / U2 · trois leçons	Hay un café de más.	1	devis par texte identique du 11 décembre	—
+MV-176	Contenu existant	Contenu existant / U2 · trois leçons	¿Puede revisar la cuenta?	1	devis par texte identique du 11 décembre	—
+MV-177	Contenu existant	Contenu existant / U2 · trois leçons	Necesito un recibo.	1	devis par texte identique du 11 décembre	—
+MV-178	Contenu existant	Contenu existant / U2 · trois leçons	Acá está la cuenta: tres cafés.	1	devis par texte identique du 11 décembre	—
+MV-179	Contenu existant	Contenu existant / U2 · trois leçons	Hay un café de más. ¿Puede revisar la cuenta?	1	devis par texte identique du 11 décembre	—
+MV-180	Contenu existant	Contenu existant / U2 · trois leçons	Ya está corregida. Puede pagar con tarjeta o en efectivo.	2	devis par texte identique du 11 décembre	—
+MV-181	Contenu existant	Contenu existant / U2 · trois leçons	Con tarjeta, gracias. Necesito un recibo.	1	devis par texte identique du 11 décembre	—
+MV-182	Contenu existant	Contenu existant / U2 · trois leçons	La cuenta del ejercicio indica tres cafés. Pedimos solo dos. Antes de pagar, mostramos la cuenta. Ahora hay dos cafés.	3	devis par texte identique du 11 décembre	—
+MV-183	Contenu existant	Contenu existant / U3 · trois leçons	¿Hay una farmacia cerca?	1	devis par texte identique du 11 décembre	—
+MV-184	Contenu existant	Contenu existant / U3 · trois leçons	¿Dónde está la biblioteca?	1	devis par texte identique du 11 décembre	—
+MV-185	Contenu existant	Contenu existant / U3 · trois leçons	Está frente al parque.	1	devis par texte identique du 11 décembre	—
+MV-186	Contenu existant	Contenu existant / U3 · trois leçons	Está al lado del banco.	1	devis par texte identique du 11 décembre	—
+MV-187	Contenu existant	Contenu existant / U3 · trois leçons	Hay una plaza acá.	1	devis par texte identique du 11 décembre	—
+MV-188	Contenu existant	Contenu existant / U3 · trois leçons	Está lejos.	1	devis par texte identique du 11 décembre	—
+MV-189	Contenu existant	Contenu existant / U3 · trois leçons	Está cerca.	1	devis par texte identique du 11 décembre	—
+MV-190	Contenu existant	Contenu existant / U3 · trois leçons	¿Qué lugar buscás?	1	devis par texte identique du 11 décembre	—
+MV-191	Contenu existant	Contenu existant / U3 · trois leçons	Está frente al parque, cerca del banco.	1	devis par texte identique du 11 décembre	—
+MV-192	Contenu existant	Contenu existant / U3 · trois leçons	Frente al parque, ¿verdad?	1	devis par texte identique du 11 décembre	—
+MV-193	Contenu existant	Contenu existant / U3 · trois leçons	En nuestro mapa, la biblioteca está frente al parque. Hay una farmacia al lado del banco. La farmacia está cerca, pero la estación está lejos.	3	devis par texte identique du 11 décembre	—
+MV-194	Contenu existant	Contenu existant / U3 · trois leçons	Doblá a la izquierda.	1	devis par texte identique du 11 décembre	—
+MV-195	Contenu existant	Contenu existant / U3 · trois leçons	Doblá a la derecha.	1	devis par texte identique du 11 décembre	—
+MV-196	Contenu existant	Contenu existant / U3 · trois leçons	Cruzá la calle.	1	devis par texte identique du 11 décembre	—
+MV-197	Contenu existant	Contenu existant / U3 · trois leçons	Antes del puente.	1	devis par texte identique du 11 décembre	—
+MV-198	Contenu existant	Contenu existant / U3 · trois leçons	Después del banco.	1	devis par texte identique du 11 décembre	—
+MV-199	Contenu existant	Contenu existant / U3 · trois leçons	La entrada está allí.	1	devis par texte identique du 11 décembre	—
+MV-200	Contenu existant	Contenu existant / U3 · trois leçons	Estoy en el banco. ¿Giro a la derecha?	1	devis par texte identique du 11 décembre	—
+MV-201	Contenu existant	Contenu existant / U3 · trois leçons	No, doblá a la izquierda.	1	devis par texte identique du 11 décembre	—
+MV-202	Contenu existant	Contenu existant / U3 · trois leçons	Veo el puente. ¿Lo cruzo?	1	devis par texte identique du 11 décembre	—
+MV-203	Contenu existant	Contenu existant / U3 · trois leçons	No. La entrada está antes del puente.	1	devis par texte identique du 11 décembre	—
+MV-204	Contenu existant	Contenu existant / U3 · trois leçons	Para llegar al taller, seguí derecho hasta la plaza. Después del banco, doblá a la izquierda. La entrada está antes del puente.	3	devis par texte identique du 11 décembre	—
+MV-205	Contenu existant	Contenu existant / U3 · trois leçons	¿Este ómnibus va al centro?	1	devis par texte identique du 11 décembre	—
+MV-206	Contenu existant	Contenu existant / U3 · trois leçons	Voy a pie.	1	devis par texte identique du 11 décembre	—
+MV-207	Contenu existant	Contenu existant / U3 · trois leçons	¿Cuánto se tarda?	1	devis par texte identique du 11 décembre	—
+MV-208	Contenu existant	Contenu existant / U3 · trois leçons	Unos diez minutos.	1	devis par texte identique du 11 décembre	—
+MV-209	Contenu existant	Contenu existant / U3 · trois leçons	Tomá el cinco.	1	devis par texte identique du 11 décembre	—
+MV-210	Contenu existant	Contenu existant / U3 · trois leçons	En la otra dirección.	1	devis par texte identique du 11 décembre	—
+MV-211	Contenu existant	Contenu existant / U3 · trois leçons	¿Es esta la parada?	1	devis par texte identique du 11 décembre	—
+MV-212	Contenu existant	Contenu existant / U3 · trois leçons	Este cinco no va al centro.	1	devis par texte identique du 11 décembre	—
+MV-213	Contenu existant	Contenu existant / U3 · trois leçons	¿Voy en la otra dirección?	1	devis par texte identique du 11 décembre	—
+MV-214	Contenu existant	Contenu existant / U3 · trois leçons	Sí. O puede ir a pie: son veinte minutos.	1	devis par texte identique du 11 décembre	—
+MV-215	Contenu existant	Contenu existant / U3 · trois leçons	Gracias, voy a pie.	1	devis par texte identique du 11 décembre	—
+MV-216	Contenu existant	Contenu existant / U3 · trois leçons	En este trayecto inventado, el ómnibus cinco va al centro en diez minutos. A pie son veinte. El cinco de la otra parada va en la dirección contraria.	3	devis par texte identique du 11 décembre	—
+MV-217	Contenu existant	Contenu existant / U4 · trois leçons	¿A qué hora abre?	1	devis par texte identique du 11 décembre	—
+MV-218	Contenu existant	Contenu existant / U4 · trois leçons	Cierra a las cinco.	1	devis par texte identique du 11 décembre	—
+MV-219	Contenu existant	Contenu existant / U4 · trois leçons	Abre a las nueve.	1	devis par texte identique du 11 décembre	—
+MV-220	Contenu existant	Contenu existant / U4 · trois leçons	Es la una.	1	devis par texte identique du 11 décembre	—
+MV-221	Contenu existant	Contenu existant / U4 · trois leçons	Son las dos y media.	1	devis par texte identique du 11 décembre	—
+MV-222	Contenu existant	Contenu existant / U4 · trois leçons	De lunes a viernes.	1	devis par texte identique du 11 décembre	—
+MV-223	Contenu existant	Contenu existant / U4 · trois leçons	Hoy está cerrado.	1	devis par texte identique du 11 décembre	—
+MV-224	Contenu existant	Contenu existant / U4 · trois leçons	Mañana abrimos a las nueve.	1	devis par texte identique du 11 décembre	—
+MV-225	Contenu existant	Contenu existant / U4 · trois leçons	¿A qué hora cierra?	1	devis par texte identique du 11 décembre	—
+MV-226	Contenu existant	Contenu existant / U4 · trois leçons	A las cinco. Los sábados está cerrado.	1	devis par texte identique du 11 décembre	—
+MV-227	Contenu existant	Contenu existant / U4 · trois leçons	Horario de práctica: el taller abre de lunes a viernes, de nueve a cinco. Hoy es sábado y está cerrado. La próxima visita es el lunes.	3	estimateur, cette révision	—
+MV-228	Contenu existant	Contenu existant / U4 · trois leçons	¿Nos vemos el martes?	1	devis par texte identique du 11 décembre	—
+MV-229	Contenu existant	Contenu existant / U4 · trois leçons	¿Te parece bien a las seis?	1	devis par texte identique du 11 décembre	—
+MV-230	Contenu existant	Contenu existant / U4 · trois leçons	Prefiero el miércoles.	1	devis par texte identique du 11 décembre	—
+MV-231	Contenu existant	Contenu existant / U4 · trois leçons	En la entrada del museo.	1	devis par texte identique du 11 décembre	—
+MV-232	Contenu existant	Contenu existant / U4 · trois leçons	Por la tarde.	1	devis par texte identique du 11 décembre	—
+MV-233	Contenu existant	Contenu existant / U4 · trois leçons	De acuerdo.	1	devis par texte identique du 11 décembre	—
+MV-234	Contenu existant	Contenu existant / U4 · trois leçons	Hasta el martes.	1	devis par texte identique du 11 décembre	—
+MV-235	Contenu existant	Contenu existant / U4 · trois leçons	El miércoles a las seis, en la entrada del museo. ¿Te parece bien?	2	devis par texte identique du 11 décembre	—
+MV-236	Contenu existant	Contenu existant / U4 · trois leçons	De acuerdo. Hasta el miércoles.	1	devis par texte identique du 11 décembre	—
+MV-237	Contenu existant	Contenu existant / U4 · trois leçons	Lola propone el martes a las seis. Diego no puede y prefiere el miércoles. Acuerdan verse el miércoles por la tarde, en la entrada del museo.	3	devis par texte identique du 11 décembre	—
+MV-238	Contenu existant	Contenu existant / U4 · trois leçons	Voy a llegar diez minutos tarde.	1	devis par texte identique du 11 décembre	—
+MV-239	Contenu existant	Contenu existant / U4 · trois leçons	¿Podemos cambiar la hora?	1	devis par texte identique du 11 décembre	—
+MV-240	Contenu existant	Contenu existant / U4 · trois leçons	No puedo ir hoy.	1	devis par texte identique du 11 décembre	—
+MV-241	Contenu existant	Contenu existant / U4 · trois leçons	Porque tengo trabajo.	1	devis par texte identique du 11 décembre	—
+MV-242	Contenu existant	Contenu existant / U4 · trois leçons	¿Qué tal a las siete?	1	devis par texte identique du 11 décembre	—
+MV-243	Contenu existant	Contenu existant / U4 · trois leçons	Gracias por avisar.	1	devis par texte identique du 11 décembre	—
+MV-244	Contenu existant	Contenu existant / U4 · trois leçons	¿Llegás a las seis?	1	devis par texte identique du 11 décembre	—
+MV-245	Contenu existant	Contenu existant / U4 · trois leçons	Gracias por avisar. Te espero en la entrada.	1	devis par texte identique du 11 décembre	—
+MV-246	Contenu existant	Contenu existant / U4 · trois leçons	De acuerdo, en la entrada.	1	devis par texte identique du 11 décembre	—
+MV-247	Contenu existant	Contenu existant / U4 · trois leçons	No puedo llegar a las seis porque tengo trabajo. Propongo las siete. Mi amiga acepta y me espera en la entrada; el lugar no cambia.	3	devis par texte identique du 11 décembre	—
+MV-248	Jeu #557	Jeu #557 / M4 · supplément PR #557	Buenas tardes. ¿Qué función quieren ver?	1	devis par texte identique du 11 décembre	—
+MV-249	Jeu #557	Jeu #557 / M4 · supplément PR #557	¿Quedan entradas para esta noche?	1	devis par texte identique du 11 décembre	—
+MV-250	Jeu #557	Jeu #557 / M4 · supplément PR #557	En la historia del Solís hay una fecha clave: mil ochocientos cincuenta y seis.	2	estimateur, cette révision	—
+MV-251	Jeu #557	Jeu #557 / M4 · supplément PR #557	Con Ernani, de Verdi.	1	devis par texte identique du 11 décembre	—
+MV-252	Jeu #557	Jeu #557 / M4 · supplément PR #557	En Montevideo suenan los tambores del candombe.	1	devis par texte identique du 11 décembre	—
+MV-253	Jeu #557	Jeu #557 / M4 · supplément PR #557	De la comunidad afrouruguaya de Montevideo.	1	devis par texte identique du 11 décembre	—
+MV-254	Synthèse	Synthèse / esf-u01-q01	En Quito.	1	estimateur, cette révision	—
+MV-255	Synthèse	Synthèse / esf-u01-q02	Me llamo Nora.	1	estimateur, cette révision	—
+MV-256	Synthèse	Synthèse / esf-u01-q03	La última letra del apellido.	1	estimateur, cette révision	—
+MV-257	Synthèse	Synthèse / esf-u02-q01	Para mí, un café; para ella, un té.	1	estimateur, cette révision	—
+MV-258	Synthèse	Synthèse / esf-u02-q02	Dos cafés, por favor.	1	estimateur, cette révision	—
+MV-259	Synthèse	Synthèse / esf-u02-q04	No quiero hielo.	1	estimateur, cette révision	—
+MV-260	Synthèse	Synthèse / esf-u02-q05	Hay un té de más.	1	estimateur, cette révision	—
+MV-261	Synthèse	Synthèse / esf-u03-q01	Frente a la biblioteca.	1	estimateur, cette révision	—
+MV-262	Synthèse	Synthèse / esf-u03-q02	El banco está cerca.	1	estimateur, cette révision	—
+MV-263	Synthèse	Synthèse / esf-u03-q03	Giro a la derecha.	1	estimateur, cette révision	—
+MV-264	Synthèse	Synthèse / esf-u03-q04	Doblá a la derecha después del banco.	1	estimateur, cette révision	—
+MV-265	Synthèse	Synthèse / esf-u03-q05	Que el ómnibus va al destino correcto.	1	estimateur, cette révision	—
+MV-266	Synthèse	Synthèse / esf-u03-q06	Voy al centro a pie.	1	estimateur, cette révision	—
+MV-267	Synthèse	Synthèse / esf-u04-q01	No, está cerrado.	1	estimateur, cette révision	—
+MV-268	Synthèse	Synthèse / esf-u04-q02	Cierra a la una.	1	estimateur, cette révision	—
+MV-269	Synthèse	Synthèse / esf-u04-q03	En la biblioteca.	1	estimateur, cette révision	—
+MV-270	Synthèse	Synthèse / esf-u04-q04	¿Nos vemos el miércoles?	1	estimateur, cette révision	—
+MV-271	Synthèse	Synthèse / esf-u04-q05	Cambiar al día siguiente.	1	estimateur, cette révision	—
+MV-272	Synthèse	Synthèse / esf-u04-q06	No puedo ir mañana.	1	estimateur, cette révision	—
+MV-273	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	la playa	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/playa.mp3
+MV-274	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	la arena	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/arena.mp3
+MV-275	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Caminamos por la rambla. Sentí la brisa. Desde acá vemos el agua y la arena de la playa de Pocitos.	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/nature.mp3
+MV-276	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	¡Hola! ¿Cómo estás? Soy Yoppo. Mirá el mapa: estamos en Uruguay. Montevideo es la capital. Primero vamos al hotel.	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/arrival.mp3
+MV-277	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Desde la ventana veo el agua. No es el mar: es el Río de la Plata. La gente pasea por la rambla.	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/coast.mp3
+MV-278	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Buenas tardes. ¿Cómo te llamás? ¿De dónde sos? Yo soy Lucía. Trabajo en este hotel.	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/hotel.mp3
+MV-279	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Acá tenés la llave de tu habitación. ¿Ves tu valija? Está al lado de la puerta.	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/room.mp3
+MV-280	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	¿Sentís el olor del fuego? En el Mercado del Puerto, la carne se cocina en la parrilla. Un asado también es una ocasión para reunirse.	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/food.mp3
+MV-281	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Escuchá los tambores. En Barrio Sur y Palermo, el candombe es parte de la vida de la comunidad afrouruguaya. Vamos a escuchar, sin interrumpir.	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/music.mp3
+MV-282	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Hoy vamos al Museo Torres García. Mirá el cuadro. ¿Qué ves primero: un color o una forma?	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/art.mp3
+MV-283	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Entramos en la Ciudad Vieja. Buscá la Puerta de la Ciudadela: es un recuerdo de la antigua ciudad amurallada.	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/history.mp3
+MV-284	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Vamos a ver un partido de fútbol. En la entrada, Yoppo muestra su entrada y busca su asiento.	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/sport.mp3
+MV-285	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Volvemos al hotel. Tengo la valija, pero no puedo abrir la puerta. ¿Qué necesito?	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/return.mp3
+MV-286	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	la llave	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/llave.mp3
+MV-287	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	la habitación	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/habitacion.mp3
+MV-288	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	la rambla	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/rambla.mp3
+MV-289	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	el agua	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/agua.mp3
+MV-290	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	la ventana	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/ventana.mp3
+MV-291	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	el fuego	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/fuego.mp3
+MV-292	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	la carne	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/carne.mp3
+MV-293	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	el tambor	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/tambor.mp3
+MV-294	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	escuchar	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/escuchar.mp3
+MV-295	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	el cuadro	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/cuadro.mp3
+MV-296	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	el color	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/color.mp3
+MV-297	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	la ciudad	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/ciudad.mp3
+MV-298	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	antigua	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/antigua.mp3
+MV-299	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	la entrada	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/entrada.mp3
+MV-300	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	el asiento	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/asiento.mp3
+MV-301	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Me llamo Ana. Soy de Canadá.	0	master approuvé	/audio/yo/es/montevideo/valeria-v1/present.mp3
+MV-302	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	Hola, buen día.	0	master approuvé	/audio/yo/es/montevideo/palacio-valeria-v1/saludo.mp3
+MV-303	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	¿Y vos, dónde vivís?	0	master approuvé	/audio/yo/es/montevideo/palacio-valeria-v1/residencia.mp3
+MV-304	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	¿Tenés tiempo mañana?	0	master approuvé	/audio/yo/es/montevideo/palacio-valeria-v1/encuentro.mp3
+MV-305	Corpus approuvé	Corpus approuvé / arrivée, carnet ou réécoute	¿Podés hablar un poco más despacio?	0	master approuvé	/audio/yo/es/montevideo/palacio-valeria-v1/despacio.mp3

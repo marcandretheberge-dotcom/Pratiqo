@@ -18,3 +18,4 @@ jobs:
       - run: node --import tsx --test tests/yo/yopratiqoCourseDiscovery.test.ts tests/yo/yoppoPassPilot.test.ts
       - run: npm run test:yo-seo
       - run: npm run test:yo-scenarios
+      - run: npm run test:yo-spanish-trip

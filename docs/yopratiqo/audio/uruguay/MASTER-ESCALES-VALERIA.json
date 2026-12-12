@@ -1,0 +1,343 @@
+{
+  "model": "speech/elevenlabs-v4",
+  "voice": "Valeria",
+  "voiceId": "9oPKasc15pfAbMr7N6Gs",
+  "credits": 110,
+  "takes": [
+    {
+      "file": "mv-001.mp3",
+      "sha256": "dc4bb6f9251ffffde350be6f2d0374ea4fca0d2e7e0957e374fa528195cf914b",
+      "duration": 25.26
+    },
+    {
+      "file": "mv-003.mp3",
+      "sha256": "2b1dbaf186905d3ee8be320cd5abd2a134f4492b6080617d9d788e2a2d33c732",
+      "duration": 1.1
+    },
+    {
+      "file": "mv-004.mp3",
+      "sha256": "938bb8ac3ff3541843b9002a1d5322ef9795b8944213e636bf44b191aa8d3590",
+      "duration": 1.1
+    },
+    {
+      "file": "mv-005.mp3",
+      "sha256": "efc3b9bbe87a0cd40dcae9c195b4951e7aa5128a4142efb56efebf31ae574e24",
+      "duration": 1.1
+    },
+    {
+      "file": "mv-006.mp3",
+      "sha256": "e60769ab7acc5c0bd5c9d356fbe9a34dd3725fe9b6ad521f95e16860cd801043",
+      "duration": 0.94
+    },
+    {
+      "file": "mv-009.mp3",
+      "sha256": "0639d4c280f4d2d45670f493f26bb7d0af28e1fcd1900a519000bff370f625c4",
+      "duration": 5.28
+    },
+    {
+      "file": "mv-010.mp3",
+      "sha256": "2f3e62b947074fbf60445cc5781e054c78e256378c7931a1997942d3d3ce1365",
+      "duration": 5.67
+    },
+    {
+      "file": "mv-011.mp3",
+      "sha256": "651f012732de3326c9153c2fa268b3076165ae117b9fd2517ff4716802e4c539",
+      "duration": 3.11
+    },
+    {
+      "file": "mv-012.mp3",
+      "sha256": "fabc3233c52f082ab5f3485f1d264367dfe4e59bda06b2cda0bdebc15052db92",
+      "duration": 2.06
+    },
+    {
+      "file": "mv-013.mp3",
+      "sha256": "10e40ae271063f68b8999311d41d6153ed350bc338a83514b50390d12eed5479",
+      "duration": 2.8
+    },
+    {
+      "file": "mv-014.mp3",
+      "sha256": "eba8abd6a09dcdb2da785f15935faabf2efccf50765aacc6f7bf9dac467110e5",
+      "duration": 2.14
+    },
+    {
+      "file": "mv-015.mp3",
+      "sha256": "4cfa1b0fbc430b70ee1989c5bff21b8b02f90cf8d57fa996b380ead43c7f374b",
+      "duration": 22.78
+    },
+    {
+      "file": "mv-017.mp3",
+      "sha256": "3c89b7f90cf57adc4b9ba7c82193f533242cc987a3e342af2de1aa10cf829276",
+      "duration": 0.86
+    },
+    {
+      "file": "mv-018.mp3",
+      "sha256": "044d27d0be0f92eb28c55899383040b211241b8905e9c957f61607403f2b0550",
+      "duration": 1.1
+    },
+    {
+      "file": "mv-019.mp3",
+      "sha256": "51e97f5c8e4ddc55b508a26fffe51fa014eb56fb7adc730e424a783ce3fe3db2",
+      "duration": 0.86
+    },
+    {
+      "file": "mv-020.mp3",
+      "sha256": "3579450807c0b3523ffb091f98b00a3442d09f701a4cca590deb69cd6256d58d",
+      "duration": 1.44
+    },
+    {
+      "file": "mv-021.mp3",
+      "sha256": "ac638d56de47d8b027175597f3ef7893ce0d6fcce8b317fa66779065bb97de9e",
+      "duration": 1.25
+    },
+    {
+      "file": "mv-022.mp3",
+      "sha256": "e9257c7b996014a73b9db9d6d0416fb67a56eb8051fc3ad7f8ec0eba398a8bb8",
+      "duration": 1.18
+    },
+    {
+      "file": "mv-023.mp3",
+      "sha256": "332e67420c3417560386d85e1ac9701036c598bb3db8d2ed4009b54ea40bfbc0",
+      "duration": 3.42
+    },
+    {
+      "file": "mv-024.mp3",
+      "sha256": "b2a3e9bd2d5b9a702f6e844365b346e6e4ded357786d9f69a5a2572c15f701c7",
+      "duration": 3.5
+    },
+    {
+      "file": "mv-025.mp3",
+      "sha256": "9035d4abbea733b2aad681e379e4ea16574cc2ea5bfc83719bf48fcd8e064955",
+      "duration": 2.46
+    },
+    {
+      "file": "mv-026.mp3",
+      "sha256": "1bdf8ec844cd2b71b6b4f09f02e514fc0aef2bf0f4bc6aab040e2bbb11d7a34a",
+      "duration": 1.18
+    },
+    {
+      "file": "mv-027.mp3",
+      "sha256": "4192b3207c78e3515ce866c9264fb7b33d0a8727de71fed0d1c11b61951ee824",
+      "duration": 2.46
+    },
+    {
+      "file": "mv-028.mp3",
+      "sha256": "70c728f649a997d7208ad1ff98a48997a07eb305ac007fe0f9a79e819aebe117",
+      "duration": 1.18
+    },
+    {
+      "file": "mv-029.mp3",
+      "sha256": "28abf051169a3bbb5518b4c5e406164032036d191345ae7635277e941b851c48",
+      "duration": 20.87
+    },
+    {
+      "file": "mv-030.mp3",
+      "sha256": "a422c61d2cb2371a2e29021f6bd8866b85f076e84bcdb8152edaf8fe5ca62348",
+      "duration": 0.94
+    },
+    {
+      "file": "mv-031.mp3",
+      "sha256": "8106207988612916700838b61110d0c7b1321dcdcc462fedd14b4cf31100521a",
+      "duration": 1.18
+    },
+    {
+      "file": "mv-032.mp3",
+      "sha256": "ffb5113680fe2f88429b3d4bfc6a159d655ae044db800d43dbd71125a2a8901a",
+      "duration": 0.94
+    },
+    {
+      "file": "mv-033.mp3",
+      "sha256": "30ef91ad27977147810bbda629a31d2a43a76f1adbe640671c38d6c267dee3e5",
+      "duration": 0.78
+    },
+    {
+      "file": "mv-034.mp3",
+      "sha256": "a077c1f584ea42b1669f877cee6b08aa3900866727794d1954dc18a0ec6aa0a5",
+      "duration": 1.1
+    },
+    {
+      "file": "mv-035.mp3",
+      "sha256": "e3181ed04ae656ab6c51ae91687175d6043d7fe420870c3ede433fdb9251b8cc",
+      "duration": 1.25
+    },
+    {
+      "file": "mv-036.mp3",
+      "sha256": "d8fd8dbebed117da3b01e14d4eb6d685d505273529a97b36646238a036a719df",
+      "duration": 2.06
+    },
+    {
+      "file": "mv-037.mp3",
+      "sha256": "42a6168b4cd6a883e523cce8e52e1b91cff4f41eb5e26d7d29a6475a95892678",
+      "duration": 1.91
+    },
+    {
+      "file": "mv-038.mp3",
+      "sha256": "baa996c037a462c9a0c680239a563e1af56e8e0d8b4aaabc3bd46378b77794ab",
+      "duration": 4.55
+    },
+    {
+      "file": "mv-039.mp3",
+      "sha256": "1624c3b6edcc67eb8e8289d19a5930e0cb03704b07740e3a92aa8b1a52b4cd6b",
+      "duration": 4.62
+    },
+    {
+      "file": "mv-040.mp3",
+      "sha256": "8bf559b2594f9809f334ee8ac24058dcb938d413f3c562266ab6c9673ea6b168",
+      "duration": 2.38
+    },
+    {
+      "file": "mv-041.mp3",
+      "sha256": "a3d28a64db6906873d1adeabc27537822d53682efdcb75ef32c8613b3c271ea2",
+      "duration": 1.83
+    },
+    {
+      "file": "mv-042.mp3",
+      "sha256": "4208e962716aa425de614b21e9725b03d2ba4450a4d07fd7a12f91a59297f466",
+      "duration": 3.81
+    },
+    {
+      "file": "mv-043.mp3",
+      "sha256": "2709eacd885263664d2456282fdd24b9b74fa7c54f3e48e1816303954ef7293c",
+      "duration": 1.33
+    },
+    {
+      "file": "mv-044.mp3",
+      "sha256": "4058e07d90d8eddecaa97e09536b3a0edaac40e332b0372eb573926ff1e031b8",
+      "duration": 25.18
+    },
+    {
+      "file": "mv-045.mp3",
+      "sha256": "700c65d04a6d4b19bd22445a30ae13d1283b6fa08af535a32520fbd260767709",
+      "duration": 1.25
+    },
+    {
+      "file": "mv-046.mp3",
+      "sha256": "63601c57e75f0f71af8fef48d9c80a8c57e58d122c69e120f0f59fac6c08884a",
+      "duration": 1.18
+    },
+    {
+      "file": "mv-047.mp3",
+      "sha256": "c87736d13005bd4e5903b735aca76bf45a59111da08032f70c2ee90ac2001c1e",
+      "duration": 1.02
+    },
+    {
+      "file": "mv-048.mp3",
+      "sha256": "11e3ddd49772375edd72216b996830fceb9dc479ebff227d1e2ce2d39b0c3274",
+      "duration": 1.44
+    },
+    {
+      "file": "mv-049.mp3",
+      "sha256": "aea98476aa1b226ae080ca873f079d4d835e9ead07998bc7bdae6a88e37de9a9",
+      "duration": 0.94
+    },
+    {
+      "file": "mv-050.mp3",
+      "sha256": "0fad35a39f9d424206cc0e7946f7dbe42a5109500e227f0dadfdee2d4d231e14",
+      "duration": 1.18
+    },
+    {
+      "file": "mv-051.mp3",
+      "sha256": "7eefe052af22e0d6807c5d5b8b46ec131a610294b9484615818cd4a6ccee427a",
+      "duration": 1.33
+    },
+    {
+      "file": "mv-052.mp3",
+      "sha256": "e0eafb00513876791ab00543d9b3059cdc684bfd76d80844f555ab2d99942175",
+      "duration": 1.44
+    },
+    {
+      "file": "mv-053.mp3",
+      "sha256": "4364dde5411f07bd7a4a2755d722c52f34314bd3edf0535eb3d8d997462d8f9b",
+      "duration": 3.5
+    },
+    {
+      "file": "mv-054.mp3",
+      "sha256": "1424004716f18d4333a97ddbf0edaea9ab3294e903da925426b8b3d809a74b1d",
+      "duration": 5.02
+    },
+    {
+      "file": "mv-055.mp3",
+      "sha256": "bba17f9a9c4dc1382a371adef217cb2a99e6c77775486d9bb3a749038248390f",
+      "duration": 2.3
+    },
+    {
+      "file": "mv-056.mp3",
+      "sha256": "661681f761beed195dcbb3103b4d4b84648795d031630e71c8561e3730cb6c07",
+      "duration": 1.67
+    },
+    {
+      "file": "mv-057.mp3",
+      "sha256": "58e0a06b3938d712a82003914396fd91408b5e94240be67fcfafcad8297657fa",
+      "duration": 2.22
+    },
+    {
+      "file": "mv-058.mp3",
+      "sha256": "d60844f0ffd50d74cba91e4a240197229f3ca3d7cf8ed1756df3764bd479e1c5",
+      "duration": 1.33
+    },
+    {
+      "file": "mv-059.mp3",
+      "sha256": "809f44b1a615b3dca01bbf9af14f7432f2ca1e54e8762b7eab5f415fe7b93d8d",
+      "duration": 25.42
+    },
+    {
+      "file": "mv-060.mp3",
+      "sha256": "7fe935fb9ab4b1002c4a56f47f6d2361b6ca66f5da6423f3c3963935c46154c9",
+      "duration": 1.02
+    },
+    {
+      "file": "mv-061.mp3",
+      "sha256": "2d94d2a7fdebb58ab4674ce8a954560545053e8627c980bb11d27b5bf83688af",
+      "duration": 0.94
+    },
+    {
+      "file": "mv-062.mp3",
+      "sha256": "d8dda6731cb81dd797778ff0427724317cd5fbe2e2ea35ab6741170417d880f2",
+      "duration": 1.44
+    },
+    {
+      "file": "mv-063.mp3",
+      "sha256": "822beb27c67cc891ca70d2cb26bf4a08185bc501faa75a0c9cef07f7beff3316",
+      "duration": 1.1
+    },
+    {
+      "file": "mv-064.mp3",
+      "sha256": "b30605ceb6c1ecd703cbefcc1b7e5412d966fc0c0dbaa0c41a987b3e0f2f0da3",
+      "duration": 0.94
+    },
+    {
+      "file": "mv-066.mp3",
+      "sha256": "b935edb28383be24abb318e55ea39b0cf0cde3499917e2bce9afc44d9c8acd87",
+      "duration": 2.46
+    },
+    {
+      "file": "mv-067.mp3",
+      "sha256": "085aa8d00688879b2aad31d329a28bd9644a283769a11a30b4583f2543522b44",
+      "duration": 3.27
+    },
+    {
+      "file": "mv-068.mp3",
+      "sha256": "67b5308b794ef3866cf80d1b9a01ba0edf60ef7818f7409d36d2235ce5bd6e5d",
+      "duration": 3.34
+    },
+    {
+      "file": "mv-069.mp3",
+      "sha256": "659c5e1d93f8ab4cf8858eebe5123b2cb3137a62fb350d4b73544f4dadc1e6fe",
+      "duration": 2.95
+    },
+    {
+      "file": "mv-070.mp3",
+      "sha256": "14b26a73cfaa10401114f13cba416562524aebb0bb29f07aeafdafae70f32504",
+      "duration": 1.25
+    },
+    {
+      "file": "mv-071.mp3",
+      "sha256": "fc7f4a9cdd0997b9c179ea10aefd29c75eb84da6d7fa6b6e660368eb696d4249",
+      "duration": 2.8
+    },
+    {
+      "file": "mv-072.mp3",
+      "sha256": "580205da32ade2916f191dc12d7d52f8da5d72dccecb21ca8b9e4b3327541958",
+      "duration": 1.52
+    }
+  ]
+}

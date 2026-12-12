@@ -47,9 +47,9 @@ function solve(v:View,a:ItalianActivity,wrong=false){
   for(const word of a.kind==="order"?a.answer:a.model.split(/\s+/))click(group.getAllByRole("button",{name:word}).find(b=>!(b as HTMLButtonElement).disabled)!);
   click(box.getByRole("button",{name:"Check"}));
  }else if(a.kind==="dialogue")for(const [i,t] of a.turns.entries()){
-  const option=t.options.find(o=>o.id===t.correctId)!;click(box.getByRole("button",{name:option.it??option.label!.en}));assert.equal(box.queryByRole("button",{name:"Check"}),null);if(i<a.turns.length-1)click(box.getByRole("button",{name:"Continue the conversation"}));
+  const option=t.options.find(o=>o.id===t.correctId)!;click(box.getByRole("button",{name:option.it??option.label!.en}));if (document.querySelector("[data-journey-italian]")) click(box.getByRole("button",{name:"Check"})); else assert.equal(box.queryByRole("button",{name:"Check"}),null);if(i<a.turns.length-1)click(box.getByRole("button",{name:"Continue the conversation"}));
  }else if(a.kind==="choice"||a.kind==="listen"||a.kind==="culture"){
-  const option=a.options.find(o=>wrong?o.id!==a.correctId:o.id===a.correctId)!;click(box.getByRole("button",{name:option.it??option.label!.en}));assert.equal(box.queryByRole("button",{name:"Check"}),null);
+  const option=a.options.find(o=>wrong?o.id!==a.correctId:o.id===a.correctId)!;click(box.getByRole("button",{name:option.it??option.label!.en}));if (document.querySelector("[data-journey-italian]")) click(box.getByRole("button",{name:"Check"})); else assert.equal(box.queryByRole("button",{name:"Check"}),null);
  }
  assert.equal(v.container.querySelectorAll("input,textarea").length,0);
 }

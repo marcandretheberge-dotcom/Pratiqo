@@ -296,7 +296,7 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
       <Dialog.Portal>
         <Dialog.Overlay data-yoppo-mission-backdrop className="fixed inset-0 z-40 bg-[#16382f]/36 backdrop-blur-[1px]"/>
         <Dialog.Content asChild>
-          <motion.div ref={missionContent} data-yoppo-mission-window data-final-challenge={ui.view !== "mission" ? ui.view : undefined} aria-describedby={undefined}
+          <motion.div ref={missionContent} data-yoppo-mission-window data-journey-italian={(ui.view === "mission" && !briefingOpen && !taxiOpen || challengeMode) || undefined} data-final-challenge={ui.view !== "mission" ? ui.view : undefined} aria-describedby={undefined}
             initial={reduceMotion ? false : { y: 54, opacity: .94, scale: .995 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 430, damping: 34, mass: .78 }}
@@ -306,7 +306,7 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
             <div className="yo-mission-progress">
               <Dialog.Title className="sr-only">{ui.view === "mission" ? `${c.mission} ${step.lesson + 1} · ${lesson.title[locale]}` : ui.view === "result" ? c.result : c.challenge}</Dialog.Title>
               <p>{city} · {ui.view === "mission" ? `${c.mission} ${step.lesson + 1}` : ui.view === "result" ? c.result : c.challenge}</p>
-              {ui.view === "mission" ? <div role="progressbar" aria-label={`${c.mission} ${step.lesson + 1}`} aria-valuenow={position} aria-valuemin={0} aria-valuemax={missionSteps.length} className="yo-progress-track"><div style={{ width: `${position / missionSteps.length * 100}%` }}/></div> : null}
+              {ui.view === "mission" ? <div role="progressbar" aria-label={`${c.mission} ${step.lesson + 1}`} aria-valuenow={position + 1} aria-valuemin={0} aria-valuemax={missionSteps.length} className="yo-progress-track"><div style={{ width: `${(position + 1) / missionSteps.length * 100}%` }}/></div> : null}
             </div>
             {ui.view === "mission" ? <button type="button" onClick={openNotebook} className="yo-icon-button" aria-label={c.notebook}><BookOpen size={21} aria-hidden/></button> : <span className="w-11"/>}
           </header>
@@ -341,7 +341,7 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
             {step.stage !== "words" ? <button type="button" className={`${primary} mt-7 w-full`} onClick={advance}>{c.next}<ArrowRight size={18} aria-hidden /></button> : null}
           </> : <>
             {exercise.id === lesson.readingActivityId ? <div className="mb-6 rounded-2xl bg-emerald-50 p-4"><p lang="it" className="text-base leading-7">{lesson.reading.it}</p></div> : null}
-            <GuidedGame key={exercise.id} activity={exercise} locale={locale} paused={overlay!==null || Boolean(scene)} value={ui.game} onChange={updateGame} onAttempt={(correct, assisted) => { recordActivity(exercise.id, correct, assisted); }} onAnswer={progressKey === GUIDED_PROGRESS_KEY && !storageNamespace ? answer => submitRankingAttempt({ language: "it", itemId: `course:${unit.id}:${lesson.id}:${exercise.id}`, answer }) : undefined} onReplayNeeded={notifyRankingReplayNeeded} onContinue={advance} />
+            <GuidedGame focused key={exercise.id} activity={exercise} locale={locale} paused={overlay!==null || Boolean(scene)} value={ui.game} onChange={updateGame} onAttempt={(correct, assisted) => { recordActivity(exercise.id, correct, assisted); }} onAnswer={progressKey === GUIDED_PROGRESS_KEY && !storageNamespace ? answer => submitRankingAttempt({ language: "it", itemId: `course:${unit.id}:${lesson.id}:${exercise.id}`, answer }) : undefined} onReplayNeeded={notifyRankingReplayNeeded} onContinue={advance} />
             {!ui.game.complete ? <><button type="button" className={`${secondary} mt-3`} onClick={() => { setHint(true); updateGame({ ...current.current.game, assisted: true }); }}>{c.hint}</button>{hint ? <aside className="mt-2 rounded-2xl bg-emerald-50 p-4"><p className="text-sm leading-6">{exercise.hint[locale]}</p><p className="mt-2 text-xs">{c.hintUsed}</p></aside> : null}</> : null}
           </>}
           {!exercise && !lesson.discovery && step.stage !== "prepare" && !scene && overlay === null && <div className="mt-6"><YoSpeechPractice key={lesson.id} language="it" locale={locale} scenarioId={courseSpeechScenario("it", unit.number)}/></div>}
@@ -358,7 +358,7 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
           passPercent={unit.quiz.passPercent} answers={ui.answers}/>
         <h1 ref={heading} tabIndex={-1} className="yo-challenge-scene-title">{unit.quiz.mission?.scenes[question.id]?.title[locale] ?? c.challenge}</h1>
         {unit.quiz.mission?.scenes[question.id] ? <p className="yo-challenge-scene-setting">{unit.quiz.mission.scenes[question.id].setting[locale].replace("Écris une demande polie", "Construis une demande polie avec les mots").replace("Write a polite request", "Build a polite request with the words").replace("Escribe una petición cortés", "Construye una petición cortés con las palabras")}</p> : null}
-        <GuidedGame key={`${ui.runStartedAt}:${question.id}`} activity={question} locale={locale}
+        <GuidedGame focused key={`${ui.runStartedAt}:${question.id}`} activity={question} locale={locale}
           paused={overlay !== null || Boolean(scene)} value={ui.game} onChange={updateGame} onAttempt={() => {}}
           onContinue={nextQuestion} assessment presentation="challenge"
           continueLabel={ui.quizIndex === unit.quiz.questions.length - 1 ? c.result : c.next}/>

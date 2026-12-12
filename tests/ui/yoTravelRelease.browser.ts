@@ -9,15 +9,25 @@ async function run() {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
     page.setDefaultTimeout(45000);
-    const consent = page.getByTestId("cookie-consent-banner").getByRole("button").nth(1);
-    await page.addLocatorHandler(consent, () => consent.click());
     const skip = page.locator(".yo-film-skip:visible").first();
     await page.addLocatorHandler(skip, () => skip.click(), { noWaitAfter: true });
     await page.goto(base + "/yo?lang=en");
+    await page.getByTestId("cookie-consent-banner").getByRole("button",{name:/necessary only|nécessaires seulement/i}).click();
     assert.equal(await page.getByTestId("yo-paid-courses").getByRole("link").count(), 2);
     await page.getByTestId("yo-course-uruguay").click();
-    await page.getByRole("link", { name: "Start learning now", exact: true }).click();
+    const notebook = page.getByRole("link",{name:/Montevideo with Valeria/});
+    await notebook.click();
+    await page.getByRole("button",{name:"Go with Yoppo",exact:true}).click();
+    await page.getByText("Yoppo · Valeria",{exact:true}).waitFor();
+    assert.equal(await page.getByRole("combobox").count(),0);
+    await page.getByRole("link",{name:"Montevideo map",exact:true}).click();
+    await page.getByRole("button",{name:"Start my journey",exact:true}).click();
+    await page.locator('[data-uy-arrival="arrival"]').getByRole("button",{name:"Montevideo",exact:true}).click();
+    await page.getByText("You got it.",{exact:true}).waitFor();
+    await page.goto(base + "/yo/langues/espagnol/cours/uruguay?lang=en&vue=carnet");
+    await page.locator('a[href*="/cours/uruguay/a1?"]').click();
     await page.getByRole("button", { name: "Una empanada, por favor.", exact: true }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).waitFor();
     console.log("Uruguay: first market order accepted.");
 

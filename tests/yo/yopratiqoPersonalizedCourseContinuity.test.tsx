@@ -68,11 +68,13 @@ for (const kind of ["recall", "exercise"] as const) {
   assert.ok(view.container.querySelector(`[data-intro-question="${exercise.id}"]`));
   const wrong = exercise.options.find(id => id !== exercise.answer)!;
   click(view.container.querySelector<HTMLButtonElement>(`[data-answer-id="${wrong}"]`)!);
+  click(view.getByRole("button", { name: "Check" }));
   const expected = `intro:${course.missions[step.mission].id}:${exercise.id}`;
   assert.deepEqual(Object.keys(readReviewState(course.language).records), [expected], `${kind} errors enter the actual local review journal`);
   const saved: IntroState = JSON.parse(localStorage.getItem(introKey(course.language))!);
   assert.equal(saved.best, 0); assert.equal(saved.completed.length, 0, "Review scheduling cannot complete a lesson");
   click(view.container.querySelector<HTMLButtonElement>(`[data-answer-id="${exercise.answer}"]`)!);
+  click(view.getByRole("button", { name: "Check" }));
   const evidence = JSON.stringify(readReviewState(course.language));
   const resumed: IntroState = JSON.parse(localStorage.getItem(introKey(course.language))!);
   cleanup(); frames.clear();
@@ -88,6 +90,7 @@ reset();
   const view = mountIntro({ ...seededIntro(), resume: "final" });
   click(view.getByRole("button", { name: "Continue" }));
   click(view.container.querySelector<HTMLButtonElement>(`[data-answer-id="${course.final[0].options.find(id => id !== course.final[0].answer)}"]`)!);
+  click(view.getByRole("button", { name: "Check" }));
   assert.equal(Object.keys(readReviewState(course.language).records).length, 0, "Final assessment errors stay outside practice SRS");
 }
 reset();

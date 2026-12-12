@@ -43,7 +43,7 @@ function solve(v:View,c:IntroCourse,e:Exercise){
  if(e.kind==="order"){const group=within(box.getByRole("group",{name:"Available words"}));for(const part of c.phrases.find(p=>p.id===e.answer)!.parts!){const b=group.getAllByRole("button",{name:part}).find(b=>!(b as HTMLButtonElement).disabled)!;click(b);}}
  else click(box.getByRole("button",{name:(name:string)=>name.startsWith(e.kind==='number'?e.answer.replace(/^age/,''):e.kind==='meaning'?c.phrases.find(p=>p.id===e.answer)!.meaning.en:c.phrases.find(p=>p.id===e.answer)!.text)}));
  if(e.kind==='order')click(box.getByRole("button",{name:"Check sentence"}));
- else assert.equal(box.queryByRole("button",{name:"Check"}),null);
+ else { assert.equal(box.queryByRole("button",{name:"Continue"}),null); click(box.getByRole("button",{name:"Check"})); }
  click(box.getByRole("button",{name:"Continue"}));
 }
 let tests=0;

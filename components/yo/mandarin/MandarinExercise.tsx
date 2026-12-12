@@ -338,7 +338,7 @@ export function MandarinExercise({
             type="button"
             className={`${control} inline-flex items-center gap-2`}
             disabled={!ready || (listening && !state.heard)}
-            onClick={check}
+            data-journey-check onClick={check}
           >
             <Check size={18} />
             {L("Vérifier", "Check", "Verificar")[locale]}

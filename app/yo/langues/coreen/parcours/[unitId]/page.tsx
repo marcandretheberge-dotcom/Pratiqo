@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { TapGame } from "@/components/yo/practice/TapGame";
+import { FocusedTapGame } from "@/components/yo/practice/FocusedTapGame";
 import { getYoLocale, buildYoLocaleHref, t } from "@/lib/yo/localize";
 import { koreanCheckpoint, koreanRounds, koreanStops } from "@/lib/yo/korean/course";
 
@@ -20,10 +20,11 @@ export default async function Page({ params, searchParams }: {
   const nextHref = final ? home : home + "/" + (next?.id ?? "bilan");
   const cta = final ? label("Revoir le voyage", "Review the journey", "Repasar el viaje") :
     next ? t(next.title, locale) : label("Passer le bilan", "Take the checkpoint", "Hacer el balance");
+  const title = final ? label("Bilan de voyage", "Travel checkpoint", "Balance del viaje") : t(stop.title,locale);
   return <main lang={locale} className="mx-auto max-w-2xl space-y-4 px-5 py-7">
     <Link href={buildYoLocaleHref(home, locale)} className="inline-flex min-h-11 items-center underline">{label("Retour au cours","Back to course","Volver al curso")}</Link>
     <p className="text-sm text-emerald-800"><span lang="ko">한국어</span> · {final ? "12/12" : (index+1) + "/12"}</p>
-    <h1 className="font-yo-app-display text-3xl">{final ? label("Bilan de voyage", "Travel checkpoint", "Balance del viaje") : t(stop.title,locale)}</h1>
+    <h1 className="font-yo-app-display text-3xl">{title}</h1>
     {!final && <>
       <p>{t(stop.tip,locale)}</p>
       <details><summary className="cursor-pointer py-2">{label("Expressions de cette étape","Phrases for this stop","Expresiones de esta etapa")}</summary>
@@ -31,7 +32,7 @@ export default async function Page({ params, searchParams }: {
         <p lang="ko" className="mt-2">{stop.pieces.join(" ")}</p>
       </details>
     </>}
-    <TapGame key={unitId} gameId={"ko:travel:v1:" + unitId} rounds={final ? koreanCheckpoint : koreanRounds(stop)}
+    <FocusedTapGame focusTitle={title} key={unitId} gameId={"ko:travel:v1:" + unitId} rounds={final ? koreanCheckpoint : koreanRounds(stop)}
       language="ko-KR" locale={locale} checkpoint={final} completion={
         <Link href={buildYoLocaleHref(nextHref,locale)} className="block w-full rounded-xl bg-emerald-900 p-4 text-center font-bold text-white">{cta} →</Link>
       } />

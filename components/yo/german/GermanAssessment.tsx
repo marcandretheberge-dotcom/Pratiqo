@@ -1,4 +1,5 @@
 "use client";
+import { JourneyLessonFrame } from "@/components/yo/practice/JourneyLessonFrame";
 import { useCourseExperience } from "./CourseExperience";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -193,18 +194,7 @@ function GermanAssessmentSession({ assessment, locale, onComplete, resultAction,
   return (
     <section data-course-assessment={assessment.id} data-assessment-index={index} data-assessment-started={started} data-assessment-done={done}>
       {storageMessage}
-      <div className="mb-5 flex items-center gap-3">
-        <CompanionAvatar
-          visualId="travel"
-          state={first === true ? "celebrating" : "map"}
-          locale={locale}
-          size="xs"
-          compact
-        />
-        <p className="text-sm font-bold">
-          {index + 1}/{assessment.questions.length} · {assessment.title[locale]}
-        </p>
-      </div>
+      <JourneyLessonFrame locale={locale} title={assessment.title[locale]} current={index + 1} total={assessment.questions.length} footer={first !== null ? <button type="button" onClick={next}>{c.next}</button> : undefined}>
       <div
         className={
           question.photo ? "grid min-w-0 gap-6 lg:grid-cols-2" : "max-w-2xl"
@@ -260,13 +250,6 @@ function GermanAssessmentSession({ assessment, locale, onComplete, resultAction,
                   {c.review}
                 </Link>
               ) : null}
-              <button
-                type="button"
-                className={`${button} mt-4 w-full`}
-                onClick={next}
-              >
-                {c.next}
-              </button>
             </div>
           ) : null}
         </div>
@@ -282,6 +265,7 @@ function GermanAssessmentSession({ assessment, locale, onComplete, resultAction,
           </Link>
         )}
       </div>
+    </JourneyLessonFrame>
     </section>
   );
 }

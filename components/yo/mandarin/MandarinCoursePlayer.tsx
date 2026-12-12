@@ -1,4 +1,5 @@
 "use client";
+import { JourneyLessonFrame } from "@/components/yo/practice/JourneyLessonFrame";
 import { AdventureProgress } from "../journey/AdventureProgress";
 import type { JourneyUnit } from "@/lib/yo/learningJourney";
 import { mandarinJourney, canEnterFoundationStep } from "@/lib/yo/foundationJourney";
@@ -345,6 +346,8 @@ export function MandarinCoursePlayer({
               </ul>
             </section>
           )}
+          <JourneyLessonFrame locale={locale} title={title} current={step+1} total={stages.length} suspended={Boolean(scene) || stage==="scene" || stage==="summary"}
+            footer={stage!=="scene" && stage!=="summary" && (!currentExercise || state?.checked) && step+1<stages.length ? <button type="button" onClick={()=>go(step+1)}>{L("Continuer","Continue","Continuar")[locale]}</button> : undefined}>
           {stage === "dialogue" && (
             <section className="space-y-4">
               {unit.dialogue.map((phrase, index) => (
@@ -420,7 +423,7 @@ export function MandarinCoursePlayer({
             <p className="text-sm text-gray-600">{L("Repère qui fait quoi, quand et où. Les questions suivantes présentent le texte à nouveau ; le pinyin ou sa traduction y compteront comme aide s’ils sont affichés.", "Notice who does what, when and where. The following questions show the text again; displayed pinyin or its translation will count as help there.", "Identifica quién hace qué, cuándo y dónde. Las preguntas vuelven a mostrar el texto; allí el pinyin o su traducción cuentan como ayuda si se muestran.")[locale]}</p>
           </section>}
           {currentExercise && state && (
-            <MandarinExercise
+                <MandarinExercise
               key={stage}
               exercise={currentExercise}
               state={state}
@@ -461,6 +464,7 @@ export function MandarinCoursePlayer({
                 return accepted && recorded;
               }}
             />
+
           )}
           {stage === "culture" && (
             <section className="space-y-5">
@@ -489,6 +493,7 @@ export function MandarinCoursePlayer({
               </p>
             </section>
           )}
+          </JourneyLessonFrame>
           {stage === "summary" && (
             <section className="space-y-5">
               <h2 className="text-xl font-semibold">

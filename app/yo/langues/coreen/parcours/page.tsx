@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getYoLocale, buildYoLocaleHref, t } from "@/lib/yo/localize";
 import { KoreanCourseStart } from "@/components/yo/practice/KoreanCourseStart";
+import { StudyLinks } from "@/components/yo/study/StudyLinks";
 import { koreanCheckpoint, koreanRounds, koreanStops } from "@/lib/yo/korean/course";
 
 export const metadata = { title: "한국어 · YoPratiqo", robots: { index: false, follow: true } };
@@ -19,5 +20,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
       <ol>{koreanStops.map((stop,i)=><li key={stop.id}><Link className="block border-t py-3" href={href(stop.id)}>{i+1} · {t(stop.title,locale)}</Link></li>)}</ol>
       <Link className="block border-t py-3" href={href("bilan")}>{label("Bilan de voyage","Travel checkpoint","Balance del viaje")}</Link>
     </details>
+    <StudyLinks language="ko" locale={locale} collapsible />
   </main>;
 }
