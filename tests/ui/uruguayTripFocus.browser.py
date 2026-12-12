@@ -11,6 +11,7 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={"width": width, "height": height}, has_touch=width < 768,
                                 is_mobile=width < 768, locale="fr-CA", reduced_motion="reduce")
         page.clock.install()
+        page.add_init_script("localStorage.setItem('yo.practice.auto-next.v1', 'off')")
         page.goto(base + "/yo/langues/espagnol/voyage")
         consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
         page.add_locator_handler(consent, lambda button: button.click())
@@ -25,21 +26,17 @@ with sync_playwright() as p:
         def select(word):
             dialog.get_by_role("button", name=word, exact=True).click()
 
-        expect(check).to_be_disabled()
+        expect(check).to_have_count(0)
         # A native modal keeps the stop sheet mounted for resume, but it cannot be hit.
         assert dialog.evaluate("""d => d.matches(':modal') && [0.05,0.5,0.98].every(y =>
             d.contains(document.elementFromPoint(innerWidth/2, innerHeight*y)))""")
         expect(dialog.get_by_role("button", name="Voyager vers Mercado del Puerto")).to_have_count(0)
         expect(dialog.locator(".yt-pass")).to_have_text("4")
         first = "Frente al Palacio Salvo, a las cinco."
-        select(first)
         select("En el Mercado del Puerto, a las cinco.")
-        expect(dialog.locator(".yt-feedback,.yt-hint")).to_have_count(0)
-        check.click()
         expect(dialog.locator(".yt-commands")).to_have_attribute("data-feedback", "wrong")
         page.reload()
         select(first)
-        check.click()
         expect(dialog.locator(".yt-feedback")).to_contain_text("Trouvé")
         page.clock.fast_forward(2000)
         expect(next_btn).to_be_visible()
@@ -48,16 +45,17 @@ with sync_playwright() as p:
         expect(page.get_by_role("heading", name="Rendez-vous au Palacio Salvo")).to_be_visible()
         page.get_by_role("button", name="Reprendre l’exercice").click()
         select("Llego en cinco minutos.")
-        check.click()
         advance()
+        for piece in ("en la puerta", "Te espero", "del Palacio Salvo."):
+            select(piece)
+        expect(dialog.locator(".yt-hint")).to_be_visible()
         for piece in ("Te espero", "en la puerta", "del Palacio Salvo."):
             select(piece)
-        check.click()
         advance()
         for term in ("la plaza", "la estatua", "la puerta"):
             if term == "la estatua":
                 expect(dialog.get_by_role("heading", name="la statue")).to_be_visible()
-                expect(check).to_be_in_viewport(ratio=1)
+                expect(check).to_have_count(0)
                 assert dialog.locator("kbd").first.is_visible() == (width >= 768)
                 assert dialog.locator(".yt-focus-top").bounding_box()["height"] <= 56
                 for opt in dialog.locator(".yt-options button").all():
@@ -67,13 +65,15 @@ with sync_playwright() as p:
                     page.screenshot(path=str(Path(os.environ["PRODUCT_QA_CAPTURES"]) / f"palacio-{engine.name}-{width}.png"))
             select(term)
             if term == "la puerta":
-                expect(dialog.get_by_role("button", name="Écouter : la puerta")).to_be_visible()
-            check.click()
+                expect(dialog.locator("[data-pronunciation-state]")).to_be_visible()
             advance()
         expect(dialog.locator(".yt-focus-top")).to_contain_text("Révision")
         expect(page.locator(".es-stamp")).to_have_count(0)
         select(first)
-        check.click()
+        advance()
+        select("Te espero")
+        select("en la puerta")
+        select("del Palacio Salvo.")
         advance()
         expect(page.locator(".es-stamp")).to_contain_text("Yoppo a tamponné Palacio Salvo")
         expect(page.get_by_role("button", name="Voyager vers Mercado del Puerto")).to_be_enabled()

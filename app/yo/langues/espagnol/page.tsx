@@ -38,11 +38,11 @@ export default async function SpanishHome({ searchParams }: Props) {
     <SpanishTripHomeAction locale={locale} />
     <PaidSpanishCourses locale={locale} progress={progress} />
 
-    <Link className="es-row" href={href(tripPath)}><span>
-      <strong>{label("Essayer le pilote de Montevideo", "Try the Montevideo pilot", "Probar el piloto de Montevideo")}</strong>
-      <small>Palacio Salvo · Mercado del Puerto</small></span><ChevronRight size={17} aria-hidden /></Link>
     <details className="es-disclosure">
       <summary>{label("Cartes et autres cours d’espagnol", "Maps and other Spanish courses", "Mapas y otros cursos de español")}</summary>
+      <Link className="es-row" href={href(tripPath)}><span>
+        <strong>{label("Carte du pilote de Montevideo", "Montevideo pilot map", "Mapa del piloto de Montevideo")}</strong>
+        <small>Palacio Salvo · Mercado del Puerto</small></span><ChevronRight size={17} aria-hidden /></Link>
       <Link className="es-row" href={href(mapPath("republique-dominicaine"))}><MapPin size={21} aria-hidden />
         <span><strong>{label("Carte de la République dominicaine", "Dominican Republic map", "Mapa de República Dominicana")}</strong><small>Santo Domingo</small></span>
         <ChevronRight size={17} aria-hidden /></Link>

@@ -1,17 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, Ticket } from "lucide-react";
 import { FocusedTapGame, useExerciseView } from "../practice/FocusedTapGame";
 import { IntroAudio } from "../shared/IntroAudio";
+import { readInsteadPreferred } from "@/lib/yo/shared/readInsteadPreference";
 import { montevideoVoicePath, phrases, type PhraseId } from "@/lib/yo/spanish/montevideoArrival";
 import { PassCount, TripSaveNotice } from "./UruguayTripBoard";
 import { useUruguayTrip } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
-import { destinationCheers } from "@/lib/yo/spanish/destinations";
+import { destinationCheers, mapPath } from "@/lib/yo/spanish/destinations";
 import {
-  hasVisited, isStamped, montevideoStops, stamp, stopById, stopPath, pilotDoneMessage, travel, travelBlocker, tripHomeAction, tripPath, type StopId,
+  hasVisited, isStamped, montevideoStops, stamp, stopById, stopPath, pilotDoneMessage, travel, travelBlocker, tripHomeAction, type StopId,
 } from "@/lib/yo/spanish/uruguayTrip";
 import type { YoLocale } from "@/lib/yo/types";
 
@@ -19,6 +20,7 @@ import type { YoLocale } from "@/lib/yo/types";
 export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: YoLocale }) {
   const router = useRouter();
   const exercise = useExerciseView();
+  const player = useRef<HTMLAudioElement | null>(null);
   const { trip, ready, unknown, saveFailure, verifying, update } = useUruguayTrip();
   const [interest, setInterest] = useState<string | null>(null);
   /** Where a retried save should take the learner (the next stop after a trip), or nowhere after a stamp. */
@@ -27,7 +29,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
   const stop = stopById(stopId)!;
   const index = montevideoStops.findIndex(item => item.id === stopId);
   const following = montevideoStops[index + 1];
-  const boardHref = buildYoLocaleHref(tripPath, locale);
+  const boardHref = buildYoLocaleHref(mapPath("uruguay"), locale);
 
   if (!ready) return <p className="es-trip-note" role="status">{label("Chargement de ton voyage…", "Loading your trip…", "Cargando tu viaje…")}</p>;
   if (unknown) return <div className="es-trip-away" role="status">
@@ -56,17 +58,18 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
     if (saveFailure?.retry() && retryTarget) open(retryTarget);
   };
   const finished = tripHomeAction(trip).kind === "done";
-  const recordedAudio = (text: string) => {
+  const recordedAudio = (text: string, onUnavailable: () => void) => {
     const clip = Object.entries(phrases).find(([, phrase]) => phrase.es === text);
     return clip ? <IntroAudio key={clip[0]} locale={locale} path={montevideoVoicePath(clip[0] as PhraseId)}
-      text={text} label={text} speechLocale="es-UY" recordedOnly /> : null;
+      text={text} label={text} speechLocale="es-UY" recordedOnly autoPlay suppressAutoPlay={readInsteadPreferred}
+      onUnavailable={onUnavailable} playbackElement={() => player.current ?? (player.current = new Audio())} /> : null;
   };
 
   return <>
     <PassCount passes={trip.passes} locale={locale} verifying={verifying} />
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <p className="es-trip-goal">{t(stop.goal, locale)}</p>
-    <FocusedTapGame key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale} cheers={destinationCheers.uruguay}
+    <FocusedTapGame singleTap key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale} cheers={destinationCheers.uruguay}
       exerciseId="core" passes={trip.passes} focusTitle={t(stop.title, locale)} audio={recordedAudio}
       onComplete={() => { setRetryTarget(null); update(state => stamp(state, stopId)); }} />
 
@@ -85,7 +88,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
       </div>
       {stop.interests.filter(item => item.id === (stop.interests.some(i => i.id === exercise) ? exercise : interest)).map(item => <div key={item.id} className="es-interest">
         <p>{t(item.body, locale)}</p>
-        <FocusedTapGame gameId={`uruguay-trip:${stopId}:${item.id}`} rounds={item.rounds} language="es" locale={locale} cheers={destinationCheers.uruguay}
+        <FocusedTapGame singleTap gameId={`uruguay-trip:${stopId}:${item.id}`} rounds={item.rounds} language="es" locale={locale} cheers={destinationCheers.uruguay}
           exerciseId={item.id} passes={trip.passes} focusTitle={t(item.title, locale)} audio={recordedAudio} />
       </div>)}
     </section>}

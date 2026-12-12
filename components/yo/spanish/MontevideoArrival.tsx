@@ -13,6 +13,7 @@ import { IntroAudio } from "../shared/IntroAudio";
 import { acceptPracticeTap, PracticeAdvanceStatus, usePracticeAdvance } from "../learning/PracticeAdvance";
 import { LearningFeedbackProvider, useAnswerFeedback, useLearningFeedback } from "../feedback/LearningFeedback";
 import { readInsteadPreferred } from "@/lib/yo/shared/readInsteadPreference";
+import { UruguayTripBoard } from "./UruguayTripBoard";
 
 const photoRoot = "/images/yo/montevideo/";
 const voiceRoot = "/audio/yo/es/montevideo/";
@@ -43,20 +44,22 @@ function SoundPostcard({file,label}:{file:string;label:string}) {
   </div>;
 }
 
-type ArrivalProps = {locale:YoLocale; returning?:boolean; interests?:readonly InterestId[]; mapHref?:string};
+type ArrivalProps = {locale:YoLocale; returning?:boolean; interests?:readonly InterestId[]; mapHref?:string; countryMap?:boolean};
 export function MontevideoArrival(props: ArrivalProps) {
   const feedback=useLearningFeedback();
   return feedback.present ? <Arrival {...props}/> : <LearningFeedbackProvider consistent><Arrival {...props}/></LearningFeedbackProvider>;
 }
-function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps) {
+function Arrival({locale, returning=false, interests=[], mapHref, countryMap=false}: ArrivalProps) {
   const t = (fr:string,en:string,es:string)=>({fr,en,es})[locale];
   const [draft,setDraft]=useState<TravelDraft|null>(null);
+  const [hasStartedTrip,setHasStartedTrip]=useState(false);
   const [started,setStarted]=useState(false),[autoVoice,setAutoVoice]=useState(true);
   const [unavailable,setUnavailable]=useState(false);
   const player=useRef<HTMLAudioElement|null>(null);
   // Keep the media element authorized by the learner's initial tap across automatic scene changes.
   const playbackElement=()=>player.current??(player.current=new Audio());
   const feedback=useAnswerFeedback();
+  const effects=useLearningFeedback();
   const [miss,setMiss]=useState<number|null>(null),[word,setWord]=useState<PhraseId|null>(null);
   const [film,setFilm]=useState(false),[notebook,setNotebook]=useState(false);
   const title=useRef<HTMLHeadingElement>(null), video=useRef<HTMLVideoElement>(null);
@@ -66,7 +69,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
       stored=readDraft(localStorage.getItem(arrivalKey));
       hasResume=Boolean(JSON.parse(localStorage.getItem(foundationSettings.es.progressKey)??"null")?.resume);
     } catch { /* Memory-only visit. */ }
-    const frame=requestAnimationFrame(()=>setDraft(stored??{...initialDraft,closed:returning||hasResume}));
+    const frame=requestAnimationFrame(()=>{setHasStartedTrip(Boolean(stored));setDraft(stored??{...initialDraft,closed:returning||hasResume});});
     return ()=>cancelAnimationFrame(frame);
   },[returning]);
   useEffect(()=>{
@@ -103,8 +106,16 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
   const done=id==="done";
   function begin(withVoice:boolean) {
     setStarted(true);setAutoVoice(withVoice);setUnavailable(false);
-    if(draft?.closed)save({closed:false});
+    setHasStartedTrip(true);save({closed:false});
   }
+  function backToMap() {
+    stopLessonAudio();flow.hold();setFilm(false);setWord(null);setMiss(null);setStarted(false);
+  }
+  if(countryMap && !started)return <UruguayTripBoard locale={locale} arrival={{
+    current:draft.step+1,total:route.length,returning:hasStartedTrip,done,
+    title:scene?.title??t("Ta première sortie","Your first outing","Tu primera salida"),
+    enter:()=>begin(!readInsteadPreferred()),
+  }}/>;
   if(draft.closed && !mapHref)return <button type="button" data-uy-resume className={chip+" my-3 inline-flex items-center gap-2"} onClick={()=>move(draft.step,{closed:false,answered:draft.answered})}><MapPin size={18}/>Montevideo · {done?t("Mon carnet","My notebook","Mi cuaderno"):t("Reprendre l’escale","Resume the stop","Retomar la visita")}</button>;
   if(!started && scene)return <section className="mx-auto max-w-2xl overflow-hidden bg-white text-teal-950">
     <div className={place?"aspect-video w-full":"aspect-[2/1] w-full"}>{pictureElement}</div>
@@ -125,7 +136,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
     </div>
     <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3 text-sm"><span className="font-bold text-teal-800">{place??"URUGUAY"} · {draft.step+1}/{route.length}</span>
-        {mapHref ? <Link className="es-text" href={mapHref}>{t("Carte du cours","Course map","Mapa del curso")}</Link> : <button className="min-h-11 underline" onClick={()=>move(draft.step,{closed:true,answered:draft.answered})}>{t("Voir le parcours","Go to course","Ver el recorrido")}</button>}</div>
+        {countryMap ? <button className="es-text" onClick={backToMap}>{t("Carte du cours","Course map","Mapa del curso")}</button> : mapHref ? <Link className="es-text" href={mapHref}>{t("Carte du cours","Course map","Mapa del curso")}</Link> : <button className="min-h-11 underline" onClick={()=>move(draft.step,{closed:true,answered:draft.answered})}>{t("Voir le parcours","Go to course","Ver el recorrido")}</button>}</div>
       <h2 ref={title} tabIndex={-1} lang={scene?"es":locale} className="font-serif text-3xl text-teal-950">{scene?.title??(done?t("Mon carnet de Montevideo","My Montevideo notebook","Mi cuaderno de Montevideo"):t("Ta première sortie","Your first outing","Tu primera salida"))}</h2>
       {id==="choose" && <div className="grid gap-2">{options.map(i=><button key={i} className={chip} onClick={()=>{if(!started)begin(!readInsteadPreferred());move(5,{interest:i});}}><span className="text-sm text-teal-800">{interestLabels[i][locale]}</span><br/><span lang="es">{scenes[i].title}</span></button>)}</div>}
       {scene && cue && id!=="choose" && id!=="done" && <>
@@ -150,7 +161,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
           return <button type="button" key={answer} data-journey-option aria-pressed={draft.answered?i===scene.answer:i===miss} lang="es" disabled={draft.answered} className={chip+(draft.answered&&i===scene.answer?" border-teal-800 bg-teal-50":i===miss?" border-red-700 bg-red-50":"")} onClick={event=>{
             if(!acceptPracticeTap(event.detail))return;
             setMiss(i!==scene.answer?i:null);
-            if(i!==scene.answer)return;
+            if(i!==scene.answer){effects.step();return;}
             save({answered:true});feedback.correct(id);if(!unavailable)flow.arm();
           }}>{Picture&&<Picture size={32} className="mx-auto text-teal-800" aria-hidden/>}<span className={Picture&&!draft.answered?"sr-only":""}>{answer}</span></button>;
         })}</div>
@@ -159,7 +170,7 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
       <div className="flex flex-wrap items-center justify-between gap-2">
         {draft.step>0&&<button aria-label={t("Revenir à l’étape précédente","Previous stop","Volver al paso anterior")} className={chip} onClick={()=>move(draft.step-1)}><ArrowLeft size={19}/></button>}
 
-        {done && mapHref && <Link className={primary} href={mapHref}>{t("Retrouver ma carte","Return to my map","Volver a mi mapa")}<ArrowRight size={17}/></Link>}
+        {done && mapHref && (countryMap ? <button className={primary} onClick={backToMap}>{t("Retrouver ma carte","Return to my map","Volver a mi mapa")}<ArrowRight size={17}/></button> : <Link className={primary} href={mapHref}>{t("Retrouver ma carte","Return to my map","Volver a mi mapa")}<ArrowRight size={17}/></Link>)}
         {done&&!mapHref&&<button className={primary} onClick={()=>move(7,{closed:true})}>{t("Retrouver ma carte","Return to my map","Volver a mi mapa")}<ArrowRight size={17}/></button>}
       </div>
       {done&&<><button className="min-h-11 text-sm underline" onClick={()=>move(0)}>{t("Rejouer l’arrivée","Replay the arrival","Repetir la llegada")}</button>
@@ -171,9 +182,9 @@ function Arrival({locale, returning=false, interests=[], mapHref}: ArrivalProps)
           </li>)}</ul></>}</>}
     </div>
   </section>;
-  if (!scene) return content;
+  if (!scene && !countryMap) return content;
   return <JourneyLessonFrame locale={locale} title={t("Escale à Montevideo","Montevideo stop","Escala en Montevideo")} current={draft.step+1} total={route.length}
-    onExit={()=>{flow.hold();setStarted(false);}}
+    onExit={backToMap}
     footer={draft.answered && (flow.pending ? <PracticeAdvanceStatus flow={flow} locale={locale}/> :
       <button type="button" onClick={flow.next}>{t("Poursuivre le voyage","Continue the journey","Seguir el viaje")}</button>)}>{content}</JourneyLessonFrame>;
 }

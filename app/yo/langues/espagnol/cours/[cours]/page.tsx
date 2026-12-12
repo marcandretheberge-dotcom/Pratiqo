@@ -10,7 +10,7 @@ import { destinations, isDestination, isLevel, levels, mapPath, postcardNumber, 
 import { DOMINICAN_RD_ROUTES } from "@/lib/yopratiqo/dominicanRepublicCourseProgress";
 import { dominicanRepublicA1 } from "@/lib/yo/dominicanRepublicA1";
 import { destinationLessons } from "@/lib/yo/spanish/destinationLessons";
-import { tripPath } from "@/lib/yo/spanish/uruguayTrip";
+import { MontevideoArrival } from "@/components/yo/spanish/MontevideoArrival";
 import { buildYoLocaleHref, getYoLocale, lstr, t } from "@/lib/yo/localize";
 
 type Props = { params: Promise<{ cours: string }>; searchParams: Promise<{ lang?: string; niveau?: string; vue?: string }> };
@@ -48,18 +48,21 @@ export default async function CountryMap({ params, searchParams }: Props) {
     : undefined;
   return <SpanishScreen locale={locale} path={mapHref} back={spanishHub} backLabel={label("Mon voyage", "My trip", "Mi viaje")}>
     <div data-map-design={design}>
-    <div className="es-course-start">
+    {cours === "uruguay" ? <>
+      <header className="es-map-heading"><p className="es-kicker">{name}</p><h1>{course.city}</h1></header>
+      <MontevideoArrival countryMap locale={locale} mapHref={buildYoLocaleHref(mapPath(cours), locale)} />
+    </> : <div className="es-course-start">
       <div className="es-course-copy">
-        <header className="es-map-heading"><p className="es-kicker">{cours === "uruguay" ? name : label("Espagnol","Spanish","Español")}</p>
-          <h1>{cours === "uruguay" ? course.city : name}</h1></header>
+        <header className="es-map-heading"><p className="es-kicker">{label("Espagnol","Spanish","Español")}</p>
+          <h1>{name}</h1></header>
         <p className="es-next-lesson">{label("Carte postale", "Postcard", "Postal")} {postcardNumber(selected)} · {t(destinationLessons[cours][selected].title, locale)}</p>
         <Link className="es-primary es-start-learning" href={buildYoLocaleHref(mapPath(cours) + "/" + selected.toLowerCase(), locale)}>
           {label("Commencer maintenant", "Start learning now", "Empezar ahora")}<ArrowRight size={18} aria-hidden /></Link>
       </div>
       <Image className="es-course-cover" src={course.cover} alt="" width={840} height={560} sizes="(min-width: 768px) 32rem, 100vw" loading="eager" />
-    </div>
-    <details className="es-disclosure es-course-options">
-      <summary>{label("Options du cours", "Course options", "Opciones del curso")}</summary>
+    </div>}
+    <details className="es-disclosure es-course-options" id={cours === "uruguay" ? "carnet" : undefined} open={cours === "uruguay" && (query.vue === "carnet" || isLevel(requested)) || undefined}>
+      <summary>{cours === "uruguay" ? label("Carnet de révision", "Review notebook", "Cuaderno de repaso") : label("Options du cours", "Course options", "Opciones del curso")}</summary>
     <div className="es-map-layout">
       <DestinationMap id={cours} locale={locale}/>
       <div className="es-map-actions">
@@ -84,9 +87,6 @@ export default async function CountryMap({ params, searchParams }: Props) {
         {travelModule?.href && <Link className="es-row es-extra" href={buildYoLocaleHref(travelModule.href,locale)}>
           <span><strong>{label("Imprévus en voyage","Unexpected travel situations","Imprevistos de viaje")}</strong>
             <small>{label("Mission finale","Final mission","Misión final")}</small></span><ChevronRight size={17} aria-hidden/></Link>}
-        {cours === "uruguay" && <Link className="es-row es-extra" href={buildYoLocaleHref(tripPath, locale)}>
-          <span><strong>{label("Voyager avec les passes Yoppo","Travel with Yoppo passes","Viajar con los pases Yoppo")}</strong>
-            <small>{label("Pilote · Palacio Salvo et Mercado del Puerto","Pilot · Palacio Salvo and Mercado del Puerto","Piloto · Palacio Salvo y Mercado del Puerto")}</small></span><ChevronRight size={17} aria-hidden/></Link>}
         {cours === "uruguay" && <FeriaNotebook locale={locale} />}
         {cours === "uruguay" && <Link className="es-row es-extra" href={buildYoLocaleHref(spanishHub + "/demarrer",locale)}>
           <span><strong>{label("Premières rencontres avec Yoppo","First meetings with Yoppo","Primeros encuentros con Yoppo")}</strong>

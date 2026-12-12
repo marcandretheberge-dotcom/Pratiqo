@@ -26,13 +26,21 @@ async function main() {
         }
       };
     });
-    await page.goto(base + "/yo/langues/espagnol/cours/uruguay/arrivee?lang=fr", {timeout: 120000, waitUntil: "domcontentloaded"});
+    const country = process.env.QA_COUNTRY_MAP === "1";
+    await page.goto(base + (country ? "/yo/langues/espagnol?lang=fr" : "/yo/langues/espagnol/cours/uruguay/arrivee?lang=fr"), {timeout: 120000, waitUntil: "domcontentloaded"});
     const consent = page.getByRole("button", {name: "Nécessaires seulement", exact: true});
     if (await consent.waitFor({timeout:4000}).then(()=>true,()=>false)) await consent.click();
     const frame = page.locator("dialog.journey-frame:modal");
     const at = (id: string) => frame.locator('[data-uy-arrival="' + id + '"]');
     const click = (name: string) => frame.getByRole("button", {name,exact:true}).click();
-    await page.getByRole("button", {name:"Commencer la visite"}).click();
+    if (country) {
+      await page.getByTestId("yo-course-uruguay").click();
+      await expect(page.locator(".es-trip-yoppo svg")).toBeVisible();
+      await expect(page.locator("#carnet .es-postcards a")).toHaveCount(6);
+      await expect(page.locator("#carnet .es-postcards a").first()).toBeHidden();
+      await expect(page.locator(".es-trip-board .es-primary")).toHaveCount(1);
+    }
+    await page.getByRole("button", {name:country ? "Commencer mon voyage" : "Commencer la visite"}).click();
     await expect(at("arrival")).toBeVisible();
     await expect(page.locator("body")).toHaveAttribute("data-voice-events", /arrival\.mp3:playing/);
     await click("Lima");
@@ -53,14 +61,14 @@ async function main() {
     const box=await next.boundingBox();
     assert.ok(box && box.height>=44 && box.y>=0 && box.y+box.height<=845);
     await page.reload({waitUntil:"domcontentloaded"});
-    await page.getByRole("button",{name:"Reprendre la visite"}).click();
+    await page.getByRole("button",{name:country ? "Reprendre mon voyage" : "Reprendre la visite"}).click();
     await expect(at("coast")).toBeVisible();
     await page.waitForTimeout(1600);
     await expect(next).toBeVisible();
     await next.click();
     await expect(at("hotel")).toBeVisible();
     await click("Quitter le mode concentration");
-    await page.getByRole("button",{name:"Sans voix"}).click();
+    await page.getByRole("button",{name:country ? "Reprendre mon voyage" : "Sans voix"}).click();
     await expect(frame.locator("progress")).toHaveAttribute("value","3");
     const hotel = at("hotel");
     await expect(hotel.getByText("Lucía · Réceptionniste", {exact:true})).toBeVisible();
@@ -73,21 +81,35 @@ async function main() {
     await expect(hotel.getByRole("img",{name:"Yoppo"})).toHaveCount(0);
     await page.waitForTimeout(350);
     await click("Me llamo Leo. Soy de México.");
-    await expect(at("room")).toBeVisible();
+    await expect(at("room")).toBeVisible({timeout:35000});
     // A separate answer comes after the trailing double-tap guard on scene changes.
     await page.waitForTimeout(350);
     await click("La valija");
-    await page.getByRole("button",{name:/Nature.*Pocitos/}).click();
+    await page.getByRole("button",{name:/Nature.*Pocitos/}).click({timeout:35000});
     await expect(at("nature")).toBeVisible();
-    await click("Écouter : Caminamos por la rambla. Sentí la brisa. Desde acá vemos el agua y la arena de la playa de Pocitos.");
+    if (!country) await click("Écouter : Caminamos por la rambla. Sentí la brisa. Desde acá vemos el agua y la arena de la playa de Pocitos.");
     await expect(page.locator("body")).toHaveAttribute("data-voice-events", /nature\.mp3:playing/);
     await click("La brisa");
     await expect(at("return")).toBeVisible({timeout:35000});
     await expect(page.locator("body")).toHaveAttribute("data-voice-events", /nature\.mp3:ended/);
     await page.waitForTimeout(350);
     await click("La llave");
-    await expect(page.locator('[data-uy-arrival="done"]')).toBeVisible();
-    await expect(page.getByRole("link",{name:"Retrouver ma carte"})).toBeVisible();
+    await expect(page.locator('[data-uy-arrival="done"]')).toBeVisible({timeout:35000});
+    if (country) {
+      await page.getByRole("button",{name:"Retrouver ma carte"}).click();
+      await expect(page.locator(".es-trip-board .es-primary")).toHaveCount(1);
+      await page.getByRole("button",{name:/Voyager vers Palacio Salvo/}).click();
+      const palace = page.getByRole("dialog",{name:"Rendez-vous au Palacio Salvo"});
+      await expect(palace).toBeVisible();
+      await expect(palace.getByRole("button",{name:"Vérifier",exact:true})).toHaveCount(0);
+      await palace.getByRole("button",{name:"Frente al Palacio Salvo, a las cinco.",exact:true}).click();
+      await expect(palace.getByRole("button",{name:"Llego en cinco minutos.",exact:true})).toBeVisible();
+      await palace.getByRole("button",{name:"Fermer l’exercice"}).click();
+      await page.getByRole("link",{name:"Carte de Montevideo",exact:true}).first().click();
+      await page.getByRole("link",{name:/Reprendre à Palacio Salvo/}).click();
+      await expect(palace.getByRole("button",{name:"Llego en cinco minutos.",exact:true})).toBeVisible();
+      await expect(palace.locator(".yt-pass")).toHaveText("4");
+    } else await expect(page.getByRole("link",{name:"Retrouver ma carte"})).toBeVisible();
     assert.deepEqual(errors, []);
     console.log("PASS: real Valeria playback, one-tap retry, advance after ended, hold, checked reload, mobile footer, exit and silent resume.");
   } finally { await browser.close(); }
