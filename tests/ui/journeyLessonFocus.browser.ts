@@ -18,7 +18,7 @@ async function main() {
         constructor(src?: string) {
           super(src);
           for (const event of ["playing","ended"]) this.addEventListener(event, () => {
-            if (this.currentSrc.includes("/valeria-v1/")) {
+            if (this.currentSrc.includes("/valeria-v1/") || this.currentSrc.includes("/palacio-valeria-v1/")) {
               const log = document.body.dataset.voiceEvents ?? "";
               document.body.dataset.voiceEvents = log + "|" + this.currentSrc.split("/").pop() + ":" + event;
             }
@@ -102,6 +102,19 @@ async function main() {
       const palace = page.getByRole("dialog",{name:"Rendez-vous au Palacio Salvo"});
       await expect(palace).toBeVisible();
       await expect(palace.getByRole("button",{name:"Vérifier",exact:true})).toHaveCount(0);
+      for (const [file, reply] of [["saludo", "De mañana."], ["present", "De Canadá."], ["residencia", "Vivo en Montevideo."],
+        ["puerta-palacio", "La puerta."], ["encuentro", "Sí, mañana puedo."], ["despacio", "La velocidad al hablar."]]) {
+        const button = palace.getByRole("button", {name:reply,exact:true});
+        await expect(button).toBeVisible({timeout:25000});
+        // A new navigation can require one native audio gesture in Safari.
+        if (await palace.locator("[data-audio-tap-required]").isVisible()) await palace.getByRole("button",{name:/^Écouter :/}).click();
+        await expect(page.locator("body")).toHaveAttribute("data-voice-events",new RegExp(file+"\\.mp3:playing"));
+        await page.waitForTimeout(350);
+        await button.click();
+        await expect(page.locator("body")).toHaveAttribute("data-voice-events",new RegExp(file+"\\.mp3:ended"),{timeout:20000});
+      }
+      await expect(palace.getByRole("button",{name:"Frente al Palacio Salvo, a las cinco.",exact:true})).toBeVisible({timeout:25000});
+      await page.waitForTimeout(350);
       await palace.getByRole("button",{name:"Frente al Palacio Salvo, a las cinco.",exact:true}).click();
       await expect(palace.getByRole("button",{name:"Llego en cinco minutos.",exact:true})).toBeVisible();
       await palace.getByRole("button",{name:"Fermer l’exercice"}).click();

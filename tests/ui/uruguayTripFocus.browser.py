@@ -32,6 +32,10 @@ with sync_playwright() as p:
             d.contains(document.elementFromPoint(innerWidth/2, innerHeight*y)))""")
         expect(dialog.get_by_role("button", name="Voyager vers Mercado del Puerto")).to_have_count(0)
         expect(dialog.locator(".yt-pass")).to_have_text("4")
+        for reply in ("De mañana.", "De Canadá.", "Vivo en Montevideo.", "La puerta.", "Sí, mañana puedo.", "La velocidad al hablar."):
+            select(reply)
+            advance()
+        expect(page.locator(".es-stamp")).to_have_count(0)
         first = "Frente al Palacio Salvo, a las cinco."
         select("En el Mercado del Puerto, a las cinco.")
         expect(dialog.locator(".yt-commands")).to_have_attribute("data-feedback", "wrong")
@@ -77,6 +81,13 @@ with sync_playwright() as p:
         advance()
         expect(page.locator(".es-stamp")).to_contain_text("Yoppo a tamponné Palacio Salvo")
         expect(page.get_by_role("button", name="Voyager vers Mercado del Puerto")).to_be_enabled()
+        page.get_by_role("button", name="Voyager vers Mercado del Puerto").click()
+        page.get_by_role("button", name="Commencer l’exercice").click()
+        mercado = page.get_by_role("dialog", name="Déjeuner au Mercado del Puerto")
+        expect(mercado.get_by_text("¿Sentís el olor del fuego?", exact=False).first).to_be_visible()
+        mercado.get_by_role("button", name="La parrilla.", exact=True).click()
+        mercado.get_by_role("button", name="Continuer", exact=True).click()
+        expect(mercado.get_by_role("button", name="Un chivito, por favor.", exact=True)).to_be_visible()
         page.close()
         print(f"{engine.name}: {width}x{height} selection, resume, viewport, review and stamp passed", flush=True)
     # Same exercise controls on direct entry, with distinct authored content and UI languages.

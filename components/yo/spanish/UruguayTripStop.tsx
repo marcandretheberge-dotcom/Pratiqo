@@ -6,7 +6,7 @@ import { ArrowRight, BadgeCheck, Ticket } from "lucide-react";
 import { FocusedTapGame, useExerciseView } from "../practice/FocusedTapGame";
 import { IntroAudio } from "../shared/IntroAudio";
 import { readInsteadPreferred } from "@/lib/yo/shared/readInsteadPreference";
-import { montevideoVoicePath, phrases, type PhraseId } from "@/lib/yo/spanish/montevideoArrival";
+import { approvedMontevideoClip, listeningGameId, stopCaption, stopEntryExercise, stopListening } from "@/lib/yo/spanish/montevideoListening";
 import { PassCount, TripSaveNotice } from "./UruguayTripBoard";
 import { useUruguayTrip } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
@@ -21,6 +21,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
   const router = useRouter();
   const exercise = useExerciseView();
   const player = useRef<HTMLAudioElement | null>(null);
+  const [finishedListening, setFinishedListening] = useState<StopId | null>(null);
   const { trip, ready, unknown, saveFailure, verifying, update } = useUruguayTrip();
   const [interest, setInterest] = useState<string | null>(null);
   /** Where a retried save should take the learner (the next stop after a trip), or nowhere after a stamp. */
@@ -59,19 +60,36 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
   };
   const finished = tripHomeAction(trip).kind === "done";
   const recordedAudio = (text: string, onUnavailable: () => void) => {
-    const clip = Object.entries(phrases).find(([, phrase]) => phrase.es === text);
-    return clip ? <IntroAudio key={clip[0]} locale={locale} path={montevideoVoicePath(clip[0] as PhraseId)}
+    const clip = approvedMontevideoClip(text);
+    return clip ? <IntroAudio key={clip} locale={locale} path={clip}
       text={text} label={text} speechLocale="es-UY" recordedOnly autoPlay suppressAutoPlay={readInsteadPreferred}
       onUnavailable={onUnavailable} playbackElement={() => player.current ?? (player.current = new Audio())} /> : null;
   };
 
+  const listening = !stamped && finishedListening !== stopId && stopEntryExercise(stopId, key => localStorage.getItem(key)) === "voces";
   return <>
     <PassCount passes={trip.passes} locale={locale} verifying={verifying} />
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <p className="es-trip-goal">{t(stop.goal, locale)}</p>
+    {listening ? <FocusedTapGame singleTap key={listeningGameId(stopId)} gameId={listeningGameId(stopId)} rounds={stopListening(stopId)} language="es" locale={locale}
+      exerciseId="core" passes={trip.passes} focusTitle={t(stop.title, locale)} audio={recordedAudio}
+      onComplete={() => setFinishedListening(stopId)} /> :
     <FocusedTapGame singleTap key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale} cheers={destinationCheers.uruguay}
       exerciseId="core" passes={trip.passes} focusTitle={t(stop.title, locale)} audio={recordedAudio}
-      onComplete={() => { setRetryTarget(null); update(state => stamp(state, stopId)); }} />
+      onComplete={() => { setRetryTarget(null); update(state => stamp(state, stopId)); }} />}
+    {stopListening(stopId).length > 0 && <details className="es-disclosure">
+      <summary>{label("Réécouter les voix de l’escale","Listen to the stop again","Volver a escuchar la escala")}</summary>
+      {stopListening(stopId).map(({ cue }) => {
+        if (!cue) return null;
+        const caption = stopCaption(cue);
+        return <div className="my-3" key={cue}>
+          <p lang="es"><strong>{caption?.speaker}: </strong>{cue}</p>
+          <IntroAudio locale={locale} text={cue} label={cue} speechLocale="es-UY" recordedOnly path={approvedMontevideoClip(cue)} />
+          {caption && locale !== "es" && <details><summary>{label("Traduction", "Translation", "Traducción")}</summary>
+            <p>{caption[locale]}</p></details>}
+        </div>;
+      })}
+    </details>}
 
     {stamped && <section className="es-stamp" role="status" aria-live="polite">
       <BadgeCheck size={28} aria-hidden />
