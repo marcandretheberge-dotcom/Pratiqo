@@ -14,10 +14,16 @@ export async function playPrimer(page:Page,trace:boolean){
       const b=await square.boundingBox();
       if(!b)throw Error("Writing square missing");
       const move=(x:number,y:number)=>page.mouse.move(b.x+x*b.width/100,b.y+y*b.height/100,{steps:3});
-      if(!index){await move(80,90);await page.mouse.down();await page.mouse.up();await expect(step(2).getByRole("status")).not.toBeEmpty();}
+      if(!index){
+        await move(80,90);await page.mouse.down();await page.mouse.up();
+        await expect(step(2).getByRole("status")).not.toBeEmpty();
+        const after=await square.boundingBox();
+        expect(after?.y).toBeCloseTo(b.y,0);
+      }
       await move(...stroke[0]);await page.mouse.down();
       for(const point of stroke.slice(1))await move(...point);
       await page.mouse.up();
+      if(index<munStrokes.length-1)await expect(step(2)).toContainText((index+2)+"/6");
       if(index===2){await page.reload();await expect(step(2)).toContainText("4/6");}
     }
   }else{

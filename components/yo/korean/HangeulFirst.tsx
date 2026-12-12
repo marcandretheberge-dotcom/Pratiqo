@@ -104,7 +104,7 @@ function PrimerSession({locale,children,review=false,start,ready}:Props & {start
         <button type="button" className="min-h-11 text-sm underline" onClick={()=>{setKeys(!keys);setError("");}}>{keys?L("Tracer au doigt","Trace by hand","Trazar a mano"):L("Composer avec les lettres","Compose with letters","Formar con letras")}</button>
       </>}
       {p.step===3&&<p>{L("Sur une porte, tu reconnaîtras maintenant 문 (mun).","Now you can recognize 문 (mun) on a door.","Ahora podrás reconocer 문 (mun) en una puerta.")}</p>}
-      <p role="status" className="text-sm font-medium text-amber-900">{error}</p>
+      <p role="status" className="min-h-16 text-sm font-medium text-amber-900">{error}</p>
     </section>
     {(p.step===0 || p.step===3)&&<button type="button" disabled={!ready} className={primary} onClick={()=>p.step===0?save({...p,step:1}):setJustFinished(false)}>{p.step===0?L("Essayer de lire","Try reading","Probar la lectura"):L("Continuer le voyage","Continue the journey","Continuar el viaje")} <ArrowRight size={17}/></button>}
   </main>;
