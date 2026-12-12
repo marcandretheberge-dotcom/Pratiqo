@@ -51,6 +51,10 @@ export default async function CountryMap({ params, searchParams }: Props) {
     {cours === "uruguay" ? <>
       <header className="es-map-heading"><p className="es-kicker">{name}</p><h1>{course.city}</h1></header>
       <MontevideoArrival countryMap locale={locale} mapHref={buildYoLocaleHref(mapPath(cours), locale)} />
+      <Link className="es-row es-extra" href={buildYoLocaleHref(mapPath(cours)+"/carnet-audio",locale)}>
+        <span><strong>{label("Montevideo avec Valeria","Montevideo with Valeria","Montevideo con Valeria")}</strong>
+          <small>{label("Carnet audio · 5 escales","Audio notebook · 5 stops","Cuaderno sonoro · 5 paradas")}</small></span><ChevronRight size={17} aria-hidden/>
+      </Link>
     </> : <div className="es-course-start">
       <div className="es-course-copy">
         <header className="es-map-heading"><p className="es-kicker">{label("Espagnol","Spanish","Español")}</p>

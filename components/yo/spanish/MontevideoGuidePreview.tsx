@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, MapPin, RotateCcw, Volume2 } from "lucide-react";
 import { TapGame } from "../practice/TapGame";
@@ -8,11 +9,12 @@ import { readInsteadPreferred } from "@/lib/yo/shared/readInsteadPreference";
 import { phrases } from "@/lib/yo/spanish/montevideoArrival";
 import { approvedMontevideoClip, stopCaption, stopListening } from "@/lib/yo/spanish/montevideoListening";
 import { tapProgressKey } from "@/lib/yo/practice/tapProgress";
-import { t } from "@/lib/yo/localize";
+import { buildYoLocaleHref, t } from "@/lib/yo/localize";
 import { cultureQuiz, practice, previewKey, recording, restorePreview, route, type Place, type Phase } from "@/lib/yo/spanish/valeriaPreview/course";
 import type { YoLocale } from "@/lib/yo/types";
 
-export function MontevideoGuidePreview({locale}:{locale:YoLocale}) {
+export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale; learner?:boolean}) {
+  const bookmark = learner ? "yo:montevideo:audio-notebook:v1" : previewKey;
   const [place,setPlace] = useState<Place>({stop:0,phase:"welcome"});
   const [ready,setReady] = useState(false), [open,setOpen] = useState(false);
   const [quiet,setQuiet] = useState(false);
@@ -22,24 +24,24 @@ export function MontevideoGuidePreview({locale}:{locale:YoLocale}) {
     const frame = requestAnimationFrame(() => {
       let raw = null, silent = readInsteadPreferred();
       try {
-        raw = localStorage.getItem(previewKey);
-        silent ||= localStorage.getItem(previewKey+":read") === "true";
+        raw = localStorage.getItem(bookmark);
+        silent ||= localStorage.getItem(bookmark+":read") === "true";
       } catch { /* In-memory review is still usable. */ }
       setPlace(restorePreview(raw)); setQuiet(silent); setReady(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [bookmark]);
   function preferReading(value:boolean) {
     setQuiet(value);
-    try { localStorage.setItem(previewKey+":read",String(value)); } catch { /* Session only. */ }
+    try { localStorage.setItem(bookmark+":read",String(value)); } catch { /* Session only. */ }
   }
   const L = (fr:string,en:string,es:string) => ({fr,en,es})[locale];
   const stop = route[place.stop], phase = place.phase;
   function move(phase:Phase, index=place.stop) {
     const next = {phase,stop:index}; setPlace(next);
-    try { localStorage.setItem(previewKey,JSON.stringify(next)); } catch { /* Preview only. */ }
+    try { localStorage.setItem(bookmark,JSON.stringify(next)); } catch { /* In-memory reading. */ }
   }
-  const gameKey = (stage:string,index=place.stop) => previewKey+":"+index+":"+stage;
+  const gameKey = (stage:string,index=place.stop) => bookmark+":"+index+":"+stage;
   function restart() {
     try { for (const stage of ["practice","quiz"]) localStorage.removeItem(tapProgressKey(gameKey(stage))); } catch { /* In-memory device. */ }
     move("guide"); setOpen(true);
@@ -58,10 +60,10 @@ export function MontevideoGuidePreview({locale}:{locale:YoLocale}) {
   const archive = [stopListening("palacio-salvo").flatMap(r=>r.cue?[r.cue]:[]),[phrases.food.es],[phrases.history.es],[],[phrases.music.es,phrases.nature.es]][place.stop];
   return <main className="mx-auto flex min-h-[100dvh] max-w-xl flex-col bg-white px-5 text-emerald-950" style={{paddingBottom:"max(1.5rem, env(safe-area-inset-bottom))"}}>
     <header className="flex min-h-14 items-center justify-between gap-3 border-b border-emerald-100 text-sm">
-      <span className="inline-flex items-center gap-2"><MapPin size={16}/>Montevideo · {L("aperçu","preview","vista previa")}</span>
-      <label className="min-w-0"><span className="sr-only">{L("Choisir une escale","Choose a stop","Elegí una parada")}</span>
+      {learner ? <Link className="inline-flex min-h-11 items-center gap-2" href={buildYoLocaleHref("/yo/langues/espagnol/cours/uruguay",locale)}><ArrowLeft size={16}/>{L("Carte de Montevideo","Montevideo map","Mapa de Montevideo")}</Link> : <span className="inline-flex items-center gap-2"><MapPin size={16}/>Montevideo · {L("aperçu","preview","vista previa")}</span>}
+      {learner ? <span>{L("Carnet audio","Audio notebook","Cuaderno sonoro")}</span> : <label className="min-w-0"><span className="sr-only">{L("Choisir une escale","Choose a stop","Elegí una parada")}</span>
         <select className="min-h-11 max-w-full bg-transparent font-semibold" disabled={!ready} value={place.stop} onChange={e=>{move("guide",Number(e.target.value));setOpen(false);}}>
-          {route.map((s,i)=><option key={s.name} value={i}>{i+1}/5 · {s.name}</option>)}</select></label>
+          {route.map((s,i)=><option key={s.name} value={i}>{i+1}/5 · {s.name}</option>)}</select></label>}
     </header>
     <div className="flex flex-1 flex-col gap-5 py-5" key={place.stop}>
       {(!open || phase==="guide" || phase==="done") && <div className="relative aspect-[2.6] overflow-hidden rounded-md bg-emerald-50"><Image src={"/images/yo/montevideo/"+stop.image} alt={["Montevideo","Mercado del Puerto","Puerta de la Ciudadela","Montevideo","Rambla"][place.stop]} fill sizes="(max-width: 600px) 100vw, 576px" className="object-cover" unoptimized={stop.image.endsWith(".svg")}/></div>}
