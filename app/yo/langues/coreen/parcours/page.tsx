@@ -3,6 +3,8 @@ import { getYoLocale, buildYoLocaleHref, t } from "@/lib/yo/localize";
 import { KoreanCourseStart } from "@/components/yo/practice/KoreanCourseStart";
 import { StudyLinks } from "@/components/yo/study/StudyLinks";
 import { koreanCheckpoint, koreanRounds, koreanStops } from "@/lib/yo/korean/course";
+import { arrivalPath } from "@/lib/yo/korean/arrivalJourney";
+import { arrivalPreviewEnabled } from "@/lib/yo/shared/arrivalPreviewEnabled";
 
 export const metadata = { title: "한국어 · YoPratiqo", robots: { index: false, follow: true } };
 export default async function Page({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
@@ -15,6 +17,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
     <h1 className="font-yo-app-display text-4xl">{label("De Séoul à Busan","From Seoul to Busan","De Seúl a Busan")}</h1>
     <p>{label("Coréen de voyage · 12 étapes","Travel Korean · 12 stops","Coreano para viajar · 12 etapas")}</p>
     <KoreanCourseStart locale={locale} stops={[...koreanStops.map(s => ({ id: s.id, rounds: koreanRounds(s).length })), { id: "bilan", rounds: koreanCheckpoint.length }]} />
+    {arrivalPreviewEnabled() && <Link className="flex min-h-12 items-center justify-between rounded-lg border border-teal-700 px-4 font-semibold text-teal-900" href={buildYoLocaleHref(arrivalPath,locale)}>
+      {label("Voyager avec Yoppo : d’Incheon à Séoul","Travel with Yoppo: Incheon to Seoul","Viaja con Yoppo: de Incheon a Seúl")} <span aria-hidden>→</span>
+    </Link>}
     <details><summary className="cursor-pointer py-3">{label("Étapes du cours","Course stops","Etapas del curso")}</summary>
       <Link className="block border-t py-3" href={buildYoLocaleHref("/yo/langues/coreen/demarrer", locale)}>{label("Premiers mots en coréen","First words in Korean","Primeras palabras en coreano")}</Link>
       <ol>{koreanStops.map((stop,i)=><li key={stop.id}><Link className="block border-t py-3" href={href(stop.id)}>{i+1} · {t(stop.title,locale)}</Link></li>)}</ol>

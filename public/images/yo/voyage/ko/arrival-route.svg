@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-label="Incheon — Seoul">
+ <defs><pattern id="sea" width="38" height="22" patternUnits="userSpaceOnUse"><path d="M3 12q6-4 12 0t12 0" fill="none" stroke="#80bcbf" stroke-width="1.6"/></pattern></defs>
+ <path fill="#a8d5d2" d="M0 0h600v300H0z"/><path fill="url(#sea)" d="M0 0h600v300H0z"/>
+ <path d="m212 0 13 36-44 23 12 28-29 37 25 28-8 27 37 17-19 29 16 23-20 28 12 24H600V0z" fill="#f3e4c0"/>
+ <path d="m55 166 21-21 27 5 19-8 26 15 11 18-20 9-7 16-37 9-25-12-26-12z" fill="#e6d3a8"/>
+ <path d="m169 45-15 24-24 6-7-14 17-20zM17 212l24 10-15 15-17-9z" fill="#e0d8b1"/>
+ <g fill="#b6cb9a"><path d="m252 78 29-37 19 21 26-34 36 49zM441 54l29-36 18 19 14-16 26 30zM330 257l25-34 17 23 17-15 20 26z"/></g>
+ <path d="M196 103q53-30 98-10t80 8q30-11 62 13t74 9q63-17 102 11" fill="none" stroke="#8cc4c3" stroke-width="13"/>
+ <g stroke="#f9f2d9" stroke-width="5" fill="none"><path d="M212 145q74 36 128-10t130-5l130 38M269 300l5-78 52-47 26-81 29-94M400 300l-4-81 95-60 48-85"/></g>
+ <path d="M85 177q54-26 97-22t72-21 89 4 111-40" fill="none" stroke="#fbf7e8" stroke-width="11"/>
+ <path d="M85 177q54-26 97-22t72-21 89 4 111-40" fill="none" stroke="#ad5736" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6"/>
+ <g fill="#17544c" stroke="#fffaf0" stroke-width="4"><circle cx="85" cy="177" r="9"/><circle cx="454" cy="98" r="9"/></g>
+ <g fill="#214b45" font-family="system-ui,sans-serif" font-weight="700"><text x="49" y="232" font-size="23">Incheon</text><text x="468" y="95" font-size="24">Seoul</text></g>
+ <g transform="translate(450 83)" stroke="#67514f" stroke-width="3"><path fill="#e0987c" d="m-3 0 2-24h3L5 0z"/><path fill="#d8c39f" d="M-7-29H7l-3 7h-8z"/><path d="M0-29v-17"/></g>
+ <g transform="translate(85 149) rotate(24)" fill="#2b635f"><path d="M0-17q3 0 3 5v7l15 8v3L3 2v8l5 4v2l-8-3-8 3v-2l5-4V2l-15 4V3l15-8v-7q0-5 3-5z"/></g>
+ <g transform="translate(553 238)" stroke="#38685e" fill="none"><circle r="15"/><path fill="#38685e" d="m0-13 4 17-4-3-4 3z"/></g>
+</svg>
