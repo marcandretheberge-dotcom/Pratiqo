@@ -29,6 +29,7 @@ import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { hasOnlyGuidedStripeReturnChange } from "../helpers/guidedStripeReturnScope";
 import { hasOnlyMandarinAudioAddition } from "../helpers/mandarinAudioScope";
+import { hasOnlyItalianVoiceAddition } from "../helpers/italianVoiceScope";
 import { hasOnlyMontevideoAudioAddition, matchesApprovedMontevideoBytes } from "../helpers/montevideoAudioScope";
 
 const REPO_ROOT = process.cwd();
@@ -507,6 +508,7 @@ test("forbidden files: PR does not touch Stripe checkout/webhook, Supabase/RLS/m
       if (rule.re.test(file)) {
         if (rule.label === "generated audio assets" && hasOnlyMandarinAudioAddition(file, mergeBase)) continue;
         if (rule.label === "generated audio assets" && hasOnlyMontevideoAudioAddition(file, mergeBase)) continue;
+        if (rule.label === "generated audio assets" && hasOnlyItalianVoiceAddition(file, mergeBase)) continue;
         if (rule.label === "Supabase migrations" && approvedMigrationExceptions.has(file)) {
           continue;
         }

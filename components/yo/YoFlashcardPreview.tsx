@@ -62,6 +62,7 @@ import {
   YoSpanishAudioButton,
   type YoSpanishAudioContext,
 } from "@/components/yo/YoSpanishAudioButton";
+import { YoItalianAudioButton } from "@/components/yo/YoItalianAudioButton";
 import { YoSpeechButton } from "@/components/yo/YoSpeechButton";
 import { useYoAudioFeedback } from "@/components/yo/YoAudioFeedbackProvider";
 import { YoYoppoReward } from "@/components/yo/YoYoppoReward";
@@ -656,6 +657,14 @@ function DeckCard({
                         compact
                       />
                     </span>
+                  ) : audioContext?.accentProfile === "italian_standard" ? (
+                    <YoItalianAudioButton
+                      {...audioContext}
+                      text={card.front}
+                      locale={locale}
+                      size="sm"
+                      className="mt-1"
+                    />
                   ) : (
                     <YoSpanishAudioButton
                       text={card.front}

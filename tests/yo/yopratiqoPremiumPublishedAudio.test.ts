@@ -11,6 +11,7 @@ import { buildPublicAudioUrl } from "@/lib/yo/audio/audioUrl";
 import { introCourses } from "@/lib/yo/shared/course";
 import { introAudioPaths } from "@/lib/yo/shared/audio.server";
 import { courseAudioPaths } from "@/lib/yo/italian/course/courseAudio.server";
+import { italianViolettaPath } from "@/lib/yo/audio/italianPremium";
 import { interestCorpus } from "@/lib/yo/interests/content";
 import { interestAudioPath } from "@/lib/yo/interests/audio";
 import { validateMp3 } from "../../scripts/generate-yopratiqo-audio";
@@ -106,7 +107,10 @@ test("displayed phrases resolve only to recordings published for their language"
   }
   const italian = recordings.filter(item => item.locale === "it-IT");
   const paths = courseAudioPaths(italian.map(item => item.text));
-  for (const item of italian) assert.equal(paths[item.text], item.storagePath);
+  for (const item of italian) {
+    assert.equal(publishedPremiumAudioPath("it-IT", item.text), item.storagePath);
+    assert.equal(paths[item.text], italianViolettaPath(item.text) ?? item.storagePath);
+  }
   const french = recordings.find(item => item.locale === "fr-CA" && item.text.includes("é"));
   assert.ok(french);
   assert.equal(publishedPremiumAudioPath(french.locale, ` ${french.text.normalize("NFD")} `), french.storagePath);
@@ -116,17 +120,17 @@ test("displayed phrases resolve only to recordings published for their language"
   assert.equal(publishedPremiumAudioPath("__proto__", "text"), undefined);
 });
 
-test("the inventory distinguishes unrecorded Korean from the two pending Italian corrections", () => {
+test("the corrected Italian prompts use Violetta, not the rejected originals", () => {
   const plan = buildPremiumAudioPlan("all");
   const remaining = { items: plan.items.filter(item => item.locale !== "ko-KR") };
   assert.ok(plan.items.some(item => item.locale === "ko-KR"));
-  assert.equal(remaining.items.length, 2);
-  assert.deepEqual(new Set(remaining.items.map(item => item.text)), new Set(["di / e", "Montréal / Bologna / Roma / Paris"]));
+  assert.deepEqual(remaining.items, []);
   assert.equal(provenance.unpublishedSources.filter(item => item.locale === "it-IT").length, 2);
-  assert.ok(remaining.items.every(item => item.locale === "it-IT" && item.text.includes(" / ")));
-  for (const item of remaining.items) {
-    assert.equal(publishedPremiumAudioPath(item.locale, item.text), undefined);
-    assert.equal(courseAudioPaths([item.text])[item.text], undefined);
+  for (const text of ["di / e", "Montréal / Bologna / Roma / Paris"]) {
+    assert.equal(publishedPremiumAudioPath("it-IT", text), undefined);
+    const path = courseAudioPaths([text])[text];
+    assert.ok(path.startsWith("/audio/yo/italian-voice/v1/"));
+    assert.equal(buildPublicAudioUrl(path), path);
   }
   assert.ok(buildPremiumAudioPlan("introductions").coverage.every(row => row.language === "ko" ? row.recorded === 0 && row.missing === 19 : row.missing === 0));
   assert.ok(buildPremiumAudioPlan("interests").coverage.every(row => row.language === "ko" ? row.recorded === 0 && row.missing === 12 : row.recorded === 12 && row.missing === 0));

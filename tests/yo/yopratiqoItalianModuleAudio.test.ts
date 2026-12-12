@@ -1,4 +1,5 @@
 /** Verify the public MP3 player against learner actions and real media event order. */
+import { italianViolettaPath } from "@/lib/yo/audio/italianPremium";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -63,7 +64,9 @@ test("no recording is constructed or downloaded until a learner clicks Listen", 
   assert.equal(audioCalls.length, 1);
   const item = getItalianBolognaAudioItem(FIRST);
   assert.ok(item);
-  assert.equal(audioCalls[0].initialSrc, `${ORIGIN}/storage/v1/object/public/yopratiqo-audio/${item.storagePath}`);
+  const recording = italianViolettaPath(FIRST);
+  assert.ok(recording && recording !== item.storagePath);
+  assert.equal(audioCalls[0].initialSrc, recording);
   assert.equal(audioCalls[0].playCalls, 1);
   assert.equal(audioCalls[0].preload, "none");
   assert.equal(audioCalls[0].playbackRate, 1);
@@ -237,14 +240,19 @@ test("a synchronous media failure gives the same usable retry path", () => {
   assert.ok(view.getByRole("button", { name: `Listen : ${FIRST}` }));
 });
 
-test("missing configuration or unknown text never silently substitutes browser speech", () => {
+test("bundled Italian playback is independent of the remote storage configuration", () => {
   delete process.env.NEXT_PUBLIC_SUPABASE_URL;
   const view = render(node());
   fireEvent.click(view.getByRole("button", { name: `Listen : ${FIRST}` }));
-  assert.match(view.getByRole("status").textContent ?? "", /recording is unavailable/);
-  assert.equal(audioCalls.length, 0);
+  assert.equal(audioCalls.length, 1);
+  assert.equal(audioCalls[0].initialSrc, italianViolettaPath(FIRST));
+  assert.equal(audioCalls[0].playCalls, 1);
+  assert.equal(view.queryByRole("status"), null);
   process.env.NEXT_PUBLIC_SUPABASE_URL = ORIGIN;
-  view.rerender(node("not a registered course phrase"));
+});
+
+test("unknown text never silently substitutes browser speech", () => {
+  const view = render(node("not a registered course phrase"));
   fireEvent.click(view.getByRole("button", { name: /Listen : not a registered/ }));
   assert.match(view.getByRole("status").textContent ?? "", /recording is unavailable/);
   assert.equal(audioCalls.length, 0);

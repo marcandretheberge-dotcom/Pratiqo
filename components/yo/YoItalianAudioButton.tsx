@@ -40,6 +40,7 @@
  */
 
 import { useMemo } from "react";
+import { italianPremiumPath } from "@/lib/yo/audio/italianPremium";
 import { YoAudioPlayer } from "@/components/yo/YoAudioPlayer";
 import { YoPronunciationButton } from "@/components/yo/YoPronunciationButton";
 import {
@@ -118,11 +119,13 @@ export function YoItalianAudioButton({
     [text, moduleId, lessonId, type, accentProfile],
   );
 
-  if (item) {
+  const premium = accentProfile === "italian_standard" && speechLang === "it-IT" ? italianPremiumPath(text) : undefined;
+  const path = premium ?? item?.storagePath;
+  if (path) {
     return (
       <YoAudioPlayer
-        storagePath={item.storagePath}
-        label={item.text}
+        storagePath={path}
+        label={item?.text ?? text}
         size={size}
         className={className}
       />
