@@ -21,9 +21,14 @@ speech only, not authorizations, spending caps, dollars or prepaid OpenAI credit
   sample to completion after a button tap. No HTTP requests. The focused
   regression suite passed (30 tests); scoped lint had no errors and one
   pre-existing reduced-motion warning in YoFlashcardPreview.
-- This is not a signed app or a release. The offline packager correctly rejected
-  uncommitted media. Pin a reviewed, reachable media revision before rebuilding,
-  then test cold restart and playback on physical iOS and Android devices.
+- Offline package verified at media revision `b15ca4d6`: 12 units, 36 lessons.
+  With networking disabled, Chromium played local audio, preserved the second
+  unit and checkpoint on cold restart, and checked the Rome–Palermo flight.
+  The builder also archives older files for content outside the spoken-prompt
+  inventory, including printed options. The 794 count applies to the speaking
+  plan, not every archive entry. No signed app or physical phone test.
+- The scope checks pin the exact prompt-to-file mapping independently of the
+  index, verify each added MP3's bytes, and reject changes to existing files.
 
 ## Reproduce locally
 

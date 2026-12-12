@@ -14,6 +14,18 @@ import published from "../../lib/yo/audio/premiumPublished.json";
 import { courseAudioPaths } from "../../lib/yo/italian/course/courseAudio.server";
 import { personalizedItalianUnits } from "../../lib/yo/personalized/courseData";
 import { italianPremiumPlan, italianRecordingScript } from "../../scripts/plan-yo-italian-premium";
+import { hasOnlyItalianVoiceAddition, matchesItalianVoiceBytes } from "../helpers/italianVoiceScope";
+
+test("the Italian addition gate rejects altered bytes, renames, new clips and replacements", () => {
+  const [first, second] = new Set(Object.values(voiceIndex));
+  const file = "public/audio/yo/italian-voice/v1/" + first + ".mp3";
+  const bytes = readFileSync(file);
+  assert.ok(matchesItalianVoiceBytes(file, bytes));
+  assert.equal(matchesItalianVoiceBytes(file, bytes.subarray(1)), false);
+  assert.equal(matchesItalianVoiceBytes(file.replace(first, second), bytes), false);
+  assert.equal(matchesItalianVoiceBytes(file.replace(first, "0".repeat(64)), bytes), false);
+  assert.equal(hasOnlyItalianVoiceAddition(file, "HEAD"), false);
+});
 
 test("every existing Italian premium clip resolves to the hash-verified local MP3", () => {
   const records = [...published.filter(r => r.locale === "it-IT"), ...interest.recordings];
