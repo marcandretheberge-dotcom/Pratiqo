@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { hasOnlyMontevideoAudioAddition } from "../helpers/montevideoAudioScope";
+import { hasOnlyValeriaAudioAddition } from "../helpers/montevideoAudioScope";
 
 import { dominicanRepublicA1 } from "@/lib/yo/dominicanRepublicA1";
 import { dominicanRepublicA2Capstone } from "@/lib/yo/dominicanRepublicA2Capstone";
@@ -319,8 +319,7 @@ test("module files keep restricted systems out of this pedagogical patch", () =>
   ];
   for (const file of files) {
     const normalized = file.replace(/\\/g, "/");
-    if (normalized.startsWith("public/audio/yo/es/montevideo/valeria-v1/")
-      && hasOnlyMontevideoAudioAddition(normalized, "origin/main")) continue;
+    if (hasOnlyValeriaAudioAddition(normalized, "origin/main")) continue;
     assert.ok(
       !forbidden.some((pattern) => pattern.test(normalized)),
       `restricted file changed by pedagogical patch: ${file}`,

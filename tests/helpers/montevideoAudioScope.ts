@@ -44,6 +44,19 @@ const approved = new Map(Object.entries({
   "ventana.mp3": "55c6c4a5450a568d24b014ad527ef3b98a1b7ac6eed428554c81520ffbd13beb"
 }).map(([name, hash]) => [dir + name, hash]));
 const originals = new Map<string, Set<string>>();
+// The five auditioned Palacio masters are additions only, pinned by path AND bytes.
+const palacio = new Map(Object.entries({
+  "saludo": "c53a469bfb2b1aa1ec4c030cd552124eb9a2a30763f9738e2b17634662d44961",
+  "residencia": "56494a827847d57ac881e49a0826705b30d0fa458c69a17475eaeff0ef5eb6eb",
+  "puerta-palacio": "c01a4afe5f45be79bc12efd49a9ae52f85f27adf580d670e80997417aa31d5a6",
+  "encuentro": "582d9e2f250cd52642ed3821ba31e419e1890447fca805637d147127958665ed",
+  "despacio": "d82b795d2fe5b85b78fdc33190b2eadd07e4e11f2debbce2779b0eda36d343d8",
+}).map(([id, hash]) => [dir + "palacio-valeria-v1/" + id + ".mp3", hash]));
+for (const [file, hash] of palacio) approved.set(file, hash);
+
+export function hasOnlyValeriaAudioAddition(file: string, base: string): boolean {
+  return (file.startsWith(dir + "valeria-v1/") || palacio.has(file)) && hasOnlyMontevideoAudioAddition(file, base);
+}
 // The approved set is pinned separately: editing the manifest cannot authorize a different take.
 const takes = Object.entries(valeria.recordings);
 const fingerprint = createHash("sha256").update(takes.map(([id,r]) => id + ":" + r.sha256).sort().join("\n")).digest("hex");

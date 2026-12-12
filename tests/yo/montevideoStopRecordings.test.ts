@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { approvedMontevideoClip, stopCaption, stopEntryExercise, stopListening } from "../../lib/yo/spanish/montevideoListening";
 import { initialTapProgress } from "../../lib/yo/practice/tapProgress";
+import { matchesApprovedMontevideoBytes } from "../helpers/montevideoAudioScope";
 
 test("the stop cues use the five approved Palacio masters, original Ana, and recorded Mercado guide", () => {
   const hashes = [
@@ -24,6 +25,13 @@ test("the stop cues use the five approved Palacio masters, original Ana, and rec
     ["Yoppo", "Ana", "Elena", "Yoppo", "Lucía", "Elena"]);
   assert.equal(stopCaption("Me llamo Ana. Soy de Canadá.")?.fr, "Je m’appelle Ana. Je viens du Canada.");
   assert.equal(stopCaption(stopListening("mercado-del-puerto")[0].cue!)?.speaker, "Yoppo");
+  for (const { cue } of stopListening("palacio-salvo")) {
+    const file = "public" + approvedMontevideoClip(cue!);
+    const bytes = readFileSync(file);
+    assert.ok(matchesApprovedMontevideoBytes(file, bytes));
+    assert.ok(!matchesApprovedMontevideoBytes(file, bytes.subarray(1)));
+    assert.ok(!matchesApprovedMontevideoBytes(file.replace(/[^/]+\.mp3$/, "unreviewed.mp3"), bytes));
+  }
 });
 
 test("listening never resets the core game or skips an outstanding listening review", () => {
