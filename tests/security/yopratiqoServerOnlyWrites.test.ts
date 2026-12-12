@@ -119,12 +119,25 @@ test("app code writes YoPratiqo tables only from service-role routes", () => {
   const allowedWriters = new Set([
     "app/api/yo/progress/route.ts",
     "app/api/bookings/[id]/yopratiqo-bridge/route.ts",
+    // Roadmap item 12: the tutor's objective tags.
+    "app/api/bookings/[id]/yopratiqo-objectives/route.ts",
+  ]);
+  // Roadmap item 12: the pre-lesson refresh receives the service-role client from its cron route.
+  const delegatedWriters = new Map([
+    ["lib/yopratiqo/bookingBridgeRefresh.ts", "app/api/cron/yopratiqo/bridge-refresh/route.ts"],
   ]);
   const writePattern =
-    /\.from\(\s*["'](?:booking_yopratiqo_learning_summaries|yopratiqo_progress_snapshots)["']\s*\)\s*\.(?:insert|upsert|update)\(/;
-  const offenders = files.filter((f) => !allowedWriters.has(f) && writePattern.test(read(f)));
+    /\.from\(\s*["'](?:booking_yopratiqo_learning_summaries|yopratiqo_progress_snapshots|yopratiqo_tutor_review_handoffs)["']\s*\)\s*\.(?:insert|upsert|update)\(/;
+  const offenders = files.filter((f) => !allowedWriters.has(f) && !delegatedWriters.has(f) && writePattern.test(read(f)));
   assert.deepEqual(offenders, []);
   for (const f of allowedWriters) {
     assert.match(read(f), /getSupabaseAdmin\(\)/, `${f} must write via the service-role client`);
+  }
+  for (const [lib, route] of delegatedWriters) {
+    const specifier = lib.replace(/^lib\//, "@/lib/").replace(/\.ts$/, "");
+    const importers = files.filter((f) => read(f).includes(`"${specifier}"`));
+    assert.deepEqual(importers, [route], `${lib} must only be called from ${route}`);
+    assert.match(read(route), /verifyCronSecret\(/, `${route} must require the cron secret`);
+    assert.match(read(route), /getSupabaseAdmin\(\)/, `${route} must pass the service-role client`);
   }
 });

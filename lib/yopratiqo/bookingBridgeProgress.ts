@@ -133,3 +133,29 @@ export async function loadBookingProgressSummary(db: SupabaseClient, userId: str
   });
   return summarizeSnapshotsForBridge(distinct, language);
 }
+
+export type BookedObjective = { courseId: string; moduleId: string; title: string };
+
+/**
+ * Authored objectives a tutor may tag after a lesson: every module of the
+ * booked language's current and legacy catalogs, each title listed once.
+ * Titles always come from authored content, never from the request.
+ */
+export async function listBookedObjectives(language: YoLearningLanguage): Promise<BookedObjective[]> {
+  const seen = new Set<string>();
+  const out: BookedObjective[] = [];
+  for (const [courseId, modules] of await catalogForBooking(language)) {
+    for (const [moduleId, title] of modules) {
+      if (seen.has(title.fr)) continue;
+      seen.add(title.fr);
+      out.push({ courseId, moduleId, title: title.fr.slice(0, 160) });
+    }
+  }
+  return out;
+}
+
+/** Resolve one (course, module) pair against the booked language only. */
+export async function resolveBookedObjective(language: YoLearningLanguage, courseId: string, moduleId: string): Promise<BookedObjective | null> {
+  const title = (await catalogForBooking(language)).get(courseId)?.get(moduleId);
+  return title ? { courseId, moduleId, title: title.fr.slice(0, 160) } : null;
+}

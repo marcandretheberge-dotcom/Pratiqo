@@ -6,22 +6,15 @@ import {
   parseClientConsentPayload,
   type BookingBridgeSummaryJson,
 } from "@/lib/yopratiqo/teacherBridgeBookingPersistence";
-import { bookingBridgeLanguage } from "@/lib/yopratiqo/bookingBridgeLanguage";
 import { loadBookingProgressSummary, modulePreviewRevision } from "@/lib/yopratiqo/bookingBridgeProgress";
-import { teacherBookingTimeZone, zonedWallTimeToUtc } from "@/lib/timezones";
+import {
+  BRIDGE_BOOKING_SELECT, bridgeBookingLanguage, bridgeBookingStartsAt, isBridgeShareableStatus, type BridgeBooking,
+} from "@/lib/yopratiqo/bookingBridgeContext";
 import { yoAccountRateLimit, yoIpRateLimit, type YoRateLimitRoute } from "@/lib/yopratiqo/routeRateLimits";
 
 export const runtime = "nodejs";
 
 type RouteParams = { params: Promise<{ id: string }> };
-type BridgeBooking = {
-  id: string; student_id: string; teacher_id: string; status: string;
-  slot_date: string | null; time_slot: string | null; date: string | null; time: string | null;
-  teacher_offer_id: string | null; teacher_offer_discipline_id_snapshot: string | null;
-  teacher_offer_specialite_snapshot: string | null; learner_profile_id: string | null;
-  teachers: { discipline: string | null; timezone: string | null; teacher_disciplines: { discipline_id: string; specialite: string | null }[] } | null;
-  learner_profiles: { owner_user_id: string; relationship: string; context_type: string | null; target_language: string | null } | null;
-};
 
 async function ownedBooking(req: Request, { params }: RouteParams, route: YoRateLimitRoute) {
   const ipLimited = await yoIpRateLimit(req, route);
@@ -62,7 +55,7 @@ async function ownedBooking(req: Request, { params }: RouteParams, route: YoRate
   const admin = getSupabaseAdmin();
   const { data: booking, error: bookingErr } = await admin
     .from("bookings")
-    .select("id, student_id, teacher_id, status, slot_date, time_slot, date, time, teacher_offer_id, teacher_offer_discipline_id_snapshot, teacher_offer_specialite_snapshot, learner_profile_id, teachers!teacher_id(discipline,timezone,teacher_disciplines(discipline_id,specialite)), learner_profiles!learner_profile_id(owner_user_id,relationship,context_type,target_language)")
+    .select(BRIDGE_BOOKING_SELECT)
     .eq("id", bookingId)
     .maybeSingle<BridgeBooking>();
 
@@ -77,17 +70,10 @@ async function ownedBooking(req: Request, { params }: RouteParams, route: YoRate
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const learner = booking.learner_profiles;
-  const offer = booking.teacher_offer_id || booking.teacher_offer_discipline_id_snapshot
-    ? { discipline: booking.teacher_offer_discipline_id_snapshot, specialty: booking.teacher_offer_specialite_snapshot }
-    : null;
-  const language = booking.learner_profile_id && learner?.owner_user_id !== user.id ? null
-    : bookingBridgeLanguage(offer, learner, booking.teachers?.discipline, booking.teachers?.teacher_disciplines.map(row => ({ discipline: row.discipline_id, specialty: row.specialite })));
-  const starts = zonedWallTimeToUtc({
-    dateIso: booking.slot_date || booking.date || "", slot: booking.time_slot || booking.time || "",
-    timeZone: teacherBookingTimeZone(booking.teachers?.timezone),
-  });
-  const upcoming = ["confirmed", "pending_payment"].includes(booking.status) && starts !== null && starts.getTime() > Date.now();
+  // booking.student_id === user.id here, so a profile booked for someone else resolves to null.
+  const language = bridgeBookingLanguage(booking);
+  const starts = bridgeBookingStartsAt(booking);
+  const upcoming = isBridgeShareableStatus(booking.status) && starts !== null && starts.getTime() > Date.now();
   return { admin, booking, user, language, upcoming };
 }
 
@@ -101,7 +87,7 @@ export async function GET(req: Request, ctx: RouteParams): Promise<Response> {
     .eq("student_id", user.id).maybeSingle();
   if (error) return NextResponse.json({ error: "Consent lookup failed" }, { status: 503 });
   try {
-    const active = ["confirmed", "pending_payment"].includes(booking.status);
+    const active = isBridgeShareableStatus(booking.status);
     const shared = active && consent?.teacher_id === booking.teacher_id && consent.consent_granted === true && consent.shared_language != null
       && consent.summary_version === BOOKING_BRIDGE_SUMMARY_VERSION && consent.summary?.discipline === consent.shared_language;
     const preview = !shared && upcoming && language ? await loadBookingProgressSummary(admin, user.id, language) : null;
