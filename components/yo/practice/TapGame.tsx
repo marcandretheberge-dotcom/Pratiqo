@@ -47,6 +47,7 @@ const CHEERS: Record<string, string[]> = {
 const cheersFor = (language: string) => CHEERS[language.slice(0, 2).toLowerCase()] ?? CHEERS.en;
 
 type TapGameProps = {
+  readings?: Record<string,string>;
   rounds: TapRound[]; gameId: string; language: string; locale: YoLocale;
   /** Called once each time every round (and every round to review) has been answered correctly. */
   onComplete?: () => void;
@@ -64,7 +65,8 @@ export function TapGame(props: TapGameProps) {
   return feedback.present ? <TapGameBoard {...props} /> : <LearningFeedbackProvider><TapGameBoard {...props} /></LearningFeedbackProvider>;
 }
 
-function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, completion, checkpoint, focus, singleTap = false }: TapGameProps) {
+function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, completion, checkpoint, focus, singleTap = false, readings }: TapGameProps) {
+  const gloss = (text:string) => readings?.[text] && <small lang={language.split("-")[0]+"-Latn"} className="block text-sm font-normal">{readings[text]}</small>;
   const key = tapProgressKey(gameId);
   const [progress, setProgress] = useState(start);
   const [ready, setReady] = useState(false);
@@ -257,7 +259,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
         <span className="yt-top-end">{count}{sound}</span></div>{progressBar}</>}
       <div className="yt-stage"><div className="yt-stage-content">
       {focus && <p className="yt-category">{ordering ? <Puzzle size={16}/> : <Layers size={16}/>} {title}</p>}
-      {round.cue && <blockquote lang={language}>{round.cue}</blockquote>}
+      {round.cue && <blockquote lang={language}>{round.cue}{gloss(round.cue)}</blockquote>}
       <div className="yt-prompt">
       <h2 ref={heading} tabIndex={-1}>{t(round.prompt, locale)}</h2>
       </div>
@@ -270,7 +272,8 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
       <div className={ordering ? "yt-tiles" : "yt-options"} role="group" aria-label={label("Réponses", "Answers", "Respuestas")}>
         {pool.map((word, i) => {
           const state = optionState(i);
-          return <button type="button" lang={language} key={i}
+          return <button type="button" lang={language} key={i} aria-label={readings?.[word] ? word : undefined}
+            aria-describedby={readings?.[word] ? gameId+"-reading-"+i : undefined}
             aria-pressed={focus && !ordering ? selected === i : undefined}
             disabled={!ready || (ordering ? tilesResult !== null || picked.includes(i) : outcome !== null || misses.includes(i) || i === removed)}
             data-selected={(ordering && picked.includes(i)) || undefined} data-state={state}
@@ -280,7 +283,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
               else pickChoice(i, event.detail);
             }}>
             {!ordering && i < 9 && <kbd aria-hidden>{i + 1}</kbd>}
-            <span>{word}</span>
+            <span>{word}{readings?.[word] && <small className="block text-sm font-normal" id={gameId+"-reading-"+i} lang={language.split("-")[0]+"-Latn"}>{readings[word]}</small>}</span>
             {state === "correct" && <Check size={18} aria-hidden className="yt-mark"/>}
             {state === "wrong" && <X size={18} aria-hidden className="yt-mark"/>}
           </button>;
@@ -298,7 +301,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
             <span><strong>{solved
               ? (helped ? label("Trouvé !", "Got it!", "¡Lo encontraste!") : label("Bien joué !", "Well done!", "¡Bien hecho!"))
               : label("La bonne réponse", "Correct answer", "Respuesta correcta")}</strong>
-              <span lang={language}>{model}</span></span>
+              <span lang={language}>{model}{gloss(model)}</span></span>
           </p>
           {cheer && <p className="yt-cheer" lang={language}>{cheer}</p>}
           {!focus && <YoppoAnswerReaction revision={answer.reaction} locale={locale}/>}

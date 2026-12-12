@@ -1,4 +1,5 @@
 import { arrivalListeningScenes, type ArrivalListeningScene, type ArrivalSceneId } from "../dominicanArrivalListening";
+import { restoreArrival } from "../shared/recordedArrival";
 import { lstr } from "../localize";
 import type { TapRound } from "../practice/tapRounds";
 
@@ -6,21 +7,8 @@ export const countryPath = "/yo/langues/espagnol/pays/republique-dominicaine";
 export const journeyPath = countryPath + "/module-2/voyage";
 export const bookmarkKey = "yo:preview:do:arrival:v1";
 export const gameId = (id: ArrivalSceneId) => bookmarkKey + ":" + id;
-export const stops = ["airport", "hotel"] as const;
-export type Bookmark = { stop: ArrivalSceneId; phase: "dialogue" | "practice" | "done"; line: number };
-export const departure: Bookmark = { stop: "airport", phase: "dialogue", line: 0 };
-
-export function restoreBookmark(raw: string | null): Bookmark {
-  try {
-    const p = JSON.parse(raw ?? "null") as Bookmark | null;
-    if (p && stops.includes(p.stop) && Number.isInteger(p.line) && p.line >= 0 &&
-      p.line < arrivalListeningScenes[p.stop].lines.length &&
-      (p.phase === "dialogue" || p.phase === "practice" || (p.phase === "done" && p.stop === "hotel"))) {
-      return { stop: p.stop, phase: p.phase, line: p.line };
-    }
-  } catch { /* An old or interrupted write must not prevent starting the journey. */ }
-  return { ...departure };
-}
+export { departure, stops, type Bookmark } from "../shared/recordedArrival";
+export const restoreBookmark = (raw:string|null) => restoreArrival(raw,arrivalListeningScenes);
 
 export function journeyLine(scene: ArrivalListeningScene, text: string) {
   const direct = [...scene.lines, ...scene.practiceLines].find(line => line.target === text);

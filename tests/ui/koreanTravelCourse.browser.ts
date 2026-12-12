@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { playPrimer } from "./koreanPrimerFlow";
 import { chromium, type Page } from "playwright";
 import { koreanCheckpoint, koreanRounds, koreanStops } from "../../lib/yo/korean/course";
 import type { TapRound } from "../../lib/yo/practice/tapRounds";
@@ -34,6 +35,7 @@ async function run() {
     await page.goto(base + "/yo/langues/coreen?lang=en");
     await page.getByTestId("cookie-consent-banner").getByRole("button").nth(1).click();
     await page.getByRole("link", { name: "Start learning now", exact: true }).click();
+    await playPrimer(page,false);
     for (const [i, stop] of koreanStops.entries()) {
       await page.getByRole("heading", { name: stop.title.en, exact: true }).waitFor();
       await page.getByRole("button", { name: "Start exercise", exact: true }).click();

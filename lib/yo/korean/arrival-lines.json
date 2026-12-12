@@ -1,0 +1,123 @@
+[
+  {
+    "id": "airport-01",
+    "role": "traveller",
+    "ko": "실례합니다. 출구가 어디예요?",
+    "translation": {
+      "fr": "Excusez-moi. Où est la sortie ?",
+      "en": "Excuse me. Where is the exit?",
+      "es": "Disculpe. ¿Dónde está la salida?"
+    }
+  },
+  {
+    "id": "airport-02",
+    "role": "staff",
+    "ko": "오른쪽으로 가세요.",
+    "translation": {
+      "fr": "Allez à droite.",
+      "en": "Go to the right.",
+      "es": "Vaya a la derecha."
+    }
+  },
+  {
+    "id": "airport-03",
+    "role": "traveller",
+    "ko": "공항버스는 어디에서 타요?",
+    "translation": {
+      "fr": "Où est-ce que je prends le bus de l’aéroport ?",
+      "en": "Where do I catch the airport bus?",
+      "es": "¿Dónde tomo el autobús del aeropuerto?"
+    }
+  },
+  {
+    "id": "airport-04",
+    "role": "staff",
+    "ko": "밖으로 나가서 왼쪽으로 가세요.",
+    "translation": {
+      "fr": "Sortez, puis allez à gauche.",
+      "en": "Go outside, then turn left.",
+      "es": "Salga y luego vaya a la izquierda."
+    }
+  },
+  {
+    "id": "airport-05",
+    "role": "traveller",
+    "ko": "네, 감사합니다.",
+    "translation": {
+      "fr": "D’accord, merci.",
+      "en": "Okay, thank you.",
+      "es": "De acuerdo, gracias."
+    }
+  },
+  {
+    "id": "hotel-01",
+    "role": "staff",
+    "ko": "어서 오세요. 예약하셨어요?",
+    "translation": {
+      "fr": "Bienvenue. Avez-vous réservé ?",
+      "en": "Welcome. Do you have a reservation?",
+      "es": "Bienvenida. ¿Tiene una reserva?"
+    }
+  },
+  {
+    "id": "hotel-02",
+    "role": "traveller",
+    "ko": "네, 2박 예약했어요.",
+    "spoken": "네, 이 박 예약했어요.",
+    "translation": {
+      "fr": "Oui, j’ai réservé pour deux nuits.",
+      "en": "Yes, I booked two nights.",
+      "es": "Sí, reservé dos noches."
+    }
+  },
+  {
+    "id": "hotel-03",
+    "role": "staff",
+    "ko": "성함이 어떻게 되세요?",
+    "translation": {
+      "fr": "À quel nom, s’il vous plaît ?",
+      "en": "May I have your name?",
+      "es": "¿Me dice su nombre, por favor?"
+    }
+  },
+  {
+    "id": "hotel-04",
+    "role": "traveller",
+    "ko": "김민서입니다.",
+    "translation": {
+      "fr": "Je m’appelle Kim Minseo.",
+      "en": "My name is Kim Minseo.",
+      "es": "Me llamo Kim Minseo."
+    }
+  },
+  {
+    "id": "hotel-05",
+    "role": "staff",
+    "ko": "여기 방 열쇠예요.",
+    "translation": {
+      "fr": "Voici la clé de votre chambre.",
+      "en": "Here’s your room key.",
+      "es": "Aquí tiene la llave de su habitación."
+    }
+  },
+  {
+    "id": "hotel-06",
+    "role": "traveller",
+    "ko": "아침 식사는 몇 시에 시작해요?",
+    "translation": {
+      "fr": "À quelle heure commence le petit-déjeuner ?",
+      "en": "What time does breakfast start?",
+      "es": "¿A qué hora empieza el desayuno?"
+    }
+  },
+  {
+    "id": "hotel-07",
+    "role": "staff",
+    "ko": "아침 일곱 시에 시작해요.",
+    "translation": {
+      "fr": "Il commence à sept heures du matin.",
+      "en": "It starts at seven in the morning.",
+      "es": "Empieza a las siete de la mañana."
+    }
+  }
+]

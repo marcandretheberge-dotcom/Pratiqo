@@ -11,5 +11,10 @@ export default async function Page({params,searchParams}:Props){
  // Italian already has the reviewed module; preserve its exact profile, drafts and achievements.
  if(p.language==='italien')redirect(`/yo/langues/italien/parcours?lang=${locale}`);
  const course=findIntroCourse(p.language);if(!course)notFound();
- return <SharedIntro key={course.language} course={course} locale={locale} audio={introAudioPaths(course)}/>;
+ const intro=<SharedIntro key={course.language} course={course} locale={locale} audio={introAudioPaths(course)}/>;
+ if(p.language==="coreen"){
+   const { HangeulFirst }=await import("@/components/yo/korean/HangeulFirst");
+   return <HangeulFirst locale={locale}>{intro}</HangeulFirst>;
+ }
+ return intro;
 }
