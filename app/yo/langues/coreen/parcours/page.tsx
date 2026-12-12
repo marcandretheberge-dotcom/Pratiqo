@@ -21,6 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
       {label("Voyager avec Yoppo : d’Incheon à Séoul","Travel with Yoppo: Incheon to Seoul","Viaja con Yoppo: de Incheon a Seúl")} <span aria-hidden>→</span>
     </Link>}
     <details><summary className="cursor-pointer py-3">{label("Étapes du cours","Course stops","Etapas del curso")}</summary>
+      <Link className="block border-t py-3" href={href("hangeul?atelier=1")}>{label("Revoir la lecture et le tracé du hangeul","Review Hangeul reading and writing","Repasar la lectura y escritura del hangeul")}</Link>
       <Link className="block border-t py-3" href={buildYoLocaleHref("/yo/langues/coreen/demarrer", locale)}>{label("Premiers mots en coréen","First words in Korean","Primeras palabras en coreano")}</Link>
       <ol>{koreanStops.map((stop,i)=><li key={stop.id}><Link className="block border-t py-3" href={href(stop.id)}>{i+1} · {t(stop.title,locale)}</Link></li>)}</ol>
       <Link className="block border-t py-3" href={href("bilan")}>{label("Bilan de voyage","Travel checkpoint","Balance del viaje")}</Link>

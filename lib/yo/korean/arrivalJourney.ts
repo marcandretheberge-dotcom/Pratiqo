@@ -3,6 +3,7 @@ import type { YoLocalizedString } from "../types";
 import type { TapRound } from "../practice/tapRounds";
 import type { ArrivalStage, ArrivalStop, RecordedArrival, RecordedLine } from "../shared/recordedArrival";
 import script from "./arrival-lines.json";
+import { readingsFor } from "./readings";
 
 const root = "/images/yo/voyage/ko";
 const home = "/yo/langues/coreen/parcours";
@@ -24,6 +25,7 @@ function stage(id:ArrivalStop, title:YoLocalizedString, goal:YoLocalizedString, 
     return {kind:"quiz",cue:cue===undefined?undefined:lines[cue].target,prompt,answer,alternatives};
   });
   return {title,goal,image:root+"/"+id+".webp",lines,rounds,clips,
+    readings:readingsFor(rounds,lines.map(line=>line.target)),
     credit:id==="airport" ? {author:"Arne Müseler / arne-mueseler.com",source:"https://commons.wikimedia.org/wiki/File:Incheon_International_Airport_Terminal_1_Arrival.jpg",license:"CC BY-SA 3.0 DE",url:"https://creativecommons.org/licenses/by-sa/3.0/de/"}:
       {author:"Cmhcjj",source:"https://commons.wikimedia.org/wiki/File:Millennium_Seoul_Hilton_Atrium.jpg",license:"CC BY-SA 4.0",url:"https://creativecommons.org/licenses/by-sa/4.0/"}};
 }

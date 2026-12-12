@@ -11,6 +11,7 @@ export type ArrivalStage = {
   title:YoLocalizedString; goal:YoLocalizedString; image:string;
   credit?:{author:string;source:string;license:string;url:string};
   lines:RecordedLine[]; rounds:TapRound[]; clips:Record<string,Clip>;
+  readings?:Record<string,string>;
 };
 export type RecordedArrival = {
   language:string; speechLocale:string; bookmarkKey:string; home:string;

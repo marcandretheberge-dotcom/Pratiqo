@@ -4,6 +4,7 @@ import { expect } from "playwright/test";
 import { arrivalListeningScenes } from "../../lib/yo/dominicanArrivalListening";
 import { journeyPath, journeyRounds, stops } from "../../lib/yo/spanish/dominicanJourney";
 import { koreanArrival, arrivalPath } from "../../lib/yo/korean/arrivalJourney";
+import { playPrimer } from "./koreanPrimerFlow";
 
 const host = new URL(process.env.PRODUCT_QA_URL || "http://127.0.0.1:54862");
 const korean = process.env.QA_ARRIVAL === "ko";
@@ -29,6 +30,7 @@ async function main() {
     assert.equal((await page.goto(new URL((korean?arrivalPath:journeyPath)+"?lang=fr",host).href,{waitUntil:"domcontentloaded"}))?.status(),200);
     const button = (name:string) => page.getByRole("button",{name,exact:true});
     await button("Nécessaires seulement").waitFor({timeout:2000}).then(()=>button("Nécessaires seulement").click()).catch(()=>{});
+    if(korean)await playPrimer(page,true);
     await expect(button("Partir avec Yoppo")).toBeEnabled();
     assert.equal(events.length,0,"opening the map must not speak");
     const options = page.getByRole("group",{name:"Réponses"});

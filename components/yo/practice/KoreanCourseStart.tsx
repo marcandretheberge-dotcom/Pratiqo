@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { buildYoLocaleHref } from "@/lib/yo/localize";
 import { parseTapProgress, tapProgressKey } from "@/lib/yo/practice/tapProgress";
 import type { YoLocale } from "@/lib/yo/types";
+import { primerKey, restorePrimer } from "@/lib/yo/korean/hangeulPrimer";
 
 function subscribe(refresh: () => void) {
   window.addEventListener("storage", refresh);
@@ -21,7 +22,8 @@ export function KoreanCourseStart({ stops, locale }: { stops: { id: string; roun
       for (const [index, stop] of stops.entries()) {
         const progress = parseTapProgress(localStorage.getItem(tapProgressKey("ko:travel:v1:" + stop.id)), stop.rounds);
         if (progress.position < stop.rounds + progress.review.length) {
-          return index === 0 && !progress.position && !progress.review.length ? -1 : index;
+          return index === 0 && !progress.position && !progress.review.length &&
+            !restorePrimer(localStorage.getItem(primerKey)).step ? -1 : index;
         }
       }
       return stops.length;

@@ -62,7 +62,7 @@ export function RecordedArrivalJourney({locale, journey}: {locale: YoLocale; jou
     setInside(true);
   }
   if (inside && place.phase === "practice") return <TapGame key={place.stop} gameId={gameId(place.stop)} language={journey.language} locale={locale}
-    rounds={scene.rounds} singleTap onComplete={finishStop} focus={{active:true, label:name(place.stop),
+    rounds={scene.rounds} readings={scene.readings} singleTap onComplete={finishStop} focus={{active:true, label:name(place.stop),
       close:()=>setInside(false), open:()=>setInside(true), speakModelAfterCue:true, audio:(text, fallback)=>{
         const clip = scene.clips[text];
         return clip ? <IntroAudio key={clip.id} text={clip.target} path={clip.audioSrc} label={clip.target}
@@ -83,6 +83,7 @@ export function RecordedArrivalJourney({locale, journey}: {locale: YoLocale; jou
       {scene.credit && <p className="text-xs text-stone-600">{L("Photo recadrée","Cropped photo","Foto recortada")}: <a href={scene.credit.source} className="underline">{scene.credit.author}</a> · <a href={scene.credit.url} className="underline">{scene.credit.license}</a></p>}
       <div className="flex items-center gap-3"><Image src={yoppo} width={52} height={52} alt="Yoppo"/><p className="font-semibold">{t(line.speaker,locale)}</p></div>
       <h1 lang={journey.language} className="text-2xl font-semibold leading-snug">{line.target}</h1>
+      {scene.readings?.[line.target] && <p lang={journey.language+"-Latn"} className="text-sm text-teal-800">{scene.readings[line.target]}</p>}
       <IntroAudio locale={locale} speechLocale={journey.speechLocale} text={line.target} label={line.target} path={line.audioSrc}
         recordedOnly playbackElement={media} autoPlay suppressAutoPlay={()=>quiet} onRecordingEnded={nextLine}/>
       {locale !== journey.language && <details><summary className="w-fit cursor-pointer py-2 text-sm underline">{L("Traduction de cette réplique","Translate this line","Traducir esta frase")}</summary><p>{t(line.translation,locale)}</p></details>}
