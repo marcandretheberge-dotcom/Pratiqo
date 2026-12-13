@@ -30,3 +30,8 @@ export function targetTextProps(language: unknown): { lang?: string; dir: YoText
 
 // Layout: put dir on the container of a tile row. The browser then orders the
 // tiles right-to-left; do not also reverse the array, or the order flips back.
+
+/** dir attribute for target-language text: "rtl" for Arabic, absent otherwise so existing pages keep their markup. */
+export function targetDir(language: unknown): "rtl" | undefined {
+  return isRightToLeft(language) ? "rtl" : undefined;
+}

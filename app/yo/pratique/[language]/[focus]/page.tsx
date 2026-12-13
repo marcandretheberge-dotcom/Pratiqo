@@ -4,7 +4,8 @@ import { YoAppHeader } from "@/components/yo/YoAppHeader";
 import { YoDocumentLanguage } from "@/components/yo/YoDocumentLanguage";
 import { RememberStudy } from "@/components/yo/study/StudyBookmark";
 import { StudyLinks } from "@/components/yo/study/StudyLinks";
-import { isYoDraftLanguage, learningLanguageId, learningLanguages } from "@/lib/yo/config/languages";
+import { learningLanguageId, learningLanguages } from "@/lib/yo/config/languages";
+import { isYoLanguageVisible } from "@/lib/yo/config/draftPreview";
 import { getYoLocale, lstr, t } from "@/lib/yo/localize";
 import { loadStudyMaterial } from "@/lib/yo/study/material";
 import { sceneTitles, studyFocuses, studyHref, studyScenes, studyTracks } from "@/lib/yo/study/navigation";
@@ -23,7 +24,7 @@ export default async function StudyPage({ params, searchParams }: Props) {
   const focus = studyFocuses.find(value => value === path.focus);
   const scene = query.scene === undefined ? "train" : studyScenes.find(value => value === query.scene);
   // Draft languages (Arabic for now) stay unreachable until their content is reviewed.
-  if (!language || isYoDraftLanguage(language) || !focus || !scene) notFound();
+  if (!language || !isYoLanguageVisible(language) || !focus || !scene) notFound();
 
   const locale = getYoLocale(query.lang);
   const target = learningLanguages[language];
