@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
+import { sharedAccountEnabled, watchAccount } from "@/lib/mobile/sharedAccount";
 import {
   isPratiqoNativeApp,
   postPratiqoNativeMessage,
@@ -18,6 +19,7 @@ export function MobileNativeBridge() {
     if (!isPratiqoNativeApp()) return;
 
     document.documentElement.dataset.pratiqoNativeApp = "true";
+    if (sharedAccountEnabled()) return watchAccount(getSupabaseClient());
 
     const handleSession = async (event: Event) => {
       const detail = (event as CustomEvent<NativeSessionDetail>).detail;
