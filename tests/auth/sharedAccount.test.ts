@@ -1,7 +1,28 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
-import { sharedAccountEnabled, authorizeAccount, watchAccount } from "../../lib/mobile/sharedAccount";
+import { sharedAccountEnabled, authorizeAccount, watchAccount, accountCallback } from "../../lib/mobile/sharedAccount";
+import { GET as providerReturn } from "../../app/auth/callback/mobile/route";
+
+test("the HTTPS return forwards only a single code and the originating attempt to the fixed app URL", () => {
+  const attempt = crypto.randomUUID();
+  const url = accountCallback + "?attempt=" + attempt;
+  const code = "test_code_1234";
+  const response = providerReturn(new Request(url + "&code=" + code));
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get("location"), "pratiqo://auth/callback?attempt=" + attempt + "&code=" + code);
+  assert.match(response.headers.get("cache-control")!, /no-store/);
+  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+  for (const path of [accountCallback, url + "&attempt=" + attempt, accountCallback + "?attempt=wrong"]) {
+    const invalid = providerReturn(new Request(path));
+    assert.equal(invalid.status, 400);
+    assert.equal(invalid.headers.get("location"), null);
+  }
+  for (const extra of ["&error=cancelled", "&code=duplicate", "&next=https://example.invalid", "&access_token=ignored"]) {
+    const invalid = providerReturn(new Request(url + "&code=" + code + extra));
+    assert.equal(invalid.headers.get("location"), "pratiqo://auth/callback?attempt=" + attempt + "&error=invalid_return");
+  }
+});
 
 function browser() {
   const events: Array<{type:string;scope?:string;attempt?:string}> = [];

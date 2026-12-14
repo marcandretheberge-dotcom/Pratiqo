@@ -6,7 +6,8 @@ declare global {
   }
 }
 
-export const accountCallback = "pratiqo://auth/callback";
+// Supabase allows the apex HTTPS domain, not the app's private URL scheme.
+export const accountCallback = "https://pratiqo.ca/auth/callback/mobile";
 
 export function sharedAccountEnabled() {
   return typeof window !== "undefined" && window.top === window &&
