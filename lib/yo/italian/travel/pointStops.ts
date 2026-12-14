@@ -3,7 +3,8 @@ import type { CourseProgress } from "../course/courseProgress";
 import type { CourseCatalog } from "../course/courseTypes";
 import { ITALIAN_CITY_IDENTITIES } from "../cityIdentity";
 import {
-  carryOverEarnedStops, departureBlocker, departureCost, destinationCost,
+  carryOverEarnedStops, depart, departureBlocker, departureCost, destinationCost, freshLedger, freshTrip,
+  grantMonthly, readLedger, readTrip, serializeLedger,
   type Destination, type PointsLedger, type TripProgress,
 } from "../../trips/travelPoints";
 
@@ -15,12 +16,21 @@ import {
  * stamped when its unit final is passed, exactly as the course already scores it.
  * A unit passed before the points rules stays earned and costs nothing.
  *
- * Hidden: no page uses this yet (ITALIAN_POINT_STOPS_ENABLED is false). The
- * existing Italian pass pilot (lib/yo/passPilot) is left as it is until
- * Marc-André decides how passes give way to points.
+ * The learner sees these points as "coins" (Marc-André's word, 14 December 2026):
+ * coins replace the Italian test passes.
+ *
+ * Hidden: ITALIAN_POINT_STOPS_ENABLED is false. The coins map only opens in
+ * local development, or on a build with NEXT_PUBLIC_YO_COINS_PREVIEW=italian.
  */
 export const ITALIAN_POINT_STOPS_ENABLED = false;
+export const showItalianCoins = ITALIAN_POINT_STOPS_ENABLED || process.env.NEXT_PUBLIC_YO_COINS_PREVIEW === "italian";
+export const italianCoinsPath = "/yo/langues/italien/parcours/coins";
 export const ITALY_TRIP_STORAGE_KEY = "yopratiqo:trip:it:v2";
+/**
+ * Coin balance for Italy. Kept per destination until the shared-wallet question
+ * is answered; a shared balance would only change this key.
+ */
+export const ITALY_POINTS_STORAGE_KEY = "yopratiqo:points:it:v1";
 
 export const italyDestination: Destination = {
   id: "it",
@@ -69,3 +79,28 @@ export function italyStopViews(ledger: PointsLedger, trip: TripProgress): ItalyS
     };
   });
 }
+
+export type ItalyMapState =
+  | { kind: "unknown" }
+  | { kind: "ok"; ledger: PointsLedger; trip: TripProgress; changed: boolean };
+
+/**
+ * Open the map from what this device saved. A damaged save reads as unknown:
+ * nothing is written and no balance is recreated over it.
+ */
+export function openItalyMap(rawLedger: string | null, rawTrip: string | null, catalog: CourseCatalog, progress: CourseProgress, now: number): ItalyMapState {
+  const ledgerRead = readLedger(rawLedger);
+  const tripRead = readTrip(rawTrip, italyDestination);
+  if (ledgerRead.kind === "unknown" || tripRead.kind === "unknown") return { kind: "unknown" };
+  const startLedger = ledgerRead.kind === "ok" ? ledgerRead.ledger : freshLedger(now);
+  const ledger = grantMonthly(startLedger, now);
+  const startTrip = tripRead.kind === "ok" ? tripRead.trip : freshTrip(italyDestination);
+  const trip = syncItalyTrip(startTrip, catalog, progress);
+  const changed = ledgerRead.kind === "empty" || tripRead.kind === "empty"
+    || serializeLedger(ledger) !== serializeLedger(startLedger) || JSON.stringify(trip) !== JSON.stringify(startTrip);
+  return { kind: "ok", ledger, trip, changed };
+}
+
+/** Leave for one Italian city: the plane for Bologna, 200 coins for the next ones. */
+export const departItaly = (ledger: PointsLedger, trip: TripProgress, unitId: string, now: number) =>
+  depart(ledger, italyDestination, trip, unitId, now);

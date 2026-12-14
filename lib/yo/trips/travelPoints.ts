@@ -21,6 +21,15 @@
 
 export const TRAVEL_POINTS = { start: 2000, plane: 1500, hop: 200, monthly: 200 } as const;
 
+/**
+ * Price of one country, as Marc-André set it on 14 December 2026: "comme les
+ * autres, 39,99 $". Recorded only: nothing sells it (checkout stays closed by
+ * YOPRATIQO_PAID_CHECKOUT_ENABLED=false). The currency is assumed CAD like the
+ * earlier test prices, to confirm. How this price sits beside point packs
+ * (the méga-brief had a 4 500-point pack at 39,99 $) is still open.
+ */
+export const COUNTRY_PRICE = { cents: 3999, currency: "CAD" } as const;
+
 export type MovementKind = "start" | "grant" | "purchase" | "plane" | "hop";
 export type Movement = { id: string; kind: MovementKind; amount: number; at: number };
 export type PointsLedger = { version: 1; movements: Movement[] };

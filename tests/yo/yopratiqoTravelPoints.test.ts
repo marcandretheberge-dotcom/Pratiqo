@@ -4,11 +4,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  TRAVEL_POINTS, addMovement, carryOverEarnedStops, depart, departureBlocker, destinationCost, freshLedger, freshTrip,
+  COUNTRY_PRICE, TRAVEL_POINTS, addMovement, carryOverEarnedStops, depart, departureBlocker, destinationCost, freshLedger, freshTrip,
   grantMonthly, pointsBalance, readLedger, readTrip, serializeLedger, stampStop, type Destination,
 } from "@/lib/yo/trips/travelPoints";
 import {
-  ITALIAN_POINT_STOPS_ENABLED, ITALY_TOTAL_COST, italyDestination, italyStopViews, syncItalyTrip,
+  ITALIAN_POINT_STOPS_ENABLED, ITALY_TOTAL_COST, departItaly, italyDestination, italyStopViews, openItalyMap,
+  showItalianCoins, syncItalyTrip,
 } from "@/lib/yo/italian/travel/pointStops";
 import { italianCourseCatalog as catalog, italianCourseUnits as units } from "@/lib/yo/italian/course/courseData";
 import { emptyCourseProgress, recordCourseAssessment } from "@/lib/yo/italian/course/courseProgress";
@@ -122,4 +123,22 @@ test("Italy: units passed before points are stamped for free; the next city cost
   moved = syncItalyTrip(moved, catalog, progress);
   assert.ok(moved.stamped.includes("u04"));
   assert.equal(pointsBalance(ledger), 1800);
+});
+
+test("Italy in coins: a first visit opens 2 000 coins, Bologna by plane leaves 500, a damaged save changes nothing", () => {
+  assert.equal(showItalianCoins, false);
+  assert.deepEqual(COUNTRY_PRICE, { cents: 3999, currency: "CAD" });
+  const opened = openItalyMap(null, null, catalog, emptyCourseProgress(), DEC);
+  assert.equal(opened.kind, "ok");
+  if (opened.kind !== "ok") return;
+  assert.equal(opened.changed, true);
+  assert.equal(pointsBalance(opened.ledger), 2000);
+  const flown = departItaly(opened.ledger, opened.trip, "u01", DEC);
+  assert.equal(pointsBalance(flown.ledger), 500);
+  // Reopening the saved state changes nothing and charges nothing.
+  const again = openItalyMap(serializeLedger(flown.ledger), JSON.stringify(flown.trip), catalog, emptyCourseProgress(), DEC);
+  assert.ok(again.kind === "ok" && !again.changed && pointsBalance(again.ledger) === 500);
+  assert.throws(() => departItaly(flown.ledger, flown.trip, "u02", DEC), /unstamped/);
+  assert.equal(openItalyMap("{broken", null, catalog, emptyCourseProgress(), DEC).kind, "unknown");
+  assert.equal(openItalyMap(null, "{broken", catalog, emptyCourseProgress(), DEC).kind, "unknown");
 });
