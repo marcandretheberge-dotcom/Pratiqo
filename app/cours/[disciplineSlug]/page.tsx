@@ -13,6 +13,7 @@ import {
   getSubjectLandingPageBySlug,
 } from "@/lib/seo/subjectLandingPages";
 import { getResourceArticleForDisciplineSlug } from "@/lib/marketing/resourceGuideHub";
+import { SiteDiscoveryLinks } from "@/components/seo/SiteDiscoveryLinks";
 
 export function generateStaticParams() {
   return SUBJECT_LANDING_PAGES.map((page) => ({ disciplineSlug: page.slug }));
@@ -205,6 +206,8 @@ export default async function SubjectLandingPage({
             </div>
           </section>
         </main>
+
+        <SiteDiscoveryLinks locale={locale} />
 
         <footer className="border-t border-[#E8E6DF] bg-white">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-4 px-4 py-5 text-xs text-[#6B6760] sm:px-6">

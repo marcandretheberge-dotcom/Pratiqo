@@ -6,6 +6,7 @@ import {
   orderCafeHeaderRules,
 } from "./lib/security/cafeRoomHeaders";
 import { localDiscoveryRedirects } from "./lib/seo/localDiscoveryRedirects";
+import { legacyLocalePrefixRedirects } from "./lib/seo/legacyLocalePrefixRedirects";
 import { yoSpeechHeaderRules } from "./lib/security/yoSpeechHeaders";
 
 /** Base connect-src (production-safe). Optional local sandbox origin appended only via CAFE_LOCAL_SUPABASE_CONNECT_ORIGIN. */
@@ -96,6 +97,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...localDiscoveryRedirects(),
+      ...legacyLocalePrefixRedirects(),
       // ── Canonical host: apex → www ────────────────────────────────────
       // Pratiqo's canonical production origin is `https://www.pratiqo.ca`
       // (see `lib/seo/site.ts` — used by metadataBase, every page's

@@ -6,8 +6,10 @@ import fr from "./locales/fr.json";
 import es from "./locales/es.json";
 import {
   DEFAULT_LOCALE,
+  SITE_DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
   detectLocale,
+  isCrawlerUserAgent,
   isLocale,
   localeToBcp47,
   normalizeLocale,
@@ -44,8 +46,10 @@ export function useTranslation(initialLocale: Locale | string | null | undefined
 
 export {
   DEFAULT_LOCALE,
+  SITE_DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
   detectLocale,
+  isCrawlerUserAgent,
   isLocale,
   localeToBcp47,
   normalizeLocale,

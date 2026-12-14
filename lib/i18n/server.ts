@@ -4,6 +4,7 @@ import fr from "./locales/fr.json";
 import es from "./locales/es.json";
 import {
   DEFAULT_LOCALE,
+  SITE_DEFAULT_LOCALE,
   normalizeLocale,
   type Dictionary,
   type Locale,
@@ -27,5 +28,7 @@ export function t(locale: Locale | string | null | undefined, key: TranslationKe
 
 export async function getLocale(): Promise<Locale> {
   const cookieStore = await cookies();
-  return normalizeLocale(cookieStore.get("pratiqo-locale")?.value);
+  const saved = cookieStore.get("pratiqo-locale")?.value;
+  // No saved preference (first visit, crawler): the site's own language.
+  return saved ? normalizeLocale(saved) : SITE_DEFAULT_LOCALE;
 }
