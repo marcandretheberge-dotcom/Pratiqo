@@ -4,12 +4,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  COUNTRY_PRICE, TRAVEL_POINTS, addMovement, carryOverEarnedStops, depart, departureBlocker, destinationCost, freshLedger, freshTrip,
+  COIN_PACKS, COUNTRY_ACCESS_COINS, TRAVEL_POINTS, TRAVEL_POINTS_STORAGE_KEY, addMovement, carryOverEarnedStops, depart,
+  departureBlocker, departureQuote, destinationCost, freshLedger, freshTrip,
   grantMonthly, pointsBalance, readLedger, readTrip, serializeLedger, stampStop, type Destination,
 } from "@/lib/yo/trips/travelPoints";
 import {
-  ITALIAN_POINT_STOPS_ENABLED, ITALY_TOTAL_COST, departItaly, italyDestination, italyStopViews, openItalyMap,
-  showItalianCoins, syncItalyTrip,
+  ITALIAN_POINT_STOPS_ENABLED, ITALY_POINTS_STORAGE_KEY, ITALY_TOTAL_COST, ITALY_TRIP_STORAGE_KEY, departItaly,
+  italyDestination, italyStopViews, openItalyMap, saveItalyMap, showItalianCoins, syncItalyTrip,
 } from "@/lib/yo/italian/travel/pointStops";
 import { italianCourseCatalog as catalog, italianCourseUnits as units } from "@/lib/yo/italian/course/courseData";
 import { emptyCourseProgress, recordCourseAssessment } from "@/lib/yo/italian/course/courseProgress";
@@ -127,7 +128,6 @@ test("Italy: units passed before points are stamped for free; the next city cost
 
 test("Italy in coins: a first visit opens 2 000 coins, Bologna by plane leaves 500, a damaged save changes nothing", () => {
   assert.equal(showItalianCoins, false);
-  assert.deepEqual(COUNTRY_PRICE, { cents: 3999, currency: "CAD" });
   const opened = openItalyMap(null, null, catalog, emptyCourseProgress(), DEC);
   assert.equal(opened.kind, "ok");
   if (opened.kind !== "ok") return;
@@ -141,4 +141,93 @@ test("Italy in coins: a first visit opens 2 000 coins, Bologna by plane leaves 5
   assert.throws(() => departItaly(flown.ledger, flown.trip, "u02", DEC), /unstamped/);
   assert.equal(openItalyMap("{broken", null, catalog, emptyCourseProgress(), DEC).kind, "unknown");
   assert.equal(openItalyMap(null, "{broken", catalog, emptyCourseProgress(), DEC).kind, "unknown");
+});
+
+test("offer as retained: one wallet per learner, a country at 4 300 coins, the 4 500 pack at 39,99 $ CA", () => {
+  assert.equal(ITALY_POINTS_STORAGE_KEY, TRAVEL_POINTS_STORAGE_KEY, "Italy uses the learner's single wallet");
+  assert.equal(COUNTRY_ACCESS_COINS, 4300);
+  assert.deepEqual(COIN_PACKS, [{ coins: 4500, cents: 3999, currency: "CAD" }]);
+  assert.equal(ITALY_TOTAL_COST, 3700, "city by city is not the country access");
+});
+
+test("the monthly grant catches up missed months, once each, on a test clock", () => {
+  const start = freshLedger(DEC);
+  const april = Date.UTC(2027, 3, 20);
+  const caught = grantMonthly(start, april);
+  assert.deepEqual(caught.movements.filter(m => m.kind === "grant").map(m => m.id),
+    ["grant:2027-01", "grant:2027-02", "grant:2027-03", "grant:2027-04"]);
+  assert.equal(pointsBalance(caught), 2800);
+  // Opening again the same month, or with a clock that went back, adds nothing.
+  assert.equal(grantMonthly(caught, april + 86400000), caught);
+  assert.equal(grantMonthly(caught, Date.UTC(2027, 1, 2)), caught);
+  // A device that already credited January and February only adds March and April.
+  const partial = grantMonthly(start, Date.UTC(2027, 1, 10));
+  assert.equal(pointsBalance(grantMonthly(partial, april)), 2800);
+  // A wrong clock far in the future is bounded.
+  assert.ok(grantMonthly(start, Date.UTC(2200, 0, 1)).movements.length <= 121);
+  assert.equal(grantMonthly(start, Number.NaN), start);
+});
+
+/** Storage double whose trip write can be made to fail. */
+function memoryStore() {
+  const data = new Map<string, string>();
+  const store = {
+    failTripWrite: false,
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (store.failTripWrite && key === ITALY_TRIP_STORAGE_KEY) throw Error("QuotaExceededError");
+      data.set(key, value);
+    },
+  };
+  return store;
+}
+
+test("Italy: a paid departure whose arrival was not saved resumes for 0 coin, never charged twice", () => {
+  // Bologna stamped, 300 coins left: Ferrara (u02) is paid 300 → 100.
+  let ledger = depart(freshLedger(DEC), italyDestination, freshTrip(italyDestination), "u01", DEC).ledger;
+  ledger = addMovement(ledger, { id: "it:hop:test-a", kind: "hop", amount: -200, at: DEC });
+  let trip = stampStop({ ...freshTrip(italyDestination), reached: ["u01"] }, "u01");
+  assert.equal(pointsBalance(ledger), 300);
+  const store = memoryStore();
+  saveItalyMap(store, ledger, trip);
+  store.failTripWrite = true;
+  const next = departItaly(ledger, trip, "u02", DEC);
+  assert.throws(() => saveItalyMap(store, next.ledger, next.trip), /Quota/);
+  // Restart: the wallet holds the debit, the trip does not hold the arrival.
+  const reopened = openItalyMap(store.getItem(ITALY_POINTS_STORAGE_KEY), store.getItem(ITALY_TRIP_STORAGE_KEY), catalog, emptyCourseProgress(), DEC);
+  assert.equal(reopened.kind, "ok");
+  if (reopened.kind !== "ok") return;
+  ({ ledger, trip } = reopened);
+  assert.equal(pointsBalance(ledger), 100);
+  assert.deepEqual(trip.reached, ["u01"]);
+  const view = italyStopViews(ledger, trip)[1];
+  assert.deepEqual([view.state, view.cost, view.resume, view.blocker], ["next", 0, true, null], "the button stays: Reprendre · 0 coin");
+  assert.deepEqual(departureQuote(ledger, italyDestination, trip, "u02"), { cost: view.cost, resume: true, blocker: null });
+  const resumed = departItaly(ledger, trip, "u02", DEC + 1);
+  assert.equal(pointsBalance(resumed.ledger), 100, "no second debit");
+  assert.deepEqual(resumed.trip.reached, ["u01", "u02"]);
+  // The next city is a normal hop again, and 100 coins are not enough.
+  const after = italyStopViews(resumed.ledger, stampStop(resumed.trip, "u02"))[2];
+  assert.deepEqual([after.cost, after.resume, after.blocker], [200, false, "insufficient"]);
+});
+
+test("a resumed departure still checks the map order and the previous stamp", () => {
+  let ledger = depart(freshLedger(DEC), uruguay, freshTrip(uruguay), "salvo", DEC).ledger;
+  ledger = addMovement(ledger, { id: "uy:hop:mercado", kind: "hop", amount: -200, at: DEC });
+  const unstamped = { ...freshTrip(uruguay), reached: ["salvo"] };
+  assert.deepEqual(departureQuote(ledger, uruguay, unstamped, "mercado"), { cost: 0, resume: true, blocker: "unstamped" });
+  assert.equal(departureBlocker(ledger, uruguay, freshTrip(uruguay), "mercado"), "order");
+});
+
+test("Italy: a missing wallet beside a paid trip is not refilled with 2 000 coins", () => {
+  const paid = depart(freshLedger(DEC), italyDestination, freshTrip(italyDestination), "u01", DEC).trip;
+  assert.deepEqual(openItalyMap(null, JSON.stringify(paid), catalog, emptyCourseProgress(), DEC), { kind: "reconcile" });
+  // Cities earned for free before the coins need no wallet: a first wallet opens normally.
+  let progress = emptyCourseProgress();
+  for (const unit of units.slice(0, 2)) {
+    progress = recordCourseAssessment(progress, catalog, unit.quiz.id, unit.quiz.questions.length, unit.quiz.questions.length, false);
+  }
+  const carried = syncItalyTrip(freshTrip(italyDestination), catalog, progress);
+  const opened = openItalyMap(null, JSON.stringify(carried), catalog, progress, DEC);
+  assert.ok(opened.kind === "ok" && pointsBalance(opened.ledger) === 2000);
 });

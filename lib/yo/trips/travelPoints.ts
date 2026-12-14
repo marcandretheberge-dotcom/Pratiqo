@@ -1,34 +1,43 @@
 /**
- * YoPratiqo travel points: one shared rule set for every destination map.
+ * YoPratiqo travel points ("coins" for the learner): one shared rule set for every destination map.
  *
- * Decided by Marc-André (12–13 December 2026):
- * - A learner starts with 2 000 points.
- * - The plane to a country costs 1 500 points, even for the first country.
+ * Decided by Marc-André (12–14 December 2026):
+ * - A learner starts with 2 000 coins.
+ * - The plane to a country costs 1 500 coins, even for the first country.
  *   It includes the first stop of that country (arrival and shuttle).
- * - Each trip to a stop not yet reached costs 200 points.
+ * - Each trip to a stop not yet reached costs 200 coins.
  * - Revisits, games, cards and retries are free; only a departure to a new stop costs.
- * - +200 points once per calendar month. Missing a day never removes anything.
+ * - +200 coins once per calendar month. A month missed is caught up later, never lost
+ *   and never credited twice. Missing a day never removes anything.
  *
- * Still open, deliberately not decided here: whether one balance is shared by
- * every language (recommended) or kept per destination, point packs and their
- * CAD prices, and the surprise envelope and two-player quest rewards. The ledger
- * below works for either wallet answer: the caller picks the storage key.
+ * Offer as retained on 14 December 2026 (recorded only, nothing sells it: checkout
+ * stays closed by YOPRATIQO_PAID_CHECKOUT_ENABLED=false):
+ * - One wallet per learner, shared by every language and country (TRAVEL_POINTS_STORAGE_KEY).
+ * - All prices are in Canadian dollars.
+ * - A whole country is a coin amount (COUNTRY_ACCESS_COINS), not a dollar price.
+ * - Coins are bought in packs; the 4 500-coin pack is 39,99 $ CA (COIN_PACKS).
+ * Not decided, deliberately absent: any rule that converts trips already paid in a
+ * country into the whole-country access. Do not add one without his word.
  *
  * The balance lives in a ledger kept apart from trip saves:
  * balance = start + grants + purchases − debits, each movement counted once by id.
- * Nothing here sells points; purchases are only read if a verified server adds them.
+ * Nothing here sells coins; purchases are only read if a verified server adds them.
  */
 
 export const TRAVEL_POINTS = { start: 2000, plane: 1500, hop: 200, monthly: 200 } as const;
 
+/** One wallet per learner: every destination reads and writes this single ledger. */
+export const TRAVEL_POINTS_STORAGE_KEY = "yopratiqo:points:v1";
+
 /**
- * Price of one country, as Marc-André set it on 14 December 2026: "comme les
- * autres, 39,99 $". Recorded only: nothing sells it (checkout stays closed by
- * YOPRATIQO_PAID_CHECKOUT_ENABLED=false). The currency is assumed CAD like the
- * earlier test prices, to confirm. How this price sits beside point packs
- * (the méga-brief had a 4 500-point pack at 39,99 $) is still open.
+ * Whole-country access, in coins (14 December 2026): access to the country, its
+ * final and its future stops. It never marks a lesson as passed. Recorded only:
+ * no screen offers it yet and no conversion from trips already paid is decided.
  */
-export const COUNTRY_PRICE = { cents: 3999, currency: "CAD" } as const;
+export const COUNTRY_ACCESS_COINS = 4300;
+
+/** Coin packs, Canadian dollars. Recorded only; checkout stays closed. */
+export const COIN_PACKS = [{ coins: 4500, cents: 3999, currency: "CAD" }] as const;
 
 export type MovementKind = "start" | "grant" | "purchase" | "plane" | "hop";
 export type Movement = { id: string; kind: MovementKind; amount: number; at: number };
@@ -58,11 +67,26 @@ export function addMovement(ledger: PointsLedger, movement: Movement): PointsLed
 /** "2026-12" in UTC. The same month on two devices gives the same id, so it is credited once. */
 export const monthKey = (at: number) => new Date(at).toISOString().slice(0, 7);
 
-/** The monthly +200. Nothing in the month the ledger started; at most once per month after. */
+/** Catch-up is bounded so a wrong clock can never flood the ledger. */
+const MAX_CATCH_UP_MONTHS = 120;
+
+/**
+ * The monthly +200. Nothing in the month the ledger started; then one grant per
+ * calendar month up to the month of `at`, months missed included. Each month has
+ * its own id (`grant:YYYY-MM`), so a second device, a second tab or a clock going
+ * back never credits a month twice.
+ */
 export function grantMonthly(ledger: PointsLedger, at: number): PointsLedger {
   const start = ledger.movements.find(m => m.kind === "start");
-  if (!start || monthKey(at) <= monthKey(start.at)) return ledger;
-  return addMovement(ledger, { id: `grant:${monthKey(at)}`, kind: "grant", amount: TRAVEL_POINTS.monthly, at });
+  if (!start || !Number.isFinite(at) || monthKey(at) <= monthKey(start.at)) return ledger;
+  const from = new Date(start.at);
+  let next = ledger;
+  for (let i = 1; i <= MAX_CATCH_UP_MONTHS; i++) {
+    const monthStart = Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + i, 1);
+    if (monthKey(monthStart) > monthKey(at)) break;
+    next = addMovement(next, { id: `grant:${monthKey(monthStart)}`, kind: "grant", amount: TRAVEL_POINTS.monthly, at: monthStart });
+  }
+  return next;
 }
 
 export type LedgerRead =
@@ -117,34 +141,54 @@ export const freshTrip = (destination: Destination): TripProgress =>
 export const movementId = (destination: Destination, stop: string) =>
   stop === destination.stops[0] ? `${destination.id}:plane` : `${destination.id}:hop:${stop}`;
 
-/** What going to `stop` costs now: 0 for a stop already reached. */
-export function departureCost(destination: Destination, trip: TripProgress, stop: string): number {
-  if (trip.reached.includes(stop)) return 0;
-  return stop === destination.stops[0] ? TRAVEL_POINTS.plane : TRAVEL_POINTS.hop;
-}
-
 export type DepartureBlocker = "unknown_stop" | "order" | "unstamped" | "insufficient";
 
-/** Why the learner cannot leave for `stop` now, or null. A reached stop is never blocked. */
-export function departureBlocker(ledger: PointsLedger, destination: Destination, trip: TripProgress, stop: string): DepartureBlocker | null {
+export type DepartureQuote = {
+  /** Coins this departure takes now: 0 for a stop reached, or already paid. */
+  cost: number;
+  /**
+   * The debit for this stop is already in the ledger but the trip never recorded
+   * the arrival (the second save failed, or another tab paid). Leaving again is
+   * free: the screen offers "Reprendre · 0 coin".
+   */
+  resume: boolean;
+  blocker: DepartureBlocker | null;
+};
+
+/**
+ * The one quote for a departure. The map and the engine both use it, so the
+ * screen can never ask for coins the engine would not take, or hide a departure
+ * the engine would allow.
+ */
+export function departureQuote(ledger: PointsLedger, destination: Destination, trip: TripProgress, stop: string): DepartureQuote {
   const index = destination.stops.indexOf(stop);
-  if (index < 0) return "unknown_stop";
-  if (trip.reached.includes(stop)) return null;
-  if (index !== trip.reached.length) return "order";
-  if (index > 0 && !trip.stamped.includes(destination.stops[index - 1])) return "unstamped";
-  if (pointsBalance(ledger) < departureCost(destination, trip, stop)) return "insufficient";
-  return null;
+  if (index < 0) return { cost: 0, resume: false, blocker: "unknown_stop" };
+  if (trip.reached.includes(stop)) return { cost: 0, resume: false, blocker: null };
+  const resume = hasMovement(ledger, movementId(destination, stop));
+  const cost = resume ? 0 : index === 0 ? TRAVEL_POINTS.plane : TRAVEL_POINTS.hop;
+  // Order and the previous stamp are checked even when resuming a paid departure.
+  if (index !== trip.reached.length) return { cost, resume, blocker: "order" };
+  if (index > 0 && !trip.stamped.includes(destination.stops[index - 1])) return { cost, resume, blocker: "unstamped" };
+  if (pointsBalance(ledger) < cost) return { cost, resume, blocker: "insufficient" };
+  return { cost, resume, blocker: null };
 }
+
+/** What going to `stop` costs now: 0 once reached or already paid. */
+export const departureCost = (ledger: PointsLedger, destination: Destination, trip: TripProgress, stop: string) =>
+  departureQuote(ledger, destination, trip, stop).cost;
+
+/** Why the learner cannot leave for `stop` now, or null. A reached stop is never blocked. */
+export const departureBlocker = (ledger: PointsLedger, destination: Destination, trip: TripProgress, stop: string) =>
+  departureQuote(ledger, destination, trip, stop).blocker;
 
 /** Leave for `stop`: debit once, then mark it reached. Going back somewhere costs nothing. */
 export function depart(ledger: PointsLedger, destination: Destination, trip: TripProgress, stop: string, at: number) {
   if (trip.reached.includes(stop)) return { ledger, trip };
-  const id = movementId(destination, stop);
-  const blocker = departureBlocker(ledger, destination, trip, stop);
-  if (blocker && !(blocker === "insufficient" && hasMovement(ledger, id))) throw Error(blocker);
-  // A debit already in the ledger (second tap, other tab) is not charged again.
-  const next = hasMovement(ledger, id) ? ledger
-    : addMovement(ledger, { id, kind: stop === destination.stops[0] ? "plane" : "hop", amount: -departureCost(destination, trip, stop), at });
+  const quote = departureQuote(ledger, destination, trip, stop);
+  if (quote.blocker) throw Error(quote.blocker);
+  // A debit already in the ledger (failed second save, second tap, other tab) is not charged again.
+  const next = quote.resume ? ledger
+    : addMovement(ledger, { id: movementId(destination, stop), kind: stop === destination.stops[0] ? "plane" : "hop", amount: -quote.cost, at });
   return { ledger: next, trip: { ...trip, reached: [...trip.reached, stop] } };
 }
 
@@ -175,7 +219,10 @@ export function carryOverEarnedStops(destination: Destination, trip: TripProgres
   return { ...trip, reached, stamped, carriedOver };
 }
 
-/** Full price of a destination: the plane (first stop included) then one hop per other stop. */
+/**
+ * Coins to reach every stop one by one: the plane (first stop included) then one
+ * hop per other stop. This is not the whole-country access (COUNTRY_ACCESS_COINS).
+ */
 export const destinationCost = (destination: Destination) =>
   TRAVEL_POINTS.plane + (destination.stops.length - 1) * TRAVEL_POINTS.hop;
 
