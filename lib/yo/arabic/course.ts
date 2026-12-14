@@ -141,3 +141,59 @@ export function arabicRounds(stop: ArabicStop): TapRound[] {
 }
 
 export const arabicCheckpoint: TapRound[] = arabicStops.map(stop => ({ kind: "quiz", ...stop.checkpoint }));
+
+/* ---------- Final mission: a visit to the Citadel, then the culture quiz ---------- */
+
+type Fact = { text: Text; source: { title: string; url: string } };
+export type CultureQuestion = Exchange & { /** The stop (or "citadelle") where this fact is taught. */ taughtIn: string };
+
+const ANTIQUITIES = { title: "Department of Antiquities of Jordan · Jabal Al-Qal‘a", url: "https://doa.gov.jo/EN/ListDetails/Archeological_Sites/1157/2" };
+
+export const arabicCitadel = {
+  id: "citadelle",
+  title: t("Mission finale : la Citadelle", "Final mission: the Citadel", "Misión final: la Ciudadela"),
+  tip: t("Tu visites جبل القلعة (Jabal al-Qalʿa), la colline de la Citadelle, avec un guide. تذكرة (tazkara) veut dire « billet » ; deux billets se dit تذكرتين. معبد (maʿbad) veut dire « temple ».",
+    "You visit جبل القلعة (Jabal al-Qalʿa), the Citadel hill, with a guide. تذكرة (tazkara) means “ticket”; two tickets is تذكرتين. معبد (maʿbad) means “temple”.",
+    "Visitas جبل القلعة (Jabal al-Qalʿa), la colina de la Ciudadela, con un guía. تذكرة (tazkara) significa «entrada»; dos entradas se dice تذكرتين. معبد (maʿbad) significa «templo»."),
+  facts: [
+    { text: t("Les Romains ont bâti plusieurs temples sur la Citadelle, dont le temple d’Hercule : معبد هرقل (maʿbad Hirqil).",
+        "The Romans built several temples on the Citadel, including the Temple of Hercules: معبد هرقل (maʿbad Hirqil).",
+        "Los romanos construyeron varios templos en la Ciudadela, entre ellos el templo de Hércules: معبد هرقل (maʿbad Hirqil)."), source: ANTIQUITIES },
+    { text: t("À l’époque hellénistique, Ptolémée II a rebaptisé la ville Philadelphia : فيلادلفيا.",
+        "In the Hellenistic period, Ptolemy II renamed the city Philadelphia: فيلادلفيا.",
+        "En la época helenística, Ptolomeo II rebautizó la ciudad como Philadelphia: فيلادلفيا."), source: ANTIQUITIES },
+    { text: t("On y visite aussi le palais omeyyade : القصر الأموي (il-qasr il-umawi).",
+        "You can also visit the Umayyad palace there: القصر الأموي (il-qasr il-umawi).",
+        "Allí también se visita el palacio omeya: القصر الأموي (il-qasr il-umawi)."), source: ANTIQUITIES },
+  ] satisfies Fact[],
+  /** An unseen visit that reuses earlier stops: tickets (payer), directions, a photo, telling your day. */
+  dialogue: [
+    question("تذكرة وحدة؟", t("Demande deux billets.", "Ask for two tickets.", "Pide dos entradas."), "لا، تذكرتين، لو سمحت.", "آه، وحدة.", "بدي شاي."),
+    question("من وين إنت؟", t("Le guide demande d’où tu viens. Réponds.", "The guide asks where you’re from. Answer.", "El guía te pregunta de dónde eres. Responde."), "أنا من كندا.", "اسمي ليلى.", "بحكي فرنساوي."),
+    question("معبد هرقل على اليمين.", t("De quel côté est le temple ?", "Which side is the temple on?", "¿De qué lado está el templo?"), "يمين", "شمال", "دغري"),
+    question("بدك صورة؟", t("Accepte la photo avec plaisir.", "Happily accept the photo.", "Acepta la foto con gusto."), "آه، أكيد! شكراً.", "لا، شكراً، شبعت.", "وقّف هون."),
+    question("شو عملت اليوم؟", t("Raconte que tu es allé·e à la Citadelle aujourd’hui.", "Say you went to the Citadel today.", "Di que hoy fuiste a la Ciudadela."), "اليوم رحت على القلعة.", "بكرة رايح على القلعة.", "مبارح أكلت منسف."),
+  ],
+  pieces: ["القلعة", "كتير", "حلوة!"],
+  words: [word("تذكرة", "billet", "ticket", "entrada"), word("معبد", "temple", "temple", "templo"), word("صورة", "photo", "photo", "foto")],
+};
+
+/** Asks only about facts taught in the mission or an earlier stop. Pass mark 5/6; retrying is free. */
+export const ARABIC_CULTURE_PASS_MARK = 5;
+export const arabicCultureQuiz: CultureQuestion[] = [
+  { ...question("معبد ___", t("Quel héros donne son nom au temple romain de la Citadelle ?", "Which hero gives his name to the Citadel’s Roman temple?", "¿Qué héroe da nombre al templo romano de la Ciudadela?"), "هرقل (Hirqil)", "زيوس (Zius)", "أبولو (Apollo)"), taughtIn: "citadelle" },
+  { ...question("عمّان", t("Quel nom Ptolémée II a-t-il donné à la ville ?", "What name did Ptolemy II give the city?", "¿Qué nombre le dio Ptolomeo II a la ciudad?"), "فيلادلفيا (Philadelphia)", "البتراء (il-Batra)", "جرش (Jarash)"), taughtIn: "citadelle" },
+  { ...question("القصر", t("Quel palais se visite aussi sur la Citadelle ?", "Which palace can you also visit on the Citadel?", "¿Qué palacio también se visita en la Ciudadela?"), "القصر الأموي (il-umawi)", "قصر الحمراء (il-Hamra)", "القصر الروماني (ir-rumani)"), taughtIn: "citadelle" },
+  { ...question("أكلة أردنية", t("Quel est le grand plat de fête jordanien ?", "What is Jordan’s great festive dish?", "¿Cuál es el gran plato de fiesta de Jordania?"), "منسف", "قهوة", "شاي بنعنع"), taughtIn: "repas" },
+  { ...question("٣ دنانير", t("En quelle monnaie paie-t-on en Jordanie ?", "Which currency do you pay with in Jordan?", "¿Con qué moneda se paga en Jordania?"), "JD", "€", "$"), taughtIn: "payer" },
+  { ...question("بكرة رايح على…", t("Quel lieu était prévu pour le lendemain ?", "Which place was planned for the next day?", "¿Qué lugar estaba previsto para el día siguiente?"), "البحر الميت", "القلعة", "المتحف"), taughtIn: "journee" },
+];
+
+export function arabicCitadelRounds(): TapRound[] {
+  return [...arabicCitadel.dialogue.map(exchange => ({ kind: "quiz" as const, ...exchange })), tiles(arabicCitadel.pieces), ...wordRounds(arabicCitadel.words)];
+}
+export const arabicCultureRounds: TapRound[] = arabicCultureQuiz.map(q => ({ kind: "quiz", cue: q.cue, prompt: q.prompt, answer: q.answer, alternatives: q.alternatives }));
+
+/** The learner's path: 12 stops, the Citadel mission, its culture quiz, then the travel checkpoint. */
+export const ARABIC_FINAL_STEPS = ["citadelle", "quiz", "bilan"] as const;
+export const arabicSequence: string[] = [...arabicStops.map(stop => stop.id), ...ARABIC_FINAL_STEPS];

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { arabicCheckpoint, arabicRounds, arabicStops, ARABIC_TRAVEL_GAME_PREFIX } from "../../lib/yo/arabic/course";
+import { ARABIC_CULTURE_PASS_MARK, arabicCheckpoint, arabicCitadel, arabicCitadelRounds, arabicCultureQuiz, arabicCultureRounds, arabicRounds, arabicSequence, arabicStops, ARABIC_TRAVEL_GAME_PREFIX } from "../../lib/yo/arabic/course";
 import { koreanStops } from "../../lib/yo/korean/course";
 import { isYoDraftPreviewEnabled, isYoLanguageVisible } from "../../lib/yo/config/draftPreview";
 import { targetDir } from "../../lib/yo/config/textDirection";
@@ -94,4 +94,37 @@ test("draft languages answer 404 in production, even with the preview flag", () 
     assert.match(source, /notFound\(\)/, file);
   }
   assert.match(readFileSync("app/yo/langues/arabe/page.tsx", "utf8"), /index: false/);
+});
+
+test("the Citadel mission reuses earlier stops, cites an official source and is followed by a fair culture quiz", () => {
+  assert.deepEqual(arabicSequence.slice(-3), ["citadelle", "quiz", "bilan"]);
+  assert.equal(arabicSequence.length, 15);
+  assert.equal(new Set(arabicSequence).size, 15);
+  assert.ok(arabicCitadel.dialogue.length >= 4);
+  for (const exchange of arabicCitadel.dialogue) {
+    const choices = [exchange.answer, ...exchange.alternatives];
+    assert.equal(new Set(choices).size, 3);
+    assert.ok(ARABIC.test(exchange.cue) && choices.every(arabicOrNumber), exchange.cue);
+  }
+  assert.equal(new Set(arabicCitadel.pieces).size, arabicCitadel.pieces.length);
+  assert.equal(arabicCitadelRounds().length, arabicCitadel.dialogue.length + 1 + arabicCitadel.words.length);
+  assert.ok(arabicCitadel.facts.length >= 2);
+  for (const fact of arabicCitadel.facts) assert.match(fact.source.url, /^https:\/\/doa\.gov\.jo\//);
+
+  assert.equal(arabicCultureQuiz.length, 6);
+  assert.equal(arabicCultureRounds.length, 6);
+  assert.equal(ARABIC_CULTURE_PASS_MARK, 5);
+  const taughtPlaces = new Set([...arabicStops.map(s => s.id), arabicCitadel.id]);
+  const taughtText = (id: string) => {
+    const stop = arabicStops.find(s => s.id === id);
+    const parts = stop ? [stop.tip.fr, ...stop.words.map(w => w.term), stop.exchange.cue, stop.checkpoint.cue, stop.checkpoint.answer]
+      : [arabicCitadel.tip.fr, ...arabicCitadel.facts.map(f => f.text.fr)];
+    return parts.join(" ");
+  };
+  for (const q of arabicCultureQuiz) {
+    assert.ok(taughtPlaces.has(q.taughtIn), q.taughtIn);
+    const core = q.answer.split(" (")[0];
+    assert.ok(taughtText(q.taughtIn).includes(core), `${core} must be taught in ${q.taughtIn}`);
+    assert.equal(new Set([q.answer, ...q.alternatives]).size, 3);
+  }
 });
