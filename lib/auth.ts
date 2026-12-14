@@ -9,6 +9,7 @@ import type { PreAuthOnboardingIntent } from "@/lib/auth/preAuthOnboardingIntent
 import { CONNEXION_PATH } from "@/lib/auth/preAuthOnboardingIntent";
 import { hasTeacherOnboardingIntent } from "@/lib/auth/teacherOnboardingIntent";
 import { postPratiqoNativeMessage } from "@/lib/mobile/nativeBridge";
+import { accountCallback, authorizeAccount, sharedAccountEnabled } from "@/lib/mobile/sharedAccount";
 
 function setPendingIntentCookiesForAuth(
   redirectPath: string,
@@ -48,7 +49,8 @@ async function loginWithOAuthProvider(
     markOAuthReturnPending(options?.intent ?? null);
   }
 
-  if (
+  const shared = sharedAccountEnabled();
+  if (!shared &&
     postPratiqoNativeMessage({
       type: "auth.oauth",
       provider,
@@ -62,7 +64,7 @@ async function loginWithOAuthProvider(
   const supabase = getSupabaseClient();
   const origin = resolveOAuthRedirectOrigin();
   const callbackIntent = options?.intentQuery ?? options?.intent;
-  let redirectTo = buildOAuthCallbackUrl(origin, {
+  let webCallback = buildOAuthCallbackUrl(origin, {
     intent: callbackIntent,
     role: options?.role ?? (options?.intent === "teacher" ? "teacher" : undefined),
     next: redirectPath,
@@ -73,12 +75,13 @@ async function loginWithOAuthProvider(
     const attempt = rememberProductAttempt(target, options?.referralCode);
     if (attempt) {
       const params = new URLSearchParams({ product: productForPath(target), attempt });
-      redirectTo = origin + "/auth/callback?" + params;
+      webCallback = origin + "/auth/callback?" + params;
     } else {
-      redirectTo = buildOAuthCallbackUrl(origin, { next: target, ref: options?.referralCode });
+      webCallback = buildOAuthCallbackUrl(origin, { next: target, ref: options?.referralCode });
     }
   }
 
+  const redirectTo = shared ? accountCallback : webCallback;
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
@@ -96,6 +99,7 @@ async function loginWithOAuthProvider(
   if (!data.url) {
     throw new Error(`${provider} OAuth URL was not returned.`);
   }
+  if (shared) return authorizeAccount(data.url, webCallback);
   window.location.assign(data.url);
 }
 
