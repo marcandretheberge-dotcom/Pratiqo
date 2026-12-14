@@ -17,10 +17,10 @@ import { card } from "./destinationLessons";
  * (welcome passes shared across languages or per destination) is made.
  */
 
-export type InterestId = "architecture" | "music" | "history" | "food";
+export type InterestId = "architecture" | "music" | "history" | "food" | "walk" | "market" | "nature";
 export type StopInterest = { id: InterestId; title: YoLocalizedString; body: YoLocalizedString; rounds: TapRound[] };
 export type TripStop = {
-  id: "palacio-salvo" | "mercado-del-puerto";
+  id: "palacio-salvo" | "mercado-del-puerto" | "ciudad-vieja" | "feria-rambla";
   name: string;
   /** Position on the Montevideo illustration, in percent. */
   x: number; y: number;
@@ -34,12 +34,12 @@ export type StopId = TripStop["id"];
 export const WELCOME_PASSES = 5;
 export const TRIP_STORAGE_KEY = "yopratiqo:uruguay-trip-pilot:v1";
 
-function quiz(cue: string, prompt: YoLocalizedString, answers: [string, string, string]): TapRound {
+function quiz(cue: string, prompt: YoLocalizedString, answers: [string, string, string], hint?: YoLocalizedString): TapRound {
   const [answer, ...alternatives] = answers;
-  return { kind: "quiz", cue, prompt, answer, alternatives };
+  return hint ? { kind: "quiz", cue, prompt, answer, alternatives, hint } : { kind: "quiz", cue, prompt, answer, alternatives };
 }
 
-export const montevideoStops: readonly TripStop[] = [
+const pilotStops: readonly TripStop[] = [
   {
     id: "palacio-salvo", name: "Palacio Salvo", x: 78, y: 58,
     title: lstr("Rendez-vous au Palacio Salvo", "Meet at Palacio Salvo", "Encuentro en el Palacio Salvo"),
@@ -61,18 +61,18 @@ export const montevideoStops: readonly TripStop[] = [
     interests: [
       { id: "architecture", title: lstr("Architecture", "Architecture", "Arquitectura"),
         body: lstr("L’architecte italien Mario Palanti a dessiné le Palacio Salvo, inauguré en 1928 sur la Plaza Independencia.",
-          "Italian architect Mario Palanti designed Palacio Salvo, which opened in 1928 on Plaza Independencia.",
-          "El arquitecto italiano Mario Palanti diseñó el Palacio Salvo, inaugurado en 1928 en la Plaza Independencia."),
+        "Italian architect Mario Palanti designed Palacio Salvo, which opened in 1928 on Plaza Independencia.",
+        "El arquitecto italiano Mario Palanti diseñó el Palacio Salvo, inaugurado en 1928 en la Plaza Independencia."),
         rounds: [quiz("El Palacio Salvo se inauguró en 1928.",
-          lstr("Dans quelle place se trouve le Palacio Salvo ?", "Which square is Palacio Salvo on?", "¿En qué plaza está el Palacio Salvo?"),
-          ["En la Plaza Independencia.", "En la Plaza de Mayo.", "En la Plaza Mayor."])] },
+        lstr("Dans quelle place se trouve le Palacio Salvo ?", "Which square is Palacio Salvo on?", "¿En qué plaza está el Palacio Salvo?"),
+        ["En la Plaza Independencia.", "En la Plaza de Mayo.", "En la Plaza Mayor."])] },
       { id: "music", title: lstr("Musique", "Music", "Música"),
         body: lstr("Le tango « La Cumparsita » a été joué pour la première fois en 1917 au café La Giralda, à l’endroit où s’élève aujourd’hui le Palacio Salvo.",
-          "The tango “La Cumparsita” was first played in 1917 at Café La Giralda, where Palacio Salvo stands today.",
-          "El tango «La Cumparsita» se tocó por primera vez en 1917 en el café La Giralda, donde hoy está el Palacio Salvo."),
+        "The tango “La Cumparsita” was first played in 1917 at Café La Giralda, where Palacio Salvo stands today.",
+        "El tango «La Cumparsita» se tocó por primera vez en 1917 en el café La Giralda, donde hoy está el Palacio Salvo."),
         rounds: [quiz("Aquí estaba el café La Giralda.",
-          lstr("Quel tango y a été joué pour la première fois ?", "Which tango was first played here?", "¿Qué tango se tocó aquí por primera vez?"),
-          ["La Cumparsita.", "Por una cabeza.", "Libertango."])] },
+        lstr("Quel tango y a été joué pour la première fois ?", "Which tango was first played here?", "¿Qué tango se tocó aquí por primera vez?"),
+        ["La Cumparsita.", "Por una cabeza.", "Libertango."])] },
     ],
   },
   {
@@ -96,28 +96,128 @@ export const montevideoStops: readonly TripStop[] = [
     interests: [
       { id: "history", title: lstr("Histoire", "History", "Historia"),
         body: lstr("Le Mercado del Puerto a ouvert en 1868. Sa grande structure en fer a été fabriquée à Liverpool.",
-          "Mercado del Puerto opened in 1868. Its large iron structure was made in Liverpool.",
-          "El Mercado del Puerto abrió en 1868. Su gran estructura de hierro se fabricó en Liverpool."),
+        "Mercado del Puerto opened in 1868. Its large iron structure was made in Liverpool.",
+        "El Mercado del Puerto abrió en 1868. Su gran estructura de hierro se fabricó en Liverpool."),
         rounds: [quiz("La estructura de hierro llegó por barco.",
-          lstr("D’où vient la structure en fer ?", "Where does the iron structure come from?", "¿De dónde viene la estructura de hierro?"),
-          ["De Liverpool.", "De Madrid.", "De Buenos Aires."])] },
+        lstr("D’où vient la structure en fer ?", "Where does the iron structure come from?", "¿De dónde viene la estructura de hierro?"),
+        ["De Liverpool.", "De Madrid.", "De Buenos Aires."])] },
       { id: "food", title: lstr("Cuisine", "Food", "Comida"),
         body: lstr("Aujourd’hui, le marché réunit surtout des parrillas, où la viande grille sur un feu de bois.",
-          "Today the market is mostly parrillas, where meat is grilled over a wood fire.",
-          "Hoy el mercado reúne sobre todo parrillas, donde la carne se asa a la leña."),
+        "Today the market is mostly parrillas, where meat is grilled over a wood fire.",
+        "Hoy el mercado reúne sobre todo parrillas, donde la carne se asa a la leña."),
         rounds: [quiz("En la parrilla se cocina a la leña.",
-          lstr("Qu’est-ce qu’on grille à la parrilla ?", "What is grilled at the parrilla?", "¿Qué se asa en la parrilla?"),
-          ["La carne.", "El helado.", "El café."])] },
+        lstr("Qu’est-ce qu’on grille à la parrilla ?", "What is grilled at the parrilla?", "¿Qué se asa en la parrilla?"),
+        ["La carne.", "El helado.", "El café."])] },
     ],
   },
 ];
 
+/**
+ * Montevideo places 3 and 5 from the production sheets
+ * (docs/yopratiqo/audio/uruguay/LIEU-03-Ciudad-Vieja.md and LIEU-05-Feria-et-Rambla.md),
+ * written as Marc-André asked on 14 December 2026. Teatro Solís (place 4) is on its
+ * own branch and goes between these two. Every word, game and culture fact here comes
+ * from those sheets; the stop titles and goals are new. No Valeria recording exists yet
+ * for these lines, so the stop plays no recorded audio.
+ *
+ * Hidden: MONTEVIDEO_MORE_STOPS_ENABLED is false, so the live map keeps its two stops.
+ */
+export const MONTEVIDEO_MORE_STOPS_ENABLED = false;
+
+export const montevideoMoreStops: readonly TripStop[] = [
+  {
+    id: "ciudad-vieja", name: "Ciudad Vieja", x: 48, y: 46,
+    title: lstr("À pied dans la Ciudad Vieja", "On foot in Ciudad Vieja", "A pie por la Ciudad Vieja"),
+    goal: lstr("Suis les indications de Yoppo jusqu’à la Plaza Matriz.", "Follow Yoppo’s directions to Plaza Matriz.", "Seguí las indicaciones de Yoppo hasta la Plaza Matriz."),
+    core: [
+      quiz("Seguí derecho hasta la plaza.",
+        lstr("Yoppo t’attend à la Plaza Matriz. Quel trajet suis-tu ?", "Yoppo is waiting at Plaza Matriz. Which way do you go?", "Yoppo te espera en la Plaza Matriz. ¿Por dónde vas?"),
+        ["Sigo derecho por Sarandí.", "Vuelvo al taxi.", "Doblo en la esquina."],
+        lstr("Tu es déjà dans la bonne rue. Écoute si Yoppo te dit de tourner.",
+        "You’re already on the right street. Listen for whether Yoppo tells you to turn.",
+        "La calle ya es la correcta. Escuchá la dirección que te da Yoppo.")),
+      tiles(["Sigo", "derecho", "por Sarandí."]),
+      ...wordRounds([
+        card("la peatonal", "la rue piétonne", "the pedestrian street", "la calle para caminar"),
+        card("el mapa", "le plan", "the map", "el dibujo que muestra calles y plazas"),
+        card("a pie", "à pied", "on foot", "caminando"),
+      ]),
+    ],
+    interests: [
+      // Source: Guía turística de Montevideo, Ciudad Vieja (descubrimontevideo.uy, 2024, p. 12).
+      { id: "history", title: lstr("Histoire", "History", "Historia"),
+        body: lstr("La porte de la citadelle marque l’entrée de la promenade dans la vieille ville.",
+          "The Citadel Gate marks the start of the walk into the old town.",
+          "La Puerta de la Ciudadela marca la entrada al paseo por la Ciudad Vieja."),
+        rounds: [quiz("La Puerta de la Ciudadela marca la entrada al paseo por la Ciudad Vieja.",
+          lstr("Quelle porte marque le début de la promenade ?", "Which gate marks the start of the walk?", "¿Qué puerta marca la entrada al paseo?"),
+          ["La Puerta de la Ciudadela.", "La puerta del teatro.", "La puerta del mercado."])] },
+      // Source: Descubrí Montevideo, Peatonal Sarandí.
+      { id: "walk", title: lstr("Promenade", "Walk", "Paseo"),
+        body: lstr("La rue piétonne Sarandí relie la Plaza Independencia à la Plaza Matriz.",
+          "The pedestrian street Sarandí connects Plaza Independencia and Plaza Matriz.",
+          "La peatonal Sarandí une la Plaza Independencia con la Plaza Matriz."),
+        rounds: [quiz("La peatonal Sarandí une la Plaza Independencia con la Plaza Matriz.",
+          lstr("En partant de la Plaza Independencia, sur quelle place arrives-tu par Sarandí ?",
+            "Starting at Plaza Independencia, which square do you reach along Sarandí?",
+            "Desde la Plaza Independencia, ¿a qué plaza llegás por Sarandí?"),
+          ["A la Plaza Matriz.", "A la Plaza Zabala.", "A la Plaza Independencia."])] },
+    ],
+  },
+  {
+    id: "feria-rambla", name: "Feria de Tristán Narvaja", x: 86, y: 28,
+    title: lstr("Dimanche à la feria, puis la rambla", "Sunday at the market, then the waterfront", "Domingo en la feria y después la rambla"),
+    goal: lstr("Note le lieu et l’heure du rendez-vous avant d’aller à la rambla.",
+      "Note the meeting place and time before going to the waterfront.",
+      "Anotá el lugar y la hora del encuentro antes de ir a la rambla."),
+    core: [
+      quiz("A la una, al lado de los libros.",
+        lstr("Quel rendez-vous notes-tu avant de partir pour la rambla ?",
+            "Which meeting details do you note before you go to the waterfront?",
+            "¿Qué encuentro anotás antes de ir a la rambla?"),
+        ["A la una, al lado de los libros.", "A la una, en la rambla.", "A las dos, al lado de los libros."],
+        lstr("Un choix a la bonne heure, un autre a le bon lieu. Il te faut les deux.",
+        "One choice has the right time, another the right place. You need both.",
+        "Una opción tiene la hora correcta y otra el lugar correcto. Buscá las dos cosas juntas.")),
+      tiles(["A la una,", "al lado", "de los libros."]),
+      ...wordRounds([
+        card("la feria", "le marché de rue", "the street market", "el mercado con puestos en la calle"),
+        card("un puesto", "un étal", "a stall", "un lugar donde alguien vende cosas"),
+        card("un libro usado", "un livre d’occasion", "a second-hand book", "un libro de segunda mano, no uno nuevo"),
+      ]),
+    ],
+    interests: [
+      // Source: Descubrí Montevideo, Feria de Tristán Narvaja.
+      { id: "market", title: lstr("Marché", "Market", "Feria"),
+        body: lstr("La foire de Tristán Narvaja s’installe le dimanche.",
+          "The Tristán Narvaja street market sets up on Sundays.",
+          "La feria de Tristán Narvaja se arma los domingos."),
+        rounds: [quiz("La feria de Tristán Narvaja se arma los domingos.",
+          lstr("Quel jour la foire de Tristán Narvaja s’installe-t-elle ?", "On which day does the Tristán Narvaja market set up?", "¿Qué día se arma la feria de Tristán Narvaja?"),
+          ["Los domingos.", "Los viernes.", "Los sábados."])] },
+      // Source: Intendencia de Montevideo, Rambla.
+      { id: "nature", title: lstr("Nature", "Nature", "Naturaleza"),
+        body: lstr("La rambla de Montevideo longe le Río de la Plata.",
+          "Montevideo’s waterfront promenade runs along the Río de la Plata.",
+          "La rambla de Montevideo bordea el Río de la Plata."),
+        rounds: [quiz("La rambla de Montevideo bordea el Río de la Plata.",
+          lstr("Quel plan d’eau vois-tu depuis la rambla de Montevideo ?", "What body of water do you see from Montevideo’s waterfront?", "¿Qué agua ves desde la rambla de Montevideo?"),
+          ["El Río de la Plata.", "El río Santa Lucía.", "El lago Merín."])] },
+    ],
+  },
+];
+
+/** The live map: the two pilot stops, then places 3 and 5 once they are turned on. */
+export const montevideoStops: readonly TripStop[] = MONTEVIDEO_MORE_STOPS_ENABLED ? [...pilotStops, ...montevideoMoreStops] : pilotStops;
+
 /** Shown after the last pilot stop. The full beginner map keeps more Montevideo stops before Punta del Este. */
-export const pilotDoneMessage = lstr(
-  "Tu as terminé les deux arrêts du pilote de Montevideo.",
-  "You’ve finished both stops of the Montevideo pilot.",
-  "Terminaste las dos escalas del piloto de Montevideo.",
-);
+export const pilotDoneMessage = MONTEVIDEO_MORE_STOPS_ENABLED
+  ? lstr("Tu as terminé les escales du pilote de Montevideo.", "You’ve finished the stops of the Montevideo pilot.", "Terminaste las escalas del piloto de Montevideo.")
+  : lstr(
+    "Tu as terminé les deux arrêts du pilote de Montevideo.",
+    "You’ve finished both stops of the Montevideo pilot.",
+    "Terminaste las dos escalas del piloto de Montevideo.",
+  );
 export const trialPassesLabel = lstr("passes d’essai sur cet appareil", "trial passes on this device", "pases de prueba en este dispositivo");
 
 export type TripState = {

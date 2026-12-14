@@ -80,3 +80,31 @@ test("arriving at the last stop is not the end; the second stamp is", () => {
   assert.deepEqual(tripHomeAction(atMercado), { kind: "resume", stop: montevideoStops[1] });
   assert.equal(tripHomeAction(stamp(atMercado, mercado)).kind, "done");
 });
+
+test("places 3 and 5 (Ciudad Vieja, Feria and Rambla) are written but stay off the live map", async () => {
+  const { MONTEVIDEO_MORE_STOPS_ENABLED, montevideoMoreStops } = await import("@/lib/yo/spanish/uruguayTrip");
+  assert.equal(MONTEVIDEO_MORE_STOPS_ENABLED, false);
+  assert.deepEqual(montevideoStops.map(stop => stop.id), ["palacio-salvo", "mercado-del-puerto"]);
+  assert.deepEqual(montevideoMoreStops.map(stop => stop.id), ["ciudad-vieja", "feria-rambla"]);
+  const [vieja, feria] = montevideoMoreStops;
+  for (const stop of montevideoMoreStops) {
+    assert.ok(stop.core.length >= 4);
+    assert.ok(stop.interests.length >= 2);
+    assert.equal(new Set(stop.interests.map(item => item.id)).size, stop.interests.length);
+    for (const round of [...stop.core, ...stop.interests.flatMap(item => item.rounds)]) {
+      if (round.kind !== "tiles") assert.ok(!round.alternatives.includes(round.answer));
+    }
+    const first = stop.core[0];
+    assert.ok(first.kind === "quiz" && first.hint, "the place game keeps the sheet's first hint");
+  }
+  // The answers and tiles are the sheets' model sentences, word for word.
+  const tilesOf = (stop: typeof vieja) => stop.core.find(round => round.kind === "tiles");
+  assert.equal(vieja.core[0].kind !== "tiles" && vieja.core[0].answer, "Sigo derecho por Sarandí.");
+  assert.equal(tilesOf(vieja)?.kind === "tiles" && tilesOf(vieja)?.pieces.join(" "), "Sigo derecho por Sarandí.");
+  assert.equal(feria.core[0].kind !== "tiles" && feria.core[0].answer, "A la una, al lado de los libros.");
+  assert.equal(tilesOf(feria)?.kind === "tiles" && tilesOf(feria)?.pieces.join(" "), "A la una, al lado de los libros.");
+  // Culture quizzes cover only the facts the stop teaches.
+  for (const stop of montevideoMoreStops) for (const item of stop.interests) {
+    assert.equal(item.rounds[0].cue, item.body.es);
+  }
+});
