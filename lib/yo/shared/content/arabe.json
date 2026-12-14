@@ -86,15 +86,15 @@
     ],
     [
       "well",
-      "منيح، الحمد لله.",
+      "منيحة، الحمد لله.",
       {
         "fr": "Je vais bien, merci.",
         "en": "I’m well, thank God.",
         "es": "Estoy bien, gracias a Dios."
       },
-      "mnih, il-hamdilla",
+      "mniha, il-hamdilla",
       [
-        "منيح،",
+        "منيحة،",
         "الحمد",
         "لله."
       ]
@@ -236,7 +236,7 @@
         "en": "I’m twenty-eight.",
         "es": "Tengo veintiocho años."
       },
-      "ʿumri tmanye w-ʿishrin sane",
+      "ʿumri tamanye w-ʿishrin sane",
       [
         "عمري",
         "ثمانية",
@@ -252,7 +252,7 @@
         "en": "I’m thirty.",
         "es": "Tengo treinta años."
       },
-      "ʿumri tlatin sane",
+      "ʿumri talatin sane",
       [
         "عمري",
         "ثلاثين",
@@ -274,9 +274,9 @@
       "bye",
       "بنشوفك بعدين.",
       {
-        "fr": "À une prochaine fois.",
+        "fr": "À plus tard.",
         "en": "See you later.",
-        "es": "Nos vemos luego."
+        "es": "Hasta luego."
       },
       "bnshufak baʿdein",
       [
@@ -374,9 +374,9 @@
         "es": "Preguntar cómo va todo"
       },
       "body": {
-        "fr": "كيف حالك؟ demande « comment vas-tu ? ». À un homme, on dit halak ; à une femme, halik. Réponds منيح si tu vas bien, ou تعبان / تعبانة si tu es fatigué·e.",
-        "en": "كيف حالك؟ asks “how are you?”. To a man you say halak; to a woman, halik. Answer منيح if you are well, or تعبان / تعبانة if you are tired.",
-        "es": "كيف حالك؟ pregunta «¿cómo estás?». A un hombre se dice halak; a una mujer, halik. Responde منيح si estás bien, o تعبان / تعبانة si sientes cansancio."
+        "fr": "كيف حالك؟ demande « comment vas-tu ? ». À un homme, on dit halak ; à une femme, halik. Réponds منيح (منيحة pour une femme) si tu vas bien, ou تعبان / تعبانة si tu es fatigué·e.",
+        "en": "كيف حالك؟ asks “how are you?”. To a man you say halak; to a woman, halik. Answer منيح (منيحة for a woman) if you are well, or تعبان / تعبانة if you are tired.",
+        "es": "كيف حالك؟ pregunta «¿cómo estás?». A un hombre se dice halak; a una mujer, halik. Responde منيح (منيحة si eres mujer) si estás bien, o تعبان / تعبانة si sientes cansancio."
       },
       "examples": [
         "how",

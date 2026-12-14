@@ -18,7 +18,7 @@ export default {
     travelAnswer: "بقدر آخد القطار الجاي بهالتذكرة؟",
   },
   hotel: {
-    speaker: "حجزك من بكرة، مش من اليوم.",
+    speaker: "حجزِك من بكرة، مش من اليوم.",
     reply: "بإيميل التأكيد مكتوب من اليوم. في غرفة فاضية لليلة وحدة؟",
     grammarCue: "تتأكد من الحجز.",
     grammarAnswer: "لو سمحت، ممكن تتأكد من الحجز؟",
@@ -31,10 +31,10 @@ export default {
     speaker: "كيف شكل الشنطة اللي ضاعت؟",
     reply: "شنطة كحلية، السحّاب خربان وجوّاتها دفتر. إذا لقيتوها، وين بقدر آخدها؟",
     grammarCue: "كنت أستنى الباص. انتبهت إنّو الشنطة مش معي.",
-    grammarAnswer: "وأنا عم بستنى الباص، انتبهت إنّو الشنطة مش معي.",
-    grammarNote: lstr("وأنا + عم + présent relie l’action en cours au moment où l’on remarque que le sac manque.", "وأنا + عم + present links the ongoing action to the moment you notice the bag is missing.", "وأنا + عم + presente une la acción en curso con el momento en que notas que falta la maleta."),
+    grammarAnswer: "وأنا بستنى الباص، انتبهت إنّو الشنطة مش معي.",
+    grammarNote: lstr("وأنا + présent relie l’action en cours au moment où l’on remarque que le sac manque.", "وأنا + present links the ongoing action to the moment you notice the bag is missing.", "وأنا + presente une la acción en curso con el momento en que notas que falta la maleta."),
     terms: ["الجيبة القدّامية", "السحّاب", "بطاقة الشنطة"],
     vocabAnswer: "سحّاب الجيبة القدّامية خربان. اسمي مكتوب على بطاقة الشنطة.",
-    travelAnswer: "وين بقدر بلّغ عن الشنطة الضايعة؟ وكيف بتواصل مع مكتب المفقودات بعدين؟",
+    travelAnswer: "وين بقدر أبلّغ عن الشنطة الضايعة؟ وكيف بتواصل مع مكتب المفقودات بعدين؟",
   },
 } satisfies LanguageMaterial;
