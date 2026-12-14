@@ -42,7 +42,7 @@ export const arabicStops: ArabicStop[] = [
       "اسمي significa «mi nombre». Para preguntarle el nombre a un hombre, di شو اسمك؟ (shu ismak); a una mujer, shu ismik."),
     exchange: question("شو اسمك؟", t("Présente-toi comme Layla.", "Introduce yourself as Layla.", "Preséntate como Layla."), "اسمي ليلى.", "بدي قهوة.", "وين الفندق؟"),
     pieces: ["أنا", "من", "كندا."], words: [word("اسم", "nom", "name", "nombre"), word("صاحب", "ami", "friend", "amigo"), word("طالب", "étudiant", "student", "estudiante")],
-    checkpoint: question("إنت طالب؟", t("Confirme que tu es étudiant.", "Confirm that you are a student.", "Confirma que eres estudiante."), "آه، أنا طالب.", "آه، أنا من عمّان.", "لا، شكراً."),
+    checkpoint: question("إنتِ طالبة؟", t("Confirme que tu es étudiante.", "Confirm that you are a student.", "Confirma que eres estudiante."), "آه، أنا طالبة.", "آه، أنا من عمّان.", "لا، شكراً."),
   },
   {
     id: "langues", title: t("Parler de ses langues", "Talk about your languages", "Hablar de tus idiomas"),
@@ -76,7 +76,7 @@ export const arabicStops: ArabicStop[] = [
     tip: t("وين؟ (wen) demande « où ? ». يمين : à droite, شمال : à gauche, دغري (dughri) : tout droit.",
       "وين؟ (wen) asks “where?”. يمين: right, شمال: left, دغري (dughri): straight ahead.",
       "وين؟ (wen) pregunta «¿dónde?». يمين: derecha, شمال: izquierda, دغري (dughri): todo recto."),
-    exchange: question("روح دغري، وبعدين يمين.", t("Où tournes-tu après avoir marché tout droit ?", "Which way do you turn after going straight?", "¿Hacia dónde giras después de seguir recto?"), "يمين", "شمال", "دغري"),
+    exchange: question("روحي دغري، وبعدين لفّي يمين.", t("Où tournes-tu après avoir marché tout droit ?", "Which way do you turn after going straight?", "¿Hacia dónde giras después de seguir recto?"), "يمين", "شمال", "دغري"),
     pieces: ["وين", "المتحف،", "لو سمحت؟"], words: [word("يمين", "à droite", "right", "a la derecha"), word("شمال", "à gauche", "left", "a la izquierda"), word("دغري", "tout droit", "straight ahead", "todo recto")],
     checkpoint: question("المتحف على الشمال.", t("De quel côté est le musée ?", "Which side is the museum on?", "¿De qué lado está el museo?"), "شمال", "يمين", "دغري"),
   },
@@ -85,7 +85,7 @@ export const arabicStops: ArabicStop[] = [
     tip: t("Dans un taxi, demande le compteur : شغّل العداد، لو سمحت. Pour descendre, dis وقّف هون (waqqif hon), « arrête-toi ici ».",
       "In a taxi, ask for the meter: شغّل العداد، لو سمحت. To get out, say وقّف هون (waqqif hon), “stop here”.",
       "En un taxi, pide el taxímetro: شغّل العداد، لو سمحت. Para bajar, di وقّف هون (waqqif hon), «para aquí»."),
-    exchange: question("وين رايح؟", t("Demande d’allumer le compteur.", "Ask the driver to start the meter.", "Pide que encienda el taxímetro."), "شغّل العداد، لو سمحت.", "وقّف هون.", "بدي شاي."),
+    exchange: question("وين رايحة؟", t("Demande d’allumer le compteur.", "Ask the driver to start the meter.", "Pide que encienda el taxímetro."), "شغّل العداد، لو سمحت.", "وقّف هون.", "بدي شاي."),
     pieces: ["وقّف", "هون،", "لو سمحت."], words: [word("تكسي", "taxi", "taxi", "taxi"), word("عداد", "compteur", "meter", "taxímetro"), word("هون", "ici", "here", "aquí")],
     checkpoint: question("وقّف هون.", t("Quel mot veut dire « ici » ?", "Which word means “here”?", "¿Qué palabra significa «aquí»?"), "هون", "وقّف", "عداد"),
   },
@@ -109,9 +109,9 @@ export const arabicStops: ArabicStop[] = [
   },
   {
     id: "heure", title: t("Donner rendez-vous", "Arrange a meeting", "Quedar con alguien"),
-    tip: t("الساعة كم؟ demande l’heure. الساعة أربعة ونص : quatre heures et demie. بكرة (bukra) veut dire « demain » et الصبح (is-subeh) « le matin ».",
-      "الساعة كم؟ asks the time. الساعة أربعة ونص: half past four. بكرة (bukra) means “tomorrow” and الصبح (is-subeh) “in the morning”.",
-      "الساعة كم؟ pregunta la hora. الساعة أربعة ونص: las cuatro y media. بكرة (bukra) significa «mañana» y الصبح (is-subeh) «por la mañana»."),
+    tip: t("قديش الساعة؟ (qaddesh is-saʿa) demande l’heure. الساعة أربعة ونص : quatre heures et demie. بكرة (bukra) veut dire « demain » et الصبح (is-subeh) « le matin ».",
+      "قديش الساعة؟ (qaddesh is-saʿa) asks the time. الساعة أربعة ونص: half past four. بكرة (bukra) means “tomorrow” and الصبح (is-subeh) “in the morning”.",
+      "قديش الساعة؟ (qaddesh is-saʿa) pregunta la hora. الساعة أربعة ونص: las cuatro y media. بكرة (bukra) significa «mañana» y الصبح (is-subeh) «por la mañana»."),
     exchange: question("بنشوفك بكرة الساعة أربعة ونص.", t("À quelle heure vous retrouvez-vous ?", "What time will you meet?", "¿A qué hora se encuentran?"), "4:30", "5:30", "4:00"),
     pieces: ["بنشوفك", "بكرة", "الصبح."], words: [word("اليوم", "aujourd’hui", "today", "hoy"), word("بكرة", "demain", "tomorrow", "mañana"), word("الساعة", "l’heure", "the time", "la hora")],
     checkpoint: question("الساعة تسعة الصبح.", t("Choisis la bonne heure.", "Choose the correct time.", "Elige la hora correcta."), "9:00", "7:00", "21:00"),
@@ -121,18 +121,18 @@ export const arabicStops: ArabicStop[] = [
     tip: t("À table, on entend صحتين (sahtein), « bon appétit ». Pour refuser poliment, dis لا، شكراً، شبعت (shbiʿit), « je n’ai plus faim ». Le منسف (mansaf) est le grand plat de fête jordanien.",
       "At the table you’ll hear صحتين (sahtein), “enjoy your meal”. To decline politely, say لا، شكراً، شبعت (shbiʿit), “I’m full”. منسف (mansaf) is Jordan’s great festive dish.",
       "En la mesa oirás صحتين (sahtein), «buen provecho». Para rechazar con cortesía, di لا، شكراً، شبعت (shbiʿit), «ya estoy lleno». El منسف (mansaf) es el gran plato de fiesta de Jordania."),
-    exchange: question("تفضّل، كُل كمان!", t("Refuse poliment : tu n’as plus faim.", "Decline politely: you’re full.", "Rechaza con cortesía: ya no tienes hambre."), "لا، شكراً، شبعت.", "بدي كمان.", "الحساب، لو سمحت."),
+    exchange: question("تفضّلي، كُلي كمان!", t("Refuse poliment : tu n’as plus faim.", "Decline politely: you’re full.", "Rechaza con cortesía: ya no tienes hambre."), "لا، شكراً، شبعت.", "بدي كمان.", "الحساب، لو سمحت."),
     pieces: ["الأكل", "كتير", "طيب!"], words: [word("أكل", "nourriture", "food", "comida"), word("منسف", "mansaf (agneau, riz et yaourt)", "mansaf (lamb, rice and yogurt)", "mansaf (cordero, arroz y yogur)"), word("طيب", "bon, délicieux", "tasty", "rico")],
     checkpoint: question("شو أشهر أكلة أردنية؟", t("Nomme le plat de fête vu dans cette étape.", "Name the festive dish from this stop.", "Nombra el plato de fiesta de esta etapa."), "منسف", "قهوة", "شاي"),
   },
   {
     id: "journee", title: t("Raconter sa journée", "Talk about your day", "Contar tu día"),
-    tip: t("رحت (riht) veut dire « je suis allé·e » et أكلت (akalt) « j’ai mangé ». مبارح (mbareh) : hier. بكرة رايح : je vais y aller demain.",
-      "رحت (riht) means “I went” and أكلت (akalt) “I ate”. مبارح (mbareh): yesterday. بكرة رايح: I’m going tomorrow.",
-      "رحت (riht) significa «fui» y أكلت (akalt) «comí». مبارح (mbareh): ayer. بكرة رايح: voy mañana."),
-    exchange: question("شو عملت مبارح؟", t("Raconte que tu es allé·e à la Citadelle hier.", "Say you went to the Citadel yesterday.", "Di que ayer fuiste a la Ciudadela."), "مبارح رحت على القلعة.", "بكرة رايح على القلعة.", "أنا من كندا."),
+    tip: t("رحت (riht) veut dire « je suis allé·e » et أكلت (akalt) « j’ai mangé ». مبارح (mbareh) : hier. بكرة رايحة (rayha) : j’y vais demain ; un homme dit رايح (rayeh).",
+      "رحت (riht) means “I went” and أكلت (akalt) “I ate”. مبارح (mbareh): yesterday. بكرة رايحة (rayha): I’m going tomorrow; a man says رايح (rayeh).",
+      "رحت (riht) significa «fui» y أكلت (akalt) «comí». مبارح (mbareh): ayer. بكرة رايحة (rayha): voy mañana; un hombre dice رايح (rayeh)."),
+    exchange: question("شو عملتي مبارح؟", t("Raconte que tu es allé·e à la Citadelle hier.", "Say you went to the Citadel yesterday.", "Di que ayer fuiste a la Ciudadela."), "مبارح رحت على القلعة.", "بكرة رايحة على القلعة.", "أنا من كندا."),
     pieces: ["مبارح", "أكلت", "منسف."], words: [word("مبارح", "hier", "yesterday", "ayer"), word("القلعة", "la Citadelle", "the Citadel", "la Ciudadela"), word("البحر الميت", "la mer Morte", "the Dead Sea", "el mar Muerto")],
-    checkpoint: question("بكرة رايح على البحر الميت.", t("Quand le voyage est-il prévu ?", "When is the trip planned?", "¿Cuándo está previsto el viaje?"), "بكرة", "مبارح", "اليوم"),
+    checkpoint: question("بكرة رايحة على البحر الميت.", t("Quand le voyage est-il prévu ?", "When is the trip planned?", "¿Cuándo está previsto el viaje?"), "بكرة", "مبارح", "اليوم"),
   },
 ];
 
@@ -169,10 +169,10 @@ export const arabicCitadel = {
   /** An unseen visit that reuses earlier stops: tickets (payer), directions, a photo, telling your day. */
   dialogue: [
     question("تذكرة وحدة؟", t("Demande deux billets.", "Ask for two tickets.", "Pide dos entradas."), "لا، تذكرتين، لو سمحت.", "آه، وحدة.", "بدي شاي."),
-    question("من وين إنت؟", t("Le guide demande d’où tu viens. Réponds.", "The guide asks where you’re from. Answer.", "El guía te pregunta de dónde eres. Responde."), "أنا من كندا.", "اسمي ليلى.", "بحكي فرنساوي."),
+    question("من وين إنتِ؟", t("Le guide demande d’où tu viens. Réponds.", "The guide asks where you’re from. Answer.", "El guía te pregunta de dónde eres. Responde."), "أنا من كندا.", "اسمي ليلى.", "بحكي فرنساوي."),
     question("معبد هرقل على اليمين.", t("De quel côté est le temple ?", "Which side is the temple on?", "¿De qué lado está el templo?"), "يمين", "شمال", "دغري"),
     question("بدك صورة؟", t("Accepte la photo avec plaisir.", "Happily accept the photo.", "Acepta la foto con gusto."), "آه، أكيد! شكراً.", "لا، شكراً، شبعت.", "وقّف هون."),
-    question("شو عملت اليوم؟", t("Raconte que tu es allé·e à la Citadelle aujourd’hui.", "Say you went to the Citadel today.", "Di que hoy fuiste a la Ciudadela."), "اليوم رحت على القلعة.", "بكرة رايح على القلعة.", "مبارح أكلت منسف."),
+    question("شو عملتي اليوم؟", t("Raconte que tu es allé·e à la Citadelle aujourd’hui.", "Say you went to the Citadel today.", "Di que hoy fuiste a la Ciudadela."), "اليوم رحت على القلعة.", "بكرة رايحة على القلعة.", "مبارح أكلت منسف."),
   ],
   pieces: ["القلعة", "كتير", "حلوة!"],
   words: [word("تذكرة", "billet", "ticket", "entrada"), word("معبد", "temple", "temple", "templo"), word("صورة", "photo", "photo", "foto")],
@@ -186,7 +186,7 @@ export const arabicCultureQuiz: CultureQuestion[] = [
   { ...question("القصر", t("Quel palais se visite aussi sur la Citadelle ?", "Which palace can you also visit on the Citadel?", "¿Qué palacio también se visita en la Ciudadela?"), "القصر الأموي (il-umawi)", "قصر الحمراء (il-Hamra)", "القصر الروماني (ir-rumani)"), taughtIn: "citadelle" },
   { ...question("أكلة أردنية", t("Quel est le grand plat de fête jordanien ?", "What is Jordan’s great festive dish?", "¿Cuál es el gran plato de fiesta de Jordania?"), "منسف", "قهوة", "شاي بنعنع"), taughtIn: "repas" },
   { ...question("٣ دنانير", t("En quelle monnaie paie-t-on en Jordanie ?", "Which currency do you pay with in Jordan?", "¿Con qué moneda se paga en Jordania?"), "JD", "€", "$"), taughtIn: "payer" },
-  { ...question("بكرة رايح على…", t("Quel lieu était prévu pour le lendemain ?", "Which place was planned for the next day?", "¿Qué lugar estaba previsto para el día siguiente?"), "البحر الميت", "القلعة", "المتحف"), taughtIn: "journee" },
+  { ...question("بكرة رايحة على…", t("Quel lieu était prévu pour le lendemain ?", "Which place was planned for the next day?", "¿Qué lugar estaba previsto para el día siguiente?"), "البحر الميت", "القلعة", "المتحف"), taughtIn: "journee" },
 ];
 
 export function arabicCitadelRounds(): TapRound[] {
