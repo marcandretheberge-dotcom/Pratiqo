@@ -18,6 +18,20 @@ class Context {
  resume(){return Promise.resolve();}close(){closes++;return Promise.resolve();}
 }
 Object.defineProperty(window,"AudioContext",{value:Context,writable:true});
+// jsdom cannot decode/play MP3s. Drive the actual recorded-player lifecycle,
+// rather than clearing its shared busy flag or bypassing speech arbitration.
+let recordings: RecordedAudio[]=[];
+let rejectAutoplay=false;
+class RecordedAudio extends dom.window.EventTarget {
+ src:string;preload="";playbackRate=1;preservesPitch=false;currentTime=0;ended=false;playCalls=0;
+ constructor(src:string){super();this.src=src;recordings.push(this);}
+ play(){this.playCalls++;return rejectAutoplay?Promise.reject(new DOMException("Autoplay blocked","NotAllowedError")):Promise.resolve();}
+ pause(){}
+ load(){}
+ removeAttribute(name:string){if(name==="src")this.src="";}
+ emit(name:string){if(name==="ended")this.ended=true;this.dispatchEvent(new Event(name));}
+}
+Object.defineProperty(window,"Audio",{value:RecordedAudio,configurable:true});
 Object.defineProperty(navigator,"vibrate",{value:(pattern:number|number[])=>{vibrations.push(pattern);return true;},configurable:true});
 Object.defineProperty(navigator,"userActivation",{value:{hasBeenActive:true},configurable:true});
 const {render,cleanup,fireEvent,act,within}=require("@testing-library/react") as typeof import("@testing-library/react");
@@ -43,10 +57,9 @@ test("correct single-tap assessment sounds once; wrong answer and rerender are s
 test("practice correction receives confirmation without duplicate scoring",()=>{const q=firstMeetingUnit.quiz.questions[0];const attempts:boolean[]=[];const v=render(<Harness activity={q} attempt={c=>attempts.push(c)}/>);flush();click(v.getByRole("button",{name:"Sono canadese."}));assert.equal(starts,0);click(v.getByRole("button",{name:"Mi chiamo Nina."}));assert.equal(starts,1);assert.deepEqual(attempts,[false,true]);});
 test("every successful pair sounds, last pair not twice; aggregate scoring is unchanged",()=>{const a=firstMeetingUnit.lessons[0].activities.find(a=>a.kind==="match")!;assert.ok(a.kind==="match");if(a.kind!=="match")return;let scored=0;const v=render(<Harness activity={a} attempt={c=>{if(c)scored++;}}/>);flush();const box=within(v.container.querySelector('[data-guided-game]') as HTMLElement);for(const [i,p]of a.pairs.entries()){click(box.getByRole("button",{name:p.it}));click(box.getByRole("button",{name:p.meaning.en}));assert.equal(starts,i+1);}assert.equal(scored,1);});
 test("each correct dialogue turn sounds while one final completion is scored",()=>{const a=firstMeetingUnit.lessons[2].activities.find(a=>a.kind==="dialogue")!;assert.ok(a.kind==="dialogue");if(a.kind!=="dialogue")return;let scored=0;const v=render(<Harness activity={a} attempt={c=>{if(c)scored++;}}/>);flush();const box=within(v.container.querySelector('[data-guided-game]') as HTMLElement);for(const [i,t]of a.turns.entries()){const o=t.options.find(o=>o.id===t.correctId)!;click(box.getByRole("button",{name:o.it??o.label!.en}));assert.equal(starts,i+1);if(i<a.turns.length-1)click(box.getByRole("button",{name:"Continue the conversation"}));}assert.equal(scored,1);});
-test("meaning recall: wrong tap is silent, correct tap sounds once and restore is silent",async()=>{
- const words=firstMeetingVisuals["it2-u01-l1"];
- const mount=()=>{const v=render(<LearningFeedbackProvider><VisualVocabulary words={words} lessonId="sound-test" locale="en" onReady={()=>{}}/></LearningFeedbackProvider>);flush();return v;};
- let v=mount();
+const words=firstMeetingVisuals["it2-u01-l1"];
+const mountRecall=()=>{const v=render(<LearningFeedbackProvider><VisualVocabulary words={words} lessonId="sound-test" locale="en" onReady={()=>{}}/></LearningFeedbackProvider>);flush();return v;};
+async function openRecall(v:ReturnType<typeof mountRecall>){
  for(const [index,word] of words.entries()){
    assert.ok(v.getByText(word.it,{exact:true}));
    if(index<words.length-1){
@@ -55,11 +68,36 @@ test("meaning recall: wrong tap is silent, correct tap sounds once and restore i
    }
  }
  assert.equal(starts,0,"studying expressions does not award a success sound");
- click(v.getByRole('button',{name:'Let’s practise'}));await tick();click(v.getByRole('button',{name:'Read instead of listen'}));await tick();
+ click(v.getByRole('button',{name:'Let’s practise'}));await tick();
  const target=v.container.querySelector('[data-vocabulary-recall]')!.getAttribute('data-vocabulary-recall');
- click(v.container.querySelector(`[data-answer-id]:not([data-answer-id="${target}"])`) as HTMLElement);assert.equal(starts,0);
- click(v.container.querySelector(`[data-answer-id="${target}"]`) as HTMLElement);assert.equal(starts,1);
- cleanup();v=mount();await tick();assert.equal(starts,1);assert.equal(v.container.querySelector('[data-yoppo-success]'),null);
+ const wrong=v.container.querySelector(`[data-answer-id]:not([data-answer-id="${target}"])`) as HTMLButtonElement;
+ const right=v.container.querySelector(`[data-answer-id="${target}"]`) as HTMLButtonElement;
+ assert.ok(wrong.disabled&&right.disabled,"loading a recording must not count as listening");
+ click(v.getByRole('button',{name:'Read instead of listen'}));await tick();
+ assert.ok(!wrong.disabled&&!right.disabled);
+ return {wrong,right};
+}
+test("meaning recall: wrong tap is silent, correct tap sounds once after the recording ends and restore is silent",async()=>{
+ let v=mountRecall();const {wrong,right}=await openRecall(v);
+ assert.equal(recordings.length,1);const recording=recordings[0];
+ assert.match(recording.src,/^\/audio\/yo\/italian-voice\/v1\/[a-f0-9]{64}\.mp3$/);
+ assert.equal(recording.playCalls,1);assert.equal(lessonAudioIsBusy(),true);
+ click(wrong);assert.equal(starts,0);
+ click(right);assert.equal(starts,0,"correct feedback must wait for the active audio");
+ act(()=>recording.emit("playing"));assert.equal(starts,0);
+ act(()=>recording.emit("ended"));assert.equal(lessonAudioIsBusy(),false);assert.equal(starts,1);
+ act(()=>recording.emit("ended"));assert.equal(starts,1,"late media events cannot duplicate feedback");
+ cleanup();v=mountRecall();await tick();
+ assert.equal(starts,1);assert.equal(v.container.querySelector('[data-yoppo-success]'),null);
+});
+test("meaning recall: blocked autoplay releases audio without claiming a listen; transcript feedback plays once",async()=>{
+ rejectAutoplay=true;
+ const v=mountRecall();const {wrong,right}=await openRecall(v);
+ assert.equal(recordings.length,1);assert.equal(recordings[0].playCalls,1);
+ assert.ok(v.container.querySelector('[data-audio-tap-required]'));
+ assert.equal(lessonAudioIsBusy(),false);
+ click(wrong);assert.equal(starts,0);
+ click(right);assert.equal(starts,1);click(right);assert.equal(starts,1);
 });
 test("legacy mute retained; independent haptics, event deduplication, sample and persisted settings",()=>{localStorage.setItem(EFFECTS_KEY,"true");const v=render(<LearningFeedbackProvider><EventHarness/></LearningFeedbackProvider>);flush();click(v.getByRole("switch",{name:"Vibrations"}));click(v.getByRole("button",{name:"Emit"}));click(v.getByRole("button",{name:"Emit"}));assert.equal(starts,0);assert.deepEqual(vibrations,[12]);assert.equal(localStorage.getItem(HAPTICS_KEY),"true");click(v.getByRole("switch",{name:"Success sounds"}));click(v.getByRole("button",{name:"Another"}));assert.equal(starts,1);assert.deepEqual(vibrations,[12,12]);click(v.getByRole("button",{name:"Preview the soft wood sound"}));assert.equal(starts,2);assert.equal(vibrations.length,2);click(v.getByRole("switch",{name:"Success sounds"}));assert.equal(localStorage.getItem(EFFECTS_KEY),"true");assert.ok(stops>=1);});
 test("no audio API degrades to visuals; no false promise of browser vibration support",()=>{const ctor=window.AudioContext;Object.defineProperty(window,"AudioContext",{value:undefined,writable:true});const vib=navigator.vibrate;Object.defineProperty(navigator,"vibrate",{value:undefined,configurable:true});try{const v=render(<LearningFeedbackProvider><EventHarness/></LearningFeedbackProvider>);flush();assert.ok((v.getByRole('switch',{name:'Vibrations'}) as HTMLButtonElement).disabled);click(v.getByRole('button',{name:'Emit'}));assert.equal(starts,0);}finally{Object.defineProperty(window,"AudioContext",{value:ctor,writable:true});Object.defineProperty(navigator,"vibrate",{value:vib,configurable:true});}});
@@ -107,5 +145,5 @@ test("preview preferences inherit mute, then save separately without touching re
  assert.equal(v.getByRole("switch",{name:"Success sounds"}).getAttribute("aria-checked"),"false");
  click(v.getByRole("switch",{name:"Success sounds"}));assert.equal(localStorage.getItem("test.preview.effects"),"false");assert.equal(localStorage.getItem(EFFECTS_KEY),"true");
 });
-async function main(){let failures=0;for(const[name,fn]of tests){cleanup();localStorage.clear();frames.clear();localStorage.setItem("yo.practice.auto-next.v1","off");starts=0;stops=0;closes=0;vibrations.length=0;try{await fn();await tick();console.log(`PASS ${name}`);}catch(e){failures++;console.error(`FAIL ${name}`,e);}finally{cleanup();frames.clear();}}console.log(`${tests.length-failures}/${tests.length} feedback checks passed`);if(failures)process.exitCode=1;}
+async function main(){let failures=0;for(const[name,fn]of tests){cleanup();localStorage.clear();frames.clear();localStorage.setItem("yo.practice.auto-next.v1","off");starts=0;stops=0;closes=0;recordings=[];rejectAutoplay=false;vibrations.length=0;try{await fn();await tick();console.log(`PASS ${name}`);}catch(e){failures++;console.error(`FAIL ${name}`,e);}finally{cleanup();frames.clear();assert.equal(lessonAudioIsBusy(),false,"test cleanup must release recorded audio");}}console.log(`${tests.length-failures}/${tests.length} feedback checks passed`);if(failures)process.exitCode=1;}
 void main();
