@@ -76,7 +76,8 @@ test('unmount clears active and delayed audio lifecycles',()=>{
 });
 test('Italian Bologna prefers the verified Violetta recording without a provider or Storage origin',()=>{
  const p=italianBolognaAudio[0],path=italianViolettaPath(p.text);
- assert.ok(path?.startsWith('/audio/yo/italian-voice/v1/'));
+ assert.ok(path);
+ assert.match(path,/^\/audio\/yo\/italian-voice\/v1\/[a-f0-9]{64}\.mp3$/);
  const bytes=readFileSync('public'+path);
  assert.equal(createHash('sha256').update(bytes).digest('hex'),path.split('/').at(-1)?.replace('.mp3',''));
  assert.ok(validateMp3(bytes,'audio/mpeg').durationSeconds>0);
