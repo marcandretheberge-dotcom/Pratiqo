@@ -1,3 +1,4 @@
+import type { YoContentMeta, YoScopeMeta } from "./types";
 /** Original beginner-course content. Course outcomes are internal, not a JLPT or university award. */
 export type JapaneseLocalized = { fr: string; en: string; es: string };
 
@@ -18,6 +19,7 @@ export interface JapaneseChoice {
 }
 
 export interface JapaneseActivityBase {
+  meta?: YoContentMeta;
   id: string;
   title: JapaneseLocalized;
   prompt: JapaneseLocalized;
@@ -60,6 +62,7 @@ export interface JapaneseMatchActivity extends JapaneseActivityBase {
 export type JapaneseActivity = JapaneseChoiceActivity | JapaneseBuildActivity | JapaneseReadingActivity | JapaneseMatchActivity;
 
 export interface JapaneseRoleplayTurn {
+  meta?: YoContentMeta;
   id: string;
   speaker: JapaneseLocalized;
   line: JapanesePhrase;
@@ -70,6 +73,7 @@ export interface JapaneseRoleplayTurn {
 }
 
 export interface JapaneseCourseUnit {
+  meta?: YoScopeMeta;
   id: string;
   slug: string;
   number: number;
@@ -80,13 +84,13 @@ export interface JapaneseCourseUnit {
   goals: JapaneseLocalized[];
   dialogue: Array<JapanesePhrase & { speaker: JapaneseLocalized }>;
   vocabulary: Array<JapanesePhrase & { id: string }>;
-  grammar: Array<{ id: string; title: JapaneseLocalized; explanation: JapaneseLocalized; example: JapanesePhrase }>;
+  grammar: Array<{ meta?: YoContentMeta; id: string; title: JapaneseLocalized; explanation: JapaneseLocalized; example: JapanesePhrase }>;
   kana: string[];
   kanji: string[];
   activities: JapaneseActivity[];
-  roleplay: { title: JapaneseLocalized; context: JapaneseLocalized; turns: JapaneseRoleplayTurn[] };
-  culture: { title: JapaneseLocalized; note: JapaneseLocalized; reflection: JapaneseLocalized; sourceIds: string[] };
-  writing: { prompt: JapaneseLocalized; model: JapanesePhrase; checklist: JapaneseLocalized[] };
+  roleplay: { meta?: YoContentMeta; title: JapaneseLocalized; context: JapaneseLocalized; turns: JapaneseRoleplayTurn[] };
+  culture: { meta?: YoContentMeta; title: JapaneseLocalized; note: JapaneseLocalized; reflection: JapaneseLocalized; sourceIds: string[] };
+  writing: { meta?: YoContentMeta; prompt: JapaneseLocalized; model: JapanesePhrase; checklist: JapaneseLocalized[] };
   canDos: JapaneseLocalized[];
 }
 

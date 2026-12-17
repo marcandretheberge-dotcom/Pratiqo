@@ -1,9 +1,11 @@
+import type { YoContentMeta, YoLessonMeta, YoScopeMeta } from "../../types";
 import type { ItalianActivity, ItalianChoiceActivity, ItalianTypeActivity, LocaleText } from "../italianModuleTypes";
 
 export type { LocaleText } from "../italianModuleTypes";
-export type CourseSkill = "reading" | "listening" | "interaction" | "writing" | "language";
+export type { YoSkill as CourseSkill } from "../../types";
 export interface CoursePhrase { it: string; meaning: LocaleText; note?: LocaleText }
 export interface CourseLesson {
+  meta?: YoLessonMeta;
   id: string;
   title: LocaleText;
   goal: LocaleText;
@@ -36,6 +38,7 @@ export interface CoursePhoto {
   licenseUrl: string;
 }
 export interface CourseCultureStop {
+  meta?: YoContentMeta;
   title: LocaleText;
   body: LocaleText;
   observation: LocaleText;
@@ -63,6 +66,7 @@ export interface CourseMission {
   scenes: Record<string, CourseMissionScene>;
 }
 export interface CourseAssessment {
+  meta?: YoContentMeta;
   id: string;
   title: LocaleText;
   description: LocaleText;
@@ -74,6 +78,7 @@ export interface CourseAssessment {
   mission?: CourseMission;
 }
 export interface CourseProduction {
+  meta?: YoContentMeta;
   id: string;
   title: LocaleText;
   prompt: LocaleText;
@@ -81,6 +86,7 @@ export interface CourseProduction {
   rubric: LocaleText[];
 }
 export interface CourseUnit {
+  meta?: YoScopeMeta;
   id: string;
   number: number;
   title: LocaleText;

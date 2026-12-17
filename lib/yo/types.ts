@@ -90,6 +90,54 @@ export type YoDestinationCountry = string;
 /** Common European Framework of Reference for Languages level. */
 export type YoCefrLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 
+export type YoSkill =
+  | "reading" | "listening" | "interaction" | "writing" | "speaking" | "language";
+export type YoStrand = "input" | "output" | "language" | "fluency";
+export type YoRankedBand = "b1" | "b2" | "b3" | "b4" | "b5" | "b6";
+export type YoWordBand = YoRankedBand | "unbanded";
+export type YoQcLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+export interface YoScopeMeta {
+  cefr?: YoCefrLevel;
+  cefrNote?: string;
+  qcLevel?: YoQcLevel;
+  canDoIds?: readonly string[];
+  situationId?: string;
+}
+export interface YoLessonMeta extends YoScopeMeta {
+  canDoIds: readonly string[];
+  canDoEmptyReason?: string;
+}
+export interface YoFluencyRule {
+  method: "timedReread" | "naturalSpeedReplay" | "pacedShadowing"
+    | "spoken432" | "fasterDialogue";
+  priorItemIds: readonly string[];
+  learnerConstraint: YoLocalizedString;
+  estimatedMinutes: number;
+}
+export type YoContentMeta = YoScopeMeta & { skill: YoSkill } & (
+  | { strand: "fluency"; fluencyRule: YoFluencyRule }
+  | { strand: Exclude<YoStrand, "fluency">; fluencyRule?: never }
+);
+export type YoResolvedContentMeta = YoContentMeta & {
+  cefr: YoCefrLevel;
+  canDoIds: readonly string[];
+};
+
+// The frequency band is determined by the rank in the versioned lemma reference.
+export type YoLemmaEntry = {
+  lemma: string;
+  forms: readonly string[];
+} & (
+  | { lexicalClass: "proper"; wordBand: "unbanded"; bandReason: "proper" }
+  | ({ lexicalClass: "content" | "grammatical" } & (
+      | { wordBand: YoRankedBand; rank: number; bandReason?: never }
+      | { wordBand: "unbanded"; bandReason: "missing" | "loanword"; rank?: never }
+      | { wordBand: "unbanded"; bandReason: "outsideRange"; rank: number }
+    ))
+);
+
+
 /** Three-letter ISO 4217 currency code. */
 export type YoCurrency = "CAD" | "USD" | "EUR" | "MXN";
 
@@ -154,6 +202,7 @@ export type YoLessonCardKind = "text" | "phrases" | "media";
  *   yo_lessons.cards jsonb[] — same shape.
  */
 export interface YoLessonCard {
+  meta?: YoContentMeta;
   id: string;
   kind: YoLessonCardKind;
   title: YoLocalizedString;
@@ -198,6 +247,7 @@ export interface YoLessonCard {
  * …). Future row: public.yo_lessons.
  */
 export interface YoLesson {
+  meta?: YoLessonMeta;
   id: string;
   /** 1-based position inside its module. */
   position: number;
@@ -242,6 +292,7 @@ export interface YoLessonPathStep {
  * render the price in either UI language.
  */
 export interface YoModule {
+  meta?: YoScopeMeta;
   /** Stable slug, e.g. "voyage_es_do". */
   id: string;
   productLine: YoProductLine;
@@ -298,6 +349,7 @@ export interface YoModule {
  *             public.yo_flashcard_reviews per user.
  */
 export interface YoFlashcard {
+  meta?: YoContentMeta;
   id: string;
   front: string;
   back: YoLocalizedString;
@@ -349,6 +401,7 @@ export interface YoQuizOption {
  *   public.yo_quiz_attempts  (user, question, picked, was_correct, at).
  */
 export interface YoQuizQuestion {
+  meta?: YoContentMeta;
   id: string;
   prompt: YoLocalizedString;
   options: YoQuizOption[];
@@ -439,6 +492,7 @@ export interface YoDialogueLine {
 }
 
 export interface YoDialogueScenarioData {
+  meta?: YoContentMeta;
   title: YoLocalizedString;
   lines: YoDialogueLine[];
 }
@@ -473,6 +527,7 @@ export interface YoDominicanExpression {
  *   public.yo_lesson_sections (lesson_id, position, content jsonb).
  */
 export interface YoIntroDetailedSection {
+  meta?: YoContentMeta;
   /** Matches the parent YoLessonCard.id (e.g. "intro_card_geography"). */
   id: string;
   /** Optional emoji rendered alongside the panel title. Not translated. */
@@ -546,6 +601,7 @@ export interface YoReadingVocabularyItem {
  *                                                  speech_lang, …).
  */
 export interface YoReadingSection {
+  meta?: YoContentMeta;
   id: string;
   /** Eyebrow chip (e.g. "Lecture guidée"). */
   eyebrow: YoLocalizedString;
