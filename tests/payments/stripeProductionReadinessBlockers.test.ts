@@ -89,7 +89,11 @@ test("Stripe webhook logs event livemode after signature verification and reject
 });
 
 test("Group-session checkout is disabled by default before Stripe or auth work", () => {
-  assert.match(groupCheckoutSrc, /GROUP_SESSIONS_CHECKOUT_ENABLED/);
+  const gateSource = read("lib/groupSessionsLaunch.ts");
+  assert.match(groupCheckoutSrc, /import\s*\{\s*isGroupSessionsCheckoutEnabled\s*\}\s*from\s*["']@\/lib\/groupSessionsLaunch["']/);
+  assert.match(gateSource, /process\.env\.GROUP_SESSIONS_CHECKOUT_ENABLED/);
+  assert.match(gateSource, /if\s*\(envOverride !== null\) return envOverride/);
+  assert.match(gateSource, /return isEnabled\("group_sessions"\)/);
   assert.match(groupCheckoutSrc, /group_sessions_checkout_disabled/);
 
   const gateIndex = groupCheckoutSrc.indexOf("isGroupSessionsCheckoutEnabled()");
