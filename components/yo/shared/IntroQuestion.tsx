@@ -13,6 +13,7 @@ import { useAnswerFeedback, YoppoAnswerReaction } from "../feedback/LearningFeed
 import { acceptPracticeTap, PracticeAdvanceStatus, usePracticeAdvance } from "../learning/PracticeAdvance";
 import { primary, secondary } from "../italian/guided/copy";
 import { IntroAudio } from "./IntroAudio";
+import { targetDir } from "@/lib/yo/config/textDirection";
 
 export function IntroQuestion({ course, locale, audio, exercise, visual, value, onChange, onContinue, onAttempt, onSubmit, onRestart, focused = false, assessment = false, paused = false }: {
   course: IntroCourse; locale: YoLocale; audio: Record<string,string>; exercise?: Exercise; visual?: Mission["visuals"][number]; audioFirst?: boolean;
@@ -71,10 +72,10 @@ export function IntroQuestion({ course, locale, audio, exercise, visual, value, 
   const selectedStyle = (selected: boolean) => selected && value.checked ? value.correct ? "border-emerald-700 bg-emerald-50 text-emerald-950" : "border-red-700 bg-red-50 text-red-950" : selected ? "border-emerald-700 bg-emerald-50" : "border-stone-200 bg-white text-stone-800";
   return <section data-intro-question={id}>
     <h2 className="mb-5 text-xl font-bold leading-relaxed">{visual ? say("Écoute et choisis l’objet.","Listen and choose the object.","Escucha y elige el objeto.") : exercise!.prompt[locale]}</h2>
-    {cue && <div className="mb-5 rounded-2xl bg-emerald-50 p-4"><p lang={course.language} className="text-xl font-semibold">{cue.text}</p>{cue.reading && <p className="mt-1 text-sm text-stone-600">{cue.reading}</p>}<IntroAudio text={cue.text} speechLocale={course.speechLocale} path={audio[cue.text]} locale={locale}/></div>}
+    {cue && <div className="mb-5 rounded-2xl bg-emerald-50 p-4"><p lang={course.language} dir={targetDir(course.language)} className="text-xl font-semibold">{cue.text}</p>{cue.reading && <p className="mt-1 text-sm text-stone-600">{cue.reading}</p>}<IntroAudio text={cue.text} speechLocale={course.speechLocale} path={audio[cue.text]} locale={locale}/></div>}
     {listen && <div className="mb-5 rounded-2xl bg-emerald-50 p-4">
       <IntroAudio autoPlay={!assessment} suppressAutoPlay={suppressAutoPlay} text={phrase.text} speechLocale={course.speechLocale} path={audio[phrase.text]} locale={locale} onListen={() => edit({ heard: true })}/>
-      {value.transcript && <><p lang={course.language} className="mt-3 text-xl font-semibold">{phrase.text}</p>{phrase.reading && <p className="mt-1 text-base text-stone-600">{phrase.reading}</p>}</>}
+      {value.transcript && <><p lang={course.language} dir={targetDir(course.language)} className="mt-3 text-xl font-semibold">{phrase.text}</p>{phrase.reading && <p className="mt-1 text-base text-stone-600">{phrase.reading}</p>}</>}
       {!value.transcript && !answered && <button type="button" className={`${secondary} mt-2`} onClick={readInstead}>{say("Lire plutôt qu’écouter","Read instead of listen","Leer en vez de escuchar")}</button>}
       {value.transcript && readMode && <button type="button" data-intro-listen-again className={`${secondary} mt-2`} onClick={listenAgain}>{say("Revenir à l’écoute pour les prochaines questions","Go back to listening for the next questions","Volver a escuchar en las próximas preguntas")}</button>}
     </div>}
@@ -84,8 +85,8 @@ export function IntroQuestion({ course, locale, audio, exercise, visual, value, 
       {value.selected===p.id && value.checked && <span className="absolute right-2 top-2 rounded-full bg-white p-1">{value.correct?<Check size={22} aria-hidden/>:<X size={22} aria-hidden/>}</span>}
     </button>)}</div> : exercise?.kind === "order" ? <>
       <p className="mb-3 text-base">{phrase.meaning[locale]}</p>
-      <div role="group" aria-label={say("Ta phrase","Your sentence","Tu frase")} className="flex min-h-24 flex-wrap items-start gap-2 rounded-2xl border-2 border-dashed border-stone-300 p-3">{value.tiles.map((n,i)=><button key={n} type="button" lang={course.language} disabled={answered} className="min-h-12 rounded-xl border bg-emerald-50 px-3 font-semibold" onClick={()=>edit({tiles:last.current.tiles.filter((_,j)=>j!==i),checked:false,correct:false})}>{parts[n]}</button>)}</div>
-      <div role="group" aria-label={say("Mots disponibles","Available words","Palabras disponibles")} className="mt-4 flex flex-wrap gap-2">{scrambleItalianItems(parts.map((text,n)=>({text,n})),id).map(p=><button key={p.n} type="button" lang={course.language} disabled={answered||value.tiles.includes(p.n)} className="min-h-12 rounded-xl border-2 border-b-4 bg-white px-3 font-semibold disabled:opacity-30" onClick={()=>{if(!last.current.tiles.includes(p.n))edit({tiles:[...last.current.tiles,p.n],checked:false,correct:false});}}>{p.text}</button>)}</div>
+      <div role="group" dir={targetDir(course.language)} aria-label={say("Ta phrase","Your sentence","Tu frase")} className="flex min-h-24 flex-wrap items-start gap-2 rounded-2xl border-2 border-dashed border-stone-300 p-3">{value.tiles.map((n,i)=><button key={n} type="button" lang={course.language} dir={targetDir(course.language)} disabled={answered} className="min-h-12 rounded-xl border bg-emerald-50 px-3 font-semibold" onClick={()=>edit({tiles:last.current.tiles.filter((_,j)=>j!==i),checked:false,correct:false})}>{parts[n]}</button>)}</div>
+      <div role="group" dir={targetDir(course.language)} aria-label={say("Mots disponibles","Available words","Palabras disponibles")} className="mt-4 flex flex-wrap gap-2">{scrambleItalianItems(parts.map((text,n)=>({text,n})),id).map(p=><button key={p.n} type="button" lang={course.language} dir={targetDir(course.language)} disabled={answered||value.tiles.includes(p.n)} className="min-h-12 rounded-xl border-2 border-b-4 bg-white px-3 font-semibold disabled:opacity-30" onClick={()=>{if(!last.current.tiles.includes(p.n))edit({tiles:[...last.current.tiles,p.n],checked:false,correct:false});}}>{p.text}</button>)}</div>
     </> : <div className="grid gap-3" role="group" aria-label={say("Réponses","Answers","Respuestas")}>{scrambleItalianItems(exercise!.options,id).map(option=>{
       const p=course.phrases.find(p=>p.id===option)!, meaning=exercise?.kind==='meaning', number=exercise?.kind==='number';
       const text=number?option.replace(/^age/,''):meaning?p.meaning[locale]:p.text;
@@ -98,15 +99,15 @@ export function IntroQuestion({ course, locale, audio, exercise, visual, value, 
       <summary className="min-h-11 cursor-pointer py-2 font-semibold text-emerald-900">{say("Comprendre la réponse","Understand the answer","Entender la respuesta")}</summary>
       {explanation?.chosen && <div data-intro-chosen-answer className="mb-3 border-l-2 border-stone-300 pl-3">
         <p className="text-xs font-semibold text-stone-600">{say("Ton choix","Your choice","Tu elección")}</p>
-        <p lang={course.language}>{explanation.chosen.text}</p><p>{explanation.chosen.meaning[locale]}</p>
+        <p lang={course.language} dir={targetDir(course.language)}>{explanation.chosen.text}</p><p>{explanation.chosen.meaning[locale]}</p>
       </div>}
       {!value.correct && explanation && <p className="mb-3" data-intro-feedback-guidance>{explanation.guidance[locale]}</p>}
       <p className="text-xs font-semibold text-emerald-800">{say("Le modèle","The model","El modelo")}</p>
-      <p lang={course.language} className="font-semibold">{phrase.text}</p>
+      <p lang={course.language} dir={targetDir(course.language)} className="font-semibold">{phrase.text}</p>
       {phrase.reading && <p className="text-stone-600">{phrase.reading}</p>}
       <p>{phrase.meaning[locale]}</p>
       {explanation?.orderCorrection && <p className="mt-3" data-intro-order-correction>
-        {say(`À la position ${explanation.orderCorrection.position}, le modèle utilise`, `At position ${explanation.orderCorrection.position}, the model uses`, `En la posición ${explanation.orderCorrection.position}, el modelo usa`)} <strong lang={course.language}>{explanation.orderCorrection.expected}</strong>.
+        {say(`À la position ${explanation.orderCorrection.position}, le modèle utilise`, `At position ${explanation.orderCorrection.position}, the model uses`, `En la posición ${explanation.orderCorrection.position}, el modelo usa`)} <strong lang={course.language} dir={targetDir(course.language)}>{explanation.orderCorrection.expected}</strong>.
       </p>}
       {explanation?.concept && <div data-intro-feedback-concept className="mt-4 border-t border-stone-200 pt-3"><h3 className="font-semibold">{explanation.concept.title[locale]}</h3><p className="mt-1">{explanation.concept.body[locale]}</p></div>}
     </details>}

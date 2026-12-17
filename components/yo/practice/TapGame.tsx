@@ -7,6 +7,7 @@ import { LearningFeedbackProvider, YoppoAnswerReaction, useAnswerFeedback, useLe
 import { PracticeAdvanceStatus, acceptPracticeTap, usePracticeAdvance } from "@/components/yo/learning/PracticeAdvance";
 import { scrambleItalianItems } from "@/lib/yo/italian/italianModuleLogic";
 import { t } from "@/lib/yo/localize";
+import { targetDir } from "@/lib/yo/config/textDirection";
 import { initialTapProgress as start, parseTapProgress, tapProgressKey, type TapProgress as Progress } from "@/lib/yo/practice/tapProgress";
 import type { TapRound } from "@/lib/yo/practice/tapRounds";
 import type { YoLocale } from "@/lib/yo/types";
@@ -43,6 +44,7 @@ const CHEERS: Record<string, string[]> = {
   pt: ["Muito bem!", "Isso aí!", "Ótimo!"],
   ja: ["すごい！", "いいね！", "その通り！"],
   zh: ["太棒了！", "很好！", "对了！"],
+  ar: ["برافو!", "ممتاز!", "عظيم!"],
 };
 const cheersFor = (language: string) => CHEERS[language.slice(0, 2).toLowerCase()] ?? CHEERS.en;
 
@@ -179,7 +181,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
         {progress.helped > 0 && <span> · {progress.helped} {label("avec un indice", "with a hint", "con una pista")}</span>}
       </p>
       {complete && completion}
-      {words.length > 0 && <dl>{words.map(r => r.kind === "word" && <div key={r.answer}><dt lang={language}>{r.answer}</dt><dd>{t(r.prompt, locale)}</dd></div>)}</dl>}
+      {words.length > 0 && <dl>{words.map(r => r.kind === "word" && <div key={r.answer}><dt lang={language} dir={targetDir(language)}>{r.answer}</dt><dd>{t(r.prompt, locale)}</dd></div>)}</dl>}
       <button type="button" className="yt-main" onClick={() => { focus?.open(); setRun(n => n + 1); setStreak(0); move(start); }}><RotateCcw size={17}/>{label("Rejouer", "Play again", "Volver a jugar")}</button>
     </section>;
   }
@@ -257,20 +259,20 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
         <span className="yt-top-end">{count}{sound}</span></div>{progressBar}</>}
       <div className="yt-stage"><div className="yt-stage-content">
       {focus && <p className="yt-category">{ordering ? <Puzzle size={16}/> : <Layers size={16}/>} {title}</p>}
-      {round.cue && <blockquote lang={language}>{round.cue}</blockquote>}
+      {round.cue && <blockquote lang={language} dir={targetDir(language)}>{round.cue}</blockquote>}
       <div className="yt-prompt">
       <h2 ref={heading} tabIndex={-1}>{t(round.prompt, locale)}</h2>
       </div>
       {round.cue && !(focus?.speakModelAfterCue && (solved || revealed)) && focus?.audio?.(round.cue, flow.hold)}
       {ordering && <div className="yt-assembled" aria-live="polite">
-        <span lang={language} className="yt-assembled-text">{picked.length ? picked.map(i => <span key={i} className="yt-placed">{pool[i]}</span>) : "…"}</span>
+        <span lang={language} dir={targetDir(language)} className="yt-assembled-text">{picked.length ? picked.map(i => <span key={i} className="yt-placed">{pool[i]}</span>) : "…"}</span>
         <button type="button" disabled={!picked.length || tilesResult !== null} onClick={() => setPicked(picked.slice(0,-1))}
           aria-label={label("Retirer la dernière tuile","Undo last tile","Quitar la última ficha")}><Undo2 size={19}/></button>
       </div>}
-      <div className={ordering ? "yt-tiles" : "yt-options"} role="group" aria-label={label("Réponses", "Answers", "Respuestas")}>
+      <div className={ordering ? "yt-tiles" : "yt-options"} dir={ordering ? targetDir(language) : undefined} role="group" aria-label={label("Réponses", "Answers", "Respuestas")}>
         {pool.map((word, i) => {
           const state = optionState(i);
-          return <button type="button" lang={language} key={i}
+          return <button type="button" lang={language} dir={targetDir(language)} key={i}
             aria-pressed={focus && !ordering ? selected === i : undefined}
             disabled={!ready || (ordering ? tilesResult !== null || picked.includes(i) : outcome !== null || misses.includes(i) || i === removed)}
             data-selected={(ordering && picked.includes(i)) || undefined} data-state={state}
@@ -298,7 +300,7 @@ function TapGameBoard({ rounds, gameId, language, locale, onComplete, cheers, co
             <span><strong>{solved
               ? (helped ? label("Trouvé !", "Got it!", "¡Lo encontraste!") : label("Bien joué !", "Well done!", "¡Bien hecho!"))
               : label("La bonne réponse", "Correct answer", "Respuesta correcta")}</strong>
-              <span lang={language}>{model}</span></span>
+              <span lang={language} dir={targetDir(language)}>{model}</span></span>
           </p>
           {cheer && <p className="yt-cheer" lang={language}>{cheer}</p>}
           {!focus && <YoppoAnswerReaction revision={answer.reaction} locale={locale}/>}

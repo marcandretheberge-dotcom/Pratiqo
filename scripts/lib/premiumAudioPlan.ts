@@ -20,6 +20,7 @@ const accents: Record<YoTargetLanguage, YoAudioAccentProfileId> = {
   en: "canadian_english", fr: "quebec_french", es: "latin_american_neutral",
   it: "italian_standard", de: "german_standard", pt: "brazilian_portuguese",
   ja: "japanese_standard", zh: "mandarin_standard", ko: "korean_standard",
+  ar: "levantine_arabic",
 };
 
 /** Offline inventory only. Planned object paths are never published as playable recordings. */

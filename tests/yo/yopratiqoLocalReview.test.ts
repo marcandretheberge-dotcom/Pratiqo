@@ -27,7 +27,7 @@ const base = Date.UTC(2026, 10, 25, 12);
 const tests: Array<[string, () => void]> = [];
 
 tests.push(["all eight languages use one interval registry without merging different targets", () => {
-  assert.equal(YO_LANGUAGE_IDS.length, 9);
+  assert.equal(YO_LANGUAGE_IDS.length, 10);
   for (const id of YO_LANGUAGE_IDS) {
     assert.equal(learningLanguageId(id), id);
     assert.deepEqual(learningLanguages[id].reviewIntervalsDays, [1, 3, 7, 14]);

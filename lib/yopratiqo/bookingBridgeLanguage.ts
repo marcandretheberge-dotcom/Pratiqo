@@ -11,6 +11,7 @@ export const bridgeCourseIds: Record<YoLearningLanguage, readonly string[]> = {
   de: ["de-course"],
   pt: ["pt-course"],
   ko: [],
+  ar: [],
   zh: ["zh-foundations"],
 };
 

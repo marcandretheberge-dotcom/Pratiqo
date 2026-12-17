@@ -6,6 +6,7 @@ import language4 from "./content/portugais-bresil.json";
 import language5 from "./content/japonais.json";
 import language6 from "./content/mandarin.json";
 import korean from "./content/coreen.json";
+import arabic from "./content/arabe.json";
 const definitions = [language0,language1,language2,language3,language4,language5,language6,korean];
 import shared from "./common.json";
 import { preparationExercises } from "./preparation";
@@ -17,7 +18,7 @@ type Definition = Omit<IntroCourse, "missions" | "final" | "phrases" | "glossary
  missionCopy: Record<string, { title: Text; goal: Text; prompts: Record<string, Text> }>;
 };
 /** Rehydrate original language content on the server; the browser gets only its selected course. */
-export const introCourses: IntroCourse[] = (definitions as unknown as Definition[]).map(d => {
+function hydrate(d: Definition): IntroCourse {
  const { names, origins, concepts, missionCopy, ...base } = d;
  const phrases: Phrase[] = d.phrases.map(([id,text,meaning,reading,parts]) => ({id,text,meaning,...(reading?{reading}:{}),...(parts?{parts}:{})}));
  const visual = (phrase:string, pictures:VocabularyGroup, answer:string) => ({phrase,pictures,answer});
@@ -38,6 +39,10 @@ export const introCourses: IntroCourse[] = (definitions as unknown as Definition
  });
  const final = [[0,0],[0,4],[1,0],[1,3],[2,1],[2,2]].map(([m,q],i)=>({...missions[m].practice[q],id:`final-${i+1}`}));
  return {...base,phrases,glossary:d.glossary.map(([text,meaning,group])=>({text,meaning,group})),missions,final};
-});
-export const findIntroCourse = (slug:string) => introCourses.find(c=>c.slug===slug);
+}
+export const introCourses: IntroCourse[] = (definitions as unknown as Definition[]).map(hydrate);
+/** Draft languages share the engine but stay out of every published list, audio plan and catalogue.
+ * Their pages check isYoLanguageVisible and answer 404 until native review. */
+export const draftIntroCourses: IntroCourse[] = ([arabic] as unknown as Definition[]).map(hydrate);
+export const findIntroCourse = (slug:string) => introCourses.find(c=>c.slug===slug) ?? draftIntroCourses.find(c=>c.slug===slug);
 export const introHref = (slug:string,locale:string) => `/yo/langues/${slug}/demarrer?lang=${locale}`;

@@ -15,11 +15,14 @@ function subscribe(refresh: () => void) {
   };
 }
 
-export function KoreanCourseStart({ stops, locale }: { stops: { id: string; rounds: number }[]; locale: YoLocale }) {
+/** Shared by the 12-stop travel courses (Korean, Arabic). Defaults keep Korean's saved progress keys. */
+export function KoreanCourseStart({ stops, locale, gamePrefix = "ko:travel:v1:", basePath = "/yo/langues/coreen/parcours" }: {
+  stops: { id: string; rounds: number }[]; locale: YoLocale; gamePrefix?: string; basePath?: string;
+}) {
   const current = useSyncExternalStore(subscribe, () => {
     try {
       for (const [index, stop] of stops.entries()) {
-        const progress = parseTapProgress(localStorage.getItem(tapProgressKey("ko:travel:v1:" + stop.id)), stop.rounds);
+        const progress = parseTapProgress(localStorage.getItem(tapProgressKey(gamePrefix + stop.id)), stop.rounds);
         if (progress.position < stop.rounds + progress.review.length) {
           return index === 0 && !progress.position && !progress.review.length ? -1 : index;
         }
@@ -32,5 +35,5 @@ export function KoreanCourseStart({ stops, locale }: { stops: { id: string; roun
     : current === stops.length ? { fr: "Revoir mon bilan", en: "Review my checkpoint", es: "Ver mi balance" }
     : { fr: "Reprendre mon voyage", en: "Continue my journey", es: "Continuar mi viaje" };
   return <Link className="block w-full rounded-xl bg-emerald-900 p-4 text-center font-bold text-white"
-    href={buildYoLocaleHref("/yo/langues/coreen/parcours/" + target, locale)}>{label[locale]}</Link>;
+    href={buildYoLocaleHref(basePath + "/" + target, locale)}>{label[locale]}</Link>;
 }
