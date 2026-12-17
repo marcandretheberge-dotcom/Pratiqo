@@ -3,13 +3,13 @@ import { notFound } from "next/navigation";
 import { SpanishScreen } from "@/components/yo/spanish/SpanishScreen";
 import { UruguayTripStop } from "@/components/yo/spanish/UruguayTripStop";
 import { getYoLocale, lstr, t } from "@/lib/yo/localize";
-import { montevideoStops, stopById, tripPath } from "@/lib/yo/spanish/uruguayTrip";
+import { montevideoDetours, montevideoStops, stopById, tripPath } from "@/lib/yo/spanish/uruguayTrip";
 import { mapPath } from "@/lib/yo/spanish/destinations";
 
 type Props = { params: Promise<{ escale: string }>; searchParams: Promise<{ lang?: string | string[] }> };
 
 export function generateStaticParams() {
-  return montevideoStops.map(stop => ({ escale: stop.id }));
+  return [...montevideoStops, ...montevideoDetours].map(stop => ({ escale: stop.id }));
 }
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {

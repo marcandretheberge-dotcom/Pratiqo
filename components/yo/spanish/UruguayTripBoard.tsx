@@ -9,7 +9,7 @@ import { useUruguayTrip, type TripSaveFailure } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
 import { destinations, mapPath } from "@/lib/yo/spanish/destinations";
 import {
-  WELCOME_PASSES, hasVisited, isStamped, montevideoStops, nextStop, pilotDoneMessage, stopById, stopPath, travel, travelBlocker,
+  WELCOME_PASSES, hasVisited, isDetourStop, isStamped, montevideoDetours, montevideoStops, nextStop, pilotDoneMessage, stopById, stopPath, travel, travelBlocker,
   trialPassesLabel, tripHomeAction, type StopId, type TripState,
 } from "@/lib/yo/spanish/uruguayTrip";
 import type { YoLocale } from "@/lib/yo/types";
@@ -65,12 +65,16 @@ export function TripSaveNotice({ failure, onRetry, locale }: { failure: TripSave
   </div>;
 }
 
-type StopState = "stamped" | "visited" | "next" | "locked";
+type StopState = "stamped" | "visited" | "next" | "locked" | "detour";
 function stopState(trip: TripState, id: StopId): StopState {
   if (isStamped(trip, id)) return "stamped";
   if (hasVisited(trip, id)) return "visited";
+  if (isDetourStop(id)) return "detour";
   return nextStop(trip)?.id === id ? "next" : "locked";
 }
+
+/** Route stops in map order, each optional detour right after the stop it follows. */
+const mapEntries = montevideoStops.flatMap(stop => [stop, ...montevideoDetours.filter(d => d.detour?.after === stop.id)]);
 
 /** The Montevideo map of the pilot: Yoppo's position, places to explore, and paid travel. */
 type ArrivalLeg = { current: number; total: number; title: string; returning: boolean; done: boolean; enter: () => void };
@@ -101,7 +105,10 @@ export function UruguayTripBoard({ locale, arrival }: { locale: YoLocale; arriva
   const focusState = stopState(trip, focus.id);
   const blocker = ready && !verifying ? travelBlocker(trip, focus.id) : "order";
   const checking = label("Vérification de ton voyage…", "Checking your trip…", "Verificando tu viaje…");
-  const statusText = (state: StopState, id: StopId) => unknown ? checking : state === "stamped" ? label("Tamponnée · revisite gratuite", "Stamped · free to revisit", "Sellada · volvé gratis")
+  const detourText = label("Détour facultatif · gratuit", "Optional detour · free", "Desvío opcional · gratis");
+  const statusText = (state: StopState, id: StopId) => unknown ? checking
+    : isDetourStop(id) ? (state === "stamped" ? label("Détour fait · revisite gratuite", "Detour done · free to revisit", "Desvío hecho · volvé gratis") : detourText)
+    : state === "stamped" ? label("Tamponnée · revisite gratuite", "Stamped · free to revisit", "Sellada · volvé gratis")
     : state === "visited" ? label("Yoppo y est · termine le jeu pour la tamponner", "Yoppo is here · finish the game to stamp it", "Yoppo está acá · terminá el juego para sellarla")
     : travelBlocker(trip, id) === null ? label("Prochaine escale · 1 pass", "Next stop · 1 pass", "Próxima escala · 1 pase")
     : travelBlocker(trip, id) === "no_pass" ? label("Plus de pass d’essai", "No trial pass left", "No quedan pases de prueba")
@@ -118,14 +125,15 @@ export function UruguayTripBoard({ locale, arrival }: { locale: YoLocale; arriva
     <div className="es-trip-map">
       <Image src={uruguay.map} alt={t(uruguay.alt, locale)} width={960} height={640} sizes="(min-width: 768px) 620px, 100vw" priority />
       {!unknown && <span className="es-trip-yoppo" style={{ left: `${yoppo.x}%`, top: `${yoppo.y}%` }} aria-hidden><MapYoppo /></span>}
-      {montevideoStops.map((stop, index) => {
+      {mapEntries.map(stop => {
+        const index = montevideoStops.indexOf(stop);
         const state = stopState(trip, stop.id);
         if (firstLeg) return <span key={stop.id} className="es-trip-marker" data-state="locked" aria-label={stop.name}
           style={{ left: `${stop.x}%`, top: `${stop.y}%` }}><Lock size={15} aria-hidden /></span>;
         return <button type="button" key={stop.id} className="es-trip-marker" data-state={state} aria-pressed={focus.id === stop.id}
           style={{ left: `${stop.x}%`, top: `${stop.y}%` }} onClick={() => setPicked(stop.id)}
           aria-label={`${stop.name} · ${statusText(state, stop.id)}`}>
-          {state === "stamped" ? <Check size={16} aria-hidden /> : index + 1}
+          {state === "stamped" ? <Check size={16} aria-hidden /> : index < 0 ? <MapPin size={15} aria-hidden /> : index + 1}
         </button>;
       })}
     </div>
@@ -140,11 +148,14 @@ export function UruguayTripBoard({ locale, arrival }: { locale: YoLocale; arriva
         {arrival.returning ? label("Reprendre mon voyage", "Resume my journey", "Retomar mi viaje") : label("Commencer mon voyage", "Start my journey", "Empezar mi viaje")}<ArrowRight size={18} aria-hidden/>
       </button>
     </div> : <><div className="es-trip-place" aria-live="polite">
-      <small>{label("Escale", "Stop", "Escala")} {montevideoStops.indexOf(focus) + 1} · {focus.name}</small>
+      <small>{isDetourStop(focus.id) ? detourText : `${label("Escale", "Stop", "Escala")} ${montevideoStops.indexOf(focus) + 1}`} · {focus.name}</small>
       <h2>{t(focus.title, locale)}</h2>
       <p>{t(focus.goal, locale)}</p>
       <p className="es-trip-place-status">{statusText(focusState, focus.id)}</p>
-      {unknown ? null : focusState === "stamped" || focusState === "visited"
+      {unknown ? null : focusState === "detour"
+        ? <Link className="es-primary" href={stopHref(focus.id)}>
+            {label("Faire le détour par", "Take the detour to", "Desviarse por")} {focus.name}<ArrowRight size={18} aria-hidden /></Link>
+        : focusState === "stamped" || focusState === "visited"
         ? <Link className="es-primary" href={stopHref(focus.id)}>
             {focusState === "stamped" ? label("Revenir à", "Return to", "Volver a") : label("Reprendre à", "Resume at", "Retomar en")} {focus.name}<ArrowRight size={18} aria-hidden /></Link>
         : blocker === null
@@ -154,13 +165,14 @@ export function UruguayTripBoard({ locale, arrival }: { locale: YoLocale; arriva
     </div>
 
     <ol className="es-rows es-trip-stops" aria-label={label("Escales à Montevideo", "Montevideo stops", "Escalas en Montevideo")}>
-      {montevideoStops.map((stop, index) => {
+      {mapEntries.map(stop => {
+        const index = montevideoStops.indexOf(stop);
         const state = stopState(trip, stop.id);
-        const Icon = state === "stamped" ? Check : state === "visited" ? MapPin : state === "next" && travelBlocker(trip, stop.id) === null ? Ticket : Lock;
+        const Icon = state === "stamped" ? Check : state === "visited" || state === "detour" ? MapPin : state === "next" && travelBlocker(trip, stop.id) === null ? Ticket : Lock;
         return <li key={stop.id}>
           <button type="button" className="es-row es-trip-stop" aria-pressed={focus.id === stop.id} onClick={() => setPicked(stop.id)}>
             <Icon aria-hidden size={21} />
-            <span><small>{label("Escale", "Stop", "Escala")} {index + 1}</small><strong>{stop.name}</strong>
+            <span><small>{index < 0 ? detourText : `${label("Escale", "Stop", "Escala")} ${index + 1}`}</small><strong>{stop.name}</strong>
               <small>{statusText(state, stop.id)}</small></span>
           </button>
         </li>;

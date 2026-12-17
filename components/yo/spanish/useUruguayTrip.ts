@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { TRIP_STORAGE_KEY, freshTrip, parseTrip, type TripState } from "@/lib/yo/spanish/uruguayTrip";
+import { LEGACY_TRIP_STORAGE_KEY, TRIP_STORAGE_KEY, freshTrip, readTrip, type TripState } from "@/lib/yo/spanish/uruguayTrip";
 
 type Change = (state: TripState) => TripState;
 /**
@@ -12,9 +12,19 @@ type Change = (state: TripState) => TripState;
  */
 export type TripSaveFailure = { kind: "not_saved" | "unverified"; retry: () => boolean };
 
-/** The stored trip, or null when storage cannot be read right now. A missing key is a new trip. */
+/**
+ * The stored trip, or null when it cannot be trusted right now: storage is
+ * unreadable, or the save needs verification (inconsistent, or a first pilot
+ * save that cannot be migrated without guessing). Null is never replaced by a
+ * fresh trip, and nothing is written over it. No key at all is a new trip.
+ * A first pilot save is migrated in memory and written to the current key only
+ * with the learner's next confirmed change; the old key is never rewritten.
+ */
 function readStored(): TripState | null {
-  try { return parseTrip(localStorage.getItem(TRIP_STORAGE_KEY)); } catch { return null; }
+  try {
+    const read = readTrip(localStorage.getItem(TRIP_STORAGE_KEY), localStorage.getItem(LEGACY_TRIP_STORAGE_KEY));
+    return read.kind === "ok" ? read.trip : null;
+  } catch { return null; }
 }
 
 const REREAD_MS = 1000;
@@ -51,7 +61,7 @@ export function useUruguayTrip() {
 
   useEffect(() => {
     const frame = requestAnimationFrame(load);
-    const changed = (event: StorageEvent) => { if (event.key === TRIP_STORAGE_KEY || event.key === null) load(); };
+    const changed = (event: StorageEvent) => { if (event.key === TRIP_STORAGE_KEY || event.key === LEGACY_TRIP_STORAGE_KEY || event.key === null) load(); };
     window.addEventListener("storage", changed);
     return () => { cancelAnimationFrame(frame); window.removeEventListener("storage", changed); };
   }, [load]);
