@@ -6,6 +6,19 @@ export type Dictionary = Record<TranslationKey, string>;
 export type LegacyLocale = Locale | "en-CA" | "fr-CA" | "es-419" | "es-UY";
 
 export const DEFAULT_LOCALE: Locale = "en";
+/**
+ * Language a page renders in when the visitor has no saved preference:
+ * first server render, cookie-less requests and search-engine crawlers.
+ * Pratiqo is a Quebec site (`<html lang="fr">`, French URLs), so this is
+ * French. `DEFAULT_LOCALE` stays the fallback for unrecognized values
+ * (e.g. a stored "klingon" locale in email code).
+ */
+export const SITE_DEFAULT_LOCALE: Locale = "fr";
+
+/** Search-engine and link-preview crawlers: they get the site default, never a guessed language. */
+export function isCrawlerUserAgent(userAgent: string | null | undefined): boolean {
+  return !!userAgent && /bot|crawler|spider|crawling|slurp|bingpreview|facebookexternalhit|embedly|quora link preview|whatsapp|lighthouse/i.test(userAgent);
+}
 export const SUPPORTED_LOCALES = ["en", "fr", "es"] as const satisfies readonly Locale[];
 
 /**

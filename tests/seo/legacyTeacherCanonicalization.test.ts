@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
@@ -181,4 +181,10 @@ test("non-indexable owner IDs keep their existing temporary redirect and booking
     (error: unknown) => (error as { digest?: string }).digest ===
       `NEXT_REDIRECT;replace;/teacher/profile/${row.id}?book=home;307;`,
   );
+});
+
+test("the legacy profile route does not stream, so its 404 and 308 reach crawlers as real HTTP statuses", () => {
+  // A loading.tsx starts streaming with a 200 before notFound()/permanentRedirect()
+  // run, which Search Console reported as soft 404s and noindex pages (2026-12-13).
+  assert.equal(existsSync(path.join(process.cwd(), "app", "teacher", "profile", "[id]", "loading.tsx")), false);
 });

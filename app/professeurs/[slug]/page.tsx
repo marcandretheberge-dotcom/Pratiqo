@@ -28,6 +28,7 @@ import { serializeJsonLd } from "@/lib/seo/jsonLd";
 import { fetchTeacherPublicSeoRowBySlug } from "@/lib/seo/teacherPublicProfileData";
 import { cacheSeoData, SEO_TEACHER_PROFILE_REVALIDATE_SECONDS, TEACHER_PUBLIC_SEO_CACHE_TAG } from "@/lib/seo/cache";
 import { getTeacherListingCapabilities } from "@/lib/teachers/listingBookability";
+import { SiteDiscoveryLinks } from "@/components/seo/SiteDiscoveryLinks";
 
 function isColumnMismatchError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
@@ -242,6 +243,7 @@ export default async function ProfesseurPublicProfilePage({
         pageHeadline={h1}
         initialLocale={locale}
       />
+      <SiteDiscoveryLinks locale={locale} />
     </div>
   );
 }

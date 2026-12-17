@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { DEFAULT_LOCALE, detectLocale, normalizeLocale, type Locale } from "./i18n/client";
+import { SITE_DEFAULT_LOCALE, detectLocale, isCrawlerUserAgent, normalizeLocale, type Locale } from "./i18n/client";
 import { t as translate, type TranslationKey } from "./translations";
 import {
   formatPrice as formatGeoPrice,
@@ -55,7 +55,7 @@ interface LocaleContextType {
 }
 
 const LocaleContext = createContext<LocaleContextType>({
-  locale: DEFAULT_LOCALE,
+  locale: SITE_DEFAULT_LOCALE,
   setLocale: () => {},
   t: (key) => String(key),
   currency: getDefaultGeoConfig().currency,
@@ -74,7 +74,9 @@ const LocaleContext = createContext<LocaleContextType>({
 });
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+  // Matches the server render (no cookie is read there): French until a saved
+  // preference, the geo lookup or the browser language says otherwise.
+  const [locale, setLocaleState] = useState<Locale>(SITE_DEFAULT_LOCALE);
   const [currency, setCurrencyState] = useState<Currency>(getDefaultGeoConfig().currency);
   const [countryCode, setCountryCode] = useState<string | null>(null);
 
@@ -91,6 +93,9 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     }
+    // Crawlers index the site's own language instead of a language guessed
+    // from their datacenter IP or their en-US browser.
+    if (isCrawlerUserAgent(navigator.userAgent)) return;
     // No saved preference: use geo lookup first, then fall back to browser language.
     void (async () => {
       try {

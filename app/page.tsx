@@ -8,6 +8,7 @@ import { LandingFooter } from "@/components/marketing/LandingFooter";
 import { LandingHeroStatic } from "@/components/marketing/LandingHeroStatic";
 import { LandingAuthGate } from "@/components/marketing/LandingAuthGate";
 import { LandingPageClient } from "./LandingPageClient";
+import { SiteDiscoveryLinks } from "@/components/seo/SiteDiscoveryLinks";
 
 // Homepage metadata. Lives here (not on the root layout) so child routes do
 // not silently inherit `alternates.canonical: SITE_URL` and end up
@@ -65,6 +66,7 @@ export default async function LandingPage() {
             <LandingHeroStatic locale={locale} />
           </LandingPageClient>
         </main>
+        <SiteDiscoveryLinks locale={locale} />
         <LandingFooter />
       </div>
     </LandingAuthGate>
