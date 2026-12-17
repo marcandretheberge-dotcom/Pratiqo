@@ -102,9 +102,15 @@ export function proxy(req: NextRequest) {
   return NextResponse.redirect(loginUrl);
 }
 
+/**
+ * The proxy only guards app pages (auth, apex, OAuth codes), so static files skip it.
+ * Media is skipped too: YoPratiqo serves thousands of mp3 lessons and mp4/vtt films
+ * from /public, and every one of those requests (video seeks send several range
+ * requests) used to start a proxy function and spend Vercel Active CPU for nothing.
+ */
 export const config = {
   matcher: [
     "/",
-    "/((?!api/|_next/static|_next/image|_next/data|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|.*\\.(?:ico|png|jpg|jpeg|gif|webp|svg|css|js|mjs|map|woff2?|ttf|eot)$).*)",
+    "/((?!api/|_next/static|_next/image|_next/data|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|.*\\.(?:ico|png|jpg|jpeg|gif|webp|avif|svg|css|js|mjs|map|json|woff2?|ttf|eot|mp3|m4a|wav|ogg|oga|mp4|webm|vtt)$).*)",
   ],
 };
