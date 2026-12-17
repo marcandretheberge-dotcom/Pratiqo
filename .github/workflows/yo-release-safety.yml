@@ -3,7 +3,28 @@ on:
   push:
     branches: [feat/yo-shared-language-start-20261107]
   pull_request:
-    paths: [.github/workflows/yo-release-safety.yml, lib/yo/shared/releaseChoices.ts, components/yo/shared/IntroWelcome.tsx, components/yo/shared/IntroAudio.tsx, components/yo/learning/LessonLink.tsx, components/yo/italian/guided/GuidedItalianCourse.tsx, tests/yo/yopratiqoReleaseChoices.test.tsx, tests/yo/yopratiqoLessonLink.test.tsx]
+    paths:
+      - .github/workflows/yo-release-safety.yml
+      - lib/yo/shared/releaseChoices.ts
+      - components/yo/shared/IntroWelcome.tsx
+      - components/yo/shared/IntroAudio.tsx
+      - components/yo/learning/LessonLink.tsx
+      - components/yo/italian/guided/GuidedItalianCourse.tsx
+      - tests/yo/yopratiqoReleaseChoices.test.tsx
+      - tests/yo/yopratiqoLessonLink.test.tsx
+      # Changes to the recording resolver or feedback lifecycle must run the
+      # tests below, even when no guided lesson component changes.
+      - lib/yo/audio/**
+      - lib/yo/italian/course/courseAudio.server.ts
+      - lib/yo/feedback/feedbackPlayer.ts
+      - components/yo/italian/ItalianAudioProvider.tsx
+      - components/yo/italian/ItalianModuleAudio.tsx
+      - components/yo/personalized/LearningAudio.tsx
+      - components/yo/personalized/VisualVocabulary.tsx
+      - components/yo/learning/RecallQuestion.tsx
+      - components/yo/feedback/LearningFeedback.tsx
+      - tests/yo/yopratiqoPronunciationSession.test.tsx
+      - tests/yo/yopratiqoFeedback.test.tsx
 permissions:
   contents: read
 jobs:

@@ -8,12 +8,14 @@ import { createRequire } from "node:module";
 import * as React from "react";
 import { courseAudioPaths } from "@/lib/yo/italian/course/courseAudio.server";
 import { italianBolognaAudio } from "@/lib/yo/audio/italianBolognaAudio";
+import { italianViolettaPath } from "@/lib/yo/audio/italianPremium";
 const require=createRequire(`${process.cwd()}/package.json`),{JSDOM}=require('jsdom');
 const dom=new JSDOM('<html><body></body></html>',{url:'https://example.test',pretendToBeVisual:true});
 for(const [key,value]of Object.entries({window:dom.window,document:dom.window.document,navigator:dom.window.navigator,HTMLElement:dom.window.HTMLElement,Event:dom.window.Event,MutationObserver:dom.window.MutationObserver,IS_REACT_ACT_ENVIRONMENT:true}))Object.defineProperty(globalThis,key,{value,configurable:true,writable:true});
 const {render,cleanup,fireEvent,act}=require('@testing-library/react') as typeof import('@testing-library/react');
 const {IntroAudio}=require('@/components/yo/shared/IntroAudio') as typeof import('@/components/yo/shared/IntroAudio');
 const {LearningAudio}=require('@/components/yo/personalized/LearningAudio') as typeof import('@/components/yo/personalized/LearningAudio');
+const {ItalianAudioProvider}=require('@/components/yo/italian/ItalianAudioProvider') as typeof import('@/components/yo/italian/ItalianAudioProvider');
 const {lessonAudioIsBusy}=require('@/lib/yo/audio/lessonAudioActivity') as typeof import('@/lib/yo/audio/lessonAudioActivity');
 process.env.NEXT_PUBLIC_SUPABASE_URL='https://audio.example.test';
 const timers=new Map<number,{fn:()=>void;ms:number}>();let timerId=0;
@@ -72,11 +74,40 @@ test('slow replay preserves the recording and pitch; switching speed cancels the
 test('unmount clears active and delayed audio lifecycles',()=>{
  const v=mount();click(v);v.unmount();voices=[{lang:'en-CA'}];act(()=>voiceEvents.dispatchEvent(new Event('voiceschanged')));tick(1800);assert.equal(utterances.length,0);assert.equal(lessonAudioIsBusy(),false);
 });
-test('Italian reuses existing Bologna recordings even without a provider projection',()=>{
- const p=italianBolognaAudio[0];const v=render(<LearningAudio text={p.text} locale="en"/>);fireEvent.click(v.getByRole('button',{name:`Listen : ${p.text}`}));assert.equal(audios.length,1);assert.ok(audios[0].src.endsWith(p.storagePath));assert.equal(utterances.length,0);
+test('Italian Bologna prefers the verified Violetta recording without a provider or Storage origin',()=>{
+ const p=italianBolognaAudio[0],path=italianViolettaPath(p.text);
+ assert.ok(path);
+ assert.match(path,/^\/audio\/yo\/italian-voice\/v1\/[a-f0-9]{64}\.mp3$/);
+ const bytes=readFileSync('public'+path);
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),path.split('/').at(-1)?.replace('.mp3',''));
+ assert.ok(validateMp3(bytes,'audio/mpeg').durationSeconds>0);
+ const origin=process.env.NEXT_PUBLIC_SUPABASE_URL;
+ delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+ try {
+   let heard=0;const v=render(<LearningAudio text={p.text} locale="en" onListen={()=>heard++}/>);
+   assert.equal(audios.length,0);
+   fireEvent.click(v.getByRole('button',{name:`Listen : ${p.text}`}));
+   assert.equal(audios.length,1);assert.equal(audios[0].src,path);assert.equal(utterances.length,0);assert.equal(heard,0);
+   act(()=>audios[0].emit('playing'));assert.equal(heard,1);
+   act(()=>audios[0].emit('ended'));assert.equal(lessonAudioIsBusy(),false);
+ } finally {
+   if(origin===undefined)delete process.env.NEXT_PUBLIC_SUPABASE_URL;else process.env.NEXT_PUBLIC_SUPABASE_URL=origin;
+ }
 });
-test('Italian projection ignores presentation punctuation only, never substitutes another name',()=>{
- const paths=courseAudioPaths(['Grazie!','Grazie.','Mi chiamo NeverRecordedName.']);assert.ok(paths['Grazie!']);assert.equal(paths['Grazie!'],paths['Grazie.']);assert.equal(paths['Mi chiamo NeverRecordedName.'],undefined);
+test('Italian projection prefers exact reviewed keys and retains the legacy punctuation fallback, never substitutes another name',()=>{
+ const legacy=italianBolognaAudio.find(item=>item.text==='Grazie!')!;
+ const exact=italianViolettaPath('Grazie!'),unpunctuated=italianViolettaPath('Grazie');
+ assert.ok(exact);assert.ok(unpunctuated);assert.notEqual(exact,unpunctuated);
+ const paths=courseAudioPaths(['Grazie!','Grazie.','Grazie','Mi chiamo NeverRecordedName.']);
+ assert.equal(paths['Grazie!'],exact);assert.equal(paths['Grazie'],unpunctuated);
+ // Grazie. has no exact shipped Violetta key. Preserve the existing legacy
+ // punctuation match rather than silently assigning a different reviewed take.
+ assert.equal(italianViolettaPath('Grazie.'),undefined);
+ assert.equal(paths['Grazie.'],legacy.storagePath);
+ assert.equal(paths['Mi chiamo NeverRecordedName.'],undefined);
+ const v=render(<ItalianAudioProvider paths={paths}><LearningAudio text="Grazie." locale="en"/></ItalianAudioProvider>);
+ fireEvent.click(v.getByRole('button',{name:'Listen : Grazie.'}));
+ assert.equal(audios.length,1);assert.equal(audios[0].src,buildPublicAudioUrl(legacy.storagePath));assert.equal(utterances.length,0);
 });
 test('audited missing Quebec object resolves to a validated, provenance-tracked recording',()=>{
  const [path,local]=Object.entries(BUNDLED_AUDIO_REPAIRS)[0];const data=readFileSync('public'+local);const meta=JSON.parse(readFileSync('docs/yo/QUEBEC_AUDIO_REPAIR.json','utf8'));
