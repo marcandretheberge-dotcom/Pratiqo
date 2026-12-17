@@ -68,6 +68,7 @@ import {
   type YoPratiqoModuleConfig,
 } from "@/lib/yo/yopratiqoProductConfig";
 import { StudyLinks } from "./study/StudyLinks";
+import { FirstWeekLink } from "./FirstWeekLink";
 import { YoAdaptiveStepShell } from "@/components/yo/YoAdaptiveStepShell";
 import { YoAppHeader } from "@/components/yo/YoAppHeader";
 import { YoLegalDisclaimer } from "@/components/yo/YoLegalDisclaimer";
@@ -292,9 +293,11 @@ export function YoLanguageLandingPage({
 
   // ─── Mobile steps ─────────────────────────────────────────────
   const studyLinks = <StudyLinks language={moduleConfig.inLanguage} locale={locale}/>;
+  const firstWeek = moduleConfig.slug === "italien" ? <FirstWeekLink city="bologne" locale={locale} /> : null;
   const stepHero = (
     <div className="flex w-full flex-col gap-4 px-4 py-4">
       {heroBlock}
+      {firstWeek}
       {studyLinks}
       {audienceBlock}
       {practiceCardBlock}
@@ -415,6 +418,7 @@ export function YoLanguageLandingPage({
           ),
           center: (
             <div className="flex flex-col gap-5">
+              {firstWeek}
               {studyLinks}
               {practiceCardBlock}
               {introCardBlock}

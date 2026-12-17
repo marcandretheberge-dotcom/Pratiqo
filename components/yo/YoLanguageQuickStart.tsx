@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, ChevronRight, MessagesSquare, MessageCircle } from "lucide-react";
 import { YoCourseSheet } from "@/components/yo/YoCourseSheet";
+import { FirstWeekLink } from "@/components/yo/FirstWeekLink";
 import { YoLanguageBadge } from "@/components/yo/YoLanguageBadge";
 import { CourseStartAction } from "@/components/yo/study/StudyBookmark";
 import { learningLanguageId } from "@/lib/yo/config/languages";
@@ -61,6 +62,7 @@ export function YoLanguageQuickStart({ locale, headingLevel: Heading = "h2" }: {
             <li key={item.slug} className="min-w-0">
               <YoCourseSheet label={name} locale={locale} row={row}>
                 <p className="yo-course-description">{t(item.description, locale)}</p>
+                {target === "it" && <FirstWeekLink city="bologne" locale={locale} />}
                 <CourseStartAction language={target} locale={locale} entryHref={buildYoLocaleHref(item.path, locale)} courseName={name} />
                 {target && <Link href={studyHref(target, "intermediate", locale)} className="yo-course-link">
                   <MessagesSquare size={18} aria-hidden="true" />{t(copy.intermediate, locale)}

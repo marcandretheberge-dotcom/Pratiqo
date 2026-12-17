@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, ChevronRight, Globe2, MapPin } from "lucide-react";
 import { PaidSpanishCourses } from "@/components/yo/PaidSpanishCourses";
+import { FirstWeekLink } from "@/components/yo/FirstWeekLink";
 import { loadDominicanCourseEntryProgress } from "@/lib/yopratiqo/loadAuthenticatedProgressSnapshots";
 import { SpanishScreen } from "@/components/yo/spanish/SpanishScreen";
 import { SpanishTripHomeAction } from "@/components/yo/spanish/SpanishTripHomeAction";
@@ -35,6 +36,7 @@ export default async function SpanishHome({ searchParams }: Props) {
   const target = learningLanguageId("es");
 
   return <SpanishScreen locale={locale} path={spanishHub} back="/yo/langues" backLabel={label("Langues", "Languages", "Idiomas")}>
+    <FirstWeekLink city="montevideo" locale={locale} />
     <SpanishTripHomeAction locale={locale} />
     <PaidSpanishCourses locale={locale} progress={progress} />
 
