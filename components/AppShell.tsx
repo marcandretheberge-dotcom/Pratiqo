@@ -14,6 +14,7 @@ import { useLocale } from "../lib/locale-context";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { TeacherTopNav } from "./TeacherTopNav";
 import { TeacherSidebarNav } from "@/components/teacher/TeacherSidebarNav";
+import { yoLanguageHome } from "@/lib/yo/localize";
 import { YoNavButton } from "@/components/yo/YoNavButton";
 import { CafeNavLink } from "@/components/cafe/community/CafeNavLink";
 import { isStudentPackageDashboardUiEnabled } from "@/lib/offers/studentPackages";
@@ -49,7 +50,7 @@ function initialsFromDisplay(name: string | undefined, email: string | undefined
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { user, profile } = useAuth();
   const role = profile?.role as Role | undefined;
   const isTeacher = role === "teacher";
@@ -100,7 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // intentionally untranslated — it is the official product label, in
   // every locale, in every viewport). Adding YoPratiqo here is what
   // gives logged-in students a persistent nav entry into the
-  // authenticated YoPratiqo hub from any /student/* page.
+  // YoPratiqo language picker from any /student/* page.
   const STUDENT_NAV: Array<
     | {
         href: string;
@@ -119,7 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/student/search", labelKey: "studentTabFind" },
     { href: "/dashboard", labelKey: "studentTabLessons" },
     { href: "/student/progress", labelKey: "studentTabProgress" },
-    { href: "/yo/mon-parcours", label: "YoPratiqo" },
+    { href: yoLanguageHome(locale), label: "YoPratiqo" },
     { href: "/cafe", label: "Café des langues" },
     { href: "/student/learners", labelKey: "studentTabLearners" },
     ...(studentPackagesNavEnabled
@@ -343,7 +344,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {STUDENT_NAV.map((tab) => {
                 const active = isStudentNavActive(pathname, tab.href);
                 const text = "labelKey" in tab ? t(tab.labelKey) : tab.label;
-                const isYopratiqoEntry = tab.href === "/yo/mon-parcours";
+                const isYopratiqoEntry = tab.href === yoLanguageHome(locale);
                 return (
                   <Link
                     key={tab.href}

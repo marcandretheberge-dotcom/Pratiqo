@@ -305,33 +305,20 @@ ok("8) main + AppShell headers expose a YoPratiqo entry using the official wordm
 // ─────────────────────────────────────────────────────────────────────────
 
 // Both the desktop tab strip and YoNavButton expose a YoPratiqo entry
-// linking to /yo/mon-parcours. Mobile bottom nav keeps five primary tabs
+// linking to the language picker. Mobile bottom nav keeps five primary tabs
 // and defers YoPratiqo to YoNavButton + desktop nav to avoid overcrowding.
 assert.match(
   appShellSrc,
   /["']student-nav-yopratiqo["']/,
   "AppShell must mark the desktop YoPratiqo entry with data-testid='student-nav-yopratiqo'",
 );
-const yopratiqoHrefCount = (
-  appShellSrc.match(/["']\/yo\/mon-parcours["']/g) ?? []
-).length;
-assert.ok(
-  yopratiqoHrefCount >= 1,
-  `AppShell must reference /yo/mon-parcours in the desktop tab strip (got ${yopratiqoHrefCount} occurrence(s))`,
-);
-// YoNavButton auth-aware destination: for an authenticated student
-// it must route to /yo/mon-parcours, for everyone else to /yo.
-assert.match(
-  yoNavSrc,
-  /["']\/yo\/mon-parcours["']/,
-  "YoNavButton must route authenticated students to /yo/mon-parcours",
-);
-assert.match(
-  yoNavSrc,
-  /["']\/yo["']/,
-  "YoNavButton must keep /yo as the default destination for anonymous visitors",
-);
-ok("9) student nav (desktop + YoNavButton) expose a YoPratiqo entry linking to /yo/mon-parcours");
+assert.match(appShellSrc, /href: yoLanguageHome\(locale\), label: "YoPratiqo"/);
+assert.match(yoNavSrc, /href=\{yoLanguageHome\(locale\)\}/);
+assert.doesNotMatch(yoNavSrc, /useAuth|\/yo\/mon-parcours/);
+for (const file of ["components/cafe/community/CafeCommunityChrome.tsx","components/cafe/CafePublicEntrance.tsx"]) {
+  assert.match(read(file), /href=\{yoLanguageHome\(locale\)\}/);
+}
+ok("9) marketplace and Café open the language picker regardless of authentication");
 
 // ─────────────────────────────────────────────────────────────────────────
 // 10. No "Yo" standalone product label is introduced

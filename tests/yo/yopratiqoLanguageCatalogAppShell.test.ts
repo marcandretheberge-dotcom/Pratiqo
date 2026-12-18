@@ -27,7 +27,8 @@ for (const locale of ["fr", "en", "es"] as const) test(`${locale}: all available
  const html = renderToStaticMarkup(React.createElement(YoLanguageQuickStart, {locale}));
  const document = new JSDOM(html).window.document as Document;
  const cards = Array.from(document.querySelectorAll("ul > li"));
- const hrefs = cards.map(card => card.querySelector("a")!.getAttribute("href")!);
+ const hrefs = cards.map(card => card.querySelector("a.yo-course-row, a.yo-course-primary")!.getAttribute("href")!);
+ assert.equal(document.querySelector('a[href^="/voyages/bologne/"]')?.getAttribute("href"), `/voyages/bologne/index.html?lang=${locale}`);
  assert.equal(hrefs.length, getYoPublicLanguages().length);
  for (const [index, card] of cards.entries()) {
    const details = card.querySelector("details");
@@ -72,7 +73,8 @@ for (const locale of ["fr", "en", "es"] as const) test(`both paid courses are on
       "/yo/langues/espagnol/cours/uruguay", DOMINICAN_RD_ROUTES.courseHome,
     ].map(path => buildYoLocaleHref(path, locale)));
     assert.deepEqual(links.map(link => link.querySelector("strong")?.textContent), [
-      "Uruguay", { fr: "République dominicaine", en: "Dominican Republic", es: "República Dominicana" }[locale],
+      { fr: "Aventure rioplatense", en: "Río de la Plata adventure", es: "Aventura rioplatense" }[locale],
+      { fr: "République dominicaine", en: "Dominican Republic", es: "República Dominicana" }[locale],
     ]);
     assert.equal(doc.querySelector("details, a[href*=checkout], a[href*='stripe.com']"), null);
     assert.equal(doc.querySelector('[data-testid="yo-resume-dominican"]')?.getAttribute("href") ?? null,
@@ -81,7 +83,7 @@ for (const locale of ["fr", "en", "es"] as const) test(`both paid courses are on
 });
 test("the catalog header groups secondary destinations and the display language in one menu", () => {
  const html = renderToStaticMarkup(React.createElement(YoAppHeader, {
-   locale: "fr", surfaceId: "langues", selectorPath: "/yo/langues", title: "Langues", backHref: "/yo",
+   locale: "fr", surfaceId: "langues", selectorPath: "/yo/langues", title: "Langues", backHref: "/",
  }));
  const document = new JSDOM(html).window.document as Document;
  const trigger = document.querySelector("button[popovertarget]");
@@ -92,22 +94,23 @@ test("the catalog header groups secondary destinations and the display language 
  for (const href of ["/yo/aujourdhui", "/yo/classement", "/cafe", "/yo/langues?lang=en", "/yo/langues?lang=es"]) {
    assert.ok(destinations.includes(href), href);
  }
- assert.deepEqual(Array.from(document.querySelectorAll("header a")).filter(link => !menu!.contains(link)).map(link => link.getAttribute("href")), ["/yo"]);
+ assert.deepEqual(Array.from(document.querySelectorAll("header a")).filter(link => !menu!.contains(link)).map(link => link.getAttribute("href")), ["/"]);
 });
 test("catalog uses a real viewport shell, a scrollable list, shared header and desktop workspace", () => {
  for (const component of ["YoAppShell", "YoAppShellScroller", "YoAppHeader", "YoDesktopAppWorkspace", "YoLanguageQuickStart"])
    assert.match(catalog, new RegExp("<"+component+"\\b"));
  assert.doesNotMatch(catalog, /YoStepNavigator|YoAdaptiveStepShell|YoScreenPager/);
- assert.match(catalog, /backHref=\{\x60\/yo\$\{langSuffix\}\x60\}/);
+ assert.match(catalog, /backHref="\/"\s+backLabel=\{t\(lstr\("Retour à Pratiqo"/);
  const header = read("components/yo/YoAppHeader.tsx");
  assert.match(header, /<YoPratiqoLogo/);
  assert.match(header, /<YoLanguageSelector/);
 });
-test("public home, Spanish catalog and learner hub put both paid courses before secondary choices", () => {
+test("language choice comes first; Spanish destinations remain grouped under Spanish", () => {
  const home=read("app/yo/page.tsx"), student=read("components/yo/YoStudentHubContent.tsx");
  assert.match(read("app/yo/langues/espagnol/page.tsx"), /<PaidSpanishCourses[\s\S]*?<details/);
- assert.match(home, /<PaidSpanishCourses[\s\S]*?href=\{languesHref\}[\s\S]*?<details/);
- assert.match(student, /<PaidSpanishCourses[\s\S]*?buildYoLocaleHref\("\/yo\/langues", l\)[\s\S]*?<details/);
+ assert.match(home, /<YoLanguageQuickStart locale=\{locale\} headingLevel="h1"[\s\S]*?<details/);
+ assert.doesNotMatch(home, /<PaidSpanishCourses/);
+ assert.match(student, /buildYoLocaleHref\("\/yo\/langues", l\)[\s\S]*?<details>[\s\S]*?<PaidSpanishCourses/);
  assert.match(home, /<YoLanguageSelector locale=\{locale\}/);
 });
 test("the live catalog keeps francisation within Quebec French and never advertises unfinished languages", () => {

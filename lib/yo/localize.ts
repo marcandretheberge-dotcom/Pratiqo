@@ -15,6 +15,11 @@ import type { YoLocale, YoLocalizedString, YoCurrency } from "@/lib/yo/types";
 
 export const YO_DEFAULT_LOCALE: YoLocale = "fr";
 
+/** Brand navigation is independent of account, placement and lesson progress. */
+export function yoLanguageHome(locale: string) {
+  return buildYoLocaleHref("/yo/langues", getYoLocale(locale));
+}
+
 /**
  * Set of locale codes the Yo surface currently understands. Kept as a
  * runtime tuple so `getYoLocale` doesn't need to be edited every time

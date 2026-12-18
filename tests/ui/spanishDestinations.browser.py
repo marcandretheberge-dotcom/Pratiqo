@@ -26,16 +26,31 @@ with sync_playwright() as engine:
         page = browser.new_page(viewport={"width": width, "height": height}, locale="fr-CA", reduced_motion="reduce")
         page.set_default_timeout(16000)
         page.add_init_script("localStorage.setItem('yo.practice.auto-next.v1', 'off')")
-        page.goto(base + "/yo/langues?lang=fr", wait_until="domcontentloaded")
+        page.goto(base + "/yo", wait_until="domcontentloaded")
         consent = page.get_by_role("button", name="Nécessaires seulement", exact=True)
         page.add_locator_handler(consent, lambda button: button.click())
+        expect(page.get_by_role("heading", name="Choisis ta langue")).to_be_visible()
+        expect(page.get_by_test_id("yo-paid-courses")).to_have_count(0)
+        page.goto(base + "/yo/langues?lang=fr", wait_until="domcontentloaded")
         page.locator('.yo-course-row[href="/yo/langues/espagnol"]').click()
-        for entry in ("/yo", hub):
-            page.goto(base + entry, wait_until="domcontentloaded")
+        expect(page).to_have_url(base + hub)
+        preview = page.get_by_role("link", name="Semaine 1 gratuite", exact=False)
+        expect(preview).to_have_attribute("href", "/voyages/montevideo/index.html?lang=fr")
+        title = page.get_by_role("heading", name="Choisis ta destination")
+        expect(title).to_be_visible()
+        expect(page.get_by_test_id("yo-course-uruguay")).to_contain_text("Aventure rioplatense")
+        cards = page.get_by_test_id("yo-paid-courses").get_by_role("link")
+        expect(cards).to_have_count(2)
+        for theme, ink in [("dark", "rgb(238, 246, 242)"), ("light", "rgb(23, 46, 42)")]:
+            page.emulate_media(color_scheme=theme)
+            expect(title).to_have_css("color", ink)
+            page.evaluate("document.fonts.ready")
+            assert title.bounding_box()["y"] - preview.bounding_box()["y"] - preview.bounding_box()["height"] >= 28
+            assert cards.first.bounding_box()["height"] == cards.last.bounding_box()["height"]
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             for country in ("uruguay", "republique-dominicaine"):
                 expect(page.get_by_test_id("yo-course-" + country)).to_be_in_viewport(ratio=1)
-            expect(page.get_by_test_id("yo-paid-courses").get_by_role("link")).to_have_count(2)
-        expect(page.get_by_role("heading", name="Cours d’espagnol premium")).to_be_visible()
+            capture(page, f"spanish-{theme}-{width}")
         expect(page.locator(f'details a[href="{hub}/voyage"]')).to_be_hidden()
         expect(page.locator(".es-primary")).to_have_count(0)
         if consent.is_visible():
@@ -46,6 +61,11 @@ with sync_playwright() as engine:
         expect(page.get_by_test_id("yo-course-hero-primary-cta").first).to_have_attribute("href", hub + "/pays/republique-dominicaine/intro")
         page.goto(base + hub)
         page.get_by_test_id("yo-course-uruguay").click()
+        flight = page.locator('yo-departure[city="montevideo"]')
+        expect(flight.locator("video")).to_have_attribute("src", "/companion/travel/departures/montevideo-fr.mp4")
+        flight.get_by_role("button", name="Passer", exact=True).click()
+        expect(flight.locator("dialog")).to_be_hidden()
+        expect(page.locator(".es-map-heading .es-kicker")).to_have_text("Aventure rioplatense")
         expect(page.get_by_role("heading", level=1, name="Montevideo", exact=True)).to_be_visible()
         start = page.get_by_role("button", name="Commencer mon voyage")
         expect(start).to_be_in_viewport(ratio=1)
@@ -90,7 +110,7 @@ with sync_playwright() as engine:
         print(f"Spanish course flow passed at {width}px", flush=True)
         page.close()
     page = browser.new_page()
-    for lang, heading in [("en", "Premium Spanish courses"), ("es", "Cursos de español prémium")]:
+    for lang, heading in [("en", "Choose your destination"), ("es", "Elige tu destino")]:
         page.goto(base + hub + "?lang=" + lang)
         expect(page.get_by_role("heading", name=heading)).to_be_visible()
         expect(page.get_by_test_id("yo-course-uruguay")).to_have_attribute("href", hub + "/cours/uruguay?lang=" + lang)

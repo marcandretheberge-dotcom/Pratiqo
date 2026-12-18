@@ -25,7 +25,7 @@ export default async function MissionPage({ params, searchParams }: Props) {
   const backLabel = {fr:"Carte du cours", en:"Course map", es:"Mapa del curso"}[locale];
   const path = mapPath(cours) + "/" + niveau;
   if (cours === "uruguay" && niveau === "arrivee") return <SpanishScreen locale={locale} path={path} back={mapPath(cours)} backLabel={backLabel}>
-    <div className="es-reading"><p className="es-kicker">Uruguay</p><h1>Montevideo</h1>
+    <div className="es-reading"><p className="es-kicker">{t(destinations[cours].name, locale)}</p><h1>Montevideo</h1>
       <MontevideoArrival locale={locale} mapHref={buildYoLocaleHref(mapPath(cours),locale)}/></div>
   </SpanishScreen>;
   const level = niveau.toUpperCase();

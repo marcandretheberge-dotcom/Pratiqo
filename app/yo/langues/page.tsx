@@ -17,15 +17,14 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 
 export default async function YoLanguesPage({ searchParams }: PageProps) {
   const locale = getYoLocale((await searchParams).lang);
-  const langSuffix = locale === "fr" ? "" : `?lang=${locale}`;
   const title = t(lstr("Langues", "Languages", "Idiomas"), locale);
   return <div data-testid="yo-langues-catalog" data-yo-langues-catalog="true" lang={locale}>
     <YoDocumentLanguage locale={locale} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildYoCatalogItemList(locale)) }} />
     <YoAppShell surfaceId="langues" background="bg-[#F8FAF9] dark:bg-[#10201e]" className="pt-[env(safe-area-inset-top,0px)] [--yo-picker-safe-top:0px]" header={
       <div data-testid="yo-langues-catalog-header"><YoAppHeader locale={locale}
-        backHref={`/yo${langSuffix}`}
-        backLabel={t(lstr("Retour à YoPratiqo", "Back to YoPratiqo", "Volver a YoPratiqo"), locale)}
+        backHref="/"
+        backLabel={t(lstr("Retour à Pratiqo", "Back to Pratiqo", "Volver a Pratiqo"), locale)}
         title={title} selectorPath="/yo/langues" surfaceId="langues" /></div>
     }>
       <YoAppShellScroller>

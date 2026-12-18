@@ -10,7 +10,7 @@ import { TodayNavLink } from "@/components/yo/daily/TodayNavLink";
  * composition layer so the route file stays a thin server shell with
  * metadata only.
  *
- * Both paid Spanish courses are visible before the optional activity panels.
+ * Language discovery precedes destination-specific activity.
  *
  * Why a separate client file
  * --------------------------
@@ -323,11 +323,14 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
       // edges sit at the natural gutter without competing.
       className="mx-auto w-full max-w-6xl space-y-6 pb-12"
     >
-      <h1 data-testid="yo-student-hub-title" className="text-xl font-bold tracking-tight text-[#173e33]">{copy.title}</h1>
-      <PaidSpanishCourses locale={l} progress={courseProgress} heading="h2" />
-      <Link data-testid="yo-other-languages" href={buildYoLocaleHref("/yo/langues", l)} className="inline-flex min-h-11 items-center font-semibold text-[#195c45] underline underline-offset-4">
-        {{ fr: "Choisir une autre langue", en: "Choose another language", es: "Elegir otro idioma" }[l]}
+      <h1 data-testid="yo-student-hub-title" className="text-xl font-bold tracking-tight text-[#173e33] dark:text-[#f4faf7]">{copy.title}</h1>
+      <Link data-testid="yo-other-languages" href={buildYoLocaleHref("/yo/langues", l)} className="inline-flex min-h-11 items-center font-semibold text-[#195c45] dark:text-[#96e2bd] underline underline-offset-4">
+        {{ fr: "Choisis ta langue", en: "Choose a language", es: "Elige un idioma" }[l]}
       </Link>
+      <details>
+        <summary className="w-fit cursor-pointer py-3 font-semibold">{{ fr: "Espagnol", en: "Spanish", es: "Español" }[l]}</summary>
+        <PaidSpanishCourses locale={l} progress={courseProgress} heading="h2" />
+      </details>
       <details>
         <summary className="w-fit cursor-pointer py-3 font-semibold">{{fr: "Mon activité", en: "My activity", es: "Mi actividad"}[l]}</summary>
         <div className="space-y-5">

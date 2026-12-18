@@ -37,8 +37,8 @@ import { YoAppHeroCard } from "@/components/yo/YoAppHeroCard";
 import { YoAppLandingShell } from "@/components/yo/YoAppLandingShell";
 import { YoAppValueStrip } from "@/components/yo/YoAppValueStrip";
 import { YoPratiqoLogo } from "@/components/yo/YoPratiqoLogo";
-import { PaidSpanishCourses } from "@/components/yo/PaidSpanishCourses";
-import { loadDominicanCourseEntryProgress } from "@/lib/yopratiqo/loadAuthenticatedProgressSnapshots";
+import { YoLanguageQuickStart } from "@/components/yo/YoLanguageQuickStart";
+import { redirect } from "next/navigation";
 import { YoLanguageSelector } from "@/components/yo/YoLanguageSelector";
 import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
 import { YoPublicCompanionOnboardingCard } from "@/components/yo/YoPublicCompanionOnboardingCard";
@@ -253,7 +253,7 @@ const productLines = [
 export default async function YoHubPage({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
   const locale = resolveYoPratiqoPageLocale("hub", resolvedSearchParams.lang);
-  const progress = await loadDominicanCourseEntryProgress();
+  if (resolvedSearchParams.lang === "es") redirect("/yo/langues?lang=es");
   const yoModule = dominicanRepublicA1.module;
   const langSuffix = locale === "fr" ? "" : `?lang=${locale}`;
   // Primary path: nudge users into the new IA tree.
@@ -270,7 +270,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildYoCatalogItemList(locale)) }} />
       <header className="sticky top-0 z-50 border-b border-emerald-100 bg-white pt-[env(safe-area-inset-top,0px)]">
         <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:px-8">
-          <Link href="/yo" aria-label="YoPratiqo" className="min-w-0">
+          <Link href={languesHref} aria-label="YoPratiqo" className="min-w-0">
             <YoPratiqoLogo size="sm" priority={false} className="max-w-full [&_img]:max-w-full" />
           </Link>
           <nav aria-label="YoPratiqo" className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -284,10 +284,7 @@ export default async function YoHubPage({ searchParams }: PageProps) {
 
       <main>
         <div className="mx-auto max-w-5xl px-4 pb-3 pt-5 sm:px-8 sm:pt-9">
-          <PaidSpanishCourses locale={locale} progress={progress} />
-          <Link href={languesHref} className="mt-2 inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-[#244c3e]">
-            <Globe2 size={17} aria-hidden /> {locale === "en" ? "Choose another language" : "Choisir une autre langue"}
-          </Link>
+          <YoLanguageQuickStart locale={locale} headingLevel="h1" />
         </div>
         <details className="border-t border-emerald-100">
           <summary className="mx-auto max-w-5xl cursor-pointer px-5 py-5 text-sm font-semibold text-emerald-900">

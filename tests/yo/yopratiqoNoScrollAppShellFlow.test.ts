@@ -220,8 +220,13 @@ test("/yo/langues header lives in the shell shrink-0 slot (no body-overlap)", ()
 
 test("Spanish hub shows country courses and keeps cultural and everyday Spanish accessible", () => {
   assert.match(spanishHubCode, /<SpanishScreen/);
-  assert.match(spanishHubCode, /mapPath\(id\)/);
-  assert.match(spanishHubCode, /<StudyLinks/);
+  assert.match(spanishHubCode, /<SpanishScreen[^>]+back="\/yo\/langues"/);
+  assert.match(spanishHubCode, /<PaidSpanishCourses[\s\S]*?<details/);
+  const destinations = read("components/yo/PaidSpanishCourses.tsx");
+  assert.match(destinations, /href: mapPath\("uruguay"\)/);
+  assert.match(destinations, /href: DOMINICAN_RD_ROUTES\.courseHome/);
+  assert.match(spanishHubCode, /href\(mapPath\("republique-dominicaine"\)\)/);
+  assert.match(spanishHubCode, /href\(tripPath\)/);
   assert.match(spanishHubCode, /\/intro\?vue=carte/);
   assert.match(spanishHubCode, /\/parcours\?vue=carte/);
   assert.ok(exists("app/yo/langues/espagnol/cours/[cours]/page.tsx"));

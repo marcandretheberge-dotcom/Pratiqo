@@ -62,6 +62,14 @@
   .es-travel .product-disclosure { color:var(--es-ink); }
 }
 
+.es-content > .es-journey-options { padding-top: 2rem; }
+.es-journey-options h1 {
+  color: var(--es-ink);
+  font-size: 1.75rem;
+  letter-spacing: 0;
+  line-height: 1.2;
+  margin: 0 0 1rem;
+}
 .es-disclosure > summary {
   display: list-item;
   width: fit-content;

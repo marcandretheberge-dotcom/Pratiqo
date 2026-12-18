@@ -16,7 +16,7 @@ export function isLevel(value: unknown): value is SpanishLevel {
 }
 export const destinations = {
   uruguay: {
-    name: lstr("Uruguay", "Uruguay", "Uruguay"),
+    name: lstr("Aventure rioplatense", "Río de la Plata adventure", "Aventura rioplatense"),
     city: "Montevideo",
     cover: "/images/yo/montevideo/carte-illustree.webp",
     map: "/images/yo/montevideo/carte-illustree.webp",

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { DepartureFilm } from "@/components/yo/DepartureFilm";
 import Link from "next/link";
 import { BookOpen, ChevronRight, MessagesSquare, MessageCircle } from "lucide-react";
 import { YoCourseSheet } from "@/components/yo/YoCourseSheet";
@@ -64,6 +65,7 @@ export function YoLanguageQuickStart({ locale, headingLevel: Heading = "h2" }: {
                 <p className="yo-course-description">{t(item.description, locale)}</p>
                 {target === "it" && <FirstWeekLink city="bologne" locale={locale} />}
                 <CourseStartAction language={target} locale={locale} entryHref={buildYoLocaleHref(item.path, locale)} courseName={name} />
+                {target === "it" && <DepartureFilm city="bologne" locale={locale} mode="replay" />}
                 {target && <Link href={studyHref(target, "intermediate", locale)} className="yo-course-link">
                   <MessagesSquare size={18} aria-hidden="true" />{t(copy.intermediate, locale)}
                 </Link>}

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
+import { yoLanguageHome } from "@/lib/yo/localize";
 import { useLocale } from "@/lib/locale-context";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { CompanionType } from "@/lib/companions";
@@ -18,7 +19,7 @@ import { COMPLETED_LESSON_FOR_COMPANION_FILTER } from "@/lib/companion/rewards";
  * Localized copy for the YoPratiqo bridge section on /student/progress.
  * Kept inline so /student/progress does not import anything from the
  * YoPratiqo product config — it just renders a small heading + CTA
- * back to the YoPratiqo hub at `/yo/mon-parcours`.
+ * back to the YoPratiqo language picker.
  *
  * The YoStudentCompanionCard itself remains unchanged; this wrapper
  * only adds visible "this is the YoPratiqo zone" framing so a learner
@@ -28,17 +29,17 @@ import { COMPLETED_LESSON_FOR_COMPANION_FILTER } from "@/lib/companion/rewards";
 const YOPRATIQO_SECTION_COPY = {
   fr: {
     heading: "Yoppo · mon compagnon YoPratiqo",
-    body: "Yoppo, ton compagnon YoPratiqo, suit ton parcours. Pour voir l’ensemble du parcours YoPratiqo (Intro → Module 5), ouvre ton YoPratiqo.",
+    body: "Yoppo, ton compagnon YoPratiqo, suit ton parcours. Choisis une langue pour commencer ou reprendre ton voyage.",
     cta: "Ouvrir YoPratiqo",
   },
   en: {
     heading: "Yoppo · my YoPratiqo companion",
-    body: "Yoppo, your YoPratiqo companion, tracks your path. To see the full YoPratiqo route (Intro → Module 5), open your YoPratiqo.",
+    body: "Yoppo, your YoPratiqo companion, tracks your path. Choose a language to start or resume your trip.",
     cta: "Open YoPratiqo",
   },
   es: {
     heading: "Yoppo · mi compañero YoPratiqo",
-    body: "Yoppo, tu compañero YoPratiqo, sigue tu recorrido. Para ver todo el recorrido (Intro → Módulo 5), abre tu YoPratiqo.",
+    body: "Yoppo, tu compañero YoPratiqo, sigue tu recorrido. Elige un idioma para empezar o retomar tu viaje.",
     cta: "Abrir YoPratiqo",
   },
 } as const;
@@ -183,7 +184,7 @@ export default function StudentProgressPage() {
    * Promoted ABOVE the legacy Pratiqo companion so a learner who
    * came in through the YoPratiqo product immediately sees their
    * companion + has a one-click path back to the dedicated
-   * YoPratiqo hub (`/yo/mon-parcours`). The legacy Pratiqo
+   * YoPratiqo language picker. The legacy Pratiqo
    * companion card stays mounted right below — both are visible
    * on the same page so the cross-product story
    * (Pratiqo progress ↔ YoPratiqo path) is unambiguous.
@@ -206,7 +207,7 @@ export default function StudentProgressPage() {
         </h2>
         <Link
           data-testid="yo-progress-bridge-cta"
-          href="/yo/mon-parcours"
+          href={yoLanguageHome(yoLocale)}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#0F6E56]/20 bg-white px-3 py-1.5 text-xs font-bold text-[#0F6E56] transition hover:bg-[#FFF4D6]"
         >
           {YOPRATIQO_SECTION_COPY[yoLocale].cta}

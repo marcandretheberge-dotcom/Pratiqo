@@ -230,11 +230,11 @@ test("the hub offers the catalog, the playable free intro and Québec French in 
     const dom = new JSDOM(html);
     try {
       const doc = dom.window.document;
-      const courseLinks = Array.from(doc.querySelectorAll('[data-testid="yo-paid-courses"] a'), link => link.getAttribute("href"));
-      assert.deepEqual(courseLinks, [
-        buildYoLocaleHref("/yo/langues/espagnol/cours/uruguay", lang),
-        buildYoLocaleHref("/yo/langues/espagnol/pays/republique-dominicaine", lang),
-      ]);
+      assert.equal(doc.querySelector('[data-testid="yo-paid-courses"]'), null);
+      const picker = doc.querySelector('[data-testid="yo-language-quick-start"]');
+      assert.equal(picker?.querySelector("h1")?.textContent,lang === "fr" ? "Choisis ta langue" : "Choose a language");
+      assert.ok(picker?.querySelector('a[href="' + buildYoLocaleHref("/yo/langues/espagnol",lang) + '"]'));
+      assert.ok(picker?.querySelectorAll(".yo-course-row").length);
       assert.ok(Array.from(doc.querySelectorAll("a")).some(link => link.getAttribute("href") === buildYoLocaleHref("/yo/langues", lang)));
       const about = Array.from(doc.querySelectorAll("details")).find(section =>
         section.querySelector("summary")?.textContent?.trim() === (lang === "fr" ? "Découvrir YoPratiqo" : "About YoPratiqo"));

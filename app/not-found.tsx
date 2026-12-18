@@ -4,7 +4,7 @@ import PratiqoLogo from "@/components/PratiqoLogo";
 const actions = [
   { href: "/", label: "Retour a l'accueil", primary: true },
   { href: "/trouver-un-prof", label: "Trouver un cours" },
-  { href: "/yo", label: "Explorer YoPratiqo" },
+  { href: "/yo/langues", label: "Explorer YoPratiqo" },
   { href: "/contact", label: "Contacter Pratiqo" },
 ];
 

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { yoLanguageHome } from "@/lib/yo/localize";
 import { useLocale } from "@/lib/locale-context";
 import { canonicalCafeLanguage, cafeLanguageLabel } from "@/lib/cafe/communityLanguages";
 import { resolveCafeRoomCourseReturn } from "@/lib/cafe/roomCourseReturn";
@@ -161,7 +162,7 @@ export function CafePublicEntrance({ heroVideoSrc = null }: { heroVideoSrc?: str
                   {t("Retour à mon parcours", "Back to my learning", "Volver a mi curso")}
                 </a>
               ) : (
-                <Link className={styles.button} href="/yo" prefetch={false}>
+                <Link className={styles.button} href={yoLanguageHome(locale)} prefetch={false}>
                   {t("Continuer à apprendre", "Keep learning", "Seguir aprendiendo")}
                 </Link>
               )}

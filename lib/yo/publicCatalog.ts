@@ -45,7 +45,7 @@ export const yoPublicCatalog: readonly YoPublicLanguage[] = [
   {
     slug: "italien", badge: "it", name: lstr("Italien", "Italian", "Italiano"),
     detail: lstr("La vie en italien · 12 unités", "Life in Italian · 12 units", "La vida en italiano · 12 unidades"),
-    description: lstr("Douze unités avec Yoppo : dialogues, écoute, jeux de pratique, lectures, projets et quiz culturel en images.", "Twelve units with Yoppo: dialogues, listening, practice games, readings, projects and a picture-based culture quiz.", "Doce unidades con Yoppo: diálogos, escucha, juegos de práctica, lecturas, proyectos y un quiz cultural con imágenes."),
+    description: lstr("12 unités avec Yoppo · dialogues, écoute et culture.", "12 units with Yoppo · dialogues, listening and culture.", "12 unidades con Yoppo · diálogos, escucha y cultura."),
     path: "/yo/langues/italien/parcours", landingRoute: "/yo/langues/italien", inLanguage: "it", presentationLocales: ["fr", "en"],
   },
   {

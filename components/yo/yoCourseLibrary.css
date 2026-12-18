@@ -92,6 +92,14 @@ html:has(.yo-course-sheet[open]), [data-yo-app-shell-scroller]:has(.yo-course-sh
 }
 .yo-course-description { color: var(--yo-course-muted); font-size: .95rem; line-height: 1.45; margin: .3rem 0 1.05rem; }
 .yo-course-actions a { text-decoration: none; }
+.yo-course-actions .yo-week-preview {
+  margin-bottom: .75rem;
+  background: var(--yo-course-paper);
+  color: var(--yo-course-ink);
+  border-color: var(--yo-course-line);
+}
+.yo-course-actions .yo-week-preview:hover { background: var(--yo-course-soft); }
+.yo-course-actions .yo-week-label { color: var(--yo-course-accent); }
 .yo-course-primary {
   width: 100%; min-height: 3.05rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   border-radius: 1rem; background: var(--yo-course-accent); color: var(--yo-course-on-accent);

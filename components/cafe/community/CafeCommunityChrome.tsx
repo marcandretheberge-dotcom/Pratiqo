@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { yoLanguageHome } from "@/lib/yo/localize";
 import Link from "next/link";
 import { CafeHeroMedia } from "@/components/cafe/CafeHeroMedia";
 import { resolveCafeRoomCourseReturn } from "@/lib/cafe/roomCourseReturn";
@@ -20,7 +21,7 @@ export function CommunityFrame({ locale, courseReturnHref, children, compact = f
       <a className={styles.brand} href="/cafe">Café des langues <small>{t("par Pratiqo", "by Pratiqo", "por Pratiqo")}</small></a>
       <nav className={styles.topLinks} aria-label={t("Navigation Café", "Café navigation", "Navegación del Café")}>
         {back && <a href={back}>{t("Retour à mon parcours", "Back to my learning", "Volver a mi curso")}</a>}
-        <Link href="/" prefetch={false}>Pratiqo</Link><Link href="/yo" prefetch={false}>YoPratiqo</Link>
+        <Link href="/" prefetch={false}>Pratiqo</Link><Link href={yoLanguageHome(locale)} prefetch={false}>YoPratiqo</Link>
       </nav>
     </div></header>
     <div className={`${styles.wrap} ${compact ? styles.activeWrap : ""} ${cinematic ? styles.wrapCinematic : ""}`}>{children}</div>

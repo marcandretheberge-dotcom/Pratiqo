@@ -30,6 +30,12 @@ const visibleText = (page: Document) => page.querySelector("main")?.textContent 
 for (const locale of ["fr", "en", "es"] as const) {
   test(`Spanish home leads with destinations, then free practice (${locale})`, async () => {
     const page = doc(renderToStaticMarkup(await SpanishHome({ searchParams: Promise.resolve({ lang: locale }) })));
+    assert.equal(page.querySelector("#yo-paid-title")?.textContent, { fr: "Choisis ta destination", en: "Choose your destination", es: "Elige tu destino" }[locale]);
+    assert.equal(page.querySelector('[data-testid="yo-course-uruguay"] strong')?.textContent,
+      { fr: "Aventure rioplatense", en: "Río de la Plata adventure", es: "Aventura rioplatense" }[locale]);
+    const freeWeek = page.querySelector('a[href^="/voyages/montevideo/"]');
+    assert.equal(freeWeek?.getAttribute("href"), `/voyages/montevideo/index.html?lang=${locale}`);
+    assert.ok(freeWeek?.textContent?.includes({ fr: "Semaine 1 gratuite", en: "Free first week", es: "Primera semana gratis" }[locale]));
     const destinationsLinks = [...page.querySelectorAll('[data-testid="yo-paid-courses"] a')].map(a => a.getAttribute("href"));
     assert.deepEqual(destinationsLinks, [buildYoLocaleHref(mapPath("uruguay"), locale), buildYoLocaleHref(spanishHub + "/pays/republique-dominicaine", locale)]);
     assert.equal(page.querySelectorAll("a.es-primary, button.es-primary").length, 0, "a first visit spends nothing: choosing a destination comes first");

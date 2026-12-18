@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { DepartureFilm } from "@/components/yo/DepartureFilm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ChevronRight } from "lucide-react";
@@ -50,6 +51,7 @@ export default async function CountryMap({ params, searchParams }: Props) {
     <div data-map-design={design}>
     {cours === "uruguay" ? <>
       <header className="es-map-heading"><p className="es-kicker">{name}</p><h1>{course.city}</h1></header>
+      {!query.vue && !query.niveau && <DepartureFilm city="montevideo" locale={locale} />}
       <MontevideoArrival countryMap locale={locale} mapHref={buildYoLocaleHref(mapPath(cours), locale)} />
       <Link className="es-row es-extra" href={buildYoLocaleHref(mapPath(cours)+"/carnet-audio",locale)}>
         <span><strong>{label("Montevideo avec Valeria","Montevideo with Valeria","Montevideo con Valeria")}</strong>

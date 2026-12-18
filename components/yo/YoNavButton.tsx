@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/components/AuthProvider";
+import { yoLanguageHome } from "@/lib/yo/localize";
+import { useLocale } from "@/lib/locale-context";
 
 type YoNavButtonVariant = "desktop" | "mobile";
 
@@ -25,17 +26,6 @@ type YoNavButtonVariant = "desktop" | "mobile";
  *     viewport
  *   - focus-visible ring matches Pratiqo's gold accent
  *
- * Destination policy
- * ------------------
- *   • Anonymous / not-yet-logged-in visitor → `/yo` (the public
- *     YoPratiqo product hub).
- *   • All signed-in accounts open their private YoPratiqo hub at /yo/mon-parcours.
- *
- * This is intentionally the only routing branch in the component —
- * everything else (label, color, layout) is identical across all
- * call sites and viewports. The `variant` prop is kept purely for
- * backward compatibility with `LandingHeader` and `AppShell`.
- *
  * The brand label is ALWAYS the full word "YoPratiqo". We never
  * render "Yo" alone — see `tests/yo/yopratiqoProductShellConsistency`
  * for the assertion that locks this in.
@@ -48,15 +38,12 @@ export function YoNavButton({
   className?: string;
 }) {
   void variant; // intentionally unused — kept for call-site compat
-  const { user, loading } = useAuth();
-  const signedIn = !loading && Boolean(user);
-  const href = signedIn ? "/yo/mon-parcours" : "/yo";
+  const { locale } = useLocale();
   return (
     <Link
-      href={href}
+      href={yoLanguageHome(locale)}
       aria-label="YoPratiqo"
       data-testid="yo-nav-button"
-      data-yo-nav-authenticated={signedIn ? "true" : "false"}
       className={cn(
         "inline-flex shrink-0 items-center whitespace-nowrap rounded px-1 text-sm font-extrabold tracking-tight text-[#F4B400] transition-colors hover:text-[#dca100] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4B400] focus-visible:ring-offset-2",
         className,

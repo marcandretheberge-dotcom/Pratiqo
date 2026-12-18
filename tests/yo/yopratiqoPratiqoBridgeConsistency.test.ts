@@ -137,7 +137,7 @@ assert.ok(
 ok("2) /student/progress includes a clear, localized Yoppo · YoPratiqo companion section");
 
 // ─────────────────────────────────────────────────────────────────────────
-// 3. /student/progress links to /yo/mon-parcours
+// 3. /student/progress links to the localized picker
 // ─────────────────────────────────────────────────────────────────────────
 
 assert.match(
@@ -147,14 +147,14 @@ assert.match(
 );
 assert.match(
   progressSrc,
-  /href=["']\/yo\/mon-parcours["']/,
-  "/student/progress must link to /yo/mon-parcours so YoPratiqo is one click away",
+  /href=\{yoLanguageHome\(yoLocale\)\}/,
+  "/student/progress must link to the language picker so YoPratiqo is one click away",
 );
 // CTA label, FR / EN / ES — verbatim from the brief.
 assert.ok(progressSrc.includes("Ouvrir YoPratiqo"));
 assert.ok(progressSrc.includes("Open YoPratiqo"));
 assert.ok(progressSrc.includes("Abrir YoPratiqo"));
-ok("3) /student/progress links to /yo/mon-parcours with localized 'Open YoPratiqo' CTA");
+ok("3) /student/progress links to the localized picker with localized 'Open YoPratiqo' CTA");
 
 // ─────────────────────────────────────────────────────────────────────────
 // 4. /yo/mon-parcours links back to /student/progress
