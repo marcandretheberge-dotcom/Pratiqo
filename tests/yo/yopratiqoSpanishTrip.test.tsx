@@ -50,7 +50,7 @@ for (const locale of ["fr", "en", "es"] as const) {
 
 test("destination maps list numbered postcards without CEFR labels", async () => {
   for (const cours of destinationIds) {
-    const page = doc(renderToStaticMarkup(await CountryMap({ params: Promise.resolve({ cours }), searchParams: Promise.resolve({ lang: "fr" }) })));
+    const page = doc(renderToStaticMarkup(await CountryMap({ params: Promise.resolve({ cours }), searchParams: Promise.resolve({ lang: "fr", vue: cours==="uruguay" ? "carnet" : undefined }) })));
     const postcards = [...page.querySelectorAll(".es-postcards a")];
     assert.equal(postcards.length, levels.length);
     postcards.forEach((link, index) => {

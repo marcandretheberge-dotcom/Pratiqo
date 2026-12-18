@@ -57,6 +57,8 @@ export function resolveOAuthRedirectOriginFromHost(
 
 /** Server-side canonical origin for redirects (OAuth callback, auth errors). */
 export function resolveRequestCanonicalOrigin(requestUrl: URL): string {
+  // Do not send an already canonical www callback back to the apex host.
+  if (requestUrl.origin === SITE_URL) return SITE_URL;
   return resolveOAuthRedirectOriginFromHost(
     requestUrl.hostname,
     requestUrl.origin,

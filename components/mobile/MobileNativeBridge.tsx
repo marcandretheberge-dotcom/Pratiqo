@@ -19,7 +19,13 @@ export function MobileNativeBridge() {
     if (!isPratiqoNativeApp()) return;
 
     document.documentElement.dataset.pratiqoNativeApp = "true";
-    if (sharedAccountEnabled()) return watchAccount(getSupabaseClient());
+    if (sharedAccountEnabled()) {
+      // Review receipts are local test data, not purchases or entitlements.
+      const syncReview = process.env.NODE_ENV === "development" &&
+        process.env.NEXT_PUBLIC_YO_REVIEW_SYNC === "1" &&
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
+      return watchAccount(getSupabaseClient(), syncReview);
+    }
 
     const handleSession = async (event: Event) => {
       const detail = (event as CustomEvent<NativeSessionDetail>).detail;

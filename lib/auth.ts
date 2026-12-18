@@ -62,7 +62,8 @@ async function loginWithOAuthProvider(
   }
 
   const supabase = getSupabaseClient();
-  const origin = resolveOAuthRedirectOrigin();
+  // Only the initiating WebView has the PKCE verifier and product return.
+  const origin = shared ? window.location.origin : resolveOAuthRedirectOrigin();
   const callbackIntent = options?.intentQuery ?? options?.intent;
   let webCallback = buildOAuthCallbackUrl(origin, {
     intent: callbackIntent,

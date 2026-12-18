@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   buildOAuthCallbackUrl,
   resolveOAuthRedirectOriginFromHost,
+  resolveRequestCanonicalOrigin,
 } from "@/lib/auth/oauthCallback";
 import { sanitizeRelativeRedirectPath } from "@/lib/auth/redirects";
 import { resolveLoginOAuthNextPath } from "@/lib/auth/preAuthOnboardingIntent";
@@ -22,6 +23,19 @@ function read(rel: string): string {
 const PRODUCTION_SITE = "https://www.pratiqo.ca";
 const PREVIEW_ORIGIN = "https://pratiqo-git-fix-auth.vercel.app";
 const LOCAL_ORIGIN = "http://localhost:3000";
+
+test("the shared mobile callback stays on www even with an apex deployment setting", () => {
+  const previous = process.env.NEXT_PUBLIC_SITE_URL;
+  try {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://pratiqo.ca";
+    for (const base of [PRODUCTION_SITE, PREVIEW_ORIGIN, LOCAL_ORIGIN]) {
+      assert.equal(resolveRequestCanonicalOrigin(new URL("/auth/callback?product=cafe", base)), base);
+    }
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = previous;
+  }
+});
 
 // ── Origin resolution ───────────────────────────────────────────────────────
 

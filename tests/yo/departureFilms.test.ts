@@ -36,9 +36,13 @@ test("Montevideo opens its flight on entry but not on a saved map or a Dominican
   const map = async (cours: string, vue?: string) => renderToStaticMarkup(await CountryMap({
     params: Promise.resolve({ cours }), searchParams: Promise.resolve({ lang: "fr", vue }),
   }));
-  const main = await map("uruguay");
+  await assert.rejects(map("uruguay"), { digest: "NEXT_REDIRECT;replace;/voyages/montevideo/index.html?lang=fr;307;" });
+  const main = await map("uruguay","carnet");
   assert.match(main, /Aventure rioplatense/);
-  assert.match(main, /<yo-departure city="montevideo"/);
+  const english = renderToStaticMarkup(await CountryMap({
+    params: Promise.resolve({cours:"uruguay"}),searchParams:Promise.resolve({lang:"en"})
+  }));
+  assert.match(english, /<yo-departure city="montevideo"/);
   assert.doesNotMatch(await map("uruguay", "carnet"), /<yo-departure/);
   assert.doesNotMatch(await map("republique-dominicaine"), /<yo-departure/);
 });

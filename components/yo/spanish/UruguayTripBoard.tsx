@@ -3,39 +3,27 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, ArrowRight, Check, Lock, MapPin, RotateCcw, Ticket } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Lock, MapPin, RotateCcw } from "lucide-react";
 import { MapYoppo } from "../journey/map/MapYoppo";
 import { useUruguayTrip, type TripSaveFailure } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
 import { destinations, mapPath } from "@/lib/yo/spanish/destinations";
 import {
-  WELCOME_PASSES, hasVisited, isStamped, montevideoStops, nextStop, pilotDoneMessage, stopById, stopPath, travel, travelBlocker,
-  trialPassesLabel, tripHomeAction, type StopId, type TripState,
+  hasVisited, isStamped, montevideoStops, nextStop, pilotDoneMessage, stopById, stopPath, travel, travelBlocker,
+  tripHomeAction, type StopId, type TripState,
 } from "@/lib/yo/spanish/uruguayTrip";
 import type { YoLocale } from "@/lib/yo/types";
 
 /** Where Yoppo waits before the first trip: the rambla, by the water. */
 const START = { x: 50, y: 86 };
 
-export function PassCount({ passes, locale, verifying = false }: { passes: number; locale: YoLocale; verifying?: boolean }) {
-  const label = t(trialPassesLabel, locale);
-  if (verifying) return <p className="es-passes" role="status">
-    <span aria-hidden className="es-pass-dots"><Ticket size={18} /></span>
+export function TripCheck({ locale, verifying = false }: { locale: YoLocale; verifying?: boolean }) {
+  if (!verifying) return null;
+  return <p className="es-passes" role="status">
     {t(lstr("Vérification de ton voyage…", "Checking your trip…", "Verificando tu viaje…"), locale)}
-  </p>;
-  return <p className="es-passes" aria-label={`${passes} ${label}`}>
-    <span aria-hidden className="es-pass-dots">{Array.from({ length: WELCOME_PASSES }, (_, i) =>
-      <Ticket key={i} size={18} data-spent={i >= passes || undefined} />)}</span>
-    <strong>{passes}</strong> {label}
   </p>;
 }
 
-/**
- * Shown when a trip or stamp is not confirmed. If the write failed, nothing
- * was spent and the same action can be retried. If the write could not be
- * read back, the trip may already be paid: the notice says it is checking
- * and re-checks once by itself; a confirmed trip then opens the stop.
- */
 export function TripSaveNotice({ failure, onRetry, locale }: { failure: TripSaveFailure | null; onRetry: () => void; locale: YoLocale }) {
   const unverified = failure?.kind === "unverified";
   const retryRef = useRef(onRetry);
@@ -51,16 +39,12 @@ export function TripSaveNotice({ failure, onRetry, locale }: { failure: TripSave
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
   if (unverified) return <div className="es-save-error es-save-checking" role="status">
     <RotateCcw size={20} aria-hidden />
-    <p>{label("Vérification de ton voyage… Si ton pass a déjà été utilisé, tu reprendras à cette escale sans en dépenser un autre.",
-      "Checking your trip… If your pass was already used, you’ll resume at this stop without spending another.",
-      "Verificando tu viaje… Si tu pase ya se usó, vas a retomar en esta escala sin gastar otro.")}</p>
+    <p>{label("Vérification de ton voyage…", "Checking your trip…", "Verificando tu viaje…")}</p>
     <button type="button" className="es-focus-link" onClick={onRetry}><RotateCcw size={16} aria-hidden />{label("Vérifier à nouveau", "Check again", "Verificar de nuevo")}</button>
   </div>;
   return <div className="es-save-error" role="alert">
     <AlertTriangle size={20} aria-hidden />
-    <p>{label("Ton voyage n’a pas pu être enregistré sur cet appareil. Aucun pass n’a été dépensé.",
-      "Your trip couldn’t be saved on this device. No pass was spent.",
-      "No se pudo guardar tu viaje en este dispositivo. No se gastó ningún pase.")}</p>
+    <p>{label("Impossible de sauvegarder sur cet appareil.", "Could not save on this device.", "No se pudo guardar en este dispositivo.")}</p>
     <button type="button" className="es-focus-link" onClick={onRetry}><RotateCcw size={16} aria-hidden />{label("Réessayer", "Try again", "Reintentar")}</button>
   </div>;
 }
@@ -103,8 +87,7 @@ export function UruguayTripBoard({ locale, arrival }: { locale: YoLocale; arriva
   const checking = label("Vérification de ton voyage…", "Checking your trip…", "Verificando tu viaje…");
   const statusText = (state: StopState, id: StopId) => unknown ? checking : state === "stamped" ? label("Tamponnée · revisite gratuite", "Stamped · free to revisit", "Sellada · volvé gratis")
     : state === "visited" ? label("Yoppo y est · termine le jeu pour la tamponner", "Yoppo is here · finish the game to stamp it", "Yoppo está acá · terminá el juego para sellarla")
-    : travelBlocker(trip, id) === null ? label("Prochaine escale · 1 pass", "Next stop · 1 pass", "Próxima escala · 1 pase")
-    : travelBlocker(trip, id) === "no_pass" ? label("Plus de pass d’essai", "No trial pass left", "No quedan pases de prueba")
+    : travelBlocker(trip, id) === null ? label("Prochaine escale", "Next stop", "Próxima escala")
     : waitingText(id);
   function waitingText(id: StopId) {
     const before = montevideoStops[montevideoStops.findIndex(stop => stop.id === id) - 1];
@@ -113,7 +96,7 @@ export function UruguayTripBoard({ locale, arrival }: { locale: YoLocale; arriva
   }
 
   return <section className={arrival ? "es-trip-board es-country-board" : "es-trip-board"} data-trip-ready={ready ? "true" : "false"}>
-    {!firstLeg && <PassCount passes={trip.passes} locale={locale} verifying={!ready || verifying} />}
+    {!firstLeg && <TripCheck locale={locale} verifying={!ready || verifying} />}
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <div className="es-trip-map">
       <Image src={uruguay.map} alt={t(uruguay.alt, locale)} width={960} height={640} sizes="(min-width: 768px) 620px, 100vw" priority />
@@ -149,14 +132,14 @@ export function UruguayTripBoard({ locale, arrival }: { locale: YoLocale; arriva
             {focusState === "stamped" ? label("Revenir à", "Return to", "Volver a") : label("Reprendre à", "Resume at", "Retomar en")} {focus.name}<ArrowRight size={18} aria-hidden /></Link>
         : blocker === null
           ? <button type="button" className="es-primary" onClick={() => go(focus.id)}>
-              {label("Voyager vers", "Travel to", "Viajar a")} {focus.name} · 1 pass<Ticket size={18} aria-hidden /></button>
+              {label("Voyager vers", "Travel to", "Viajar a")} {focus.name}</button>
           : null}
     </div>
 
     <ol className="es-rows es-trip-stops" aria-label={label("Escales à Montevideo", "Montevideo stops", "Escalas en Montevideo")}>
       {montevideoStops.map((stop, index) => {
         const state = stopState(trip, stop.id);
-        const Icon = state === "stamped" ? Check : state === "visited" ? MapPin : state === "next" && travelBlocker(trip, stop.id) === null ? Ticket : Lock;
+        const Icon = state === "stamped" ? Check : state === "visited" ? MapPin : state === "next" && travelBlocker(trip, stop.id) === null ? ArrowRight : Lock;
         return <li key={stop.id}>
           <button type="button" className="es-row es-trip-stop" aria-pressed={focus.id === stop.id} onClick={() => setPicked(stop.id)}>
             <Icon aria-hidden size={21} />
@@ -174,9 +157,9 @@ export function UruguayTripBoard({ locale, arrival }: { locale: YoLocale; arriva
       <ArrowRight size={17} aria-hidden />
     </Link>}
     <p className="es-trip-note">{label(
-      "Aperçu : tes passes d’essai et tes tampons restent sur cet appareil. Toucher un lieu pour l’explorer est gratuit ; seul le bouton « Voyager » dépense un pass. Aucun achat n’est possible.",
-      "Preview: your trial passes and stamps stay on this device. Tapping a place to explore it is free; only the “Travel” button spends a pass. No purchase is possible.",
-      "Vista previa: tus pases de prueba y sellos quedan en este dispositivo. Tocar un lugar para explorarlo es gratis; solo el botón «Viajar» gasta un pase. No se puede comprar nada.",
+      "Révision gratuite. Tes tampons restent sur cet appareil.",
+      "Free review. Stamps stay on this device.",
+      "Repaso gratuito. Tus sellos se guardan en este dispositivo.",
     )}</p></>}
   </section>;
 }

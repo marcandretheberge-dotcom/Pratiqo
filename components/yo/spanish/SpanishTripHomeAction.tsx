@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Ticket } from "lucide-react";
-import { PassCount, TripSaveNotice } from "./UruguayTripBoard";
+import { ArrowRight, BadgeCheck } from "lucide-react";
+import { TripCheck, TripSaveNotice } from "./UruguayTripBoard";
 import { useUruguayTrip } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
 import { pilotDoneMessage, stopPath, travel, tripHomeAction, tripPath } from "@/lib/yo/spanish/uruguayTrip";
@@ -19,7 +19,7 @@ export function SpanishTripHomeAction({ locale }: { locale: YoLocale }) {
   if (!ready) return null;
   if (unknown) return <section className="es-home-action" aria-labelledby="es-home-action-title">
     <h2 id="es-home-action-title" className="es-list-title">{label("Ton voyage à Montevideo", "Your Montevideo trip", "Tu viaje a Montevideo")}</h2>
-    <PassCount passes={trip.passes} locale={locale} verifying />
+    <TripCheck locale={locale} verifying />
   </section>;
   const action = tripHomeAction(trip);
   if (action.kind === "start") return null;
@@ -27,7 +27,7 @@ export function SpanishTripHomeAction({ locale }: { locale: YoLocale }) {
 
   return <section className="es-home-action" aria-labelledby="es-home-action-title">
     <h2 id="es-home-action-title" className="es-list-title">{label("Ton voyage à Montevideo", "Your Montevideo trip", "Tu viaje a Montevideo")}</h2>
-    <PassCount passes={trip.passes} locale={locale} verifying={verifying} />
+    <TripCheck locale={locale} verifying={verifying} />
     {action.kind === "travel" && <TripSaveNotice failure={saveFailure} locale={locale}
       onRetry={() => { if (saveFailure?.retry()) window.location.assign(href(stopPath(action.stop.id))); }} />}
     {action.kind === "resume" && <Link className="es-primary" href={href(stopPath(action.stop.id))}>
@@ -35,7 +35,7 @@ export function SpanishTripHomeAction({ locale }: { locale: YoLocale }) {
     {action.kind === "travel" && <>
       <button type="button" className="es-primary" disabled={verifying} onClick={() => {
         if (update(state => travel(state, action.stop.id, Date.now()))) window.location.assign(href(stopPath(action.stop.id)));
-      }}>{label("Voyager vers", "Travel to", "Viajar a")} {action.stop.name} · 1 pass<Ticket size={18} aria-hidden /></button>
+      }}>{label("Voyager vers", "Travel to", "Viajar a")} {action.stop.name}</button>
       <Link className="es-text" href={href(stopPath(action.back.id))}>{label("Retourner à", "Go back to", "Volver a")} {action.back.name}</Link>
     </>}
     {action.kind === "done" && <>

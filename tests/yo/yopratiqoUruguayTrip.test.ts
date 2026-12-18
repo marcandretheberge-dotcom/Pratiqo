@@ -38,17 +38,14 @@ test("stops are reached in map order and cannot be stamped before arrival", () =
   assert.throws(() => stamp(freshTrip(), salvo), /not_visited/);
 });
 
-test("no pass left blocks travel", () => {
-  const trip = { ...stamp(travel(freshTrip(), salvo, 1), salvo), passes: 0 };
-  assert.equal(travelBlocker(trip, mercado), "no_pass");
-});
-
-test("stored state is validated; tampering falls back to a fresh trip", () => {
+test("legacy trips are review only; a broken save is never a new trip", () => {
   const trip = stamp(travel(freshTrip(), salvo, 1), salvo);
   assert.deepEqual(parseTrip(JSON.stringify(trip)), trip);
-  assert.deepEqual(parseTrip(JSON.stringify({ ...trip, passes: 5 })), freshTrip(), "passes must match travels");
-  assert.deepEqual(parseTrip(JSON.stringify({ ...trip, visited: [{ stop: mercado, at: 1 }], passes: 4 })), freshTrip(), "map order is enforced");
-  assert.deepEqual(parseTrip("not json"), freshTrip());
+  assert.deepEqual(parseTrip(null), freshTrip());
+  for (const raw of ["not json","null", JSON.stringify({...trip,passes:5}),
+    JSON.stringify({...trip,visited:[{stop:mercado,at:1}]}),JSON.stringify({...trip,stamped:[mercado]})]) {
+    assert.throws(()=>parseTrip(raw));
+  }
 });
 
 test("every stop has a no-typing core game and optional interest activities", () => {

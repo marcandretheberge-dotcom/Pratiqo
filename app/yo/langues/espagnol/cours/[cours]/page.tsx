@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { DepartureFilm } from "@/components/yo/DepartureFilm";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { SpanishScreen } from "@/components/yo/spanish/SpanishScreen";
 import { FeriaNotebook } from "@/components/yo/spanish/FeriaNotebook";
@@ -35,6 +35,9 @@ export default async function CountryMap({ params, searchParams }: Props) {
   const query = await searchParams;
   const locale = getYoLocale(query.lang);
   const course = destinations[cours];
+  if (cours === "uruguay" && !query.vue && !query.niveau && locale === "fr") {
+    redirect("/voyages/montevideo/index.html?lang=fr");
+  }
   const requested = query.niveau?.toUpperCase();
   const selected = isLevel(requested) ? requested : levels[0];
   const design = cours === "uruguay" && (query.vue === "carte-postale" || query.vue === "fenetre") ? query.vue : undefined;

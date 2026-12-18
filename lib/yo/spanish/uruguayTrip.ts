@@ -3,19 +3,8 @@ import { tiles, wordRounds, type TapRound } from "../practice/tapRounds";
 import type { YoLocalizedString } from "../types";
 import { card } from "./destinationLessons";
 
-/**
- * Uruguay trip pilot: one Yoppo Pass takes Yoppo to one real stop.
- *
- * - Travelling to a stop spends one pass, chosen by the learner.
- * - A stop is stamped once its core Spanish game is finished (tap answers,
- *   phrase tiles and word cards; no typing, no sound required).
- * - Interest activities at a stop are optional and never gate the trip.
- * - A stop already reached can be replayed without spending another pass.
- *
- * Pilot scope: the first two Montevideo stops. Checkout is off and no price is
- * shown; passes live on this device until the shared account wallet decision
- * (welcome passes shared across languages or per destination) is made.
- */
+/** Legacy two-stop review. Keep the v1 pass field as a checksum so older
+ * installs can still read these stamps. This is never the coin balance. */
 
 export type InterestId = "architecture" | "music" | "history" | "food";
 export type StopInterest = { id: InterestId; title: YoLocalizedString; body: YoLocalizedString; rounds: TapRound[] };
@@ -118,7 +107,6 @@ export const pilotDoneMessage = lstr(
   "You’ve finished both stops of the Montevideo pilot.",
   "Terminaste las dos escalas del piloto de Montevideo.",
 );
-export const trialPassesLabel = lstr("passes d’essai sur cet appareil", "trial passes on this device", "pases de prueba en este dispositivo");
 
 export type TripState = {
   version: 1;
@@ -143,21 +131,20 @@ export function nextStop(state: TripState): TripStop | null {
 }
 
 /** Why travelling to `stop` is not possible right now, or null when it is. */
-export function travelBlocker(state: TripState, stop: StopId): "visited" | "order" | "unstamped" | "no_pass" | null {
+export function travelBlocker(state: TripState, stop: StopId): "visited" | "order" | "unstamped" | null {
   if (hasVisited(state, stop)) return "visited";
   const index = stopIds.indexOf(stop);
   if (nextStop(state)?.id !== stop) return "order";
   if (index > 0 && !isStamped(state, stopIds[index - 1])) return "unstamped";
-  if (state.passes < 1) return "no_pass";
   return null;
 }
 
-/** Spend one pass to reach `stop`. Returning to a visited stop costs nothing. */
+/** Preserve the v1 checksum without touching either journey wallet. */
 export function travel(state: TripState, stop: StopId, at: number): TripState {
   if (hasVisited(state, stop)) return state;
   const blocker = travelBlocker(state, stop);
   if (blocker) throw Error(blocker);
-  return { ...state, passes: state.passes - 1, visited: [...state.visited, { stop, at }] };
+  return { ...state, passes: WELCOME_PASSES - state.visited.length - 1, visited: [...state.visited, { stop, at }] };
 }
 
 /** Stamp a reached stop after its core game. Idempotent. */
@@ -166,21 +153,16 @@ export function stamp(state: TripState, stop: StopId): TripState {
   return isStamped(state, stop) ? state : { ...state, stamped: [...state.stamped, stop] };
 }
 
-/** Parse stored state; anything inconsistent falls back to a fresh trip. */
+/** The legacy UI treats an unreadable record as unknown, not a new journey. */
 export function parseTrip(raw: string | null): TripState {
-  try {
-    const value = JSON.parse(raw ?? "null");
-    if (!value || value.version !== 1 || !Number.isInteger(value.passes) || value.passes < 0 || value.passes > WELCOME_PASSES) return freshTrip();
-    if (!Array.isArray(value.visited) || !Array.isArray(value.stamped)) return freshTrip();
-    const visited = value.visited.filter((v: { stop: unknown; at: unknown }) => isStop(v?.stop) && Number.isFinite(v.at));
-    const ids = visited.map((v: { stop: StopId }) => v.stop);
-    if (new Set(ids).size !== ids.length || ids.some((id: StopId, i: number) => id !== stopIds[i])) return freshTrip();
-    if (value.passes + visited.length !== WELCOME_PASSES) return freshTrip();
-    const stamped = value.stamped.filter((id: unknown) => isStop(id) && ids.includes(id));
-    return { version: 1, passes: value.passes, visited, stamped: [...new Set<StopId>(stamped)] };
-  } catch {
-    return freshTrip();
-  }
+  if (raw === null) return freshTrip();
+  const value = JSON.parse(raw);
+  if (value?.version !== 1 || !Array.isArray(value.visited) || !Array.isArray(value.stamped)
+    || value.passes !== WELCOME_PASSES - value.visited.length || value.visited.length > stopIds.length
+    || value.visited.some((v: {stop:unknown;at:number}, i:number) => v?.stop !== stopIds[i] || !Number.isSafeInteger(v.at) || v.at < 0)
+    || value.stamped.length > value.visited.length || value.visited.length - value.stamped.length > 1
+    || value.stamped.some((id:unknown,i:number)=>!isStop(id)||id!==stopIds[i])) throw Error("invalid_legacy_trip");
+  return { version:1, passes:value.passes, visited:value.visited, stamped:value.stamped };
 }
 
 export const tripPath = "/yo/langues/espagnol/voyage";

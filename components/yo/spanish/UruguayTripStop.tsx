@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, Ticket } from "lucide-react";
+import { ArrowRight, BadgeCheck } from "lucide-react";
 import { FocusedTapGame, useExerciseView } from "../practice/FocusedTapGame";
 import { IntroAudio } from "../shared/IntroAudio";
 import { readInsteadPreferred } from "@/lib/yo/shared/readInsteadPreference";
 import { approvedMontevideoClip, listeningGameId, stopCaption, stopEntryExercise, stopListening } from "@/lib/yo/spanish/montevideoListening";
-import { PassCount, TripSaveNotice } from "./UruguayTripBoard";
+import { TripCheck, TripSaveNotice } from "./UruguayTripBoard";
 import { useUruguayTrip } from "./useUruguayTrip";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
 import { destinationCheers, mapPath } from "@/lib/yo/spanish/destinations";
@@ -16,7 +16,7 @@ import {
 } from "@/lib/yo/spanish/uruguayTrip";
 import type { YoLocale } from "@/lib/yo/types";
 
-/** One stop: the core Spanish game stamps it; interests are optional; the next trip costs one pass. */
+/** One stop: the core Spanish game stamps it; interests are optional. */
 export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: YoLocale }) {
   const router = useRouter();
   const exercise = useExerciseView();
@@ -34,16 +34,16 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
 
   if (!ready) return <p className="es-trip-note" role="status">{label("Chargement de ton voyage…", "Loading your trip…", "Cargando tu viaje…")}</p>;
   if (unknown) return <div className="es-trip-away" role="status">
-    <PassCount passes={trip.passes} locale={locale} verifying />
+    <TripCheck locale={locale} verifying />
     <p>{label("Ton voyage n’a pas encore pu être lu sur cet appareil. Rien n’est perdu : on réessaie automatiquement.",
       "Your trip couldn’t be read on this device yet. Nothing is lost: we keep trying automatically.",
       "Todavía no se pudo leer tu viaje en este dispositivo. No se perdió nada: volvemos a intentar automáticamente.")}</p>
     <Link className="es-text" href={boardHref}>{label("Carte de Montevideo", "Montevideo map", "Mapa de Montevideo")}</Link>
   </div>;
   if (!hasVisited(trip, stopId)) return <div className="es-trip-away">
-    <p>{label("Yoppo n’est pas encore arrivé ici. Utilise un pass depuis la carte pour voyager jusqu’à cette escale.",
-      "Yoppo hasn’t arrived here yet. Use a pass from the map to travel to this stop.",
-      "Yoppo todavía no llegó acá. Usá un pase desde el mapa para viajar a esta escala.")}</p>
+    <p>{label("Yoppo n’est pas encore arrivé ici. Choisis cette escale sur la carte.",
+      "Yoppo hasn’t arrived here yet. Choose this stop on the map.",
+      "Yoppo todavía no llegó acá. Elegí esta escala en el mapa.")}</p>
     <Link className="es-primary" href={boardHref}>{label("Retour à la carte", "Back to the map", "Volver al mapa")}<ArrowRight size={18} aria-hidden /></Link>
   </div>;
 
@@ -68,14 +68,14 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
 
   const listening = !stamped && finishedListening !== stopId && stopEntryExercise(stopId, key => localStorage.getItem(key)) === "voces";
   return <>
-    <PassCount passes={trip.passes} locale={locale} verifying={verifying} />
+    <TripCheck locale={locale} verifying={verifying} />
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <p className="es-trip-goal">{t(stop.goal, locale)}</p>
     {listening ? <FocusedTapGame singleTap key={listeningGameId(stopId)} gameId={listeningGameId(stopId)} rounds={stopListening(stopId)} language="es" locale={locale}
-      exerciseId="core" passes={trip.passes} focusTitle={t(stop.title, locale)} audio={recordedAudio}
+      exerciseId="core" focusTitle={t(stop.title, locale)} audio={recordedAudio}
       onComplete={() => setFinishedListening(stopId)} /> :
     <FocusedTapGame singleTap key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale} cheers={destinationCheers.uruguay}
-      exerciseId="core" passes={trip.passes} focusTitle={t(stop.title, locale)} audio={recordedAudio}
+      exerciseId="core" focusTitle={t(stop.title, locale)} audio={recordedAudio}
       onComplete={() => { setRetryTarget(null); update(state => stamp(state, stopId)); }} />}
     {stopListening(stopId).length > 0 && <details className="es-disclosure">
       <summary>{label("Réécouter les voix de l’escale","Listen to the stop again","Volver a escuchar la escala")}</summary>
@@ -107,7 +107,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
       {stop.interests.filter(item => item.id === (stop.interests.some(i => i.id === exercise) ? exercise : interest)).map(item => <div key={item.id} className="es-interest">
         <p>{t(item.body, locale)}</p>
         <FocusedTapGame singleTap gameId={`uruguay-trip:${stopId}:${item.id}`} rounds={item.rounds} language="es" locale={locale} cheers={destinationCheers.uruguay}
-          exerciseId={item.id} passes={trip.passes} focusTitle={t(item.title, locale)} audio={recordedAudio} />
+          exerciseId={item.id} focusTitle={t(item.title, locale)} audio={recordedAudio} />
       </div>)}
     </section>}
 
@@ -116,10 +116,9 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
         ? hasVisited(trip, following.id)
           ? <Link className="es-primary" href={buildYoLocaleHref(stopPath(following.id), locale)}>{label("Aller à", "Go to", "Ir a")} {following.name}<ArrowRight size={18} aria-hidden /></Link>
           : <button type="button" className="es-primary" disabled={blocker !== null || verifying} onClick={goNext}>
-              {label("Voyager vers", "Travel to", "Viajar a")} {following.name} · 1 pass<Ticket size={18} aria-hidden /></button>
+              {label("Voyager vers", "Travel to", "Viajar a")} {following.name}</button>
         : finished ? <p className="es-trip-soon" role="status">{t(pilotDoneMessage, locale)}</p> : null}
       {(following ? !hasVisited(trip, following.id) && blocker === "unstamped" : !stamped) && <small>{label("Termine le jeu pour faire tamponner cette escale.", "Finish the game to get this stop stamped.", "Terminá el juego para sellar esta escala.")}</small>}
-      {following && blocker === "no_pass" && <small>{label("Plus de pass pour l’instant.", "No pass left for now.", "No te quedan pases por ahora.")}</small>}
       <Link className="es-text" href={boardHref}>{label("Carte de Montevideo", "Montevideo map", "Mapa de Montevideo")}</Link>
     </nav>
   </>;

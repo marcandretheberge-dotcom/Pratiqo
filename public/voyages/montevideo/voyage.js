@@ -44,14 +44,13 @@ function solution(s,a){
 }
 
 function session(data,week,day){
-  if(week!==1||!Number.isInteger(day)||!data.sessions[day])throw Error('Séance indisponible');
-  return data.sessions[day];
+  const steps=data.semester ? data.semester[week-1]?.[day] : week===1 && data.sessions[day];
+  if(!Array.isArray(steps)||!steps.length)throw Error('Séance indisponible');
+  return steps;
 }
-function printWeek(){
-  const docs=[['cahier','Cahier de la semaine'],['corrige','Corrigé'],['fiche-a','Fiche A · Partenaire'],['fiche-b','Fiche B · Partenaire']];
-  return group('À imprimer',docs.map(([f,label])=>'<a class="flex print" href="'+f+'.pdf" target="_blank" rel="noopener">'+I('Printer')+label+'</a>').join(''));
-}
+function printWeek(){return group('À imprimer',journey.docs(w))}
 function languageLink(){
+ if(yoJourney.native)return B('languages',I('ArrowLeft')+'Langues','flex return');
  const lang=new URLSearchParams(location.search).get('lang');
  const suffix=['en','es','fr'].includes(lang)?'?lang='+lang:'';
  return '<a class="flex return" href="/yo/langues'+suffix+'">'+I('ArrowLeft')+'Langues</a>';
@@ -60,7 +59,16 @@ function pauseFilm(){
  const film=document.querySelector('dialog video');
  if(film)film.pause();
 }
-function repeatFilm(){
+function shorts(){
+ if(!w.shorts)return w.week===1?line('short','Play','Demander de répéter','Avec Yoppo · 40 s'):'';
+ return w.shorts.map(([title],i)=>line('short:'+i,'Play',esc(title),'Avec Yoppo · Montevideo')).join('');
+}
+function repeatFilm(i){
+ if(w.shorts?.[i]){
+   const [label,file]=w.shorts[i];
+   panel(label,'<video class="short" playsinline controls preload="none" src="'+esc(file)+'"></video>'+lead('days','Mes séances'));
+   return;
+ }
  panel('À la Plaza Independencia',
    '<video class="short" playsinline controls preload="none" aria-label="Demander à quelqu’un de parler moins vite" src="repetis.mp4"></video>'+
    group('Lire la phrase',it('Perdón, ¿me lo repetís más despacio?')+p('Pardon, peux-tu me le répéter plus lentement ?'))+
@@ -78,21 +86,28 @@ const B=(k,body,cls='',alt='')=>'<button type="button" data-act="'+k+'" class="'
 const line=(key,icon,title,sub)=>B(key,'<span class="medal">'+I(icon)+'</span><span><b>'+title+'</b><small>'+sub+'</small></span>'+I('ChevronRight'),'row');
 const lead=(key,text,icon='ArrowRight')=>B(key,text+I(icon),'primary');
 
-const {weeks}=D, name='yopratiqo.public.montevideo.1', schedule=[1,3,7,14,30,60,90];
+const {weeks}=D, name=D.storageKey||'yopratiqo.public.montevideo.1', schedule=[1,3,7,14,30,60,90];
 const fresh=()=>({week:1,log:{},seals:{},tests:{},cards:{},muted:false});
 let db=fresh(),local=true, w, day, log, steps, curr, ix, mode, auto, hold, replay, timer, seq=0, bank=[], selected=[], writing=false;
 const dayKey=(week,j)=>week+'-'+j;
-function save(){if(local)try{localStorage.setItem(name,JSON.stringify(db))}catch{local=false}}
-function validate(obj){
-  if(!obj||!Number.isInteger(obj.week)||!weeks[obj.week-1])throw Error();
-  for(const k of ['log','seals','tests','cards'])if(!obj[k]||typeof obj[k]!=='object'||Array.isArray(obj[k]))throw Error();
-  for(const [id,r] of Object.entries(obj.log)){
-    const [n,j]=id.split('-').map(Number);
-    if(!weeks[n-1]?.days[j]||!Number.isInteger(r.i)||r.i<0||r.i>session(D,n,j).length||!r.help||!r.notes||!r.text||!Array.isArray(r.missed))throw Error();
-  }
-  return obj;
+const storage=yoJourney.native||{
+  getItem:key=>localStorage.getItem(key),
+  setItem:(key,value)=>localStorage.setItem(key,value)
+};
+let revision;
+function save(){
+  if(!local)return;
+  try{
+    if(storage.getItem(name)!==revision)throw Error('Autre séance en cours');
+    const next=JSON.stringify(db);
+    if(next!==revision) storage.setItem(name,next);
+    revision=next;
+  }catch{local=false}
 }
-try{const data=localStorage.getItem(name);if(data!==null)db=validate(JSON.parse(data))}catch{local=false}
+try{
+  revision=storage.getItem(name);
+  if(revision!==null)db=yoJourney.validate(JSON.parse(revision),weeks,(n,j)=>session(D,n,j));
+}catch{local=false}
 const record=(n,j)=>db.log[dayKey(n,j)];
 const empty=()=>({i:0,notes:{},text:{},help:{},missed:[],done:false});
 const done=c=>c.days.filter((_,i)=>record(c.week,i)?.done).length;
@@ -150,21 +165,24 @@ function frame(body){
   shut();stop();root.innerHTML=warning()+body;window.scrollTo(0,0);
   const h=$('#app h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
+const journey=yoJourney.create({city:'montevideo',data:D,db,save,valid:()=>local,home,begin,done,B,I,esc,panel,p,img});
 function main(body,page='Voyage',wide=false){
   mode='main';
-  frame('<header>'+languageLink()+'<span class="logo"><b>Yo</b>Pratiqo</span></header><main class="'+(wide?'welcome':'stack pad')+'">'+body+'</main><nav>'+
+  frame('<header>'+languageLink()+B('itinerary',I('Map')+' Itinéraire '+I('ChevronDown'),'itinerary')+'</header><main class="'+(wide?'welcome':'stack pad')+'">'+body+'</main><nav>'+
   [['home','Map','Voyage'],['book','BookOpen','Carnet'],['passport','Stamp','Passeport']].map(([key,icon,title])=>B(key,I(icon)+title).replace('<button','<button'+(page===title?' aria-current="page"':''))).join('')+'</nav>');
 }
 function home(){
   w=weeks[db.week-1];const j=next(w), stamped=!!db.seals[w.week];
   const resume=j>=0&&record(w.week,j);
   const title=w.week===1&&!done(w)?'Rendez-vous au Palacio Salvo':w.unit.title;
-  const label=j>=0?(resume?'Reprendre':'Commencer')+' · '+(w.days[j].name||w.days[j].title):stamped?'Voir mon passeport':(w.project?'Clore le projet':'Défi culturel');
-  const action=j>=0?'start:'+j:stamped?'passport':(w.project?'seal':'culture');
-  main('<div class="hero">'+img(w.week===1?picture:weekImage(w),w.city)+img(yop,'Yoppo','yop')+'<span class="tag">'+I(w.project?'Ticket':'MapPin')+esc(w.project?'Projet '+w.week/4:w.endonym)+'</span></div>'+
-  '<div class="pad stack"><div class="line"><span class="k">'+(w.project?'Projet':'Uruguay')+' · Semaine 1</span>'+'<span class="under">'+(w.project?'Enquête':'Espagnol')+'</span>'+'</div>'+
+  const onward=stamped && w.week<weeks.length;
+  const label=j>=0?(resume?'Reprendre':'Commencer')+' · '+(w.days[j].name||w.days[j].title)
+    :onward?'Suite · '+weeks[w.week].city:stamped?'Voir mon passeport':w.project?'Clore le projet':'Défi culturel';
+  const action=j>=0?'start:'+j:onward?'week:'+(w.week+1):stamped?'passport':w.project?'seal':'culture';
+  main(journey.map(w,w.week===1?picture:weekImage(w),yop)+
+  '<div class="pad stack"><div class="line"><span class="k">'+(w.project?'Projet':w.region||'Montevideo')+' · Semaine '+w.week+(journey.full?' / 16':'')+'</span>'+'<span class="under">'+(w.project?'Enquête':'Espagnol')+'</span>'+'</div>'+
   '<h1 class="headline">'+esc(title)+'</h1>'+p(w.week===1&&!done(w)?'Yoppo t’attend sur la Plaza Independencia. Écoute une voyageuse, présente-toi et retrouve le groupe à la bonne porte.':w.unit.goal,'mission')+
-  '<div class="flex"><progress max="5" value="'+done(w)+'"></progress><small>'+done(w)+' / 5 séances</small></div>'+lead(action,j>=0?'<span>'+(resume?'Reprendre':'Commencer')+'<span class="onwide"> · '+esc(w.days[j].name||w.days[j].title)+'</span></span>':label)+
+  '<div class="flex"><progress max="5" value="'+done(w)+'"></progress><small>'+done(w)+' / 5 séances</small></div>'+lead(action,esc(label))+
   '<div class="half">'+B('days',I('NotebookPen')+'Séances','second')+B(w.project?'duo':'discover',I(w.project?'MessageCircle':'Compass')+(w.project?'En duo':'Découvrir'),'second')+'</div>'+
   (due().length?B('review',I('RotateCcw')+' Révision · '+due().length,'link'):'')+'</div>','Voyage',true);
 }
@@ -182,7 +200,7 @@ function credits(c){
     (x.source?' · Cadrage à l’écran, licence inchangée.':'')+'</div>';
 }
 function walks(c){
-  return c.guides.map(([name,id,words,facts,questions,prompt,summary])=>{
+  return (c.guides||[]).map(([name,id,words,facts,questions,prompt,summary])=>{
     const text=i=>clips['mv'+i].text;
     return group(name,p(prompt)+player(text(id),'Écouter Yoppo')+
       group('Vérifier après l’écoute',p(summary)+it(text(id)))+
@@ -192,7 +210,7 @@ function walks(c){
   }).join('');
 }
 function discover(){
-  panel(w.city,'<div class="stack">'+img(w.image,w.photo.label,'shot')+credits(w)+line('short','Play','Demander de répéter','Avec Yoppo · 40 s')+walks(w)+
+  panel(w.city,'<div class="stack">'+img(w.image,w.photo.label,'shot')+credits(w)+shorts()+walks(w)+
     w.culture.map((_,i)=>fact(w,i)).join('')+(done(w)===5?lead('quiz','Défi culturel · 6 questions'):lead('days','Retour aux séances'))+'</div>');
 }
 function duo(){
@@ -250,7 +268,7 @@ function scene(s){
     group((first?'Scène A':'Message B')+' · '+(intro?'Lire ou faire lire':'Relire'),transcript(u,s.scene),intro);
 }
 function book(){
-  main(p('Semaine '+w.week+' · Espagnol','k')+'<h1>Carnet de voyage</h1>'+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+line('short','Play','On parle trop vite ?','Avec Yoppo · 40 s')+recordings()+workshop(w.unit)+
+  main(p('Semaine '+w.week+' · Espagnol','k')+'<h1>Carnet de voyage</h1>'+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+shorts()+recordings()+workshop(w.unit)+
     (w.project?p(w.unit.goal)+line('days','NotebookPen','Les cinq missions',esc(w.unit.title)):
     '<div>'+w.lessons.map(lesson).join('')+group('Les sons',p(w.sound[0])+w.sound.slice(1).map(id=>player(clips[id].text,clips[id].text)).join(''))+
     group(w.form.title,w.form.examples.map(spoken).join('')+p(w.form.ask)+group('À retenir',p(w.form.rule))+p(w.form.task)+p(w.form.criteria))+
@@ -275,7 +293,9 @@ function passport(){
   const sealed=weeks.filter(c=>db.seals[c.week]);
   const proof=Object.values(db.log).flatMap(v=>Object.values(v.evidence||{}));
   const pairs=weeks.filter(c=>db.pairs?.[c.week]).map(c=>c.city);
-  main(p('Rendez-vous à Montevideo','k')+'<h1>Mon passeport</h1>'+p(sealed.length?'Tampon obtenu · '+weeks[0].city:done(weeks[0])+' / 5 séances terminées','mission')+
+  main(p(journey.title,'k')+'<h1>Mon passeport</h1>'+p(journey.full?
+    sealed.filter(c=>!c.project).length+' / 12 escales · '+sealed.filter(c=>c.project).length+' / 4 projets':
+    sealed.length?'Tampon obtenu · '+weeks[0].city:done(weeks[0])+' / 5 séances terminées','mission')+
     (sealed.length?'<div class="stampgrid">'+sealed.map(c=>B('week:'+c.week,I(c.project?'Award':'Stamp')+esc(c.endonym),'won')).join('')+'</div>':photo(w)+p('Ton premier tampon se gagne après les cinq séances et le défi culturel de ton étape.'))+
     '<h2>Mes réponses en espagnol</h2>'+p(['guidé','autonome','aidé'].map((k,i)=>['Avec un cadre','Sans indice','Avec aide'][i]+' : '+proof.filter(v=>v===k).length).join(' · '))+
     p('Accord à deux, déclaré après la comparaison : '+(pairs.join(', ')||'aucun pour le moment')+'.','muted')+
@@ -464,19 +484,25 @@ function quizResult(){
 }
 function seal(score){
   if(done(w)!==5||(!w.project&&!(score>=5)))return;
-  db.seals[w.week]??=Date.now();save();mode='result';
-  frame('<main class="stack pad"><div class="done"><span class="seal">'+I('Stamp')+'<strong>'+esc(w.stamp||w.endonym)+'</strong><span>Uruguay · '+w.week+'</span></span></div>'+
+  db.seals[w.week]??=Date.now();save();
+  yoJourney.native?.send({type:'haptic',kind:'stamp'});mode='result';
+  frame('<main class="stack pad"><div class="done"><span class="seal">'+I('Stamp')+'<strong>'+esc(w.stamp||w.endonym)+'</strong><span>'+esc(w.region||'Montevideo')+' · '+w.week+'</span></span></div>'+
     p(w.project?'Projet terminé':'Défi culturel · '+score+' / 6','k')+'<h1>'+esc(w.project?w.title:'Un souvenir de '+w.city)+'</h1>'+
     p('Ton tampon est dans le Passeport.')+(!w.project?line('duo','MessageCircle','Mission finale à deux',esc(w.partnerTask)):'')+(!w.project&&score===5?fact(w,w.quiz[log.errors[0]][0]):'')+
     B('passport','Mon passeport','link')+'</main><footer>'+lead('home','Retour au voyage')+'</footer>');
   $('.done').style.backgroundImage='url('+weekImage(w)+')';
 }
 
+if(yoJourney.native)document.addEventListener('yo-section',({detail})=>{
+  if(detail==='book')book();
+  if(detail==='passport')passport();
+  if(detail==='home')home();
+});
 document.addEventListener('click',event=>{
   const el=event.target.closest('button[data-act]');
   if(!el||!el.isConnected||el.disabled)return;
   const [cmd,arg]=el.dataset.act.split(':'),n=Number(arg);
-  if(cmd==='short'){repeatFilm();return}
+  if(cmd==='short'){repeatFilm(n);return}
   if(cmd==='shut'){stop();shut();return}
   if(cmd==='play'||cmd==='slow'){play(n,cmd==='slow');return}
   if(cmd==='mute'){
@@ -487,9 +513,9 @@ document.addEventListener('click',event=>{
   if(cmd==='home'){home();return}
 
 
-  if(cmd==='writing'){db.week=n;save();home();notes();return}
+  if(cmd==='writing'&&weeks[n-1]&&done(weeks[n-1])){db.week=n;save();home();notes();return}
   if(cmd==='days'){days();return}
-  if(cmd==='start'){begin(n);return}
+  if(journey.handle(cmd,arg))return;
   if(cmd==='passport'){passport();return}
   if(cmd==='book'){book();return}
   if(cmd==='role'){role(n);return}
