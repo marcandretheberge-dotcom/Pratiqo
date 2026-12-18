@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { JourneyLink } from "@/components/yo/JourneyLink";
 import { ArrowRight } from "lucide-react";
 import { buildYoLocaleHref, lstr, t } from "@/lib/yo/localize";
 import { destinations, mapPath, type Destination } from "@/lib/yo/spanish/destinations";
@@ -29,7 +30,7 @@ export function PaidSpanishCourses({ locale, progress, heading: Heading = "h1" }
           const course = destinations[id];
           return (
             <li key={id} className="min-w-0">
-              <Link href={buildYoLocaleHref(href, locale)} data-testid={`yo-course-${id}`}
+              <JourneyLink href={buildYoLocaleHref(href, locale)} data-testid={`yo-course-${id}`}
                 className="group flex h-full min-h-26 items-center overflow-hidden rounded-2xl border border-[#d6ded6] bg-[#fffdf8] text-[#173e33] hover:border-[#729585] focus-visible:outline-2 focus-visible:outline-offset-2 sm:flex-col sm:items-stretch">
                 <Image src={course.cover} alt="" width={700} height={420} sizes="(min-width: 640px) 29rem, 30vw"
                   loading="eager" className="h-auto w-[30%] shrink-0 self-stretch object-cover sm:h-40 sm:w-full" />
@@ -40,7 +41,7 @@ export function PaidSpanishCourses({ locale, progress, heading: Heading = "h1" }
                   </span>
                   <ArrowRight size={19} aria-hidden className="shrink-0 text-[#195c45]" />
                 </span>
-              </Link>
+              </JourneyLink>
             </li>
           );
         })}

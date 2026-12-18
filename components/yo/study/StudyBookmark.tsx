@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { JourneyLink } from "@/components/yo/JourneyLink";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
 import type { YoLearningLanguage } from "@/lib/yo/config/languages";
@@ -60,14 +61,14 @@ export function CourseStartAction({ language, locale, entryHref, courseName }: {
   const start = { fr: "Commencer le parcours", en: "Start the course", es: "Empezar el curso" }[locale];
   const resume = { fr: "Reprendre ma pratique", en: "Resume practice", es: "Retomar mi práctica" }[locale];
   return <>
-    <Link href={saved?.href ?? entryHref} className="yo-course-primary">
+    <JourneyLink href={saved?.href ?? entryHref} className="yo-course-primary">
       <span>{saved ? resume : start}<span className="sr-only"> · {courseName}</span>
         {saved && <small className="mt-0.5 block text-sm font-normal">{saved.track} · {saved.scene}</small>}
       </span>
       <ArrowRight size={18} aria-hidden="true" className="shrink-0" />
-    </Link>
-    {saved && <Link href={entryHref} className="yo-course-link">
+    </JourneyLink>
+    {saved && <JourneyLink href={entryHref} className="yo-course-link">
       {{ fr: "Ouvrir le parcours", en: "Open the course", es: "Abrir el curso" }[locale]}
-    </Link>}
+    </JourneyLink>}
   </>;
 }

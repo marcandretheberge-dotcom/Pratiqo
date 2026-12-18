@@ -4,9 +4,24 @@ import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { DepartureFilm } from "@/components/yo/DepartureFilm";
+import { JourneyLink } from "@/components/yo/JourneyLink";
 import { yoLanguageHome } from "@/lib/yo/localize";
 import { YoNavButton } from "@/components/yo/YoNavButton";
 import CountryMap from "@/app/yo/langues/espagnol/cours/[cours]/page";
+
+test("standalone journeys use document navigation, not a flight request to static HTML", () => {
+  for (const path of ["/yo/langues/italien/parcours", "/yo/langues/espagnol/cours/uruguay"]) {
+    for (const href of [path, path + "?lang=fr"]) {
+      const link = JourneyLink({ href, children: "Voyage" });
+      assert.equal(link.type, "a");
+      assert.equal(link.props.href, href);
+    }
+    for (const suffix of ["?lang=en", "?lang=es", "?vue=carte-postale", "/u01", "?niveau=A1"]) {
+      assert.notEqual(JourneyLink({ href: path + suffix }).type, "a");
+    }
+  }
+  assert.notEqual(JourneyLink({ href: "/yo/langues/espagnol/cours/republique-dominicaine" }).type, "a");
+});
 
 test("brand navigation opens the picker, not a country or a login route", () => {
   for (const variant of ["desktop", "mobile"] as const) {
