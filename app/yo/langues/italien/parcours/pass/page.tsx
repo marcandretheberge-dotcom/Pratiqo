@@ -1,8 +1,8 @@
-import {notFound} from "next/navigation";
+import {notFound, redirect} from "next/navigation";
 import type {Metadata} from "next";
 import {pilotEnabled} from "@/lib/yo/passPilot/account.server";
 import {cityForUnit, passCities} from "@/lib/yo/passPilot/cities";
-import {PassDesk} from "@/components/yo/italian/pass/PassDesk";
+import {italianCoinsPath} from "@/lib/yo/italian/travel/pointStops";
 import {situationBeat} from "@/lib/yo/passPilot/situations";
 import {RailSample} from "@/components/yo/italian/pass/RailSample";
 export const dynamic="force-dynamic";
@@ -21,5 +21,6 @@ export default async function Page({searchParams}:{searchParams:Promise<{city?:s
     }
     notFound();
   }
-  return <PassDesk key={city.unit} city={city}/>;
+  // Coins replaced the Italian test passes (Marc-André, 14 December 2026).
+  redirect(italianCoinsPath);
 }
