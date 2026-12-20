@@ -28,6 +28,14 @@ export async function authenticateSrsRequest(req: Request): Promise<SrsAuthResul
   if (process.env.YO_SRS_SERVER_ENABLED !== "true") {
     return { ok: false, status: 404, error: "Not found" };
   }
+  return authenticateYoLearner(req);
+}
+
+/**
+ * The learner check shared by the YoPratiqo account routes (review, travel):
+ * a valid, non-anonymous, active account. Each route applies its own feature flag first.
+ */
+export async function authenticateYoLearner(req: Request): Promise<SrsAuthResult> {
   const authHeader = req.headers.get("authorization") ?? "";
   const token = /^Bearer\s+(\S+)$/i.exec(authHeader)?.[1];
   if (!token || token.length > 8192) {

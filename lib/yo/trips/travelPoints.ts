@@ -49,7 +49,12 @@ export const COIN_PACKS = [
   { id: "stop", coins: 200, cents: 199, currency: "CAD" },
 ] as const;
 
-export type MovementKind = "start" | "grant" | "purchase" | "plane" | "hop";
+/**
+ * "refund" (a refunded or charged-back purchase) and "adjustment" are written only by the
+ * server ledger (migration 20261220120000). A device ledger never stores them: readLedger
+ * treats them as unknown.
+ */
+export type MovementKind = "start" | "grant" | "purchase" | "plane" | "hop" | "refund" | "adjustment";
 export type Movement = { id: string; kind: MovementKind; amount: number; at: number };
 export type PointsLedger = { version: 1; movements: Movement[] };
 
@@ -68,6 +73,7 @@ export const hasMovement = (ledger: PointsLedger, id: string) => ledger.movement
 export function addMovement(ledger: PointsLedger, movement: Movement): PointsLedger {
   if (!safeId(movement.id)) throw Error("invalid_movement");
   if (hasMovement(ledger, movement.id)) return ledger;
+  if (movement.kind === "refund" || movement.kind === "adjustment") throw Error("server_only_movement");
   const credit = CREDIT.includes(movement.kind);
   if (!Number.isSafeInteger(movement.amount) || (credit ? movement.amount < 0 : movement.amount > 0)) throw Error("invalid_movement");
   if (!credit && pointsBalance(ledger) + movement.amount < 0) throw Error("insufficient");
