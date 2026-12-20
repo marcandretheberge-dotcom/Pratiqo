@@ -14,6 +14,7 @@
     "test:yo-continuity": "node --import tsx tests/yo/yopratiqoFrenchResponsiveDraft.test.tsx && node --import tsx tests/yo/yopratiqoItalianYoppo.test.ts && node --import tsx tests/yo/yopratiqoCourseBreak.test.tsx && node --import tsx tests/yo/yopratiqoSharedCompanionAudio.test.tsx",
     "test:yo-adventure": "node --import tsx tests/yo/yopratiqoAdventure.test.tsx",
     "test:yo-journey": "node --import tsx tests/yo/yopratiqoCourseJourney.test.ts && node --import tsx tests/yo/yopratiqoAllLanguageJourneys.test.ts && npm run test:yo-adventure",
+    "test:yo-travel": "node --import tsx tests/yo/yopratiqoTravelPoints.test.ts && node --import tsx tests/yo/yopratiqoTravelSyncDatabase.test.ts && node --import tsx tests/yo/yopratiqoTravelSync.test.ts",
     "test:yo-mandarin": "node --import tsx tests/yo/yopratiqoMandarinCourse.test.ts && node --import tsx tests/yo/yopratiqoMandarinPlayer.test.ts && node --import tsx tests/yo/yopratiqoMandarinRealtimeAudio.test.ts",
     "test:yo-portuguese": "node --import tsx tests/yo/yopratiqoPortugueseCourse.test.ts && node --import tsx tests/yo/yopratiqoPortuguesePlayer.test.ts",
     "test:yo-german": "node --import tsx tests/yo/yopratiqoGermanCourseContent.test.ts && node --import tsx tests/yo/yopratiqoGermanCoursePlayer.test.ts && node --import tsx tests/yo/yopratiqoGermanAudio.test.ts",
