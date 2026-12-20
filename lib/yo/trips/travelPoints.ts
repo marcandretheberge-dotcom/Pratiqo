@@ -15,7 +15,10 @@
  * - One wallet per learner, shared by every language and country (TRAVEL_POINTS_STORAGE_KEY).
  * - All prices are in Canadian dollars.
  * - A whole country is a coin amount (COUNTRY_ACCESS_COINS), not a dollar price.
- * - Coins are bought in packs; the 4 500-coin pack is 39,99 $ CA (COIN_PACKS).
+ * - Coins are bought in packs (COIN_PACKS). Two packs, retained on 19 December 2026
+ *   after comparing similar platforms: the whole country (4 500 coins, 39,99 $ CA) and
+ *   one stop (200 coins, 1,99 $ CA, exactly one TRAVEL_POINTS.hop). No in-between pack:
+ *   each pack matches something the learner can buy, so no coins are left stranded.
  * Not decided, deliberately absent: any rule that converts trips already paid in a
  * country into the whole-country access. Do not add one without his word.
  *
@@ -36,8 +39,15 @@ export const TRAVEL_POINTS_STORAGE_KEY = "yopratiqo:points:v1";
  */
 export const COUNTRY_ACCESS_COINS = 4300;
 
-/** Coin packs, Canadian dollars. Recorded only; checkout stays closed. */
-export const COIN_PACKS = [{ coins: 4500, cents: 3999, currency: "CAD" }] as const;
+/**
+ * Coin packs, Canadian dollars. Recorded only; checkout stays closed.
+ * The country pack comes first: it is the main offer. The stop pack is the top-up
+ * for a learner a few coins short of the next stop.
+ */
+export const COIN_PACKS = [
+  { id: "country", coins: 4500, cents: 3999, currency: "CAD" },
+  { id: "stop", coins: 200, cents: 199, currency: "CAD" },
+] as const;
 
 export type MovementKind = "start" | "grant" | "purchase" | "plane" | "hop";
 export type Movement = { id: string; kind: MovementKind; amount: number; at: number };

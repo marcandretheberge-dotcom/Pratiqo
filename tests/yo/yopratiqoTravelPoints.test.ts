@@ -143,10 +143,16 @@ test("Italy in coins: a first visit opens 2 000 coins, Bologna by plane leaves 5
   assert.equal(openItalyMap(null, "{broken", catalog, emptyCourseProgress(), DEC).kind, "unknown");
 });
 
-test("offer as retained: one wallet per learner, a country at 4 300 coins, the 4 500 pack at 39,99 $ CA", () => {
+test("offer as retained: one wallet per learner, a country at 4 300 coins, two packs (39,99 $ and 1,99 $ CA)", () => {
   assert.equal(ITALY_POINTS_STORAGE_KEY, TRAVEL_POINTS_STORAGE_KEY, "Italy uses the learner's single wallet");
   assert.equal(COUNTRY_ACCESS_COINS, 4300);
-  assert.deepEqual(COIN_PACKS, [{ coins: 4500, cents: 3999, currency: "CAD" }]);
+  assert.deepEqual(COIN_PACKS, [
+    { id: "country", coins: 4500, cents: 3999, currency: "CAD" },
+    { id: "stop", coins: 200, cents: 199, currency: "CAD" },
+  ]);
+  const [country, stop] = COIN_PACKS;
+  assert.ok(country.coins >= COUNTRY_ACCESS_COINS, "the country pack buys the whole country");
+  assert.equal(stop.coins, TRAVEL_POINTS.hop, "the stop pack buys exactly one new stop");
   assert.equal(ITALY_TOTAL_COST, 3700, "city by city is not the country access");
 });
 
