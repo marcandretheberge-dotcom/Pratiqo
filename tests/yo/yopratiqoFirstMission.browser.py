@@ -27,8 +27,8 @@ def close_cinema(page, selector, action):
     expect(film).to_have_count(0)
 
 
-def welcome(page, path):
-    page.goto(BASE + path + "?lang=en", wait_until="domcontentloaded")
+def welcome(page, path, query=""):
+    page.goto(BASE + path + "?lang=en" + query, wait_until="domcontentloaded")
     button(page, "I’m starting from zero").click()
     button(page, "Travel").click()
     button(page, "Art").click()
@@ -164,7 +164,9 @@ def italian(page, legacy):
     def saved(key):
         return page.evaluate("key => JSON.parse(localStorage.getItem(key))", fixture[key])
     path = "/yo/langues/italien/parcours"
-    welcome(page, path)
+    # The plain entry now opens on the Bologna departure intro; vue=classique is the
+    # journey's own link back to the course and skips it.
+    welcome(page, path, "&vue=classique")
     expect(page.locator("[data-guided-italian]")).to_be_visible()
     close_cinema(page, "[data-travel-film]", "Skip")
     tour = button(page, "Skip the tour")

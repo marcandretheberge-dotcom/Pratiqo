@@ -76,7 +76,10 @@ def verify(browser, engine, italian):
         page.screenshot(path=str(out / f"{engine}-{language}-welcome-{name}.png"))
 
     def visit(page, locale="en"):
-        page.goto(base + path + "?lang=" + locale, wait_until="domcontentloaded")
+        # The plain Italian entry opens on the Bologna departure intro (French redirects to
+        # the standalone journey); vue=classique is the journey's own link back to the course.
+        view = "&vue=classique" if italian else ""
+        page.goto(base + path + "?lang=" + locale + view, wait_until="domcontentloaded")
         expect(page.locator(welcome)).to_be_visible(timeout=45000)
 
     def hold(page):
