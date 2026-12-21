@@ -20,6 +20,12 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "warn",
     },
   },
+  {
+    // Node-only CommonJS review scripts (semester wallet tooling) load their
+    // helpers with require(); ESM import rules do not apply to them.
+    files: ["scripts/**/*.cjs", "scripts/semester-wallet.js"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

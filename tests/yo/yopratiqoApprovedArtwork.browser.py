@@ -21,7 +21,7 @@ with sync_playwright() as p:
  page=context.new_page();page.set_default_timeout(30000);page.set_default_navigation_timeout(60000)
  errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
  try:
-  response=page.goto(url+'/yo/langues/italien/parcours?lang=fr');assert response and response.status==200
+  response=page.goto(url+'/yo/langues/italien/parcours?lang=fr&vue=classique');assert response and response.status==200
   page.locator('[data-yoppo-onboarding]').wait_for(timeout=60000);dismiss(page)
   for label in ['Je pars de zéro','Voyager','Continuer','Commencer ici']:click(page,label)
   page.locator('[data-guided-italian]').wait_for();click(page,'Passer la visite');click(page,'Commencer ma mission');click(page,'Construire mon vocabulaire')

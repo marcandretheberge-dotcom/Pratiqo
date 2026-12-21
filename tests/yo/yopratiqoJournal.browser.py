@@ -169,7 +169,7 @@ def record_opening(browser):
     context = browser.new_context(viewport=size, is_mobile=True, has_touch=True, locale="fr-CA",
                                   record_video_dir=str(out / "capture"), record_video_size=size)
     page = context.new_page()
-    page.goto(base + "/yo/langues/italien/parcours?lang=fr", wait_until="domcontentloaded")
+    page.goto(base + "/yo/langues/italien/parcours?lang=fr&vue=classique", wait_until="domcontentloaded")
     zero = page.get_by_role("button", name="Je pars de zéro", exact=True)
     expect(zero).to_be_visible()
     page.locator("[data-journal-figure] img").evaluate("image => image.decode()")
@@ -194,7 +194,7 @@ with sync_playwright() as playwright:
         browser = getattr(playwright, engine).launch(executable_path=executable)
         try:
             question = "Qu’est-ce qui te donne envie d’apprendre ?"
-            italian = "/yo/langues/italien/parcours?lang=fr"
+            italian = "/yo/langues/italien/parcours?lang=fr&vue=classique"
             for width, height in [(393, 690), (320, 568), (1024, 768)]:
                 check_journal(browser, engine, italian, question, "Je pars de zéro", "Voyager", width, height, reduced=width == 320)
             for language, slug in [("en", "anglais"), ("fr-CA", "francais-quebec"),

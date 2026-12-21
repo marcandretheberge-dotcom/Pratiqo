@@ -7,7 +7,7 @@ base = os.environ.get("YO_JOURNAL_URL", "http://127.0.0.1:3246").rstrip("/")
 photos = Path(os.environ.get("YO_JOURNAL_QA_DIR", "/tmp/yoppo-travel"))
 photos.mkdir(parents=True, exist_ok=True)
 key = "yo.travel.last-place.v1"
-italy = "/yo/langues/italien/parcours?lang=fr"
+italy = "/yo/langues/italien/parcours?lang=fr&vue=classique"
 
 
 def seed(page, data):
