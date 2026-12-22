@@ -88,7 +88,7 @@ const lead=(key,text,icon='ArrowRight')=>B(key,text+I(icon),'primary');
 
 const {weeks}=D, name=D.storageKey||'yopratiqo.public.montevideo.1', schedule=[1,3,7,14,30,60,90];
 const fresh=()=>({week:1,log:{},seals:{},tests:{},cards:{},muted:false});
-let db=fresh(),local=true, w, day, log, steps, curr, ix, mode, auto, hold, replay, timer, seq=0, bank=[], selected=[], writing=false;
+let db=fresh(),local=true, w, day, log, steps, curr, ix, mode, auto, hold, replay, timer, seq=0, bank=[], reply, writing=false;
 const dayKey=(week,j)=>week+'-'+j;
 const storage=yoJourney.native||{
   getItem:key=>localStorage.getItem(key),
@@ -290,16 +290,7 @@ function notes(){
   panel('Mes textes · '+w.city,content||p('Tes messages de cette semaine seront conservés ici sur cet appareil.'));
 }
 function passport(){
-  const sealed=weeks.filter(c=>db.seals[c.week]);
-  const proof=Object.values(db.log).flatMap(v=>Object.values(v.evidence||{}));
-  const pairs=weeks.filter(c=>db.pairs?.[c.week]).map(c=>c.city);
-  main(p(journey.title,'k')+'<h1>Mon passeport</h1>'+p(journey.full?
-    sealed.filter(c=>!c.project).length+' / 12 escales · '+sealed.filter(c=>c.project).length+' / 4 projets':
-    sealed.length?'Tampon obtenu · '+weeks[0].city:done(weeks[0])+' / 5 séances terminées','mission')+
-    (sealed.length?'<div class="stampgrid">'+sealed.map(c=>B('week:'+c.week,I(c.project?'Award':'Stamp')+esc(c.endonym),'won')).join('')+'</div>':photo(w)+p('Ton premier tampon se gagne après les cinq séances et le défi culturel de ton étape.'))+
-    '<h2>Mes réponses en espagnol</h2>'+p(['guidé','autonome','aidé'].map((k,i)=>['Avec un cadre','Sans indice','Avec aide'][i]+' : '+proof.filter(v=>v===k).length).join(' · '))+
-    p('Accord à deux, déclaré après la comparaison : '+(pairs.join(', ')||'aucun pour le moment')+'.','muted')+
-    '<h2>Mes souvenirs</h2><div>'+weeks.filter(c=>done(c)).map(c=>line('writing:'+c.week,c.project?'GraduationCap':'NotebookPen',esc(c.title),esc(c.city)+' · '+done(c)+' séances')).join('')+'</div>'+lead('home','Retour au voyage'),'Passeport');
+  main(journey.passport({photo,line,lead}),'Passeport');
 }
 
 function sources(s,open=false){
@@ -338,7 +329,7 @@ function header(i,n){
     B('mute',I(db.muted?'Play':'Volume2'),'chip',db.muted?'Activer la lecture automatique':'Désactiver la lecture automatique')+'</header>';
 }
 function show(){
-  ix=log.i;curr=steps[ix];auto=false;hold=false;writing=false;selected=[];
+  ix=log.i;curr=steps[ix];auto=false;hold=false;writing=false;reply=null;
   const s=curr,hasText=s.kind==='note'||s.kind==='type',studyFirst=s.learn&&!log.learned?.[ix]&&!log.text[ix]&&!log.help[ix];
   const dayData=w.days[day];
   const hintable=mode!=='quiz'&&s.kind!=='note';
@@ -350,13 +341,15 @@ function show(){
     entry='<div class="options">'+bank.map((x,n)=>B('pick:'+n,esc(x),'choice')).join('')+'</div>';
   }
 
-  if(s.kind==='tiles'){
-    bank=shuffle([...s.keys[0].split(/\s+/),...s.extra]);
-    entry=(s.extension&&day===0&&mode==='lesson'?(w.week<=3?it(w.unit.bridge[0]):group('Les mots pour commencer',it(w.unit.bridge[0]))):'')+'<div class="answer"><span lang="es-UY" aria-live="polite"></span>'+B('undo',I('Undo2'),'','Retirer le dernier mot')+'</div><div class="bank">'+bank.map((x,n)=>B('tile:'+n,esc(x),'choice')).join('')+'</div>';
-  }
-  if(hasText){
+  if(s.kind==='tiles'||s.words){
+    bank=shuffle(s.words||[...s.keys[0].split(/\s+/),...(s.extra||[])]);
+    reply=journey.composer(s,bank,log.text[ix]);
+    entry=(s.previous?group('Ton premier message',p(log.notes[ix-1],'writ')):'')+reply.html;
+    if(s.extension&&day===0&&mode==='lesson')entry=(w.week<=3?it(w.unit.bridge[0]):group('Les mots pour commencer',it(w.unit.bridge[0])))+entry;
+    bottom=lead('check',s.kind==='note'?'Relire mon texte':'Vérifier');
+  }else if(hasText){
     entry=(s.previous?group('Ton premier message',p(log.notes[ix-1],'writ')):'')+
-     '<textarea aria-label="Réponse" autocomplete="off" autocorrect="off" spellcheck="false" rows="'+(s.kind==='note'?4:1)+'" maxlength="2500" placeholder="'+(s.kind==='note'?'Ton message…':s.identify?'Ta réponse…':'En espagnol…')+'" class="'+(s.kind==='note'?'':'short')+'">'+esc(log.text[ix]||'')+'</textarea>';
+     '<textarea aria-label="Réponse" autocomplete="off" autocorrect="off" spellcheck="false" rows="'+(s.kind==='note'?4:1)+'" maxlength="2500" placeholder="'+(s.kind==='note'?'Ton message…':s.identify?'Ta réponse…':'En espagnol…')+'">'+esc(log.text[ix]||'')+'</textarea>';
     bottom=lead('check',s.kind==='note'?'Relire mon texte':'Vérifier');
   }
   let middle=(s.notice?it(s.notice.examples.join('\n'))+p(s.notice.ask):'')+
@@ -382,15 +375,12 @@ function hint(reveal=false,msg){
   const footer=$('footer');footer.className='help';
   footer.innerHTML='<div class="feedback" role="status">'+p(msg||(reveal?'Un modèle':'Un indice'),'small')+
     (reveal?it(s.keys[0])+p(s.feedback):p(s.hint))+
-    (reveal?B('retry','À moi de le refaire '+I('RotateCcw'),'link'):'')+'</div>';
+    (reveal?B('retry','À moi de le refaire '+I('RotateCcw'),'link'):'')+'</div>'+(!reveal&&$('textarea')?lead('check','Vérifier'):'');
   if(reveal){hold=true;if(!db.muted)play(answerTrack(s))}
 }
-function drawTiles(){
-  $('.answer span').textContent=selected.map(i=>bank[i]).join(' ');
-  document.querySelectorAll('.bank button').forEach((b,i)=>b.disabled=selected.includes(i));
-}
 function checkText(){
-  const val=$('textarea').value.trim();
+  const val=reply?reply.value():$('textarea').value.trim();
+  if(!val){$('#audioHint').textContent='Il manque ta réponse.';return}
   if(curr.kind==='note'){
     const issue=curr.extension?'':missingDetail('es',curr.photo?0:w.week,day,curr.previous?1:0,val);
     if(issue){$('#audioHint').textContent=issue;return}
@@ -402,7 +392,7 @@ function checkText(){
       log.initial??={};log.initial[ix]??=val;
     }
     log.text[ix]=val;save();compare(val);
-  }else if(val)answer(val);
+  }else answer(val);
 }
 function compare(val){
   stop();writing=true;
@@ -416,7 +406,8 @@ function scheduleWord(s,helped){
   if(!old&&!s.phrase)return;
   if(!s.phrase||old&&old.due>Date.now())return;
   const box=helped?0:Math.min((old?.box??-1)+1,schedule.length-1);
-  db.cards[t]={box,fr:s.q,due:Date.now()+schedule[box]*86400000};
+  if(s.words&&old)return; // Guided replies never advance an existing review.
+  db.cards[t]={box,fr:s.translation||s.q,due:Date.now()+schedule[box]*86400000};
 }
 function answer(val,el){
   const s=curr,ok=solution(s,val);
@@ -430,14 +421,15 @@ function answer(val,el){
     const near=normalize(val).normalize('NFD').replace(/\p{M}/gu,'')===normalize(s.keys[0]).normalize('NFD').replace(/\p{M}/gu,'');
     hint(false,near?'Presque ! Vérifie les accents.':'Essaie encore');
     el?.classList.add('bad');
-    if(s.kind==='tiles'){selected=[];drawTiles()}
+    if(s.kind==='tiles')reply.reset();
     return;
   }
   if(mode==='lesson'&&!replay&&!s.identify&&['type','tiles'].includes(s.kind)){
-    log.evidence??={};log.evidence[ix]=log.help[ix]?'aidé':s.kind==='tiles'||s.notice||s.frame||s.learn?'guidé':'autonome';
+    log.evidence??={};log.evidence[ix]=log.help[ix]?'aidé':reply||s.notice||s.frame||s.learn?'guidé':'autonome';
   }
   auto=true;el?.classList.add('ok');scheduleWord(s,!!log.help[ix]);
   if($('textarea'))$('textarea').disabled=true;
+  if(reply)root.querySelectorAll('.reply button').forEach(b=>b.disabled=true);
   const footer=$('footer');footer.className=ok?'good':'help';
   footer.innerHTML='<div class="feedback" role="status"><strong>'+esc(mode==='repair'&&!ok?'À retenir':s.kind==='spot'?s.feedback:s.keys[0])+'</strong>'+
     (s.kind==='spot'?'':p(s.feedback||(!ok?s.hint:log.help[ix]?'Retrouvé avec un indice.':'Bien joué !')))+
@@ -458,7 +450,7 @@ function endDay(){
   const missed=[...new Set([...log.missed,...Object.keys(log.help).map(Number)])].filter(i=>steps[i]?.keys.length&&!steps[i].identify&&['tiles','type'].includes(steps[i].kind));
   log.done=true;save();
   if(missed.length){
-    const tasks=missed.map(i=>({...steps[i],kind:'type',source:null,notice:null,learn:false,voice:null,first:false,label:'Une dernière fois · De mémoire'}));
+    const tasks=missed.map(i=>({...steps[i],kind:'type',words:steps[i].words||(steps[i].kind==='tiles'?[...steps[i].keys[0].split(/\s+/),...(steps[i].extra||[])]:null),source:null,notice:null,learn:false,first:false,label:'Essaie encore'}));
     reviewList(tasks,'repair');
   }else finishPage();
 }
@@ -542,11 +534,11 @@ document.addEventListener('click',event=>{
   if(cmd==='accept'&&writing){log.notes[ix]=log.text[ix].trim();writing=false;nextStep();return}
   if(cmd==='pick'){answer(bank[n],el);return}
   if(cmd==='spot'){answer(arg,el);return}
-  if(cmd==='tile'){
-    selected.push(n);drawTiles();
-    if(selected.length===curr.keys[0].split(/\s+/).length)answer(selected.map(i=>bank[i]).join(' '));
+  if(cmd==='input-mode'){reply.toggle();return}
+  if(cmd==='tile'||cmd==='undo'){
+    $('#audioHint').textContent='';
+    if(reply.change(cmd==='tile'?n:undefined))answer(reply.value());
   }
-  if(cmd==='undo'){selected.pop();drawTiles()}
 });
 modal.addEventListener('cancel',stop);
 modal.addEventListener('close',pauseFilm);

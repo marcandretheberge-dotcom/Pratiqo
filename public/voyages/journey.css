@@ -1,3 +1,23 @@
+.stage textarea {
+  color:var(--ink);background:#fff;caret-color:var(--deep);color-scheme:light;
+  -webkit-text-fill-color:currentColor;opacity:1;scroll-margin-block:90px
+}
+.stage textarea::placeholder {color:#506861;opacity:1}
+.stage textarea[rows="1"] {min-height:58px;max-height:136px;field-sizing:content}
+.stage textarea:focus {outline:3px solid #0872bd;outline-offset:2px}
+.reply {display:grid;min-width:0;gap:8px}
+.reply .line {color:var(--deep)}
+.reply .switch-input {color:var(--deep);padding:0 10px;min-height:44px}
+.reply .answer {border:1.5px solid #71948c;border-radius:8px;background:white;padding:6px 6px 6px 14px;min-height:60px}
+.reply .answer span {overflow-wrap:anywhere}
+.reply .answer span:empty::before {content:"…";color:#506861}
+.reply .answer button {color:var(--deep)}
+.reply .bank {margin-top:14px}
+.reply .bank .choice {max-width:100%;overflow-wrap:anywhere;min-height:48px;padding:8px 13px}
+.reply .bank .choice:disabled {color:#506861;background:#edf1ee;border-color:#d6e2dd;border-bottom-width:1.5px}
+.reply [hidden] {display:none}
+.stage:has(.reply) #audioHint:empty {display:none}
+@media(max-height:710px){.stage:has(.reply){gap:9px;padding-block:12px}.reply .bank{margin-top:10px}}
 #app .trip-map {position:relative;isolation:isolate;overflow:hidden;height:clamp(185px,32svh,320px)}
 #app .trip-map>.scene {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #app .trip-map>.yop {position:absolute;right:4%;height:65%;width:auto;bottom:18%;object-fit:contain;filter:drop-shadow(0 4px 4px #142a2340)}
@@ -19,3 +39,79 @@ button.route:disabled {opacity:.72}
 main .primary {overflow-wrap:anywhere}
 @media(min-width:800px){#app .trip-map{height:auto;min-height:420px}}
 @media(max-height:690px){#app .trip-map{height:171px}}
+
+#app:has(.focus) ~ yo-departure{display:none}
+/* Passport: keep the current stop and its five session marks together. */
+main.pad:has(>.passport){padding-top:16px;grid-template-columns:minmax(0,1fr)}
+.passport{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.passport-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:-10px}
+.passport h1{margin-top:6px;font-size:34px}
+.passport h2{font-size:25px;line-height:1.15;margin-bottom:10px}
+.passport-count,.passport-award{display:inline-flex;align-items:center;gap:6px;color:#953b1b;background:#fff4e7;border:1.5px dashed #bf7756;border-radius:6px;font-weight:700}
+.passport-count{white-space:nowrap;font-size:14px;padding:7px 9px}
+.passport-count svg{width:17px;height:17px}
+.passport-stop{border-radius:8px;overflow:hidden;border:1px solid var(--line);background:white}
+.passport-stop .post{display:block;height:clamp(126px,18svh,205px);border-radius:0}
+.passport-stop.first-stop .post img{object-position:50% 0}
+.passport-stop.first-stop.rioplatense img{filter:brightness(1.12) sepia(.16) saturate(1.4)}
+.passport-stop.first-stop.rioplatense .tag{top:12px;bottom:auto}
+.passport-stop .tag{bottom:10px;left:12px;max-width:calc(100% - 24px);background:#fffdf8;color:var(--ink);font-weight:700}
+.passport-stop .tag svg{width:16px;color:var(--brick)}
+.passport-progress{padding:12px 15px 14px}
+.passport-progress h2{font:700 16px/1.25 Inter,sans-serif;margin:0}
+.passport-progress b{color:var(--deep);font-size:15px}
+.passport-progress p{line-height:1.38;color:#39564e;text-wrap:pretty}
+.passport-slots{display:flex;align-items:center;list-style:none;padding:0;margin:10px 0 12px}
+.passport-slots li{display:flex;align-items:center;flex:1}
+.passport-slots li:first-child{flex:none}
+.passport-slots li+li:before{content:"";flex:1;margin:0 5px;border-top:2px dotted #b5c9bf}
+.passport-slots span:first-child{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:#f6faf6;color:#49665e;border:1.5px dashed #87a59b;font-weight:680}
+.passport-slots .finished span:first-child{background:var(--deep);border:3px double white;color:white}
+.passport-slots .finished svg{width:18px;height:18px;stroke-width:3}
+.passport-slots .slot-label{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+.passport-award{width:100%;padding:8px 10px;min-height:48px;overflow-wrap:anywhere}
+.passport-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.passport-stats div{display:flex;flex-direction:column-reverse;align-items:center;justify-content:end;gap:3px;background:#faecdf;color:#843916;border-radius:8px;text-align:center;padding:10px 2px}
+.passport-stats div:nth-child(2){background:#e3f2ea;color:#12574a}
+.passport-stats div:nth-child(3){background:#e9f0f6;color:#2f506c}
+.passport-stats dd{margin:0;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}
+.passport-stats dt{font-size:15px;font-weight:600;line-height:1.25}
+.passport-note{display:flex;align-items:center;gap:12px;padding:13px;background:#f4f2e9;color:#39564e;line-height:1.4;border-radius:8px}
+.passport-note svg{color:var(--deep)}
+.passport-note+.row,.passport .row:first-of-type{border-top:0}
+.passport .row .medal{flex:0 0 42px}
+.passport .row .medal svg{margin:0}
+.passport .row small{font-size:16px;line-height:1.35}
+.passport .stampgrid:not(:empty){margin-top:12px}
+.passport .previous-stamps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.passport .previous-stamps li{display:flex;align-items:center;gap:6px;background:#e3f2ea;border-radius:6px;color:#12574a;padding:10px}
+@media(min-width:600px){.passport-stop .post{height:226px}}
+@media(max-width:405px){
+  .passport h1{font-size:31px}
+  .passport-count{font-size:13px;padding:6px}
+}
+@media(max-width:365px){
+  .passport h1{font-size:28px}
+  .passport section>h2{font-size:22px}
+  .passport-count{flex-direction:column;font-size:13px;gap:2px;padding:5px}
+  .passport-stats{gap:5px}
+  .passport-stats dt{font-size:14px}
+}
+@media(max-height:750px){
+  main.pad:has(>.passport){padding-top:10px}
+  .passport{gap:16px}
+  .passport-stop .post{height:108px}
+  .passport-progress{padding:10px 12px}
+  .passport-slots{margin:6px 0 8px}
+  .passport-stats div{padding-block:7px}
+  .passport-note{padding:9px}
+}
+@media(max-height:620px){
+  .passport{gap:13px}
+  .passport h2{margin-bottom:6px}
+  .passport-stop .post{height:76px}
+  .passport-progress{padding:6px 10px}
+  .passport-progress p{font-size:15px;line-height:1.3}
+  .passport-slots span:first-child{width:30px;height:30px}
+  .passport-stats div{padding-block:5px}
+}

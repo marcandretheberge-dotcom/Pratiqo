@@ -49,6 +49,47 @@
     const current = () => weeks[db.week-1];
     const number = n => String(n).padStart(2,"0");
     let pending = false;
+    // A composed reply and a free draft are independent. Switching input
+    // methods must never discard a draft or open the keyboard on entry.
+    function composer(step, bank, draft) {
+      const lang=es?"es-UY":"it", note=step.kind==="note";
+      const selected=[];
+      let typing=!!draft;
+      const label=()=>typing ? I("Undo2")+" Mots" : I("PenLine")+" Écrire";
+      const html='<div class="reply">'+
+        '<div class="line"><b>Ma réponse</b>'+B("input-mode",label(),"switch-input")+'</div>'+
+        '<div class="pieces"'+(typing?" hidden":"")+'>'+
+          '<div class="answer"><span lang="'+lang+'" aria-live="polite"></span>'+
+          B("undo",I("Undo2"),"","Retirer le dernier mot")+'</div>'+
+          '<div class="bank" lang="'+lang+'">'+bank.map((x,i)=>B("tile:"+i,esc(x),"choice")).join("")+'</div></div>'+
+        '<textarea lang="'+lang+'" aria-label="Réponse" rows="'+(note?4:1)+'" maxlength="2500" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="'+
+          (note?"Ton message…":es?"En espagnol…":"En italien…")+'"'+(typing?"":" hidden")+'>'+esc(draft||"")+'</textarea></div>';
+      const get=selector=>document.querySelector(".reply "+selector);
+      function value() {
+        return typing ? get("textarea").value.trim() : selected.map(i=>bank[i]).join(" ");
+      }
+      function draw(){
+        get(".answer span").textContent=value();
+        get(".answer button").disabled=!selected.length;
+        get(".bank").querySelectorAll("button").forEach((b,i)=>b.disabled=selected.includes(i));
+      }
+      function toggle(){
+        typing=!typing;
+        get(".pieces").hidden=typing;
+        const field=get("textarea");
+        field.hidden=!typing;
+        get(".switch-input").innerHTML=label();
+        if(typing)field.focus();
+      }
+      function change(index){
+        if(typing)return;
+        if(index===undefined)selected.pop();
+        else selected.push(index);
+        draw();
+        return step.kind==="tiles" && selected.length===step.keys[0].split(/\s+/).length;
+      }
+      return {html, value, toggle, change, reset(){selected.length=0;if(!typing)draw()}};
+    }
     function overview() {
       const rows=weeks.map(c=>{
         const n=c.week, ready=available(n);
@@ -82,6 +123,57 @@
         '<span class="route-title flex">'+I("MapPin")+esc(w.project?label(w):es?region:w.city)+'</span>'+
         '<div class="rail"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="'+
         points.join(" ")+'"/></svg>'+pins+'</div></div>';
+    }
+    function passport({photo,line,lead}) {
+      const w=current(), count=done(w), total=w.days.length;
+      const sealed=weeks.filter(c=>db.seals[c.week]);
+      const stampCount=sealed.length+(native?.previousStamps?.length||0);
+      const projects=weeks.filter(c=>c.project);
+      const awards=sealed.filter(c=>c.project).length;
+      const proof=Object.values(db.log).flatMap(r=>Object.values(r.evidence||{}));
+      const pairs=weeks.filter(c=>db.pairs?.[c.week]).map(label);
+
+      // Legacy previews allowed sessions out of order. Stamp only the actual days.
+      const slots=w.days.map((d,i)=>{
+        const finished=!!db.log[w.week+"-"+i]?.done;
+        return '<li class="'+(finished?'finished':'')+'"><span aria-hidden="true">'+
+          (finished?I("Check"):i+1)+'</span><span class="slot-label">Séance '+(i+1)+' : '+
+          esc(d.name||d.title)+(finished?', terminée':', à terminer')+'</span></li>';
+      }).join("");
+      const nextStep=db.seals[w.week]
+        ? B("week:"+w.week,I(w.project?"Award":"Stamp")+esc(w.stamp||w.endonym)+" · Tampon obtenu","passport-award")
+        : count===total
+          ? (w.project?lead("seal","Clore mon projet"):lead("culture","Relever le défi culturel"))
+          : p(w.project?"Je gagne mon tampon en terminant les "+total+" séances du projet.":
+            "Pour mon tampon, je termine les "+total+"\u00a0séances et je réussis le défi culturel.");
+
+      const stats=[["guidé","Guidées"],["autonome","Sans indice"],["aidé","Avec aide"]].map(([key,text])=>
+        '<div><dt>'+text+'</dt><dd>'+proof.filter(value=>value===key).length+'</dd></div>').join("");
+      const texts=weeks.filter(c=>done(c)).map(c=>{
+        const n=done(c);
+        return line("writing:"+c.week,c.project?"GraduationCap":"NotebookPen",esc(c.title),
+          esc(c.city)+" · "+n+(n===1?" séance":" séances"));
+      }).join("");
+      const empty='<div class="passport-note">'+I("NotebookPen")+p("Mes textes apparaîtront ici après ma première séance.")+'</div>';
+      const duo=pairs.length
+        ? '<div class="passport-note">'+I("CheckCheck")+p("Accord trouvé en duo : "+pairs.join(", ")+".")+'</div>'
+        : line("duo","MessageCircle","Ma mission en duo","Je note notre accord.");
+      const previous=native?.previousStamps?.length
+        ? '<section><h2>Mes tampons du parcours classique</h2><ul class="previous-stamps">'+
+          native.previousStamps.map(name=>'<li>'+I("Stamp")+esc(name)+'</li>').join("")+'</ul></section>':"";
+      const collection=full?'<section><h2>Mes tampons du voyage</h2>'+
+        p((sealed.length-awards)+" / "+(weeks.length-projects.length)+" escales · "+awards+" / "+projects.length+" projets","muted")+
+        '<div class="stampgrid">'+sealed.map(c=>B("week:"+c.week,I(c.project?"Award":"Stamp")+esc(c.endonym),"won")).join("")+'</div></section>':"";
+
+      return '<div class="passport">'+
+        '<div class="passport-title"><div>'+p(title,"k")+'<h1>Mon passeport</h1></div>'+
+          '<span class="passport-count">'+I("Stamp")+stampCount+(stampCount>1?" tampons":" tampon")+'</span></div>'+
+        '<section class="passport-stop'+(w.week===1?' first-stop':'')+(es?' rioplatense':'')+'">'+photo(w)+
+          '<div class="passport-progress"><div class="line"><h2>Mes séances</h2><b>'+count+' sur '+total+'</b></div>'+
+          '<ol class="passport-slots" role="list">'+slots+'</ol>'+nextStep+'</div></section>'+
+        '<section><h2>Mes réponses en '+(es?'espagnol':'italien')+'</h2><dl class="passport-stats">'+stats+'</dl></section>'+
+        '<section><h2>Mes souvenirs</h2>'+(texts||empty)+duo+'</section>'+
+        previous+collection+lead("home","Retour au voyage")+'</div>';
     }
     function docs(w) {
       const list=data.documents?.[w.week] || [["cahier.pdf","Cahier de la semaine"],["corrige.pdf","Corrigé"],["fiche-a.pdf","Fiche A · Partenaire"],["fiche-b.pdf","Fiche B · Partenaire"]];
@@ -127,7 +219,7 @@
       else return false;
       return true;
     }
-    return {handle,map,docs,title,full};
+    return {handle,map,docs,title,full,passport,composer};
   }
   window.yoJourney={create,validate,get native(){return window.semesterHost}};
 })();

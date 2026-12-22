@@ -83,6 +83,17 @@ for(const [city,lang,file,courseId] of courses) {
   });
   assert.equal(stop,12);
   assert.deepEqual(D.semester[0].map(day=>day.length),publicWeek.sessions.map(day=>day.length));
+  // Keep the opening exchanges at the same saved step indexes in both editions.
+  publicWeek.sessions.forEach((day,j)=>day.forEach((step,i)=>{
+    if(j!==0&&!step.words)return;
+    if(step.voice&&!Number.isInteger(D.audio[step.voice])){
+      const file=publicWeek.tracks[publicWeek.audio[step.voice]];
+      assert(/^audio\/[a-f0-9]{12}\.mp3$/.test(file),step.voice);
+      const audio=fs.readFileSync(path.join(preview,file));
+      D.audio[step.voice]=D.tracks.push("data:audio/mpeg;base64,"+audio.toString("base64"))-1;
+    }
+    D.semester[0][j][i]=step;
+  }));
   for(const [name,label] of [["Carnet.pdf","Carnet intégral"],["Fiches-A.pdf","Recueil · fiches A"],["Fiches-B.pdf","Recueil · fiches B"]]){
     copy(path.join(input,name),path.join(dir,name));
     if(!flag)for(const docs of Object.values(D.documents))docs.push([name,label]);
