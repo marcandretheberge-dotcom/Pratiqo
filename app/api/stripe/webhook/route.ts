@@ -32,6 +32,10 @@ import {
 import { issueLessonPaymentReceipt } from "@/lib/payments/receipts";
 import { maybeCreatePackageEntitlementAfterPaidBooking } from "@/lib/offers/packageEntitlements";
 import {
+  isEventNotificationPayload,
+  receiveConnectNotification,
+} from "@/lib/payments/connectNotificationRoute";
+import {
   confirmPlannedPackageStripeCheckout,
   expirePlannedPackageStripeCheckout,
 } from "@/lib/offers/confirmPlannedPackageStripeCheckout";
@@ -628,6 +632,17 @@ export async function POST(req: Request) {
   }
 
   const body = await req.text();
+
+  // A thin event destination pointed at this URL sends `v2.core.event`
+  // notifications, which constructEvent always rejects (400), so Stripe ends
+  // up disabling the destination. Hand them to the Connect notification
+  // handler, which verifies them with STRIPE_V2_WEBHOOK_SECRET.
+  if (isEventNotificationPayload(body)) {
+    return receiveConnectNotification(
+      new Request(req.url, { method: "POST", headers: req.headers, body }),
+    );
+  }
+
   const signature = req.headers.get("stripe-signature");
   if (!signature) {
     return NextResponse.json({ error: "Missing stripe-signature header." }, { status: 400 });
