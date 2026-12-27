@@ -11,8 +11,7 @@ import { LegalMarkdownBody } from "../../../../components/LegalMarkdownBody";
 import { normalizeLocale, type Locale } from "../../../../lib/i18n/types";
 
 export const metadata: Metadata = {
-  title:
-    "YoPratiqo — Politique de remboursement | Refund Policy | Pratiqo",
+  title: "YoPratiqo — Politique de remboursement | Refund Policy",
   description:
     "YoPratiqo — accès 12 mois, garantie satisfaction 30 jours, droit de rétractation UE et règles applicables aux mineurs.",
   alternates: {

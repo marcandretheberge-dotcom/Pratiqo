@@ -45,7 +45,7 @@ const BASE_URL = SITE_URL;
  */
 
 export const metadata: Metadata = {
-  title: "Trouver un prof particulier au Québec | Pratiqo",
+  title: "Trouver un prof particulier au Québec",
   description:
     "Trouvez un professeur particulier ou un tuteur vérifié au Québec en quelques minutes. Mathématiques, musique, langues, sciences — en ligne ou à domicile. Réservation simple sur Pratiqo.",
   keywords: [

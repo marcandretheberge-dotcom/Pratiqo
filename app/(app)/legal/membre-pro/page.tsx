@@ -7,7 +7,7 @@ import { LegalMarkdownBody } from "../../../../components/LegalMarkdownBody";
 import { normalizeLocale } from "../../../../lib/i18n/types";
 
 export const metadata: Metadata = {
-  title: "Conditions Membre Pro | Pro Member Terms | Pratiqo",
+  title: "Conditions Membre Pro | Pro Member Terms",
   description:
     "Conditions de l'adhésion payante optionnelle Membre Pro sur Pratiqo — facturation, renouvellement, annulation, remboursements, commission réduite, ristourne, modifications de fonctionnalités, classement et droits impératifs.",
   alternates: {

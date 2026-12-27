@@ -483,10 +483,12 @@ export function buildSubjectSearchHref(page: SubjectLandingPage): string {
 
 export function buildSubjectLandingMetadata(page: SubjectLandingPage, locale: Locale): Metadata {
   const content = page.content[locale];
-  return buildPageMetadata({
+  const metadata = buildPageMetadata({
     title: content.title,
     description: content.description,
     pathname: `/cours/${page.slug}`,
     locale,
   });
+  // The localized titles already include the brand, including on social cards.
+  return { ...metadata, title: { absolute: content.title } };
 }

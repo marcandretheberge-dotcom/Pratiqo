@@ -8,7 +8,7 @@ import { normalizeLocale } from "../../../../lib/i18n/types";
 
 // ── Static metadata (canonical FR title for SEO) ──────────────────────────────
 export const metadata: Metadata = {
-  title: "Conditions Générales d'Utilisation | Terms of Service | Pratiqo",
+  title: "Conditions Générales d'Utilisation | Terms of Service",
   description: "Conditions générales d'utilisation de Pratiqo — Terms of Service.",
   alternates: {
     canonical: "/legal/cgu",

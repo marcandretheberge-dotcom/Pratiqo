@@ -17,6 +17,24 @@ async function main() {
   assert.ok(urls.length > 0);
   assert.ok(!urls.some((url) => /\/(?:admin|api|login|connexion|student|teacher|checkout|messages|onboarding|dashboard)(?:\/|$)/.test(new URL(url).pathname)));
   assert.ok(!urls.some((url) => /\/(?:fr|en|es)\/cours\/|\/tuteurs-prive\//.test(url)));
+  // Only the rendered title includes the root layout's brand template.
+  for (const url of urls) {
+    const path = new URL(url).pathname;
+    if (!/^\/(?:(?:legal|ressources|cours)\/[^/]+|francisation|trouver-(?:mon|un)-prof)?$/.test(path)) continue;
+    const response = await request(path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    const title = html.match(/<title>([^<]+)<\/title>/i)?.[1];
+    assert.ok(title, path);
+    assert.doesNotMatch(title, /\|\s*Pratiqo\s*\|\s*Pratiqo/i, path);
+    if (path === "/") {
+      const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)].map(match => match[1]);
+      for (const href of ["/cours/photographie", "/trouver-mon-prof", "/en/learn-spanish", "/uy"]) {
+        if (href === "/uy" && !urls.includes("https://www.pratiqo.ca/uy")) continue;
+        assert.ok(links.includes(href), href);
+      }
+    }
+  }
   const paths = new Set([
     "/cours/francais/saint-georges", "/cours/espagnol/la-pocatiere",
     "/cours/francisation/riviere-du-loup", "/cours/francais/beauceville",

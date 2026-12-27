@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { DEFAULT_LOCALE, SITE_DEFAULT_LOCALE, isCrawlerUserAgent, normalizeLocale } from "../../lib/i18n/types";
 import { buildDiscoveryLinkGroups } from "../../components/seo/SiteDiscoveryLinks";
+import { isMarketSeoEnabled } from "../../lib/config/markets";
+import { SUBJECT_LANDING_PATHS } from "../../lib/seo/subjectLandingPages";
 
 test("a visitor without a saved preference gets French; unknown stored values keep the English fallback", () => {
   assert.equal(SITE_DEFAULT_LOCALE, "fr");
@@ -50,6 +52,24 @@ test("discovery links only use sitemap paths and label them in the page language
   assert.ok(groups.languages.length > 0, "indexable YoPratiqo languages are linked");
   assert.ok(groups.languages.every(link => link.href.startsWith("/yo/langues/") && link.label.length > 0));
   assert.equal(buildDiscoveryLinkGroups([{ path: "/cours/espagnol/montreal" }], "en").subjects[0].label, "Espagnol in Montréal");
+});
+
+test("local results never crowd out permanent subject pages and the discovery shortcuts", () => {
+  const paths = [
+    "/cours/espagnol/montreal", "/cours/francais/montreal", "/cours/mathematiques/varennes",
+    "/cours/piano/saint-georges", "/cours/guitare/saint-georges", "/cours/musique/saint-georges",
+    "/cours/espagnol/saint-georges", "/cours/francais/saint-georges",
+  ];
+  for (const locale of ["fr", "en", "es"] as const) {
+    const groups = buildDiscoveryLinkGroups(paths.map(path => ({ path })), locale);
+    assert.deepEqual(groups.subjects.map(link => link.href), [...paths, ...SUBJECT_LANDING_PATHS]);
+    assert.equal(groups.subjects.filter(link => link.href === "/cours/photographie").length, 1);
+    const guides = groups.guides.map(link => link.href);
+    assert.ok(guides.includes("/trouver-mon-prof"));
+    assert.ok(guides.includes("/en/learn-spanish"));
+    assert.equal(guides.includes("/uy"), isMarketSeoEnabled("UY"));
+    assert.ok(groups.guides.every(link => link.label.trim()));
+  }
 });
 
 test("the homepage, subject landings and public profiles render the links on the server", () => {

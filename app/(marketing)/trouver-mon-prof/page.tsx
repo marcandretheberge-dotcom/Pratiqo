@@ -10,7 +10,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: "Trouve ton prof en 20 secondes | Pratiqo",
+  title: "Trouve ton prof en 20 secondes",
   description:
     "Dis-nous ce que tu veux apprendre et ta ville. Découvre les professeurs correspondant à ta recherche ou inscris-toi à une alerte avec ton consentement.",
   alternates: { canonical: `${SITE_URL}/trouver-mon-prof` },

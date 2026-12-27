@@ -7,7 +7,7 @@ import { LegalMarkdownBody } from "../../../../components/LegalMarkdownBody";
 import { normalizeLocale } from "../../../../lib/i18n/types";
 
 export const metadata: Metadata = {
-  title: "Code de conduite | Code of Conduct | Pratiqo",
+  title: "Code de conduite | Code of Conduct",
   description:
     "Code de conduite Pratiqo — portée, conduite respectueuse, limites professionnelles, mineurs, sécurité en ligne et en personne, intégrité académique, paiements, signalement, application, révision.",
   alternates: {
