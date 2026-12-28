@@ -1,0 +1,63 @@
+name: Pratiqo and YoPratiqo SEO
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'ci/seo-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  seo:
+    name: SEO checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pratiqo and YoPratiqo metadata, sitemap and indexing
+        shell: bash
+        run: |
+          # The two integration suites need a running Next.js server.
+          shopt -s extglob
+          tests=(tests/seo/!(localDiscoveryRuntime|localSeoP0Runtime).test.ts)
+          node --import tsx --test --test-concurrency=2 "${tests[@]}" \
+            tests/yo/yopratiqoSeoMetadata.test.ts tests/yo/yopratiqoSeoCatalog.test.ts
+      - name: Build and check server-rendered pages with a local catalogue
+        shell: bash
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: seo-fixture-anon
+          SUPABASE_SERVICE_ROLE_KEY: seo-fixture-service
+          SEO_TEST_BASE_URL: http://127.0.0.1:3117
+          YO_SEO_QA_ORIGIN: http://127.0.0.1:3117
+        run: |
+          node tests/seo/catalogFixture.mjs &
+          catalogue=$!
+          trap 'kill "$catalogue" ${app:-} 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 \
+            "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/teachers" -o /dev/null
+          npm run build
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3117 &
+          app=$!
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 1 --max-time 10 \
+            "$SEO_TEST_BASE_URL/sitemap.xml" -o "$RUNNER_TEMP/sitemap.xml"
+          grep -Fq '<loc>https://www.pratiqo.ca/professeurs/camille-exemple-francais-saint-georges</loc>' "$RUNNER_TEMP/sitemap.xml"
+          grep -Fq '<loc>https://www.pratiqo.ca/cours/francais/saint-georges</loc>' "$RUNNER_TEMP/sitemap.xml"
+          node --import tsx --test --test-concurrency=2 tests/seo/localDiscoveryRuntime.test.ts tests/seo/localSeoP0Runtime.test.ts
+          node --import tsx tests/yo/yopratiqoSeoHttp.mjs

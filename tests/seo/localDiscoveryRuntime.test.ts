@@ -24,9 +24,15 @@ async function main() {
     const response = await request(path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    const title = html.match(/<title>([^<]+)<\/title>/i)?.[1];
-    assert.ok(title, path);
+    const titles = [...html.matchAll(/<title\b[^>]*>([^<]*)<\/title>/gi)];
+    assert.equal(titles.length, 1, path);
+    const title = titles[0][1].trim();
+    assert.match(title, /\S.*\| Pratiqo$/, path);
     assert.doesNotMatch(title, /\|\s*Pratiqo\s*\|\s*Pratiqo/i, path);
+    const canonicals = [...html.matchAll(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"[^>]*>/gi)];
+    assert.equal(canonicals.length, 1, path);
+    assert.equal(new URL(canonicals[0][1]).href, url, path);
+    assert.doesNotMatch(html, /<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i, path);
     if (path === "/") {
       const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)].map(match => match[1]);
       for (const href of ["/cours/photographie", "/trouver-mon-prof", "/en/learn-spanish", "/uy"]) {

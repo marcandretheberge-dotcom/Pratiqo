@@ -15,6 +15,22 @@ const xml = await sitemapResponse.text();
 const sitemap = new JSDOM(xml, { contentType: "text/xml" }).window.document;
 const urls = [...sitemap.querySelectorAll("loc")].map(node => node.textContent);
 const courses = getYoPublicLanguages();
+// Some landings now lead to a journey or a choice of destinations. The
+// standalone starter routes are still checked separately for noindex below.
+function entryLinks(page, locale) {
+  switch (page.slug) {
+    case "espagnol":
+      return ["cours/uruguay", "pays/republique-dominicaine"]
+        .map(destination => buildYoLocaleHref(page.landingRoute + "/" + destination, locale));
+    case "anglais":
+    case "francais-quebec":
+      return [page.landingRoute + "/parcours?lang=" + locale];
+    case "japonais":
+      return [buildYoLocaleHref(page.landingRoute + "/parcours", locale)];
+    default:
+      return page.path ? [buildYoLocaleHref(page.path, locale)] : [];
+  }
+}
 for (const page of [
   { landingRoute: "/yo", presentationLocales: ["fr", "en"] },
   { landingRoute: "/yo/langues", presentationLocales: ["fr", "en", "es"] },
@@ -26,6 +42,9 @@ for (const page of [
     const response = await fetch(origin + path, { redirect: "manual" });
     assert.equal(response.status, 200, path);
     const doc = new JSDOM(await response.text()).window.document;
+    assert.equal(doc.querySelectorAll("title").length, 1, path);
+    assert.ok(doc.title.trim(), path);
+    assert.doesNotMatch(doc.title, /\|\s*Pratiqo\s*\|\s*Pratiqo/i, path);
     assert.equal(doc.querySelectorAll("h1").length, 1, path + " unique H1");
     assert.equal(doc.querySelector("h1").closest("[lang]")?.getAttribute("lang"), locale, path + " SSR content language");
     assert.equal(doc.querySelector("link[rel=canonical]")?.getAttribute("href"), "https://www.pratiqo.ca" + path);
@@ -44,7 +63,9 @@ for (const page of [
       assert.ok(!/aggregateRating|reviewCount|offers|priceCurrency/.test(JSON.stringify(courseSchema)));
     }
     const links = [...doc.querySelectorAll("a[href]")].map(node => node.getAttribute("href"));
-    if (page.path) assert.ok(links.includes(buildYoLocaleHref(page.path, locale)), path + " direct activity link");
+    for (const href of entryLinks(page, locale)) {
+      assert.ok(links.includes(href), path + " missing course link " + href);
+    }
     records.push({ path, status: response.status, robots: "index, follow", canonical: "https://www.pratiqo.ca" + path, contentLanguage: locale, title: doc.title, h1: doc.querySelector("h1").textContent, schemas: schemas.map(schema => schema["@type"]), sitemap: true });
   }
 }
