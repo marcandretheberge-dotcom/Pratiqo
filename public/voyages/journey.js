@@ -37,7 +37,7 @@
     return db;
   }
 
-  function create({city, data, db, save, valid, home, begin, done, B, I, esc, panel, p, img}) {
+  function create({city, data, db, save, valid, home, begin, done, next, B, I, esc, panel, p, img}) {
     const native = window.semesterHost;
     const es = city === "montevideo", weeks=data.weeks, full=weeks.length>1;
     const title = es ? "Aventure rioplatense" : "Premiers pas en Italie";
@@ -48,6 +48,80 @@
     const message = text => panel("Mon voyage",p(text)+B("home","Retour au voyage","second"));
     const current = () => weeks[db.week-1];
     const number = n => String(n).padStart(2,"0");
+    const place = es ? "Montevideo" : "Bologne";
+    const landmark = es ? "Le Palacio Salvo sur la Plaza Independencia" : "Les deux tours vues des portiques de Bologne";
+    const artwork = "../postcards/"+(es?"montevideo":"bologna")+".webp";
+    // Keep the newly revealed line above the sticky navigation on small screens.
+    document.addEventListener("toggle",event=>{
+      if (event.target.open && event.target.matches("details")) {
+        event.target.closest(".field-note")?.scrollIntoView({block:"nearest"});
+      }
+    },true);
+    const phrases = es ? [
+      ["Hola, buen día.", "Salut, bonjour !"],
+      ["el tambor", "le tambour"],
+      ["¿Y vos, dónde vivís?", "Et toi, où est-ce que tu habites ?"],
+      ["En la esquina", "Au coin de la rue"],
+      ["la puerta", "la porte"]
+    ] : [
+      ["Sotto i portici.", "Sous les portiques."],
+      ["Come stai?", "Comment ça va ?"],
+      ["Arrivederci!", "Au revoir !"],
+      ["Due torri.", "Deux tours."],
+      ["Chi ha i biglietti?", "Qui a les billets ?"]
+    ];
+    function postcard(celebrate=false) {
+      return '<figure class="post postcard">'+img(artwork,landmark)+
+        img("../postcards/"+(celebrate?"joie":"carte")+".webp","Yoppo","guide")+
+        '<figcaption>'+esc(place)+'</figcaption></figure>';
+    }
+    // One source of truth for the first stop, including older out-of-order saves.
+    function mission(w) {
+      const j=next(w);
+      if(j>=0){
+        const d=w.days[j], r=db.log[w.week+"-"+j];
+        const total=(data.semester ? data.semester[w.week-1] : data.sessions)[j].length;
+        const action="start:"+j;
+        const cta=!r ? "Commencer la séance" : r.i===total ? "Terminer la séance" :
+          "Reprendre · activité "+(r.i+1)+" sur "+total;
+        const intro=es?"Présente-toi et dis à Yoppo où te rejoindre sur la place.":
+          "Il pleut ! Présente-toi et fixe un rendez-vous à l’abri.";
+        return {j, action, cta, title:d.name||d.title, aim:j===0?intro:d.aim||d.context};
+      }
+      if(db.seals[w.week]){
+        const onward=weeks[w.week];
+        return {j,action:onward?"week:"+onward.week:"passport",cta:onward?"Suite · "+label(onward):"Voir mon passeport",
+          title:"Tampon obtenu",aim:"Tu as terminé les cinq séances et réussi le défi de "+w.city+"."};
+      }
+      const test=db.tests[w.week];
+      return {j,action:test?"quiz":"culture",cta:test?"Reprendre · question "+(test.i+1)+" sur "+w.quiz.length:"Découvrir les indices",
+        title:"Défi culturel",aim:"Cinq bonnes réponses sur six et tu gagnes le tampon de "+w.city+"."};
+    }
+    function firstStop(w,lead,player,reviews) {
+      const {j,action,cta,title,aim}=mission(w);
+      const phrase=phrases[j];
+      const listen=phrase && Number.isInteger(data.audio[phrase[0]]) ?
+        '<details class="field-note"><summary>'+I("Headphones")+'L’écoute du jour'+I("ChevronDown")+'</summary>'+
+        player(phrase[0])+'<p id="audioHint" role="status"></p>'+
+        '<details><summary>Voir la phrase et sa traduction</summary><p lang="'+(es?"es-UY":"it")+'">'+esc(phrase[0])+'</p>'+p(phrase[1])+'</details></details>' : "";
+      return map(w)+
+        '<div class="pad stack briefing"><div class="line"><span class="k">'+(j<0?"Fin de l’escale":"Mission du jour")+'</span>'+
+        '<span class="locale">'+I("MapPin")+(es?"Palacio Salvo":"Due Torri")+'</span></div>'+
+        '<h1 class="headline">'+esc(title)+'</h1>'+p(aim,"mission")+
+        '<div class="flex"><progress aria-label="Séances terminées" max="'+w.days.length+'" value="'+done(w)+'"></progress>'+
+        '<small>'+done(w)+' / '+w.days.length+' séances</small></div>'+lead(action,esc(cta))+
+        '<div class="half">'+B("days",I("NotebookPen")+"Séances","second")+B("discover",I("Compass")+"Découvrir","second")+'</div>'+
+        (reviews?B("review",I("RotateCcw")+" Révision · "+reviews,"link"):"")+listen+'</div>';
+    }
+    function sessions(w,line) {
+      const focus=next(w);
+      return w.days.map((d,j)=>{
+        const finished=db.log[w.week+"-"+j]?.done, locked=!finished && focus!==j;
+        const row=line("start:"+j,finished?"Check":locked?"LockKeyhole":"PenLine",
+          (j+1)+". "+esc(d.name||d.title),esc(d.aim||d.context));
+        return locked?row.replace("<button","<button disabled"):focus===j?row.replace("<button",'<button aria-current="step"'):row;
+      }).join("");
+    }
     let pending = false;
     // A composed reply and a free draft are independent. Switching input
     // methods must never discard a draft or open the keyboard on entry.
@@ -94,7 +168,7 @@
       const rows=weeks.map(c=>{
         const n=c.week, ready=available(n);
         return B("week:"+n,
-          (c.project?'<span class="medal">'+I("GraduationCap")+'</span>':img(c.image,""))+
+          (c.project?'<span class="medal">'+I("GraduationCap")+'</span>':img(n===1?artwork:c.image,""))+
           '<span><small>'+number(n)+' · '+esc(c.region||"Italie")+' · '+done(c)+'/5</small><b>'+esc(label(c))+'</b></span>'+
           I(db.seals[n]?"Stamp":ready?"ChevronRight":"LockKeyhole"),"route")
           .replace("<button",'<button'+(n===db.week?' aria-current="step"':'')+(!ready?' disabled':''));
@@ -106,11 +180,11 @@
       const block=Math.floor((w.week-1)/4)*4;
       const days=!full;
       const stops=days?w.days:weeks.slice(block,block+4);
-      const focus=days?Math.min(4,done(w)):w.week-block-1;
+      const focus=days?next(w):w.week-block-1;
       const points=stops.map((_,i)=>[9+82*i/(stops.length-1),[66,34,60,26,51][i]]);
       const pins=stops.map((c,i)=>{
         const won=days?!!db.log["1-"+i]?.done:!!db.seals[c.week];
-        const enabled=days?i<=focus||won:available(c.week);
+        const enabled=days?i===focus||won:available(c.week);
         const text=days?c.name||c.title:label(c);
         return B((days?"start:":"week:")+(days?i:c.week),
           '<span>'+(won?I("Check"):!enabled?I("LockKeyhole"):c.project?I("Award"):i+1)+'</span>',
@@ -119,8 +193,9 @@
             (enabled?"":" disabled")+(focus===i?' aria-current="step"':""));
       }).join("");
       const region=w.region || (es?"Montevideo":"Italie");
-      return '<div class="hero trip-map">'+img(picture,w.city)+img(yop,"Yoppo","yop")+
-        '<span class="route-title flex">'+I("MapPin")+esc(w.project?label(w):es?region:w.city)+'</span>'+
+      const scene=w.week===1?postcard(!!db.seals[1]):img(picture,w.city)+img(yop,"Yoppo","yop")+
+        '<span class="route-title flex">'+I("MapPin")+esc(w.project?label(w):es?region:w.city)+'</span>';
+      return '<div class="hero trip-map">'+scene+
         '<div class="rail"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="'+
         points.join(" ")+'"/></svg>'+pins+'</div></div>';
     }
@@ -140,8 +215,10 @@
           (finished?I("Check"):i+1)+'</span><span class="slot-label">Séance '+(i+1)+' : '+
           esc(d.name||d.title)+(finished?', terminée':', à terminer')+'</span></li>';
       }).join("");
+      const task=w.week===1?mission(w):null;
       const nextStep=db.seals[w.week]
         ? B("week:"+w.week,I(w.project?"Award":"Stamp")+esc(w.stamp||w.endonym)+" · Tampon obtenu","passport-award")
+        : task ? lead(task.action,esc(task.action==="culture"?"Relever le défi culturel":task.cta))
         : count===total
           ? (w.project?lead("seal","Clore mon projet"):lead("culture","Relever le défi culturel"))
           : p(w.project?"Je gagne mon tampon en terminant les "+total+" séances du projet.":
@@ -168,12 +245,12 @@
       return '<div class="passport">'+
         '<div class="passport-title"><div>'+p(title,"k")+'<h1>Mon passeport</h1></div>'+
           '<span class="passport-count">'+I("Stamp")+stampCount+(stampCount>1?" tampons":" tampon")+'</span></div>'+
-        '<section class="passport-stop'+(w.week===1?' first-stop':'')+(es?' rioplatense':'')+'">'+photo(w)+
+        '<section class="passport-stop'+(w.week===1?' first-stop':'')+'">'+(w.week===1?postcard(!!db.seals[1]):photo(w))+
           '<div class="passport-progress"><div class="line"><h2>Mes séances</h2><b>'+count+' sur '+total+'</b></div>'+
           '<ol class="passport-slots" role="list">'+slots+'</ol>'+nextStep+'</div></section>'+
         '<section><h2>Mes réponses en '+(es?'espagnol':'italien')+'</h2><dl class="passport-stats">'+stats+'</dl></section>'+
         '<section><h2>Mes souvenirs</h2>'+(texts||empty)+duo+'</section>'+
-        previous+collection+lead("home","Retour au voyage")+'</div>';
+        previous+collection+B("home","Retour au voyage","link")+'</div>';
     }
     function docs(w) {
       const list=data.documents?.[w.week] || [["cahier.pdf","Cahier de la semaine"],["corrige.pdf","Corrigé"],["fiche-a.pdf","Fiche A · Partenaire"],["fiche-b.pdf","Fiche B · Partenaire"]];
@@ -219,7 +296,7 @@
       else return false;
       return true;
     }
-    return {handle,map,docs,title,full,passport,composer};
+    return {handle,map,docs,title,full,passport,composer,firstStop,postcard,sessions,artwork};
   }
   window.yoJourney={create,validate,get native(){return window.semesterHost}};
 })();

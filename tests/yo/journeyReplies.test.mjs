@@ -60,6 +60,62 @@ test("first exchanges in both journeys", async t => {
       return { page, act, tile, enter };
     }
 
+    await t.test(city + " postcard, audio and passport resume the same activity", async t => {
+      const { page, act } = await open(t, 0, 320);
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.locator(".options").getByText(es ? "Ana" : "Nina", { exact: true }).click();
+      await act("next");
+      const question = await page.locator(".stage .q").innerText();
+      await act("exit");
+      await page.reload();
+      await page.evaluate(() => document.fonts.ready);
+      const cta = page.locator(".briefing .primary");
+      assert.match(await cta.innerText(), /Reprendre · activité 2 sur /);
+      const position = await cta.boundingBox();
+      assert.ok(position.y + position.height <= (await page.locator("nav").boundingBox()).y);
+      assert.ok(await page.locator(".trip-map .postcard").isVisible());
+      assert.ok(await page.evaluate(() => ["Newsreader", "Caveat"].every(name =>
+        Array.from(document.fonts).some(f => f.family === name && f.status === "loaded"))));
+      const before = await page.evaluate(k => localStorage.getItem(k), key);
+      await page.locator(".field-note > summary").click();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+      await page.locator(".field-note .round").tap();
+      await page.waitForFunction(() => document.querySelector("audio").currentTime > 0);
+      await page.locator(".field-note .slow").tap();
+      await page.waitForFunction(() => {
+        const audio = document.querySelector("audio");
+        return audio.currentTime > 0 && audio.playbackRate === 0.75;
+      });
+      await page.locator(".field-note details summary").click();
+      assert.equal(await page.locator(".field-note [lang]").innerText(), es ? "Hola, buen día." : "Sotto i portici.");
+      await page.waitForFunction(() => document.querySelector(".field-note details").getBoundingClientRect().bottom <=
+        document.querySelector("nav").getBoundingClientRect().top);
+      await act("passport");
+      assert.equal(await page.evaluate(k => localStorage.getItem(k), key), before);
+      await page.locator(".passport-stop .primary").click();
+      assert.equal(await page.locator(".stage .q").innerText(), question);
+    });
+
+    await t.test(city + " can resume an unfinished challenge but cannot earn a stamp by opening it", async t => {
+      const { page, act } = await open(t, 0);
+      await page.evaluate(k => {
+        const saved = JSON.parse(localStorage.getItem(k));
+        for (const [index, steps] of window.weekData.sessions.entries()) {
+          saved.log["1-" + index] = { i: steps.length, notes: {}, text: {}, help: {}, missed: [], done: true };
+        }
+        saved.tests[1] = { i: 2, errors: [0] };
+        localStorage.setItem(k, JSON.stringify(saved));
+      }, key);
+      await page.reload();
+      assert.match(await page.locator(".briefing .primary").innerText(), /question 3 sur 6/);
+      await page.locator("nav [data-act=passport]").click();
+      assert.equal(await page.locator(".passport-award").count(), 0);
+      await act("quiz");
+      const question = await page.evaluate(() => window.weekData.weeks[0].quiz[2][1]);
+      assert.equal((await page.locator(".stage .q").innerText()).replaceAll("\u00a0", " "), question);
+      assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).seals, key), {});
+    });
+
     await t.test(city + " can finish with taps, including the two messages", async t => {
       const { page, tile, act } = await open(t, 0);
       const steps = await page.evaluate(() => window.weekData.sessions[0]);
@@ -114,7 +170,7 @@ test("first exchanges in both journeys", async t => {
         const css = getComputedStyle(el);
         return [css.color, css.backgroundColor, css.webkitTextFillColor, css.aspectRatio, el.offsetHeight];
       });
-      assert.deepEqual(style.slice(0,4), ["rgb(22, 59, 53)", "rgb(255, 255, 255)", "rgb(22, 59, 53)", "auto"]);
+      assert.deepEqual(style.slice(0,4), ["rgb(59, 42, 46)", "rgb(255, 251, 242)", "rgb(59, 42, 46)", "auto"]);
       assert.ok(style[4] >= 48 && style[4] <= 136);
       await act("input-mode");
       assert.equal(await page.locator(".answer span").innerText(), first);

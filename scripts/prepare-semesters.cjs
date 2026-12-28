@@ -26,6 +26,11 @@ const acceptedTickets=courses.flatMap(([,,,id])=>stops.map((s,i)=>i?"trip:"+id+"
 const wallet=buildSync({entryPoints:[path.join(__dirname,"semester-wallet.js")],bundle:true,write:false,
   alias:{"travel-coins":path.join(nativeLib,"travelCoins.ts")},platform:"browser",format:"iife"}).outputFiles[0].text;
 for(const file of ["journey.css","journey.js","inter.woff2","news.woff2","yoppo.png"])copy(path.join(shared,file),path.join(dest,file));
+fs.mkdirSync(path.join(dest,"postcards"));
+for(const file of ["bologna.webp","montevideo.webp","carte.webp","joie.webp","papier.webp",
+  "newsreader.woff2","newsreader-OFL.txt","caveat.woff2","caveat-OFL.txt"]){
+  copy(path.join(shared,"postcards",file),path.join(dest,"postcards",file));
+}
 fs.writeFileSync(path.join(dest,"wallet.js"),wallet);
 for(const [city,lang,file,courseId] of courses) {
   const input=path.resolve(source,lang), preview=path.join(shared,city);

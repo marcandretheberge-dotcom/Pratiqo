@@ -1,5 +1,5 @@
 .stage textarea {
-  color:var(--ink);background:#fff;caret-color:var(--deep);color-scheme:light;
+  color:var(--ink);background:#fffbf2;caret-color:var(--deep);color-scheme:light;
   -webkit-text-fill-color:currentColor;opacity:1;scroll-margin-block:90px
 }
 .stage textarea::placeholder {color:#506861;opacity:1}
@@ -52,9 +52,6 @@ main.pad:has(>.passport){padding-top:16px;grid-template-columns:minmax(0,1fr)}
 .passport-count svg{width:17px;height:17px}
 .passport-stop{border-radius:8px;overflow:hidden;border:1px solid var(--line);background:white}
 .passport-stop .post{display:block;height:clamp(126px,18svh,205px);border-radius:0}
-.passport-stop.first-stop .post img{object-position:50% 0}
-.passport-stop.first-stop.rioplatense img{filter:brightness(1.12) sepia(.16) saturate(1.4)}
-.passport-stop.first-stop.rioplatense .tag{top:12px;bottom:auto}
 .passport-stop .tag{bottom:10px;left:12px;max-width:calc(100% - 24px);background:#fffdf8;color:var(--ink);font-weight:700}
 .passport-stop .tag svg{width:16px;color:var(--brick)}
 .passport-progress{padding:12px 15px 14px}
@@ -114,4 +111,100 @@ main.pad:has(>.passport){padding-top:16px;grid-template-columns:minmax(0,1fr)}
   .passport-progress p{font-size:15px;line-height:1.3}
   .passport-slots span:first-child{width:30px;height:30px}
   .passport-stats div{padding-block:5px}
+}
+
+/* Carte Postale. The letterpress, paper and artwork travel with the offline pack. */
+@font-face{font-family:Newsreader;src:url(postcards/newsreader.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Caveat;src:url(postcards/caveat.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --ink:#3b2a2e;--paper:#fbf4e6;--brick:#ab391b;--line:#dccdb6;--deep:#155b50;
+  --grain:linear-gradient(#fbf4e6f7,#fbf4e6f7),url(postcards/papier.webp);
+  color-scheme:light;color:var(--ink);background:#eae5da;
+}
+body,nav,dialog{background-color:var(--paper);background-image:var(--grain);color:var(--ink)}
+h1,h2,.stage .ital,.seal strong{font-family:Newsreader,Georgia,serif}
+h1,h2,.mission,.locale{overflow-wrap:anywhere}
+header:not(.focus){flex-wrap:wrap;gap:4px}
+header .itinerary,header .return{color:var(--deep);min-height:48px}
+header [data-balance]{font-weight:650;color:var(--brick)}
+nav button{color:#635553}
+.primary{background:#c2431f;border-color:#913015;color:#fffdf8;border-radius:8px}
+.primary,.second,.choice,.voice button,header button{min-height:48px}
+.second,.choice{background:#fffbf2;border-color:#d1bda5;border-radius:8px}
+button.row[aria-current]{color:var(--deep)}
+button.row:disabled{opacity:1;color:#75635e}
+button.row:disabled .medal{background:#ebe3d6;color:#71645d}
+button:focus-visible,summary:focus-visible{outline:3px solid #1562a0;outline-offset:2px}
+@media(hover:hover){
+  .primary:hover:not(:disabled){background:#aa391b}
+  .second:hover:not(:disabled),.choice:hover:not(:disabled):not(.bad):not(.ok){border-color:var(--brick)}
+}
+.postcard{position:relative;isolation:isolate;background:#ece0c9}
+.trip-map .postcard{display:block}
+.postcard .scene,#app .postcard>.scene{object-position:50% 10%}
+.postcard .guide{
+  position:absolute;width:auto;max-width:43%;height:68%;right:0;bottom:1%;
+  object-fit:contain;object-position:right bottom;filter:drop-shadow(0 3px 2px #3b2a2e38);
+}
+.postcard figcaption{
+  position:absolute;top:12px;left:0;max-width:66%;padding:4px 16px 6px;
+  background-color:var(--paper);background-image:var(--grain);color:var(--ink);font:700 27px/1.12 Caveat,Georgia,serif;
+  box-shadow:0 2px 4px #3b2a2e29;transform:rotate(-2deg);overflow-wrap:anywhere;
+}
+#app .trip-map:has(.postcard){
+  height:auto;display:grid;grid-template-rows:auto 82px;min-height:0;
+}
+.trip-map .postcard{border-radius:0;height:clamp(166px,28svh,370px)}
+.trip-map .postcard~.rail{height:82px;background:transparent;border:0;border-bottom:1px dashed #bfa98a}
+.trip-map .postcard~.rail>svg{stroke:#ab8763}
+.rail .pin:enabled:active{transform:translate(-50%,-50%) scale(.95)}
+.pin.here span{background:var(--brick)}
+.pin:not(.here):enabled span{background:var(--deep);color:var(--paper)}
+.welcome .briefing{grid-template-columns:minmax(0,1fr);min-width:0}
+.briefing .line{gap:5px}
+.welcome .briefing .headline{line-height:1.04;text-wrap:balance}
+.briefing .locale{display:inline-flex;align-items:center;gap:4px;color:var(--deep);font-size:15px;font-weight:650}
+.locale svg{width:17px}
+.briefing .mission{color:#564044}
+.briefing .flex{color:#655452}
+.briefing .half .second{font-size:16px}
+.field-note{min-width:0;scroll-margin-bottom:calc(72px + env(safe-area-inset-bottom))}
+.field-note .voice button{flex-shrink:0;min-width:48px}
+.field-note>summary{display:flex;align-items:center;gap:10px;list-style:none}
+.field-note>summary::-webkit-details-marker{display:none}
+.field-note>summary svg:last-child{margin-left:auto}
+.field-note[open]>summary svg:last-child{transform:rotate(180deg)}
+.field-note p[lang]{font-weight:650;font-size:18px;margin-bottom:4px}
+.field-note #audioHint:empty{display:none}
+.field-note .voice{margin-bottom:12px}
+.passport-stop.first-stop{background:#fffbf2}
+.passport-stop .postcard figcaption,.stage .postcard figcaption{font-size:22px;top:9px}
+.passport-stop .primary{min-height:48px;text-align:left;padding:9px 12px;font-size:16px}
+.stage .postcard{display:block}
+.stage .postcard+.voice{border-radius:0 0 8px 8px}
+@media(min-width:800px){
+  .welcome:has(.briefing){grid-template-columns:55% 45%;align-items:center;min-height:0}
+  .welcome .pad.briefing{gap:18px;padding:30px 32px}
+  .welcome .briefing .headline{font-size:40px}
+  .trip-map .postcard{height:clamp(365px,52svh,510px)}
+  .trip-map .postcard figcaption{font-size:34px;top:24px;padding-inline:24px}
+  .trip-map .postcard~.rail{border:0}
+}
+@media(max-height:740px) and (max-width:799px){
+  .trip-map .postcard{height:clamp(138px,23svh,180px)}
+  .welcome .pad.briefing{padding-block:12px;gap:9px}
+  .welcome .briefing .headline{font-size:28px}
+  .briefing .mission{line-height:1.35}
+}
+@media(max-width:365px){
+  .briefing .locale{font-size:14px}
+  .briefing .half .second{font-size:15px;gap:5px}
+  .postcard figcaption{font-size:23px}
+}
+@media(max-height:640px) and (max-width:799px){
+  #app .trip-map:has(.postcard){grid-template-rows:auto 66px}
+  .trip-map .postcard~.rail{height:66px}
+  .trip-map .postcard{height:124px}
+  .welcome .pad.briefing{gap:6px;padding-block:9px}
+  .welcome .briefing .headline{font-size:26px}
 }

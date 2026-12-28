@@ -133,7 +133,7 @@ function play(n,slow=false,after){
     if(!ok){const feedback=$('#audioHint');if(feedback)feedback.textContent='Lecture interrompue. Touche le haut-parleur pour réécouter.'}
   }
   audio.onended=()=>finish(true);audio.onerror=()=>finish(false);
-  audio.src=D.tracks[n];audio.playbackRate=slow ? .76 : 1;audio.play().catch(()=>finish(false));
+  audio.src=D.tracks[n];audio.playbackRate=slow ? .75 : 1;audio.play().catch(()=>finish(false));
 }
 const bars=Array.from({length:74},(_,j)=>'<i style="height:'+(6+Math.round(26*Math.abs(Math.sin(j*.65)*Math.cos(j*.25))))+'px"></i>').join('');
 function player(t,label='Écouter'){
@@ -156,29 +156,31 @@ function frame(body){
   shut();stop();root.innerHTML=warning()+body;window.scrollTo(0,0);
   const h=$('#app h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
-const journey=yoJourney.create({city:'bologne',data:D,db,save,valid:()=>local,home,begin,done,B,I,esc,panel,p,img});
+const journey=yoJourney.create({city:'bologne',data:D,db,save,valid:()=>local,home,begin,done,next,B,I,esc,panel,p,img});
 function main(body,page='Voyage',wide=false){
   mode='main';
   frame('<header>'+languageLink()+B('itinerary',I('Map')+' Itinéraire '+I('ChevronDown'),'itinerary')+'</header><main class="'+(wide?'welcome':'stack pad')+'">'+body+'</main><nav>'+
   [['home','Map','Voyage'],['book','BookOpen','Carnet'],['passport','Stamp','Passeport']].map(([key,icon,title])=>B(key,I(icon)+title).replace('<button','<button'+(page===title?' aria-current="page"':''))).join('')+'</nav>');
 }
 function home(){
-  w=weeks[db.week-1];const j=next(w), stamped=!!db.seals[w.week];
+  w=weeks[db.week-1];
+  if(w.week===1)return main(journey.firstStop(w,lead,player,due().length),'Voyage',true);
+  const j=next(w), stamped=!!db.seals[w.week];
   const resume=j>=0&&record(w.week,j);
-  const title=w.week===1&&!done(w)?'Premiers pas en Italie':w.title;
+  const title=w.title;
   const onward=stamped && w.week<weeks.length;
   const label=j>=0?(resume?'Reprendre':'Commencer')+' · '+(w.days[j].name||w.days[j].title)
     :onward?'Suite · '+weeks[w.week].city:stamped?'Voir mon passeport':w.project?'Clore le projet':'Défi culturel';
   const action=j>=0?'start:'+j:onward?'week:'+(w.week+1):stamped?'passport':w.project?'seal':'culture';
-  main(journey.map(w,w.week===1?picture:weekImage(w),yop)+
+  main(journey.map(w,weekImage(w),yop)+
   '<div class="pad stack"><div class="line"><span class="k">'+(w.project?'Projet':'Étape')+' · Semaine '+w.week+(journey.full?' / 16':'')+'</span>'+'<span class="under">'+(w.project?'Enquête':'Voyage')+'</span>'+'</div>'+
-  '<h1 class="headline">'+esc(title)+'</h1>'+p(w.week===1&&!done(w)?'Il pleut sur Bologne. Retrouve Nina sous les portiques et vérifie qui a les billets.':w.goal,'mission')+
+  '<h1 class="headline">'+esc(title)+'</h1>'+p(w.goal,'mission')+
   '<div class="flex"><progress max="5" value="'+done(w)+'"></progress><small>'+done(w)+' / 5 séances</small></div>'+lead(action,esc(label))+
   '<div class="half">'+B('days',I('NotebookPen')+'Séances','second')+B(w.project?'duo':'discover',I(w.project?'MessageCircle':'Compass')+(w.project?'En duo':'Découvrir'),'second')+'</div>'+
   (due().length?B('review',I('RotateCcw')+' Révision · '+due().length,'link'):'')+'</div>','Voyage',true);
 }
 function days(){
-  panel(w.city,w.days.map((d,j)=>line('start:'+j,record(w.week,j)?.done?'Check':'PenLine',(j+1)+'. '+esc(d.name||d.title),esc(d.aim||d.context))).join('')+(w.project?'':line('discover','Compass','Découvrir '+esc(w.city),'Quatre haltes culturelles'))+line('duo','MessageCircle','En duo','Deux rôles à se partager'));
+  panel(w.city,journey.sessions(w,line)+(w.project?'':line('discover','Compass','Découvrir '+esc(w.city),'Quatre haltes culturelles'))+line('duo','MessageCircle','En duo','Deux rôles à se partager'));
 }
 function fact(c,i){
   const [genre,title,txt,tr,extra,tr2,source,url]=c.culture[i];
@@ -294,7 +296,7 @@ function show(){
   const dayData=w.days[day];
   const hintable=mode!=='quiz'&&s.kind!=='note';
   const audioId=s.voice||(s.first||s.kind==='note'&&!s.previous?clips[s.source?.listen?.[0]?.[1]]?.text:null);
-  const ill=s.cover?'<div class="post">'+img(picture,'Portiques de Bologne')+'<span class="tag">Bologna</span></div>':s.photo?img(w.image,w.photo.label,'shot'):s.story?photo(w):'';
+  const ill=s.cover&&w.week===1?journey.postcard():s.photo?img(w.image,w.photo.label,'shot'):s.story?photo(w):'';
   let entry='',bottom='';
   if(s.kind==='pick'){
     bank=mode==='lesson'&&w.week===1&&day===0&&ix===0?s.choices:shuffle(s.choices);
@@ -437,7 +439,7 @@ function seal(score){
     p(w.project?'Projet terminé':'Défi culturel · '+score+' / 6','k')+'<h1>'+esc(w.project?w.title:'Un souvenir de '+w.city)+'</h1>'+
     p('Ton tampon est dans le Passeport.')+(!w.project?line('duo','MessageCircle','Mission finale à deux',esc(w.duo[0])):'')+(!w.project&&score===5?fact(w,w.quiz[log.errors[0]][0]):'')+
     B('passport','Mon passeport','link')+'</main><footer>'+lead('home','Retour au voyage')+'</footer>');
-  $('.done').style.backgroundImage='url('+weekImage(w)+')';
+  $('.done').style.backgroundImage='url('+(w.week===1?journey.artwork:weekImage(w))+')';
 }
 
 if(yoJourney.native)document.addEventListener('yo-section',({detail})=>{

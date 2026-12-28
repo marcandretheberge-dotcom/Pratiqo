@@ -33,6 +33,7 @@ test("shared passport shows real sessions, responses and earned stamps", async t
     ["montevideo", 375, 667, []],
     ["montevideo", 390, 844, []],
     ["bologne", 390, 844, [1, 3]],
+    ["montevideo", 390, 844, [0, 2, 4]],
     ["montevideo", 390, 844, [0, 1, 2, 3, 4]],
     ["montevideo", 390, 844, [0, 1, 2, 3, 4], true],
     ["bologne", 1440, 900, [0, 1, 2, 3, 4], true],
@@ -61,6 +62,18 @@ test("shared passport shows real sessions, responses and earned stamps", async t
         }, [key, saved, previousStamps]);
         await page.goto(origin + "/voyages/" + city + "/index.html");
         await page.locator("yo-departure header button").click();
+        const next = [0, 1, 2, 3, 4].find(i => !days.includes(i));
+        const activePin = page.locator('.rail [aria-current="step"]');
+        if (next === undefined) {
+          assert.equal(await activePin.count(), 0);
+        } else {
+          assert.equal(await activePin.getAttribute("data-act"), "start:" + next);
+          assert.equal(await page.locator(".briefing .primary").getAttribute("data-act"), "start:" + next);
+          await page.locator(".briefing [data-act=days]").click();
+          assert.equal(await page.locator('dialog [aria-current="step"]').getAttribute("data-act"), "start:" + next);
+          assert.equal(await page.locator('dialog [data-act^="start:"]:disabled').count(), 4 - days.length);
+          await page.locator('dialog [data-act="shut"]').click();
+        }
         await page.locator('nav [data-act="passport"]').click();
         await page.evaluate(() => document.fonts.ready);
         const slots = page.locator(".passport-slots li");
@@ -73,7 +86,17 @@ test("shared passport shows real sessions, responses and earned stamps", async t
         assert.equal(parseInt(await page.locator(".passport-count").innerText(),10),previousStamps.length+Number(!!stamped));
         assert.deepEqual(await page.locator(".previous-stamps li").allTextContents(),previousStamps);
         assert.equal(await page.locator('.passport [data-act="culture"]').count(), days.length === 5 && !stamped ? 1 : 0);
-        assert.ok(await page.locator(".passport-stop img").isVisible());
+        const scene = page.locator(".passport-stop img.scene");
+        const guide = page.locator(".passport-stop img.guide");
+        for(const image of [scene, guide]) {
+          assert.ok(await image.isVisible());
+          assert.ok(await image.evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
+        }
+        assert.equal(await scene.getAttribute("src"), "../postcards/" + (city === "bologne" ? "bologna" : city) + ".webp");
+        assert.equal(await guide.getAttribute("src"), "../postcards/" + (stamped ? "joie" : "carte") + ".webp");
+        if (next !== undefined) {
+          assert.equal(await page.locator(".passport-stop .primary").getAttribute("data-act"), "start:" + next);
+        }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key), saved);
         if (!days.length) {
