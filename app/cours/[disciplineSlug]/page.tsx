@@ -26,7 +26,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { disciplineSlug } = await params;
   const page = getSubjectLandingPageBySlug(disciplineSlug);
-  if (!page) return { title: "Cours particuliers | Pratiqo" };
+  if (!page) return { title: "Cours particuliers" };
 
   const locale = await getLocale();
   return buildSubjectLandingMetadata(page, locale);

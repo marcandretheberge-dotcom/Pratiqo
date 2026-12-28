@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LegalLayout, LegalSection } from "../../../../components/LegalLayout";
 
 export const metadata: Metadata = {
-  title: "Politique d'annulation | Pratiqo",
+  title: "Politique d'annulation",
   description: "Politique d'annulation et de remboursement Pratiqo.",
   alternates: {
     canonical: "/legal/annulation",

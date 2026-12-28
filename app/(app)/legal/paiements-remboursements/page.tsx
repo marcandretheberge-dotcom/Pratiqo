@@ -7,7 +7,7 @@ import { LegalMarkdownBody } from "../../../../components/LegalMarkdownBody";
 import { normalizeLocale } from "../../../../lib/i18n/types";
 
 export const metadata: Metadata = {
-  title: "Paiements, remboursements et versements | Payments, Refunds and Payouts | Pratiqo",
+  title: "Paiements, remboursements et versements | Payments, Refunds and Payouts",
   description:
     "Politique des paiements, remboursements et versements de Pratiqo — prix, devises, frais, retenues, rétrofacturations, taxes et liens avec les autres documents juridiques.",
   alternates: {

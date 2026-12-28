@@ -7,7 +7,7 @@ import { LegalMarkdownBody } from "../../../../components/LegalMarkdownBody";
 import { normalizeLocale } from "../../../../lib/i18n/types";
 
 export const metadata: Metadata = {
-  title: "Accessibilité | Accessibility | Pratiqo",
+  title: "Accessibilité | Accessibility",
   description:
     "Déclaration d'accessibilité de Pratiqo, avec un contact pour signaler les obstacles d'accessibilité.",
   alternates: {

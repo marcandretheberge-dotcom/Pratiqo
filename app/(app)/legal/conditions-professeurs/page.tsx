@@ -7,7 +7,7 @@ import { LegalMarkdownBody } from "../../../../components/LegalMarkdownBody";
 import { normalizeLocale } from "../../../../lib/i18n/types";
 
 export const metadata: Metadata = {
-  title: "Conditions applicables aux professeurs | Teacher Terms | Pratiqo",
+  title: "Conditions applicables aux professeurs | Teacher Terms",
   description:
     "Conditions applicables aux professeurs Pratiqo — independent teacher status, profile accuracy, conduct, payouts, safety, and marketplace rules.",
   alternates: {

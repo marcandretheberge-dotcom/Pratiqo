@@ -35,7 +35,7 @@ export async function generateMetadata({
   const article = getResourceArticleBySlug(slug);
   if (!article) {
     return {
-      title: "Guide introuvable | Pratiqo",
+      title: "Guide introuvable",
       robots: { index: false, follow: false },
       alternates: { canonical: `${BASE_URL}/ressources` },
     };
@@ -43,7 +43,7 @@ export async function generateMetadata({
 
   const canonical = getResourceArticleCanonical(slug);
   return {
-    title: `${article.title} | Pratiqo`,
+    title: article.title,
     description: article.description,
     alternates: { canonical },
     openGraph: {

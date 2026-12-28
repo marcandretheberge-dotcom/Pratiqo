@@ -105,7 +105,9 @@ test("SEO metadata exists in FR / EN / ES with self-referencing canonicals", () 
       const metadata = buildSubjectLandingMetadata(page, locale);
       const robots = metadata.robots as { index?: boolean; follow?: boolean } | undefined;
       const twitter = metadata.twitter as { card?: string } | undefined;
-      assert.equal(metadata.title, title);
+      assert.deepEqual(metadata.title, { absolute: title });
+      assert.equal(metadata.openGraph?.title, title);
+      assert.equal(metadata.twitter?.title, title);
       assert.equal(metadata.alternates?.canonical, `${SITE_URL}/cours/${entry.slug}`);
       assert.equal(robots?.index, true);
       assert.equal(robots?.follow, true);

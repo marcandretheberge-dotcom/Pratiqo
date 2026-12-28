@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/seo/site";
 const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
-  title: "Cours de francisation au Québec — Trouver un professeur | Pratiqo",
+  title: "Cours de francisation au Québec — Trouver un professeur",
   description:
     "Trouvez un professeur de francisation au Québec. Cours de français adaptés aux nouveaux arrivants — conversation, vie quotidienne, intégration. Professeurs vérifiés, cours en ligne ou en présentiel.",
   keywords: [

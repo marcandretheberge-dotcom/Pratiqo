@@ -8,7 +8,7 @@ import { normalizeLocale } from "../../../../lib/i18n/types";
 import { yopratiqoPrivacyAddendum } from "@/lib/legal/yopratiqoPrivacyAddendum";
 
 export const metadata: Metadata = {
-  title: "Politique de confidentialité | Privacy Policy | Pratiqo",
+  title: "Politique de confidentialité | Privacy Policy",
   description:
     "Explique comment Pratiqo recueille, utilise, communique, conserve, protège et détruit les renseignements personnels. Explains how Pratiqo collects, uses, discloses, retains, protects, and destroys personal information.",
   alternates: {
