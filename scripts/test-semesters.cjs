@@ -33,6 +33,7 @@ async function complete(n) {
   function type(s){
     const t=find('textarea');
     if(!t)fail('field');
+    if(t.hidden)act('input-mode');
     t.value=s;t.dispatchEvent(new Event('input'));act('check');
   }
   if(n>1){
@@ -59,7 +60,7 @@ async function complete(n) {
       if(s.kind==='tiles')s.keys[0].split(/\s+/).forEach(pick);
       else if(s.kind==='type')type(s.keys[0]);
       else if(s.kind==='spot')act('spot:A');
-      else pick(s.keys[0]);
+      else pick(s.choices.find(choice=>s.keys.some(key=>key.toLowerCase()===choice.toLowerCase()))||s.keys[0]);
       act('next');
     }
     if(!db().log[n+'-'+j].done)fail('unfinished '+j);
@@ -132,7 +133,7 @@ async function check(browser,city) {
       await page.locator(".trip-map").waitFor();
       if(mode==="native")await page.evaluate(()=>window.semesterTab("passport"));
       else await page.locator('nav [data-act=passport]').click();
-      assert.equal(await page.locator('.won').count(),i);
+      assert.equal(await page.locator(total===1?'.passport-award':'.won').count(),i);
       if(i===total){await page.waitForTimeout(320);await snap("passport");}
       if(mode==="native")await page.evaluate(()=>window.semesterTab("map"));
       else await page.locator('nav [data-act=home]').click();

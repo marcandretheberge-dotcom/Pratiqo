@@ -13,8 +13,13 @@ const root = fileURLToPath(new URL("../../public/", import.meta.url));
 
 test("first exchanges in both journeys", async t => {
   // WebKit fetches audio outside Playwright's route interceptor. Support real byte ranges.
+  let unavailableTrack;
   const server = createServer((req, res) => {
     const path = new URL(req.url, "http://localhost").pathname;
+    if (path === unavailableTrack) {
+      res.writeHead(503, { "Cache-Control": "no-store" }).end();
+      return;
+    }
     if (!/^\/voyages\/[\w./-]+$/.test(path) && path !== "/companion/travel/departures/player.js") {
       res.writeHead(404).end();
       return;
@@ -94,6 +99,53 @@ test("first exchanges in both journeys", async t => {
       assert.equal(await page.evaluate(k => localStorage.getItem(k), key), before);
       await page.locator(".passport-stop .primary").click();
       assert.equal(await page.locator(".stage .q").innerText(), question);
+    });
+
+    await t.test(city + " clears the daily listening warning when the same track plays again", async t => {
+      const { page, act } = await open(t, 0);
+      await act("exit");
+      const before = await page.evaluate(k => localStorage.getItem(k), key);
+      await page.locator(".field-note > summary").tap();
+      unavailableTrack = await page.locator(".field-note .voice").evaluate(el =>
+        new URL(window.weekData.tracks[el.dataset.track], location.href).pathname);
+      try {
+        await page.locator(".field-note .round").tap();
+        await page.locator(".field-note #audioHint").filter({ hasText: "Lecture interrompue" }).waitFor();
+      } finally {
+        unavailableTrack = undefined;
+      }
+      await page.locator(".field-note .slow").tap();
+      await page.waitForFunction(() => document.querySelector("audio").currentTime > 0 &&
+        document.querySelector(".field-note #audioHint").textContent === "");
+      assert.equal(await page.evaluate(k => localStorage.getItem(k), key), before);
+    });
+
+    await t.test(city + " days 2 to 5 can start with slow audio and reveal the translation", async t => {
+      const { page } = await open(t, 0);
+      const phrases = es ? ["el tambor", "¿Y vos, dónde vivís?", "En la esquina", "la puerta"]
+        : ["Come stai?", "Arrivederci!", "Due torri.", "Chi ha i biglietti?"];
+      for (const [previous, phrase] of phrases.entries()) {
+        await page.evaluate(([k, i]) => {
+          const saved = JSON.parse(localStorage.getItem(k));
+          saved.log["1-" + i] = {
+            i: window.weekData.sessions[i].length, notes: {}, text: {}, help: {}, missed: [], done: true,
+          };
+          localStorage.setItem(k, JSON.stringify(saved));
+        }, [key, previous]);
+        await page.reload();
+        await page.evaluate(() => document.fonts.ready);
+        await page.locator(".field-note > summary").tap();
+        await page.locator(".field-note .slow").tap();
+        await page.waitForFunction(text => {
+          const audio = document.querySelector("audio");
+          return audio.getAttribute("src") === window.weekData.tracks[window.weekData.audio[text]] &&
+            audio.playbackRate === 0.75 && audio.currentTime > 0.35;
+        }, phrase);
+        await page.locator(".field-note details summary").tap();
+        assert.equal(await page.locator(".field-note [lang]").innerText(), phrase);
+        await page.waitForFunction(() => document.querySelector(".field-note details").getBoundingClientRect().bottom <=
+          document.querySelector("nav").getBoundingClientRect().top);
+      }
     });
 
     await t.test(city + " can resume an unfinished challenge but cannot earn a stamp by opening it", async t => {

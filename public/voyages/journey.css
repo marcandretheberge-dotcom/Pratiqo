@@ -168,7 +168,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #1562a0;outline-off
 .briefing .mission{color:#564044}
 .briefing .flex{color:#655452}
 .briefing .half .second{font-size:16px}
-.field-note{min-width:0;scroll-margin-bottom:calc(72px + env(safe-area-inset-bottom))}
+.field-note{min-width:0}
 .field-note .voice button{flex-shrink:0;min-width:48px}
 .field-note>summary{display:flex;align-items:center;gap:10px;list-style:none}
 .field-note>summary::-webkit-details-marker{display:none}

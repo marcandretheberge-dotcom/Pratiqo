@@ -51,12 +51,21 @@
     const place = es ? "Montevideo" : "Bologne";
     const landmark = es ? "Le Palacio Salvo sur la Plaza Independencia" : "Les deux tours vues des portiques de Bologne";
     const artwork = "../postcards/"+(es?"montevideo":"bologna")+".webp";
-    // Keep the newly revealed line above the sticky navigation on small screens.
+    // A line can be inside the viewport but hidden behind the sticky navigation.
     document.addEventListener("toggle",event=>{
-      if (event.target.open && event.target.matches("details")) {
-        event.target.closest(".field-note")?.scrollIntoView({block:"nearest"});
-      }
+      if (!event.target.matches("details[open]")) return;
+      const note=event.target.closest(".field-note[open]");
+      if (!note?.isConnected) return;
+      const nav=document.querySelector("#app > nav")?.getBoundingClientRect();
+      const bottom=nav?.height ? Math.min(nav.top,window.innerHeight) : window.innerHeight;
+      const overlap=note.getBoundingClientRect().bottom+8-bottom;
+      if (overlap>0) window.scrollBy(0,Math.ceil(overlap));
     },true);
+    // Lesson hints share this ID. Clear only the daily player's error on recovery.
+    document.querySelector("audio")?.addEventListener("playing",()=>{
+      const hint=document.querySelector(".field-note #audioHint");
+      if (hint) hint.textContent="";
+    });
     const phrases = es ? [
       ["Hola, buen día.", "Salut, bonjour !"],
       ["el tambor", "le tambour"],
