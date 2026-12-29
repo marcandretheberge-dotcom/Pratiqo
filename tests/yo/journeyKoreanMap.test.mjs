@@ -46,7 +46,7 @@ test("Korean mobile map from Seoul to Busan", async t => {
         page.on("pageerror", e => { t.diagnostic(e.message); errors.push(e.message); });
         await page.setContent(`<!doctype html><html lang="${locale}">
           <meta name="viewport" content="width=device-width, initial-scale=1">
-          <style>*{box-sizing:border-box}body{margin:0;padding:12px;font:16px sans-serif}</style>
+          <style>*{box-sizing:border-box}body{margin:0;padding:16px;font:16px sans-serif}</style>
           <body><main></main></body></html>`);
         await page.addScriptTag({ content: bundle.outputFiles[0].text });
         const map = page.locator("[data-shared-world-map]");
@@ -54,6 +54,16 @@ test("Korean mobile map from Seoul to Busan", async t => {
         await atlas.locator("summary").tap();
         await atlas.locator(".yo-chart-large").waitFor({ state: "visible" });
         const select = map.getByRole("combobox");
+        const seoul = { fr: "Séoul", en: "Seoul", es: "Seúl" }[locale];
+        assert.deepEqual(await select.locator("option").allTextContents(), [seoul, seoul + " → Busan", "Busan"]);
+        // A select can clip its label even when the control itself fits on the screen.
+        const fits = await select.evaluate(el => {
+          const ctx = document.createElement("canvas").getContext("2d");
+          const style = getComputedStyle(el);
+          ctx.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+          return Array.from(el.options).every(o => ctx.measureText(o.text).width + 24 <= el.clientWidth);
+        });
+        assert.ok(fits, "Leave space for the native dropdown arrow");
         for (const [index, cities] of [["seoul"], ["seoul", "busan"], ["busan"]].entries()) {
           await select.selectOption(String(index));
           const plate = map.locator(`[data-scenery="korean"][data-regional-plate="${index + 1}"]`);

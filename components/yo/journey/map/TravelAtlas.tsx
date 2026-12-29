@@ -37,6 +37,7 @@ const styles=`
 .yo-travel-atlas summary::-webkit-details-marker{display:none}.yo-travel-atlas summary:focus-visible{outline:3px solid #087364;outline-offset:-3px}
 .yo-chart-mini{height:52px;width:86px;flex:none;display:block;background:#b4d8dc}
 .yo-travel-atlas summary span{min-width:0;flex:1;font-size:14px;font-weight:700;line-height:1.2}
+.yo-travel-atlas[data-atlas-country="KOR"] summary span{word-break:keep-all;text-wrap:balance}
 .yo-travel-atlas summary small{display:block;font-size:11px;font-weight:500;margin-bottom:3px;color:#49625c}
 .yo-travel-atlas summary>svg:last-child{flex:none}.yo-travel-atlas[open] summary>svg:last-child{transform:rotate(180deg)}
 .yo-travel-atlas>figure{margin:0;border-top:1px solid #b2c5b9}.yo-chart-large{width:100%;height:auto;display:block;background:#b4d8dc}
