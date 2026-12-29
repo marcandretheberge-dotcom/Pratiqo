@@ -8,6 +8,9 @@ on:
       - "app/api/cafe/**"
       - "app/api/admin/cafe/**"
       - "app/api/cron/cafe-community-cleanup/**"
+      - "app/api/cron/cafe-unread-emails/**"
+      - "lib/email/templates/cafeUnread.ts"
+      - "lib/email/transport.ts"
       - "components/cafe/**"
       - "components/marketing/LandingHeader.tsx"
       - "components/AppShell.tsx"
@@ -24,6 +27,7 @@ on:
       - "vercel.json"
       - ".github/workflows/cafe-community.yml"
       - ".github/workflows/cafe-community-cleanup.yml"
+      - ".github/workflows/cafe-unread-emails.yml"
 
 permissions:
   contents: read
@@ -73,14 +77,20 @@ jobs:
         run: >-
           npx eslint
           lib/cafe/community*.ts
+          lib/cafe/unreadEmail.ts
+          lib/email/templates/cafeUnread.ts
           components/cafe/community
           app/cafe/appels
           app/cafe/preview/communaute
           app/admin/cafe/community
           app/api/cafe/community
+          app/api/cafe/emails
+          app/cafe/courriels
           app/api/admin/cafe/community
           app/api/cron/cafe-community-cleanup
+          app/api/cron/cafe-unread-emails
           tests/cafe/community*.ts
+          tests/cafe/unreadEmail*.ts
           tests/cafe/community*.tsx
           scripts/cafe-community-browser.ts
       - name: Whitespace check

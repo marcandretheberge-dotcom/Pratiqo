@@ -12,8 +12,8 @@ async function run() {
   const apply = (name: string) => db.exec(readFileSync(`supabase/migrations/${name}`, "utf8"));
   await db.exec(readFileSync("tests/cafe/sql/setup.sql", "utf8").replace(/^\\.*$/gm, "").replace(/^CREATE EXTENSION.*$/m, ""));
   const names = readdirSync("supabase/migrations").filter(name => /^\d+_cafe_.*\.sql$/.test(name)).sort();
-  assert.equal(names.at(-1), NAME);
-  for (const name of names.slice(0, -1)) await apply(name);
+  assert.ok(names.includes(NAME));
+  for (const name of names.slice(0, names.indexOf(NAME))) await apply(name);
   const call = async (sql: string, args: unknown[], role = "service_role") => {
     await db.exec(`SET ROLE ${role}`);
     try { return (await db.query<{ r: Record<string, never> }>(sql, args)).rows[0].r as Record<string, any>; } // eslint-disable-line @typescript-eslint/no-explicit-any

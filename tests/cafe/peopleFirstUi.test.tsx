@@ -241,6 +241,37 @@ async function menuSurvivesTheKeyboard() {
   console.log("PASS menu: stays open when the keyboard closes, leaves with its button");
 }
 
+/** The switch saves at once, tells the truth after a failure, and disappears when the site does not offer it. */
+async function emailSwitch() {
+  const demo = createPeopleDemoTransport();
+  const calls: (boolean | undefined)[] = [];
+  let enabled = true, fail = false;
+  const emailAlerts: CafeCommunityTransport["emailAlerts"] = async (_token, wanted) => {
+    calls.push(wanted);
+    if (fail) return { ok: false, code: "cafe_unavailable" };
+    enabled = wanted ?? enabled;
+    return { ok: true, enabled };
+  };
+  const name = /^Email me when a message is waiting/;
+  let view = render(<CafeCommunityApp identity={identity} locale="en" transport={{ ...demo.transport, emailAlerts }} peopleEnabled openMessages />);
+  await flush();
+  assert.equal(view.getByRole("button", { name: /^Messages/ }).getAttribute("aria-pressed") ?? view.getByRole("button", { name: /^Messages/ }).getAttribute("aria-current"), "page", "the email opens the messages directly");
+  assert.deepEqual(calls, [], "nothing is asked before opening the profile");
+  fireEvent.click(view.getByRole("button", { name: /My profile/ })); await flush();
+  const box = () => view.getByRole("checkbox", { name }) as HTMLInputElement;
+  assert.equal(box().checked, true);
+  fireEvent.click(box()); await flush();
+  assert.equal(box().checked, false); assert.equal(enabled, false);
+  fail = true; fireEvent.click(box()); await flush();
+  assert.equal(box().checked, false, "a failed save never looks saved"); assert.ok(view.getByRole("alert"));
+  assert.deepEqual(calls, [undefined, false, true]);
+  cleanup();
+  view = render(<CafeCommunityApp identity={identity} locale="en" transport={{ ...demo.transport, emailAlerts: async () => ({ ok: false, code: "not_found" }) }} peopleEnabled />);
+  await flush(); fireEvent.click(view.getByRole("button", { name: /My profile/ })); await flush();
+  assert.equal(view.queryByRole("checkbox", { name }), null);
+  console.log("PASS email switch: immediate, honest after a failure, hidden while unavailable");
+}
+
 main().then(async () => {
-  for (const test of [menuSurvivesTheKeyboard, limitedDirectoryAndEmptyState, livingConversation, tableSeatSurvivesPrivateMessages, olderDatabaseShowsNoNewFeature]) { cleanup(); await flush(); await test(); }
+  for (const test of [emailSwitch, menuSurvivesTheKeyboard, limitedDirectoryAndEmptyState, livingConversation, tableSeatSurvivesPrivateMessages, olderDatabaseShowsNoNewFeature]) { cleanup(); await flush(); await test(); }
 }).finally(() => { cleanup(); dom.window.close(); }).catch(error => { console.error(error); process.exitCode = 1; });

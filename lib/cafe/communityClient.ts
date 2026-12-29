@@ -10,6 +10,8 @@ export interface CafeCommunityTransport {
   command(token: string, command: CafeCommunityCommand, signal?: AbortSignal, keepalive?: boolean): Promise<CafeCommunityCommandResult>;
   photo?(token: string, memberId: string, signal?: AbortSignal): Promise<Blob | null>;
   savePhoto?(token: string, file: File | null): Promise<CafeCommunityCommandResult>;
+  /** Reads the choice, or saves it when `enabled` is given. */
+  emailAlerts?(token: string, enabled?: boolean, signal?: AbortSignal): Promise<{ ok: true; enabled: boolean } | CafeCommunityFailure>;
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -57,6 +59,16 @@ export function createCafeCommunityTransport(fetcher: typeof fetch = (...args) =
       });
       const body = await json(response);
       return response.ok && record(body) && body.ok === true ? { ok: true } : failure(body, response.status);
+    },
+    async emailAlerts(token, enabled, signal) {
+      const save = enabled !== undefined;
+      const { response, body } = await requestJson(fetcher, "/api/cafe/community/emails", {
+        method: save ? "POST" : "GET",
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...(save ? { "Content-Type": "application/json" } : {}) },
+        ...(save ? { body: JSON.stringify({ enabled }) } : {}), cache: "no-store", credentials: "same-origin", signal,
+      });
+      return response.ok && record(body) && body.ok === true && typeof body.enabled === "boolean"
+        ? { ok: true, enabled: body.enabled } : failure(body, response.status);
     },
     async snapshot(token, roomId, signal) {
       const query = roomId ? `?roomId=${encodeURIComponent(roomId)}` : "";

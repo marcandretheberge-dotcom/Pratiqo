@@ -9,3 +9,8 @@ export function isCafeCommunityEnabled(): boolean {
 export function isCafePeopleEnabled(): boolean {
   return isCafeCommunityEnabled() && process.env.CAFE_PEOPLE_ENABLED === "true";
 }
+
+/** "Something is waiting" emails: off until their migration, scheduler and sending are approved. */
+export function isCafeUnreadEmailEnabled(): boolean {
+  return isCafePeopleEnabled() && process.env.CAFE_UNREAD_EMAIL_ENABLED === "true";
+}
