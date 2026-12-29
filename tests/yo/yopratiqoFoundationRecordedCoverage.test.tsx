@@ -11,23 +11,51 @@ import { distinctSpeech } from "@/lib/yo/italian/course/courseSpeech";
 import type { CourseUnit } from "@/lib/yo/italian/course/courseTypes";
 import { publishedPremiumAudioPath } from "@/lib/yo/audio/premiumPublished";
 import provenance from "../../docs/product/yopratiqo-premium-recordings-provenance.json";
+import retakes from "../../docs/product/yopratiqo-foundation-retakes.json";
+import { recordingTranscriptMatches } from "../../scripts/lib/realtimeCourseRecording";
 
 Object.defineProperty(globalThis, "React", { value: React, configurable: true, writable: true });
 const cases: readonly { language: NewFoundationLanguage; locale: string; total: number; recorded: number; missing: number }[] = [
-  { language: "en", locale: "en-CA", total: 423, recorded: 420, missing: 3 },
-  { language: "es", locale: "es-MX", total: 354, recorded: 347, missing: 7 },
-  { language: "fr-CA", locale: "fr-CA", total: 430, recorded: 429, missing: 1 },
+  { language: "en", locale: "en-CA", total: 423, recorded: 423, missing: 0 },
+  { language: "es", locale: "es-MX", total: 354, recorded: 354, missing: 0 },
+  { language: "fr-CA", locale: "fr-CA", total: 430, recorded: 430, missing: 0 },
 ];
 
-test("foundation coverage counts playable texts and keeps every unresolved source unavailable", () => {
+// These orthographic differences were checked in the two individual WAVs.
+// Never generalize them to other recordings or to the November rejections.
+function reviewedTranscript(clip: typeof retakes.clips[number]): string {
+  const transcript = clip.independentTranscript;
+  switch (clip.sourceSha256) {
+    case "595c69cfe0c39e7020f6c0a0b59dffc4b5f7e78004e58ff883f3c4ba348558f6":
+      return transcript.replace("the cafe across from the library", "the café across from the library");
+    case "e62329ebf70e95e590d01beb167bb44162644e36c1faaf7ea395da8ffc49ad03":
+      return transcript
+        .replace("Tournez à droite, continuez jusqu'au parc, puis cherchez l'entrée en face",
+          "tourner à droite, continuer jusqu’au parc, puis chercher l’entrée en face")
+        .replace("Elle vérifie ensemble le premier virage", "Elles vérifient ensemble le premier virage");
+    default: return transcript;
+  }
+}
+
+test("all foundation playback controls resolve, with fresh recordings for every rejected take", () => {
   for (const { language, locale, total, recorded, missing } of cases) {
     const { units, final } = foundationContent(language);
     const contents = [...units, final], texts = distinctSpeech(contents.flatMap(foundationPlaybackTexts));
     assert.deepEqual(foundationAudioCoverage(language, contents), { total, recorded, missing });
     const paths = foundationPhrasePaths(language, texts), absent = texts.filter(text => !paths[text]);
-    const held = provenance.unpublishedSources.filter(item => item.locale === locale).map(item => item.text);
-    assert.deepEqual(new Set(absent), new Set(held), language);
-    for (const text of absent) assert.equal(publishedPremiumAudioPath(locale, text), undefined, text);
+    assert.deepEqual(absent, [], language);
+    const held = provenance.unpublishedSources.filter(item => item.locale === locale);
+    const fresh = retakes.clips.filter(item => item.locale === locale);
+    assert.deepEqual(fresh.map(item => item.text).sort(), held.map(item => item.text).sort(), language);
+    for (const { text, batch, phraseIndex } of held) {
+      const replacement = fresh.find(item => item.text === text)!;
+      assert.deepEqual(replacement.replacesHeldSource, { batch, phraseIndex });
+      assert.ok(provenance.batches.every(item => item.sha256 !== replacement.sourceSha256));
+      assert.ok(recordingTranscriptMatches(text, replacement.spokenText), replacement.spokenText);
+      assert.ok(recordingTranscriptMatches(text, reviewedTranscript(replacement)), replacement.independentTranscript);
+      assert.equal(publishedPremiumAudioPath(locale, text), replacement.storagePath);
+      assert.equal(paths[text], replacement.storagePath);
+    }
     const actualPlayerPaths = Object.assign({}, ...contents.map(content => foundationAudioPaths(language, content)));
     assert.deepEqual(actualPlayerPaths, paths, "home coverage and actual player paths agree");
   }

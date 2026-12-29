@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { FocusedTapGame } from "@/components/yo/practice/FocusedTapGame";
 import { getYoLocale, buildYoLocaleHref, t } from "@/lib/yo/localize";
 import { koreanCheckpoint, koreanRounds, koreanStops } from "@/lib/yo/korean/course";
+import { koreanGameAudio } from "@/lib/yo/korean/audio";
 
 export const metadata = { title: "한국어 · YoPratiqo", robots: { index: false, follow: true } };
 export default async function Page({ params, searchParams }: {
@@ -14,6 +15,7 @@ export default async function Page({ params, searchParams }: {
   const final = unitId === "bilan";
   if (index < 0 && !final) notFound();
   const stop = koreanStops[index];
+  const rounds = final ? koreanCheckpoint : koreanRounds(stop);
   const next = koreanStops[index + 1];
   const label = (fr: string, en: string, es: string) => ({ fr, en, es })[locale];
   const home = "/yo/langues/coreen/parcours";
@@ -32,8 +34,8 @@ export default async function Page({ params, searchParams }: {
         <p lang="ko" className="mt-2">{stop.pieces.join(" ")}</p>
       </details>
     </>}
-    <FocusedTapGame focusTitle={title} key={unitId} gameId={"ko:travel:v1:" + unitId} rounds={final ? koreanCheckpoint : koreanRounds(stop)}
-      language="ko-KR" deviceVoice locale={locale} checkpoint={final} completion={
+    <FocusedTapGame focusTitle={title} key={unitId} gameId={"ko:travel:v1:" + unitId} rounds={rounds}
+      language="ko-KR" deviceVoice recordings={koreanGameAudio(rounds)} locale={locale} checkpoint={final} completion={
         <Link href={buildYoLocaleHref(nextHref,locale)} className="block w-full rounded-xl bg-emerald-900 p-4 text-center font-bold text-white">{cta} →</Link>
       } />
   </main>;

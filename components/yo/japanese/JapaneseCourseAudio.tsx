@@ -4,6 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Loader2, Volume2, Square } from "lucide-react";
 import { buildPublicAudioUrl } from "@/lib/yo/audio/audioUrl";
 import { getJapaneseFoundationAudioItem } from "@/lib/yo/audio/japaneseFoundationAudio";
+import extension from "@/lib/yo/audio/extension/ja.json";
+import { recordingFor } from "@/lib/yo/audio/extension/recordings";
 import type { YoLocale } from "@/lib/yo/types";
 
 const copy = {
@@ -17,14 +19,14 @@ type PlaybackState = "idle" | "loading" | "playing";
 const AUDIO_STOP_EVENT = "yo-japanese-audio-stop";
 const BUFFER_TIMEOUT_MS = 15000;
 
-/** Learner-triggered OpenAI recordings from public Supabase Storage; no runtime TTS or secrets. */
+/** Learner-triggered recordings from Storage and the bundled course extension. */
 export function JapaneseCourseAudio({ text, locale, onListen, label }: { text: string; locale: YoLocale; onListen?: () => void; label?: string }) {
   const [state, setState] = useState<PlaybackState>("idle");
   const [slow, setSlow] = useState(false);
   const [error, setError] = useState<"unavailable" | "failed" | null>(null);
   const noticeId = useId();
   const recording = getJapaneseFoundationAudioItem(text);
-  const url = recording && buildPublicAudioUrl(recording.storagePath);
+  const url = recording ? buildPublicAudioUrl(recording.storagePath) : recordingFor(extension, text);
   const root = useRef<HTMLSpanElement>(null);
   const session = useRef<AudioSession | null>(null);
   const latestOnListen = useRef(onListen);

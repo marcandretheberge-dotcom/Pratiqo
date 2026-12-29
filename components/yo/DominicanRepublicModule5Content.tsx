@@ -14,8 +14,8 @@
  *     learner commits to a pick.
  *   - Tests the four CEFR/DELE A2 skill components (reading, listening,
  *     writing, oral interaction).
- *   - All audio comes from the browser (YoSpeechButton →
- *     SpeechSynthesis). No MP3 file is referenced anywhere.
+ *   - YoSpeechButton plays the recording for the Spanish target and
+ *     uses browser speech if playback is unavailable.
  */
 
 import {
@@ -50,6 +50,7 @@ import {
   YoBreadcrumb,
   type YoBreadcrumbItem,
 } from "@/components/yo/YoBreadcrumb";
+import { dominicanPracticeNote } from "@/lib/yo/audio/dominicanPracticeCopy";
 import { YoSpeechButton } from "@/components/yo/YoSpeechButton";
 import { DominicanRepublicModule5SelfAssessment } from "@/components/yo/DominicanRepublicModule5SelfAssessment";
 import { YoFlashcardPreview } from "@/components/yo/YoFlashcardPreview";
@@ -94,11 +95,6 @@ const LABELS = {
     es: "Capstone A2 de viaje",
   },
   browserAudio: { fr: "Audio de pratique", en: "Practice audio", es: "Audio de práctica" },
-  noAudioPlayback: {
-    fr: "Audio de pratique intégré au navigateur. La voix peut varier selon l'appareil.",
-    en: "Practice audio uses your browser voice. Voice quality may vary by device.",
-    es: "El audio de práctica usa la voz del navegador. La calidad puede variar según el dispositivo.",
-  },
   category: { fr: "Catégorie", en: "Category", es: "Categoría" },
   scene: { fr: "La scène", en: "The scene", es: "La escena" },
   pattern: { fr: "Schéma", en: "Pattern", es: "Esquema" },
@@ -329,7 +325,7 @@ function AudioNoticeSection({ locale }: { locale: YoLocale }) {
               {label(locale, LABELS.browserAudio)}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/70">
-              {label(locale, LABELS.noAudioPlayback)}
+              {label(locale, dominicanPracticeNote)}
             </p>
           </div>
         </div>
@@ -1041,10 +1037,10 @@ function FlashcardsSection({ locale }: { locale: YoLocale }) {
       }
       subtitle={
         locale === "en"
-          ? "Same RD-intro carousel — Spanish on the front, gloss on the back, browser audio on each card."
+          ? "Listen to the Spanish on each card, then flip it to check the meaning."
           : locale === "es"
-            ? "El mismo carrusel del intro RD — español al frente, glosa atrás, audio del navegador en cada tarjeta."
-            : "Même carrousel que l'intro RD — l'espagnol devant, le sens derrière, audio du navigateur sur chaque carte."
+            ? "Escucha el español de cada tarjeta y dale la vuelta para ver el significado."
+            : "Écoute l’espagnol de chaque carte, puis retourne-la pour voir le sens."
       }
       headingId="yo-do-m5-flashcards-title"
       sectionClassName="mx-auto w-full max-w-5xl px-5 pt-10 sm:px-8 sm:pt-14"
@@ -1362,9 +1358,9 @@ const DECK_TITLE_FLASHCARDS = lstr(
   "Memoriza el vocabulario A2",
 );
 const DECK_HELPER_FLASHCARDS = lstr(
-  "Même carrousel que l'intro RD — espagnol devant, glose derrière, audio du navigateur.",
-  "Same carousel as the RD intro — Spanish on the front, gloss on the back, browser audio.",
-  "El mismo carrusel del intro RD — español al frente, glosa atrás, audio del navegador.",
+  "Espagnol au recto, traduction au verso. Écoute chaque carte à ton rythme.",
+  "Spanish on the front, translation on the back. Listen at your own pace.",
+  "Español al frente, traducción al dorso. Escucha cada tarjeta a tu ritmo.",
 );
 
 const DECK_LABEL_QUIZ = lstr(

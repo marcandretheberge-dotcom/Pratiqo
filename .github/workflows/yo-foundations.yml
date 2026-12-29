@@ -52,6 +52,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm run prepare:yo-recordings
       - run: |
           node --import tsx tests/yo/yopratiqoEnglishFoundations.test.ts
           node --import tsx tests/yo/yopratiqoSpanishFoundations.test.ts

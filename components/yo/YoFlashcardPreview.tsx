@@ -119,10 +119,8 @@ export interface YoFlashcardPreviewProps {
    *   - "spanish-default" (default): the canonical YoSpanishAudioButton
    *     wrapper, which prefers a pre-generated MP3 from the audio
    *     manifest and falls back to Web Speech.
-   *   - "browser-speech": the browser-only YoSpeechButton — no MP3
-   *     manifest lookup, no OpenAI dependency. This is what the
-   *     Dominican Republic premium modules want today (they ship no
-   *     MP3 assets for their Spanish content).
+   *   - "browser-speech": the Dominican course's practice control. The
+   *     browser voice remains available when a recording is missing.
    *
    * Replaces the previous `audioRenderer?: (card) => ReactNode` prop,
    * which crashed Module 2 / Module 3 / Module 4 at request time
@@ -240,6 +238,7 @@ export function YoFlashcardPreview({
 
   const handleCardKey = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.target !== event.currentTarget) return;
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         handleFlip();
@@ -589,7 +588,10 @@ function DeckCard({
         <div
           role="button"
           tabIndex={0}
-          onClick={onFlip}
+          onClick={event => {
+            if (event.target instanceof Element && event.target.closest("button")) return;
+            onFlip();
+          }}
           onKeyDown={onCardKey}
           aria-pressed={state.isFlipped}
           aria-label={flipAria}
@@ -642,7 +644,7 @@ function DeckCard({
               </>
             ) : (
               <>
-                <div className="flex items-start gap-3">
+                <div className={cn("flex items-start gap-3", audioMode === "browser-speech" && "flex-wrap")}>
                   <p
                     className={cn("text-3xl font-medium leading-tight tracking-tight text-[#1a3a32] sm:text-4xl", viewportDeck && "text-2xl sm:text-3xl")}
                     lang="es"
@@ -650,13 +652,13 @@ function DeckCard({
                     {card.front}
                   </p>
                   {audioMode === "browser-speech" ? (
-                    <span className="mt-1 inline-flex">
+                    <div className="mt-1 inline-flex">
                       <YoSpeechButton
                         text={card.front}
                         locale={locale}
                         compact
                       />
-                    </span>
+                    </div>
                   ) : audioContext?.accentProfile === "italian_standard" ? (
                     <YoItalianAudioButton
                       {...audioContext}

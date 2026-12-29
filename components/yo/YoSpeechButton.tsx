@@ -3,6 +3,9 @@
 import { Square, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { IntroAudio } from "@/components/yo/shared/IntroAudio";
+import recordings from "@/lib/yo/audio/dominicanPracticePaths.json";
+import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
 import { t } from "@/lib/yo/localize";
 import type { YoLocale, YoLocalizedString } from "@/lib/yo/types";
 
@@ -103,7 +106,21 @@ interface YoSpeechButtonProps {
   compact?: boolean;
 }
 
-export function YoSpeechButton({
+/** Only approved Spanish targets are looked up. Never use the translation or learner input. */
+export function dominicanPracticePath(text: string): string | undefined {
+  const key = sanitizeYoSpeechText(text).normalize("NFC");
+  return Object.hasOwn(recordings, key) ? (recordings as Record<string, string>)[key] : undefined;
+}
+
+export function YoSpeechButton(props: YoSpeechButtonProps) {
+  const path = dominicanPracticePath(props.text);
+  if (!path) return <DeviceSpeech {...props}/>;
+  const spoken = sanitizeYoSpeechText(props.text);
+  return <IntroAudio key={spoken} text={spoken} label={spoken} path={path} locale={props.locale}
+    speechLocale="es-419" compact={props.compact}/>;
+}
+
+function DeviceSpeech({
   text,
   locale,
   label = SPEECH_LABELS.listen,
@@ -118,8 +135,8 @@ export function YoSpeechButton({
   useEffect(() => {
     const hasSpeech =
       typeof window !== "undefined" &&
-      "speechSynthesis" in window &&
-      "SpeechSynthesisUtterance" in window;
+      !!window.speechSynthesis &&
+      typeof window.SpeechSynthesisUtterance !== "undefined";
     setSupported(hasSpeech);
 
     const stopThisButton = () => setSpeaking(false);
@@ -144,7 +161,7 @@ export function YoSpeechButton({
       return;
     }
 
-    window.dispatchEvent(new Event(SPEECH_EVENT_CANCEL));
+    stopLessonAudio();
     synth.cancel();
 
     const utterance = new SpeechSynthesisUtterance(spokenText);

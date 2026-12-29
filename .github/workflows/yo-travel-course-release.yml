@@ -33,6 +33,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm run prepare:yo-recordings
       - run: npx next typegen && npx tsc --noEmit
       - run: npm run test:launch-critical
       - run: >-

@@ -1,8 +1,25 @@
 # Premium course recordings
 
+## Foundation retakes — 2026-12-28
+
+Eleven new, individually synthesized clips bring the premium registry to
+1,471 MP3s. The foundation players resolve all 423 English, 354 Spanish and
+430 Québec French playback texts. The original 1,460 records, their MP3s and
+the rejection history are preserved. No rejected recording was reused.
+
+The [retake ledger](yopratiqo-foundation-retakes.json) records the Supertonic 3
+stock voice, prompt, original WAV hash, independent offline Whisper transcription,
+review notes, decoded and container durations, silence measurements and delivered
+MP3 hash for each clip. Numerical passages were also checked with digits and
+currency signs disabled in the recognizer, without supplying the expected words.
+Two spelling comparisons are restricted to the reviewed WAV hashes. They cover
+the English spelling of café and the homophones in the French directions.
+The curriculum locale does not certify a regional accent. Native-speaker
+review is still outstanding.
+
 ## Deployed and verified bundle — 2026-11-25
 
-This repository revision contains **1,460 generated MP3 recordings**, covering eight
+The November revision contained **1,460 generated MP3 recordings**, covering eight
 languages across nine locale keys. This update adds **1,205 files**: 1,192 English,
 Spanish and Québec French foundation excerpts, plus 13 reviewed corrections of
 Italian vocabulary lists. The previous 255 records and their file bytes are
@@ -55,10 +72,10 @@ and ASR job identifiers, transcript comparisons, explicit spoken-equivalence
 exceptions, timing boundaries, padding, file hashes and decode results.
 Temporary workstation paths and signed download URLs are excluded.
 
-## Current curriculum coverage
+## November 2026 coverage snapshot
 
-The general workflow inventories the seven shared introductions, the actual
-personalized Italian curriculum and all eight interest-practice corpora. Foundation
+The November workflow inventoried seven shared introductions, the
+personalized Italian curriculum and eight interest-practice corpora. Foundation
 coverage separately inventories the actual audio controls in the English,
 Spanish and Québec French courses. It excludes written assessment stimuli,
 wrong answer options and written production models that have no audio control.
@@ -105,7 +122,7 @@ Italian strings safely reuse existing recordings after NFC, punctuation, case
 and whitespace normalization within the same language and accent. Lesson text
 is unchanged.
 
-`lib/yo/audio/premiumPublished.json` contains the 1,460 bundled paths. Matching
+`lib/yo/audio/premiumPublished.json` contains the bundled paths. Matching
 uses the exact locale and NFC-normalized script, with surrounding whitespace
 removed. The URL resolver accepts only a canonical, hash-matching path present
 in that registry. It resolves these local files before checking Supabase
@@ -127,7 +144,7 @@ replacement lists without changing their displayed lesson text. Two are still
 withheld: `di / e` was recognized with `è`, and
 `Montréal / Bologna / Roma / Paris` substituted `Parigi` for `Paris`.
 
-The new foundation batch leaves 11 excerpts withheld: three English, seven
+The November foundation batch left 11 excerpts withheld: three English, seven
 Spanish and one Québec French. Reasons include changed tense or contractions,
 ambiguous currency/hour transcription, one unsafe phrase boundary, and an
 infinitive/imperative distinction whose liaison was not established. Exact

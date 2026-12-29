@@ -44,8 +44,9 @@ test("scopes keep introductions, the current Italian route and interest practice
   const interests = buildPremiumAudioPlan("interests");
   assert.equal(interests.coverage.length, 9);
   assert.equal(interests.coverage.reduce((n, row) => n + row.total, 0), 108);
-  assert.equal(interests.coverage.reduce((n, row) => n + row.recorded, 0), 96);
-  assert.deepEqual(interests.coverage.find(row => row.language === "ko"), { language: "ko", total: 12, recorded: 0, missing: 12 });
+  assert.equal(interests.coverage.reduce((n, row) => n + row.recorded, 0), 108);
+  assert.deepEqual(interests.coverage.find(row => row.language === "ko"), { language: "ko", total: 12, recorded: 12, missing: 0 });
+  assert.deepEqual(intros.coverage.find(row => row.language === "ko"), { language: "ko", total: 19, recorded: 19, missing: 0 });
   const expected = [...new Map([...intros.items, ...italian.items, ...interests.items].map(item => [`${item.locale}:${item.text}`, item])).values()];
   assert.deepEqual(buildPremiumAudioPlan("all").items, expected);
 });

@@ -4,6 +4,8 @@ import { test } from "node:test";
 import sharp from "sharp";
 import { germanCourseAudio } from "@/lib/yo/audio/germanCourseAudio";
 import { germanPublishedAudio } from "@/lib/yo/german/courseAudioPublished";
+import extension from "@/lib/yo/audio/extension/de.json";
+import { recordingFor } from "@/lib/yo/audio/extension/recordings";
 import {
   germanAudioPaths,
   germanUnitSpeech,
@@ -60,7 +62,7 @@ test("unit and final audio payloads contain only the exact required speech", () 
         : assessmentSpeech(content);
     assert.deepEqual(
       Object.keys(germanAudioPaths(content)).sort(),
-      [...new Set(texts)].filter(text => Boolean(germanPublishedAudio[text])).sort(),
+      [...new Set(texts)].filter(text => germanPublishedAudio[text] || recordingFor(extension, text)).sort(),
     );
     if (germanLegacyUnits.some(unit => unit === content) || content === germanFinal || content === germanCultureFinal) {
       assert.equal(Object.keys(germanAudioPaths(content)).length, new Set(texts).size,

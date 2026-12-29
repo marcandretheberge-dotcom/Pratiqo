@@ -13,8 +13,8 @@
  *   - Past tense is taught as practical chunks (fui / visite / tome /
  *     camine / compre / saque / me gusto / fue), with an explicit
  *     A1+ → early A2 bridge note. No full conjugation tables.
- *   - All audio comes from the browser (YoSpeechButton →
- *     SpeechSynthesis). No MP3 file is referenced anywhere.
+ *   - YoSpeechButton plays the recording for the Spanish target and
+ *     uses browser speech if playback is unavailable.
  */
 
 import {
@@ -44,6 +44,7 @@ import {
   YoBreadcrumb,
   type YoBreadcrumbItem,
 } from "@/components/yo/YoBreadcrumb";
+import { dominicanPracticeNote } from "@/lib/yo/audio/dominicanPracticeCopy";
 import { YoSpeechButton } from "@/components/yo/YoSpeechButton";
 import { YoFlashcardPreview } from "@/components/yo/YoFlashcardPreview";
 import { YoPrintableResourceCard } from "@/components/yo/YoPrintableResourceCard";
@@ -82,11 +83,6 @@ const LABELS = {
     es: "Puente hacia el A2 de viaje",
   },
   browserAudio: { fr: "Audio de pratique", en: "Practice audio", es: "Audio de práctica" },
-  noAudioPlayback: {
-    fr: "Audio de pratique intégré au navigateur. La voix peut varier selon l'appareil.",
-    en: "Practice audio uses your browser voice. Voice quality may vary by device.",
-    es: "El audio de práctica usa la voz del navegador. La calidad puede variar según el dispositivo.",
-  },
   region: { fr: "Région", en: "Region", es: "Región" },
   culturalNote: { fr: "Note culturelle", en: "Cultural note", es: "Nota cultural" },
   practicePhrase: { fr: "Phrase à essayer", en: "Phrase to try", es: "Frase para practicar" },
@@ -339,7 +335,7 @@ function AudioNoticeSection({ locale }: { locale: YoLocale }) {
               {label(locale, LABELS.browserAudio)}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/70">
-              {label(locale, LABELS.noAudioPlayback)}
+              {label(locale, dominicanPracticeNote)}
             </p>
           </div>
         </div>
@@ -839,10 +835,10 @@ function FlashcardsSection({ locale }: { locale: YoLocale }) {
       }
       subtitle={
         locale === "en"
-          ? "Same RD-intro carousel — Spanish on the front, gloss on the back, browser audio on each card."
+          ? "Listen to the Spanish on each card, then flip it to check the meaning."
           : locale === "es"
-            ? "El mismo carrusel del intro RD — español al frente, glosa atrás, audio del navegador en cada tarjeta."
-            : "Même carrousel que l'intro RD — l'espagnol devant, le sens derrière, audio du navigateur sur chaque carte."
+            ? "Escucha el español de cada tarjeta y dale la vuelta para ver el significado."
+            : "Écoute l’espagnol de chaque carte, puis retourne-la pour voir le sens."
       }
       headingId="yo-do-m4-flashcards-title"
       sectionClassName="mx-auto w-full max-w-5xl px-5 pt-10 sm:px-8 sm:pt-14"
@@ -1000,9 +996,9 @@ const DECK_TITLE_PHRASES = lstr(
   "40 frases para moverte por ahí",
 );
 const DECK_HELPER_PHRASES = lstr(
-  "Demander, indiquer, monter, descendre, payer — tape l'audio du navigateur sur chaque carte.",
-  "Ask, point, board, get off, pay — tap browser audio on each card.",
-  "Pedir, señalar, subir, bajar, pagar — toca el audio del navegador en cada tarjeta.",
+  "Demander, indiquer, monter, descendre, payer. Écoute chaque carte.",
+  "Ask, point, board, get off, pay. Listen to each card.",
+  "Pedir, señalar, subir, bajar, pagar. Escucha cada tarjeta.",
 );
 
 const DECK_LABEL_DIALOGUES = lstr(
@@ -1016,9 +1012,9 @@ const DECK_TITLE_DIALOGUES = lstr(
   "3 escenas: transporte, direcciones, excursión",
 );
 const DECK_HELPER_DIALOGUES = lstr(
-  "Lis chaque réplique en espagnol, écoute la voix du navigateur, puis répète à voix haute.",
-  "Read each line in Spanish, play the browser voice, then repeat aloud.",
-  "Lee cada línea en español, escucha la voz del navegador y repite en voz alta.",
+  "Lis chaque réplique en espagnol, écoute-la, puis répète à voix haute.",
+  "Read each line in Spanish, listen, then repeat aloud.",
+  "Lee cada línea en español, escúchala y repite en voz alta.",
 );
 
 const DECK_LABEL_EARS_GRAMMAR = lstr(
@@ -1064,9 +1060,9 @@ const DECK_TITLE_FLASHCARDS = lstr(
   "Carrusel transporte, direcciones, pasado",
 );
 const DECK_HELPER_FLASHCARDS = lstr(
-  "Espagnol devant, glose derrière, audio du navigateur sur chaque carte.",
-  "Spanish on the front, gloss on the back, browser audio on each card.",
-  "Español al frente, glosa atrás, audio del navegador en cada tarjeta.",
+  "Espagnol au recto, traduction au verso. Écoute chaque carte à ton rythme.",
+  "Spanish on the front, translation on the back. Listen at your own pace.",
+  "Español al frente, traducción al dorso. Escucha cada tarjeta a tu ritmo.",
 );
 
 const DECK_LABEL_QUIZ = lstr(

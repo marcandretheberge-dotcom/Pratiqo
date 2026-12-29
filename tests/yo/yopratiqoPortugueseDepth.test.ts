@@ -10,6 +10,8 @@ import {
 } from "@/lib/yo/portuguese/courseData";
 import { portugueseAudioPaths, portugueseUnitSpeech } from "@/lib/yo/portuguese/courseAudio.server";
 import { portuguesePublishedAudio } from "@/lib/yo/portuguese/courseAudioPublished";
+import extension from "@/lib/yo/audio/extension/pt.json";
+import { recordingFor } from "@/lib/yo/audio/extension/recordings";
 import { matchesPortugueseAnswer, normalizePortugueseAnswer, PORTUGUESE_PROGRESS_KEY, portugueseCourseHref } from "@/lib/yo/portuguese/courseLogic";
 import {
   emptyCourseProgress, markCourseProduction, parseCourseProgress, recordCourseActivity,
@@ -221,10 +223,10 @@ test("extension audio contains only exact published assets and the new culture n
     const paths = portugueseAudioPaths(unit);
     for (const text of portugueseUnitSpeech(unit)) {
       const key = text.normalize("NFC").trim();
-      assert.equal(paths[key], portuguesePublishedAudio[key], "missing audio stays missing: " + key);
+      assert.equal(paths[key], portuguesePublishedAudio[key] ?? recordingFor(extension, key), "exact recording for " + key);
     }
     for (const path of Object.values(paths)) {
-      assert.match(path, /^\/audio\/yo\/pt-br\//);
+      assert.match(path, /^\/audio\/yo\/(?:pt-br\/|extension\/pt\/\d{3}\.mp3$)/);
       assert.ok(existsSync("public" + path), "a reused recording must actually exist");
     }
     for (const id of unit.culture.sourceIds) assert.ok(sourceIds.has(id), unit.id + ":" + id);

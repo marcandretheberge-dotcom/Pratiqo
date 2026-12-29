@@ -6,6 +6,7 @@ import { test } from "node:test";
 import recordings from "@/lib/yo/audio/premiumPublished.json";
 import publicIndex from "@/lib/yo/audio/premiumIndex.json";
 import provenance from "../../docs/product/yopratiqo-premium-recordings-provenance.json";
+import retakes from "../../docs/product/yopratiqo-foundation-retakes.json";
 import { isPublishedPremiumLocalAudioPath, publishedPremiumAudioPath } from "@/lib/yo/audio/premiumPublished";
 import { buildPublicAudioUrl } from "@/lib/yo/audio/audioUrl";
 import { introCourses } from "@/lib/yo/shared/course";
@@ -18,25 +19,30 @@ import { validateMp3 } from "../../scripts/generate-yopratiqo-audio";
 import { buildPremiumAudioPlan } from "../../scripts/lib/premiumAudioPlan";
 
 test("every published local path has the exact reviewed MP3 bytes and source evidence", () => {
-  assert.equal(recordings.length, 1460);
+  assert.equal(recordings.length, 1471);
+  assert.equal(provenance.counts.published, 1460);
+  assert.equal(retakes.clips.length, 11);
   assert.equal(provenance.counts.newPublished, 1205);
   assert.equal(provenance.preservedPublication.count, 255);
   const preservedRegistry = `${JSON.stringify(recordings.slice(0, 255), null, 2)}\n`;
   assert.equal(createHash("sha256").update(preservedRegistry).digest("hex"), provenance.preservedPublication.registrySha256,
     "the 255 previously published records are preserved byte for byte");
-  assert.equal(provenance.counts.published, recordings.length);
-  assert.equal(provenance.clips.length, recordings.length);
+  const prior = JSON.stringify(recordings.slice(0, provenance.counts.published), null, 2) + "\n";
+  assert.equal(createHash("sha256").update(prior).digest("hex"), "b710feb3bfa8c30d219e4365a3146d53770ba0b87ba9413cc7844a20f11ada34");
+  assert.equal(provenance.clips.length, provenance.counts.published);
+  assert.equal(provenance.clips.length + retakes.clips.length, recordings.length);
   assert.equal(new Set(recordings.map(item => `${item.locale}:${item.text}`)).size, recordings.length);
   assert.equal(Object.values(publicIndex).reduce((total, texts) => total + Object.keys(texts).length, 0), recordings.length,
     "the compact browser index cannot add unreviewed recordings");
   const actualFiles = readdirSync(resolve("public/audio/yo/premium"), { recursive: true })
     .map(String).filter(name => name.endsWith(".mp3")).map(name => `/audio/yo/premium/${name.split(sep).join("/")}`);
   assert.deepEqual(new Set(actualFiles), new Set(recordings.map(item => item.storagePath)));
-  const clips = new Map(provenance.clips.map(item => [item.storagePath, item]));
+  const clips = new Map([...provenance.clips, ...retakes.clips].map(item => [item.storagePath, item]));
   let bytes = 0;
   for (const item of recordings) {
     assert.equal(item.storagePath, `/audio/yo/premium/${item.locale}/${item.sha256}.mp3`);
     assert.equal(isPublishedPremiumLocalAudioPath(item.storagePath), true);
+    assert.equal(publishedPremiumAudioPath(item.locale, item.text), item.storagePath);
     const data = readFileSync(resolve("public", item.storagePath.slice(1)));
     assert.equal(createHash("sha256").update(data).digest("hex"), item.sha256, item.text);
     const mp3 = validateMp3(data);
@@ -53,15 +59,24 @@ test("every published local path has the exact reviewed MP3 bytes and source evi
     assert.equal(item.nativeAccentReviewed, false);
     assert.ok(clip.independentTranscript.trim());
     assert.ok(clip.leadingSilenceSeconds >= .1 && clip.trailingSilenceSeconds >= .15);
-    const batch = provenance.batches.find(batch => batch.index === clip.batch);
-    assert.ok(batch, item.text);
-    assert.equal(item.sourceBatchSha256, batch.sha256);
-    assert.equal(item.model, batch.model);
-    assert.equal(item.voice, batch.voice);
-    bytes += data.byteLength;
+    if ("batch" in clip) {
+      const batch = provenance.batches.find(batch => batch.index === clip.batch);
+      assert.ok(batch, item.text);
+      assert.equal(item.sourceBatchSha256, batch.sha256);
+      assert.equal(item.model, batch.model);
+      assert.equal(item.voice, batch.voice);
+      bytes += data.byteLength;
+    } else {
+      assert.match(clip.sourceSha256, /^[a-f0-9]{64}$/);
+      assert.equal(item.sourceBatchSha256, clip.sourceSha256);
+      assert.equal(item.model, retakes.model);
+      assert.equal(item.voice, clip.voice);
+      assert.equal(item.verifiedAt, retakes.verifiedAt);
+      assert.ok(data.subarray(0, 512).includes("Info"), item.text);
+    }
   }
   assert.equal(bytes, provenance.counts.bytes);
-  const serialized = JSON.stringify(provenance);
+  const serialized = JSON.stringify([provenance, retakes]);
   assert.ok(!serialized.includes("/workspace/") && !serialized.includes("https://"), "no temporary paths or signed source URLs in published evidence");
 });
 
@@ -92,8 +107,8 @@ test("displayed phrases resolve only to recordings published for their language"
     const paths = introAudioPaths(course);
     for (const phrase of course.phrases) {
       const path = paths[phrase.text.normalize("NFC").trim()];
-      if (course.speechLocale === "ko-KR") assert.equal(path, undefined, phrase.text);
-      else assert.ok(path, `${course.slug}: ${phrase.text}`);
+      assert.ok(path, `${course.slug}: ${phrase.text}`);
+      if (course.speechLocale === "ko-KR") assert.match(path, /^\/audio\/yo\/ko\/v1\/\d{3}\.mp3$/);
     }
   }
   for (const corpus of Object.values(interestCorpus)) {
@@ -101,8 +116,8 @@ test("displayed phrases resolve only to recordings published for their language"
     assert.equal(texts.length, 12);
     for (const text of texts) {
       const path = interestAudioPath(corpus.speechLocale, text);
-      if (corpus.speechLocale === "ko-KR") assert.ok(!path, text);
-      else assert.ok(path, `${corpus.speechLocale}: ${text}`);
+      assert.ok(path, `${corpus.speechLocale}: ${text}`);
+      if (corpus.speechLocale === "ko-KR") assert.match(path, /^\/audio\/yo\/ko\/v1\/\d{3}\.mp3$/);
     }
   }
   const italian = recordings.filter(item => item.locale === "it-IT");
@@ -122,9 +137,7 @@ test("displayed phrases resolve only to recordings published for their language"
 
 test("the corrected Italian prompts use Violetta, not the rejected originals", () => {
   const plan = buildPremiumAudioPlan("all");
-  const remaining = { items: plan.items.filter(item => item.locale !== "ko-KR") };
-  assert.ok(plan.items.some(item => item.locale === "ko-KR"));
-  assert.deepEqual(remaining.items, []);
+  assert.deepEqual(plan.items, []);
   assert.equal(provenance.unpublishedSources.filter(item => item.locale === "it-IT").length, 2);
   for (const text of ["di / e", "Montréal / Bologna / Roma / Paris"]) {
     assert.equal(publishedPremiumAudioPath("it-IT", text), undefined);
@@ -132,6 +145,6 @@ test("the corrected Italian prompts use Violetta, not the rejected originals", (
     assert.ok(path.startsWith("/audio/yo/italian-voice/v1/"));
     assert.equal(buildPublicAudioUrl(path), path);
   }
-  assert.ok(buildPremiumAudioPlan("introductions").coverage.every(row => row.language === "ko" ? row.recorded === 0 && row.missing === 19 : row.missing === 0));
-  assert.ok(buildPremiumAudioPlan("interests").coverage.every(row => row.language === "ko" ? row.recorded === 0 && row.missing === 12 : row.recorded === 12 && row.missing === 0));
+  assert.ok(buildPremiumAudioPlan("introductions").coverage.every(row => row.recorded === row.total && row.missing === 0));
+  assert.ok(buildPremiumAudioPlan("interests").coverage.every(row => row.recorded === 12 && row.missing === 0));
 });

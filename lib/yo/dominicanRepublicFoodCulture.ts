@@ -942,8 +942,8 @@ const quizQuestions: Dom3QuizQuestion[] = [
     type: lstr("Espagnol caribeen", "Caribbean Spanish", "Español caribeño"),
     prompt: lstr("Que peut vouloir dire guagua en espagnol caribeen ?", "What can guagua mean in Caribbean Spanish?", "¿Qué puede significar guagua en español caribeño?"),
     options: [
-      { id: "a", target: "un bus ou minibus", translation: lstr("Transport collectif.", "Public transport.", "Transporte colectivo.") },
-      { id: "b", target: "un reçu", translation: lstr("Papier de paiement.", "Payment paper.", "Recibo.") },
+      { id: "a", target: "un autobús o minibús", translation: lstr("Transport collectif.", "Public transport.", "Transporte colectivo.") },
+      { id: "b", target: "un recibo", translation: lstr("Papier de paiement.", "Payment paper.", "Recibo.") },
       { id: "c", target: "un café", translation: lstr("Boisson chaude.", "Hot drink.", "Bebida caliente.") },
     ],
     correctOptionId: "a",

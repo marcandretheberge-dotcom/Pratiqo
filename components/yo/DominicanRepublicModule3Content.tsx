@@ -29,6 +29,7 @@ import {
   YoBreadcrumb,
   type YoBreadcrumbItem,
 } from "@/components/yo/YoBreadcrumb";
+import { dominicanPracticeNote } from "@/lib/yo/audio/dominicanPracticeCopy";
 import { YoSpeechButton } from "@/components/yo/YoSpeechButton";
 import { DominicanRepublicCultureChallenge } from "@/components/yo/DominicanRepublicModule3Interactive";
 import { YoFlashcardPreview } from "@/components/yo/YoFlashcardPreview";
@@ -117,11 +118,6 @@ const LABELS = {
     fr: "Ces fiches sont pensées pour l'impression : phrases courtes, roleplay et checklist.",
     en: "These sheets are designed for print: short phrases, roleplay, and checklists.",
     es: "Estas hojas están pensadas para imprimir: frases cortas, roleplay y listas.",
-  },
-  noAudioPlayback: {
-    fr: "Audio de pratique intégré au navigateur. La voix peut varier selon l'appareil.",
-    en: "Practice audio uses your browser voice. Voice quality may vary by device.",
-    es: "El audio de práctica usa la voz del navegador. La calidad puede variar según el dispositivo.",
   },
   browserAudio: {
     fr: "Audio de pratique",
@@ -746,11 +742,7 @@ function FlashcardsSection({ locale }: { locale: YoLocale }) {
               : "32 cartes rapides: plats, boissons, paiement, lieux et musique"
         }
         sectionClassName="pt-3 sm:pt-4"
-        // Browser-only audio button shared with every other Module 3
-        // surface (no MP3, no manifest, no OpenAI dependency). Uses a
-        // serializable string discriminator because YoFlashcardPreview
-        // is a client component mounted from this server component
-        // (RSC boundary forbids function props).
+        // Keep the practice audio choice serializable across the client boundary.
         audioMode="browser-speech"
       />
     </div>
@@ -881,7 +873,7 @@ function AudioNoticeSection({ locale }: { locale: YoLocale }) {
               {label(locale, LABELS.browserAudio)}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-[#0F6E56]/70">
-              {label(locale, LABELS.noAudioPlayback)}
+              {label(locale, dominicanPracticeNote)}
             </p>
           </div>
         </div>

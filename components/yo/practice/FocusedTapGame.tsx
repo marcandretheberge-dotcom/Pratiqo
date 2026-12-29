@@ -26,20 +26,27 @@ function show(view: string) {
 
 type Props = Omit<ComponentProps<typeof TapGame>, "focus"> & {
   focusTitle: string; startOpen?: boolean; exerciseId?: string;
+  recordings?: Readonly<Record<string, string>>;
   deviceVoice?: boolean; passes?: number; audio?: NonNullable<ComponentProps<typeof TapGame>["focus"]>["audio"];
 };
-export function FocusedTapGame({ focusTitle, startOpen = false, exerciseId = "jeu", passes, audio, deviceVoice = false, ...props }: Props) {
+export function FocusedTapGame({ focusTitle, startOpen = false, exerciseId = "jeu", passes, audio, recordings, deviceVoice = false, ...props }: Props) {
   const view = useExerciseView();
   // TapGame supplies a visible cue, selected option or revealed model, never the hidden answer.
-  const preview = deviceVoice && !audio;
+  const usePronunciation = (deviceVoice || !!recordings) && !audio;
   const voiceLabel = { fr: "Voix de l’appareil", en: "Device voice", es: "Voz del dispositivo" }[props.locale];
   return <TapGame {...props} focus={{
     label: focusTitle, active: view === null ? startOpen : view === exerciseId, passes,
-    speakModelAfterCue: preview,
-    audio: preview ? (text, hold) => text ? <div data-audio-source="device-preview">
-      <small>{voiceLabel}</small>
-      <IntroAudio key={text} text={text} speechLocale={props.language} locale={props.locale} label={voiceLabel} onUnavailable={hold}/>
-    </div> : null : audio,
+    speakModelAfterCue: usePronunciation,
+    audio: usePronunciation ? (text, hold) => {
+      if (!text) return null;
+      const path = recordings && Object.hasOwn(recordings, text) ? recordings[text] : undefined;
+      if (!path && !deviceVoice) return null;
+      return <div data-audio-source={path ? "recording" : "device-preview"}>
+        {!path && <small>{voiceLabel}</small>}
+        <IntroAudio key={text} text={text} path={path} speechLocale={props.language} locale={props.locale}
+          label={path ? text : voiceLabel} recordedOnly={!deviceVoice} onUnavailable={hold}/>
+      </div>;
+    } : audio,
     open: () => show(exerciseId), close: () => show("intro"),
   }} />;
 }

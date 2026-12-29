@@ -10,7 +10,7 @@ const courses = {
   espagnol: "/audio/yo/premium/es-MX/",
   "francais-quebec": "/audio/yo/premium/fr-CA/",
   "portugais-bresil": "/audio/yo/pt-br/",
-  japonais: null, mandarin: "/audio/yo/zh/", coreen: null, italien: "/audio/yo/italian-voice/",
+  japonais: null, mandarin: "/audio/yo/zh/", coreen: "/audio/yo/ko/v1/", italien: "/audio/yo/italian-voice/",
 };
 
 async function audio(page, scope, path) {
@@ -70,17 +70,24 @@ async function eastern(page, path) {
   assert.equal(await frame.locator(".journey-label").innerText(), title);
 }
 
-async function korean(page) {
+async function korean(page, path) {
   const game = page.locator("dialog.yt-focus-dialog");
   await page.locator(".yt-start").tap();
-  const play = game.locator('[data-audio-source] button').first();
-  await play.tap();
-  assert.deepEqual(await page.evaluate(() => window.spoken), [["ko-KR", "ㅁ + ㅜ + ㄴ"]]);
+  const clip = game.locator('[data-audio-source="recording"]');
+  async function listen(name) {
+    const src = path + name + ".mp3";
+    for (const speed of [1, 0.78]) {
+      if (speed !== 1) await clip.locator("button[aria-pressed]").tap();
+      await clip.getByRole("button").first().tap();
+      await page.waitForFunction(([src, speed]) => window.endedClips.some(([p, rate, time]) =>
+        p === src && Math.abs(rate - speed) < 0.01 && time > 0.3), [src, speed]);
+    }
+  }
+  await listen("020");
   await game.getByRole("button", { name: "문", exact: true }).tap();
   await game.getByRole("button", { name: "Vérifier" }).tap();
   await game.locator('[data-outcome="correct"]').waitFor();
-  await play.tap();
-  assert.deepEqual(await page.evaluate(() => window.spoken.at(-1)), ["ko-KR", "문"]);
+  await listen("021");
   await game.getByRole("button", { name: "Continuer" }).tap();
   await game.locator(".yt-tiles").waitFor();
   assert.equal(await game.locator("[data-audio-source]").count(), 0, "Do not speak the solution of an unanswered tile puzzle");
@@ -143,24 +150,20 @@ test("Mobile course units retain the active lesson across a reload", { skip: !ba
         }
         // Observe genuine audio-clock progression, including detached Audio elements.
         window.courseSounds = [];
+        window.endedClips = [];
         window.Audio = class extends window.Audio {
           constructor(src) {
             super(src);
+            this.addEventListener("ended", () => {
+              window.endedClips.push([new URL(this.currentSrc).pathname, this.playbackRate, this.currentTime]);
+            });
             this.addEventListener("timeupdate", () => {
               if (this.currentTime > 0 && this.currentSrc) window.courseSounds.push(new URL(this.currentSrc).pathname);
             });
           }
         };
         if (slug === "coreen") {
-          // Headless runners have no Korean voice. Verify what is sent to the device.
-          window.spoken = [];
-          Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class {
-            constructor(text) { this.text = text; }
-          } });
-          Object.defineProperty(window, "speechSynthesis", { value: Object.assign(new EventTarget(), {
-            getVoices: () => [{ lang: "ko-KR" }], cancel() {},
-            speak(item) { window.spoken.push([item.lang, item.text]); item.onstart(); item.onend(); },
-          }) });
+          Object.defineProperty(window, "speechSynthesis", { configurable: true, value: undefined });
         }
       }, slug);
       const skip = page.locator("[data-cinema-id] .yo-film-skip");
@@ -172,7 +175,7 @@ test("Mobile course units retain the active lesson across a reload", { skip: !ba
       if (slug !== "coreen") await skip.tap();
       await cookies.tap();
       if (slug === "italien") await italian(page, path);
-      else if (slug === "coreen") await korean(page);
+      else if (slug === "coreen") await korean(page, path);
       else if (slug === "japonais" || slug === "mandarin") await eastern(page, path);
       else await cards(page, path);
       await noOverflow(page);

@@ -5,6 +5,7 @@ import path from "node:path";
 import * as React from "react";
 import { JapaneseCourseAudio } from "@/components/yo/japanese/JapaneseCourseAudio";
 import { getJapaneseFoundationAudioItem } from "@/lib/yo/audio/japaneseFoundationAudio";
+import { japaneseCourseUnits } from "@/lib/yo/japaneseCourse";
 import type { YoLocale } from "@/lib/yo/types";
 
 const require = createRequire(path.join(process.cwd(), "package.json"));
@@ -234,6 +235,22 @@ test("a synchronous media failure gives the same usable retry path", () => {
   fireEvent.click(view.getByRole("button", { name: `Listen : ${FIRST}` }));
   assert.ok(view.getByRole("status"));
   assert.ok(view.getByRole("button", { name: `Listen : ${FIRST}` }));
+});
+
+test("the extended roleplay lines play at both speeds even without a Storage origin", () => {
+  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const text = japaneseCourseUnits[8].roleplay.turns[0].line.ja;
+  const view = render(node(text));
+  const listen = () => view.getByRole("button", { name: "Listen : " + text });
+  assert.equal(audioCalls.length, 0);
+  fireEvent.click(listen());
+  assert.match(audioCalls[0].initialSrc, /^\/audio\/yo\/extension\/ja\/\d{3}\.mp3$/);
+  assert.equal(audioCalls[0].playbackRate, 1);
+  fireEvent.click(view.getByRole("button", { name: "1× · Slow down" }));
+  fireEvent.click(listen());
+  assert.equal(audioCalls[1].initialSrc, audioCalls[0].initialSrc);
+  assert.equal(audioCalls[1].playbackRate, 0.78);
+  assert.equal(audioCalls[1].preservesPitch, true);
 });
 
 test("missing configuration or unknown text never silently substitutes browser speech", () => {

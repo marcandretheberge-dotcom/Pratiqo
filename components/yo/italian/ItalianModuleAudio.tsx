@@ -97,7 +97,12 @@ function RecordedModuleAudio({ text, locale, onListen, label, autoPlay = false }
       /^\/audio\/yo\/de\/german-course-foundations\/v1\/german-standard\/sentence\/[a-z0-9-]+\.mp3$/.test(storagePath);
     const bundledPortuguese = language === "pt-BR" && storagePath &&
       /^\/audio\/yo\/pt-br\/portuguese-course-foundations\/v1\/brazilian-portuguese\/sentence\/[a-z0-9-]+\.mp3$/.test(storagePath);
-    const source = bundledGerman || bundledPortuguese ? storagePath : storagePath && buildPublicAudioUrl(storagePath);
+    // Only the current language's server-projected extension files are local.
+    // Keep the existing allowlists for hosted, premium and legacy recordings.
+    const extension = storagePath?.match(/^\/audio\/yo\/extension\/(de|pt|it)\/\d{3}\.mp3$/)?.[1];
+    const bundledExtension = extension === (language === "pt-BR" ? "pt" : language);
+    if (storagePath?.startsWith("/audio/yo/extension/") && !bundledExtension) { setError("unavailable"); return; }
+    const source = bundledGerman || bundledPortuguese || bundledExtension ? storagePath : storagePath && buildPublicAudioUrl(storagePath);
     const url = slow && source ? indexedPlaybackPath(source) : source;
     if (!url || typeof window.Audio !== "function") { setError("unavailable"); return; }
 

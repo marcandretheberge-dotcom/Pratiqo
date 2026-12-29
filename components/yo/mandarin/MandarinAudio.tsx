@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Square, Volume2 } from "lucide-react";
 import audioPaths from "@/lib/yo/mandarin/audioPaths.json";
+import extension from "@/lib/yo/audio/extension/zh.json";
+import { recordingFor } from "@/lib/yo/audio/extension/recordings";
 import toneAssets from "@/lib/yo/mandarin/toneAssets.json";
 import { L } from "@/lib/yo/mandarin/types";
 import type { YoLocale } from "@/lib/yo/types";
@@ -33,7 +35,7 @@ export function MandarinAudio({
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
   const [failed, setFailed] = useState(false);
-  const path = tone ? toneAssets[tone].src : (audioPaths as Record<string, string>)[text];
+  const path = tone ? toneAssets[tone].src : recordingFor(audioPaths, text) ?? recordingFor(extension, text);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stop = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);

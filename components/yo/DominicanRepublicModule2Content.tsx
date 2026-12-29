@@ -5,7 +5,7 @@
  * Design contract:
  *   - No "use client". Pure server render — no hooks, no browser APIs.
  *   - Arrival dialogues use an asset-gated listening lesson. Other practice
- *     surfaces retain their browser-speech controls.
+ *     surfaces prefer the recorded practice voice and can use device speech.
  *   - No checkout, no payment gating, no Stripe, no Supabase.
  *   - Static reveal sections (quiz, mini-mission) use <details>/<summary>.
  *     The arrival listening lesson is an interactive client component.
@@ -38,6 +38,7 @@ import {
   YoBreadcrumb,
   type YoBreadcrumbItem,
 } from "@/components/yo/YoBreadcrumb";
+import { dominicanPracticeNote } from "@/lib/yo/audio/dominicanPracticeCopy";
 import { YoSpeechButton } from "@/components/yo/YoSpeechButton";
 import { YoArrivalListeningLesson } from "@/components/yo/YoArrivalListeningLesson";
 import { YoFlashcardPreview } from "@/components/yo/YoFlashcardPreview";
@@ -136,11 +137,6 @@ const LABEL_AUDIO_COMING = lstr(
   "Audio de pratique",
   "Practice audio",
   "Audio de práctica",
-);
-const LABEL_AUDIO_NOTE = lstr(
-  "Pour les phrases, les cartes et les réponses d'exercice, la voix du navigateur peut varier selon l'appareil.",
-  "For phrases, flashcards, and exercise answers, the browser voice may vary by device.",
-  "En las frases, las tarjetas y las respuestas de los ejercicios, la voz del navegador puede variar según el dispositivo.",
 );
 const LABEL_WORKSHEETS = lstr(
   "Cahier imprimable",
@@ -312,7 +308,7 @@ function AudioPracticeNote({ locale }: { locale: YoLocale }) {
         data-yo-browser-audio-note
       >
         <p className="text-sm font-semibold leading-relaxed">
-          {t(LABEL_AUDIO_NOTE, locale)}
+          {t(dominicanPracticeNote, locale)}
         </p>
       </div>
     </section>
@@ -618,9 +614,7 @@ function FlashcardsSection({ locale }: { locale: YoLocale }) {
         title={t(LABEL_FLASHCARDS_TITLE, locale)}
         subtitle={t(LABEL_HINT, locale)}
         sectionClassName="pt-3 sm:pt-4"
-        // Flashcards retain browser speech; the arrival dialogues use
-        // their own recordings. The serializable discriminator crosses
-        // the Server-to-Client boundary without a function prop.
+        // This serializable mode selects the same practice audio on the cards.
         audioMode="browser-speech"
       />
     </div>

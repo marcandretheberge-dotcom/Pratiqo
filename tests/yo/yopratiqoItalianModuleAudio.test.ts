@@ -5,6 +5,10 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import * as React from "react";
 import { ItalianModuleAudio } from "@/components/yo/italian/ItalianModuleAudio";
+import { ItalianAudioProvider } from "@/components/yo/italian/ItalianAudioProvider";
+import de from "@/lib/yo/audio/extension/de.json";
+import pt from "@/lib/yo/audio/extension/pt.json";
+import it from "@/lib/yo/audio/extension/it.json";
 import { getItalianBolognaAudioItem, italianBolognaAudio } from "@/lib/yo/audio/italianBolognaAudio";
 import type { YoLocale } from "@/lib/yo/types";
 
@@ -99,6 +103,32 @@ test("a listening exercise can hide its stimulus from every accessible button la
   fireEvent.click(play);
   assert.ok(view.getByRole("button", { name: "Stop : the message" }));
 });
+
+for (const [language, index] of [["de", de], ["pt-BR", pt], ["it", it]] as const) {
+  test(language + " course extensions play only their own published files at both speeds", () => {
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const [text, path] = Object.entries(index)[0];
+    const player = (src: string) => React.createElement(ItalianAudioProvider, {
+      language, paths: { [text]: src }, children: node(text),
+    });
+    const view = render(player(path));
+    const play = () => fireEvent.click(view.getByRole("button", { name: "Listen : " + text }));
+    assert.equal(audioCalls.length, 0);
+    play();
+    assert.equal(audioCalls[0].initialSrc, path);
+    assert.equal(audioCalls[0].playbackRate, 1);
+    fireEvent.click(view.getByRole("button", { name: "1× · Slow down" }));
+    play();
+    assert.equal(audioCalls[1].initialSrc, path);
+    assert.equal(audioCalls[1].playbackRate, 0.78);
+    assert.equal(audioCalls[1].preservesPitch, true);
+    process.env.NEXT_PUBLIC_SUPABASE_URL = ORIGIN;
+    view.rerender(player(Object.values(language === "de" ? pt : de)[0]));
+    play();
+    assert.equal(audioCalls.length, 2, "cross-language paths are rejected even with Storage configured");
+    assert.ok(view.getByRole("status"));
+  });
+}
 
 test("slow playback uses the same MP3 at 0.78 speed while preserving pitch", () => {
   const view = render(node());

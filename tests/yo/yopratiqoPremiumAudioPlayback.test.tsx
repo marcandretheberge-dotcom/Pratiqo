@@ -23,6 +23,8 @@ import { italianViolettaPath } from "@/lib/yo/audio/italianPremium";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { indexedPlaybackPath } from "@/lib/yo/audio/indexedPlayback";
+import { foundationPhrasePaths } from "@/lib/yo/foundations/audio.server";
+import retakes from "../../docs/product/yopratiqo-foundation-retakes.json";
 
 const require = createRequire(`${process.cwd()}/package.json`);
 const { JSDOM } = require("jsdom");
@@ -131,6 +133,32 @@ test("German and Portuguese course players use the indexed clip only at reduced 
   }
 });
 
+test("all eleven foundation retakes play at both speeds without the device or answer disclosure", () => {
+  for (const { locale, text, storagePath } of retakes.clips) {
+    const language = locale === "en-CA" ? "en" : locale === "es-MX" ? "es" : "fr-CA";
+    const paths = foundationPhrasePaths(language, [text]);
+    let listens = 0;
+    const view = render(<ItalianAudioProvider language={language} paths={paths}>
+      <ItalianModuleAudio text={text} locale="en" label="Recording" onListen={() => listens++}/>
+    </ItalianAudioProvider>);
+    for (const rate of [1, 0.78]) {
+      if (rate !== 1) fireEvent.click(view.getByRole("button", { name: /Slow down/ }));
+      const before = listens;
+      fireEvent.click(view.getByRole("button", { name: "Listen : Recording" }));
+      const audio = audioCalls.at(-1)!;
+      assert.equal(audio.initialSrc, storagePath);
+      assert.equal(audio.playbackRate, rate);
+      assert.equal(audio.preservesPitch, true);
+      assert.equal(listens, before);
+      act(() => { audio.emit("playing"); audio.emit("playing"); audio.emit("ended"); });
+      assert.equal(listens, before + 1);
+      assert.equal(lessonAudioIsBusy(), false);
+    }
+    view.unmount();
+  }
+  assert.equal(voiceReads, 0);
+});
+
 test("a previously missing instrument word plays Violetta without device speech", () => {
   const text = "il liutaio";
   const paths = courseAudioPaths([text]);
@@ -193,13 +221,15 @@ test("the Italian provider plays its published local MP3 and stops cleanly", () 
   assert.equal(lessonAudioIsBusy(), false);
 });
 
-test("the eight recorded interest corpora play their exact locale without a device voice", () => {
-  const recorded = Object.values(interestCorpus).filter(corpus => corpus.speechLocale !== "ko-KR");
-  assert.equal(recorded.length, 8);
+test("all nine recorded interest corpora play their exact locale without a device voice", () => {
+  const recorded = Object.values(interestCorpus);
+  assert.equal(recorded.length, 9);
   for (const corpus of recorded) {
     const text = corpus.venues.art.question.text;
     const path = interestAudioPath(corpus.speechLocale, text);
-    assert.ok(path?.startsWith(corpus.speechLocale === "it-IT" ? "/audio/yo/italian-voice/v1/" : "/audio/yo/premium/"), corpus.speechLocale);
+    const prefix = corpus.speechLocale === "it-IT" ? "/audio/yo/italian-voice/v1/"
+      : corpus.speechLocale === "ko-KR" ? "/audio/yo/ko/v1/" : `/audio/yo/premium/${corpus.speechLocale}/`;
+    assert.ok(path?.startsWith(prefix), corpus.speechLocale);
     const before = audioCalls.length;
     const view = render(<IntroAudio text={text} speechLocale={corpus.speechLocale} path={path} locale="en"/>);
     fireEvent.click(view.getByRole("button", { name: "Listen to the message" }));
@@ -212,9 +242,9 @@ test("the eight recorded interest corpora play their exact locale without a devi
   assert.equal(lessonAudioIsBusy(), false);
 });
 
-test("Korean interest playback reports an unavailable device voice without claiming a recording or a listen", () => {
+test("unpublished Korean text reports an unavailable device voice without claiming a recording or a listen", () => {
   const corpus = Object.values(interestCorpus).find(corpus => corpus.speechLocale === "ko-KR")!;
-  const text = corpus.venues.art.question.text;
+  const text = "아직 녹음되지 않은 문장입니다.";
   const path = interestAudioPath(corpus.speechLocale, text);
   assert.equal(path, undefined);
   let heard = 0;

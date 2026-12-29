@@ -103,22 +103,16 @@ test("Mobile introduction, recording and saved answer on the real course route",
       await openLesson(page, true);
       const frame = page.locator("dialog.journey-frame:modal");
       await checkLayout(page);
-      // The second phrase is bundled for each recorded introduction. Korean uses the device voice.
+      // The second phrase in each course must play without a system voice.
       const clip = frame.locator("[data-pronunciation-state]").nth(1);
       const phrase = c.phrases.find(p => p.id === c.missions[0].phrases[1]);
       const path = paths[phrase.text];
       const play = clip.getByRole("button").first();
-      if (c.language === "ko") {
+      assert.ok(path?.startsWith("/audio/yo/"), phrase.text);
+      for (const speed of [1, 0.78]) {
+        if (speed !== 1) await clip.locator("button[aria-pressed]").tap();
         await play.tap();
-        await clip.locator('[role="status"]').waitFor();
-        assert.equal(await clip.getAttribute("data-pronunciation-state"), "idle");
-      } else {
-        assert.ok(path?.startsWith("/audio/yo/"), phrase.text);
-        for (const speed of [1, 0.78]) {
-          if (speed !== 1) await clip.locator("button[aria-pressed]").tap();
-          await play.tap();
-          await page.waitForFunction(([src, rate]) => window.playedClips.some(([p, v]) => p === src && Math.abs(v - rate) < 0.01), [path, speed]);
-        }
+        await page.waitForFunction(([src, rate]) => window.playedClips.some(([p, v]) => p === src && Math.abs(v - rate) < 0.01), [path, speed]);
       }
       await frame.locator("[data-journey-check]").tap();
       const question = frame.locator("[data-intro-question]");

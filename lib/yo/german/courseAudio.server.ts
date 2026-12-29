@@ -1,3 +1,5 @@
+import extension from "../audio/extension/de.json";
+import { recordingFor } from "../audio/extension/recordings";
 import { germanPublishedAudio } from "./courseAudioPublished";
 import {
   assessmentSpeech,
@@ -24,7 +26,7 @@ export function germanAudioPaths(
   return Object.fromEntries(
     texts.flatMap((text) => {
       const key = text.normalize("NFC").trim(),
-        path = germanPublishedAudio[key];
+        path = recordingFor(germanPublishedAudio, key) ?? recordingFor(extension, key);
       return path ? [[key, path]] : [];
     }),
   );

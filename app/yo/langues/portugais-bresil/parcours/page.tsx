@@ -6,10 +6,10 @@ import {
   portugueseCourseUnits,
   portugueseFinal,
   portugueseCultureFinal,
+  portugueseExtendedFinal,
 } from "@/lib/yo/portuguese/courseData";
-import { portuguesePublishedAudio } from "@/lib/yo/portuguese/courseAudioPublished";
-import { portugueseUnitSpeech } from "@/lib/yo/portuguese/courseAudio.server";
-import { assessmentSpeech } from "@/lib/yo/italian/course/courseSpeech";
+import { portugueseAudioPaths } from "@/lib/yo/portuguese/courseAudio.server";
+import { foundationPlaybackTexts } from "@/lib/yo/foundations/audio.server";
 import { getYoLocale } from "@/lib/yo/localize";
 type Query = { lang?: string | string[] };
 export async function generateMetadata({
@@ -38,12 +38,14 @@ export default async function PortugueseCoursePage({
       catalog={portugueseCatalog}
       sources={portugueseSources}
       audioReady={[
-        ...portugueseCourseUnits.flatMap(portugueseUnitSpeech),
-        ...assessmentSpeech(portugueseFinal),
-        ...assessmentSpeech(portugueseCultureFinal),
-      ].every((text) =>
-        Boolean(portuguesePublishedAudio[text.normalize("NFC").trim()]),
-      )}
+        ...portugueseCourseUnits,
+        portugueseFinal,
+        portugueseCultureFinal,
+        portugueseExtendedFinal,
+      ].every(content => {
+        const paths = portugueseAudioPaths(content);
+        return foundationPlaybackTexts(content).every(text => Boolean(paths[text]));
+      })}
     />
   );
 }

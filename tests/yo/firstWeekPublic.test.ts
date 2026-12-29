@@ -32,7 +32,12 @@ for (const city of ["bologne", "montevideo"]) {
     }
     const first = course.sessions[0][0];
     assert.ok(course.tracks[course.audio[first.voice]]);
-    if (city === "bologne") assert.ok(course.tracks[course.audio[course.duoKey]]);
+    if (city === "bologne") {
+      assert.ok(course.tracks[course.audio[course.duoKey]]);
+      for (const line of ["Buongiorno, Nina!", "Ci vediamo lì?"]) {
+        assert.ok(course.tracks[course.audio[line]], line);
+      }
+    }
     const allowed = new Set(["index.html", "week.js", "voyage.js", week.image, "audio",
       "cahier.pdf", "corrige.pdf", "fiche-a.pdf", "fiche-b.pdf"]);
     if (city === "montevideo") allowed.add("repetis.mp4");

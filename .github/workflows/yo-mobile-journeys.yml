@@ -12,6 +12,8 @@ on:
       - 'scripts/prepare-semesters.cjs'
       - 'scripts/test-semesters.cjs'
       - 'public/audio/yo/**'
+      - 'assets/yo-recordings/**'
+      - 'scripts/prepare-yo-recordings.mjs'
       - 'public/images/yo/**'
       - 'app/yo/**'
       - 'app/globals.css'
@@ -48,12 +50,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run prepare:yo-recordings
       - run: >-
           node --import tsx --test --test-concurrency=2
           tests/yo/firstWeekPublic.test.ts
           tests/yo/departureFilms.test.ts
           tests/yo/yopratiqoAdventure.test.tsx
           tests/yo/yopratiqoKoreanTravel.test.ts
+          tests/yo/yopratiqoCourseExtensionAudio.test.ts
+          tests/yo/yopratiqoGermanAudio.test.ts
+          tests/yo/yopratiqoPortugueseDepth.test.ts
+          tests/yo/yopratiqoDominicanRecordedAudio.test.ts
+          tests/yo/yoSpeechButton.test.ts
+          tests/yo/yopratiqoDominicanModule3QuizUx.test.ts
           tests/yo/yopratiqoCourseJourney.test.ts
           tests/yo/yopratiqoSharedWorldMap.test.tsx
           tests/yo/yopratiqoAllLanguageJourneys.test.ts
@@ -88,7 +97,7 @@ jobs:
   mobile:
     name: Mobile journeys on ${{ matrix.browser }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 22
     strategy:
       fail-fast: false
       matrix:
@@ -102,11 +111,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run prepare:yo-recordings
       - run: npx --no-install playwright install --with-deps "${{ matrix.browser }}"
       - name: Postcards, listening, lesson resume and all language maps
         env:
           REPLY_BROWSER: ${{ matrix.browser }}
-        run: node --test tests/yo/journeyReplies.test.mjs tests/yo/journeyLanguageMaps.test.mjs
+        run: node --test tests/yo/journeyReplies.test.mjs tests/yo/journeyLanguageMaps.test.mjs tests/yo/journeyDominicanAudio.test.mjs
+      - name: Recorded lesson audio at normal and reduced speed
+        env:
+          REPLY_BROWSER: ${{ matrix.browser }}
+        run: node --test tests/yo/journeyRecordedAudio.test.mjs
       - name: Passport, progress and stamps
         if: matrix.browser == 'chromium'
         run: node --test tests/yo/journeyPassport.test.mjs

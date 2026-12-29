@@ -12,9 +12,9 @@ import { selectIntroVoice } from "@/lib/yo/shared/releaseChoices";
 /** One cancellable playback session. Recordings first; a matching device voice is the fallback.
  * A buffer stall, failed play, hidden page or unmount always releases the pronunciation lock.
  * Neither a play request nor a failed recording counts as listening. */
-export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPlay = false, suppressAutoPlay, label, recordedOnly = false, playbackElement, onUnavailable }: {
+export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPlay = false, suppressAutoPlay, label, recordedOnly = false, playbackElement, onUnavailable, compact = false }: {
   text: string; speechLocale: string; path?: string; locale: YoLocale; onListen?: () => void; autoPlay?: boolean; suppressAutoPlay?: () => boolean; label?: string; recordedOnly?: boolean;
-  playbackElement?: () => HTMLAudioElement; onUnavailable?: () => void;
+  playbackElement?: () => HTMLAudioElement; onUnavailable?: () => void; compact?: boolean;
 }) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle"), [failed, setFailed] = useState(false), [needsTap, setNeedsTap] = useState(false), [slow, setSlow] = useState(false);
   const cleanup = useRef<(() => void) | null>(null), heard = useRef(onListen);
@@ -116,9 +116,18 @@ export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPla
   const active = state !== "idle";
   const say = (fr: string, en: string, es: string) => L(fr, en, es)[locale];
   const action = active ? say("Arrêter", "Stop", "Detener") : say("Écouter", "Listen", "Escuchar");
+  const speedLabel = say("Ralentir", "Slow down", "Más lento");
   return <div className="flex flex-wrap items-center gap-2" data-pronunciation-state={state}>
-    <button type="button" onClick={() => play(false)} aria-label={label ? `${action} : ${label}` : say("Écouter le message", "Listen to the message", "Escuchar el mensaje")} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 font-semibold text-emerald-950">{state === "loading" ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden/> : active ? <Square size={17} aria-hidden/> : <Volume2 size={20} aria-hidden/>}{action}</button>
-    <button type="button" aria-pressed={slow} onClick={() => { stop(); setSlow(!slow); }} className="min-h-11 px-2 text-sm text-slate-600 underline decoration-dotted underline-offset-4">{slow ? "0.78×" : "1×"} · {say("Ralentir", "Slow down", "Más lento")}</button>
+    <button type="button" onClick={() => play(false)} aria-label={label ? `${action} : ${label}` : say("Écouter le message", "Listen to the message", "Escuchar el mensaje")}
+      className={compact ? "inline-grid size-11 place-items-center rounded-full border border-emerald-300 bg-emerald-50 text-emerald-950" : "inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 font-semibold text-emerald-950"}>
+      {state === "loading" ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden/> : active ? <Square size={17} aria-hidden/> : <Volume2 size={20} aria-hidden/>}
+      {!compact && action}
+    </button>
+    <button type="button" aria-pressed={slow} onClick={() => { stop(); setSlow(!slow); }}
+      aria-label={compact ? speedLabel : undefined}
+      className={compact ? "min-h-11 min-w-11 rounded-full bg-emerald-50 px-1 text-xs font-semibold text-emerald-950" : "min-h-11 px-2 text-sm text-slate-600 underline decoration-dotted underline-offset-4"}>
+      {slow ? "0.78×" : "1×"}{!compact && " · " + speedLabel}
+    </button>
     {needsTap && <p role="status" className="basis-full text-sm font-medium text-amber-900" data-audio-tap-required>{say("La lecture automatique est bloquée ici. Touche Écouter pour entendre la phrase.", "Automatic playback was blocked. Tap Listen to hear the phrase.", "La reproducción automática está bloqueada. Toca Escuchar para oír la frase.")}</p>}
     {failed && <p role="status" className="basis-full text-sm text-amber-900">{say("Audio indisponible ici. Tu peux réessayer ou lire le message.", "Audio is unavailable here. Try again or read the message.", "Audio no disponible aquí. Puedes reintentar o leer el mensaje.")}</p>}
   </div>;

@@ -4,6 +4,8 @@ import Image from "next/image";
 import {Ticket,MapPin,Headphones,ArrowRight} from "lucide-react";
 import {ItalianCityArtwork} from "@/components/yo/italian/guided/ItalianCityArtwork";
 import {LearningAudio} from "@/components/yo/personalized/LearningAudio";
+import {ItalianAudioProvider} from "../ItalianAudioProvider";
+import passAudio from "@/lib/yo/audio/extension/it.json";
 import {passCities, type PassCity} from "@/lib/yo/passPilot/cities";
 import {pilotPath,submitRounds} from "@/lib/yo/passPilot/proof.client";
 import type {Order,Sku} from "@/lib/yo/passPilot/wallet";
@@ -55,7 +57,7 @@ export function PassDesk({city}:{city:PassCity}){
   :s.access&&s.eligible&&s.beat&&s.run?<section className="space-y-3"><p>Mission · {s.run.step+1}/4</p><h2 className="text-lg font-semibold">{s.beat.prompt}</h2>
    {(s.beat.audio || s.beat.transcript) && <div className="space-y-2">
      {s.beat.audio ? <><p><Headphones size={16} className="inline"/> Écouter en italien</p><audio key={s.beat.audio} controls preload="none" src={"/practice/it/bologna/"+s.beat.audio+".mp3"}/></> :
-       <LearningAudio text={s.beat.transcript!} label="la phrase en italien" locale="fr" />}
+       <ItalianAudioProvider paths={passAudio}><LearningAudio text={s.beat.transcript!} label="la phrase en italien" locale="fr" /></ItalianAudioProvider>}
      {s.beat.transcript && <details><summary>Lire la phrase</summary><p lang="it">{s.beat.transcript}</p></details>}
    </div>}
    {s.beat.options.map((v,i)=><button key={v} disabled={busy} className={alt} onClick={()=>act({action:"answer",choice:i,step:s.run!.step,attempt:s.run!.attempt})}>{v}</button>)}<p role="status">{s.feedback}</p></section>

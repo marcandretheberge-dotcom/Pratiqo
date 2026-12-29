@@ -6,10 +6,10 @@ import {
   germanCourseUnits,
   germanFinal,
   germanCultureFinal,
+  germanExtendedFinal,
 } from "@/lib/yo/german/courseData";
-import { germanPublishedAudio } from "@/lib/yo/german/courseAudioPublished";
-import { germanUnitSpeech } from "@/lib/yo/german/courseAudio.server";
-import { assessmentSpeech } from "@/lib/yo/italian/course/courseSpeech";
+import { germanAudioPaths } from "@/lib/yo/german/courseAudio.server";
+import { foundationPlaybackTexts } from "@/lib/yo/foundations/audio.server";
 import { getYoLocale } from "@/lib/yo/localize";
 type Query = { lang?: string | string[] };
 export async function generateMetadata({
@@ -38,12 +38,14 @@ export default async function GermanCoursePage({
       catalog={germanCatalog}
       sources={germanSources}
       audioReady={[
-        ...germanCourseUnits.flatMap(germanUnitSpeech),
-        ...assessmentSpeech(germanFinal),
-        ...assessmentSpeech(germanCultureFinal),
-      ].every((text) =>
-        Boolean(germanPublishedAudio[text.normalize("NFC").trim()]),
-      )}
+        ...germanCourseUnits,
+        germanFinal,
+        germanCultureFinal,
+        germanExtendedFinal,
+      ].every(content => {
+        const paths = germanAudioPaths(content);
+        return foundationPlaybackTexts(content).every(text => Boolean(paths[text]));
+      })}
     />
   );
 }

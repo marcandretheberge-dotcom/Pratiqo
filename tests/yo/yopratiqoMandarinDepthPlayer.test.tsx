@@ -264,8 +264,24 @@ cases.push(["both finals save real checked answers without adding final content 
   }
 }]);
 
+cases.push(["published extension words play locally at both speeds", async () => {
+  const text = mandarinUnits[8].vocabulary[0].hanzi;
+  const view = render(<MandarinAudio text={text} locale="en"/>);
+  const listen = view.getByRole("button", { name: "Listen : " + text });
+  assert.equal(audios.length, 0);
+  fireEvent.click(listen);
+  assert.match(audios[0].src, /^\/audio\/yo\/extension\/zh\/\d{3}\.mp3$/);
+  assert.equal(audios[0].playbackRate, 1);
+  fireEvent.click(view.getByRole("button", { name: "1×" }));
+  assert.equal(audios[0].paused, true);
+  fireEvent.click(listen);
+  assert.equal(audios[1].src, audios[0].src);
+  assert.equal(audios[1].playbackRate, 0.8);
+  assert.equal(audios[1].preservesPitch, true);
+}]);
+
 cases.push(["unpublished phrases show honest recording availability and existing recordings stop for nearby speech or cinema", async () => {
-  let view = render(<MandarinAudio text={mandarinUnits[8].vocabulary[0].hanzi} locale="en"/>);
+  let view = render(<MandarinAudio text="unpublished depth example" locale="en"/>);
   assert.ok(view.getByText("No published recording for this phrase. Practise with the text and pinyin."));
   assert.equal(view.queryByRole("button", { name: /Listen/ }), null); assert.equal(audios.length, 0);
   view.unmount(); view = render(<MandarinAudio text="你好！" locale="en"/>);
