@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import path from "node:path";
 import * as React from "react";
+import { jsx } from "react/jsx-runtime";
 import { ItalianModuleAudio } from "@/components/yo/italian/ItalianModuleAudio";
 import { ItalianAudioProvider } from "@/components/yo/italian/ItalianAudioProvider";
 import de from "@/lib/yo/audio/extension/de.json";
@@ -108,9 +109,9 @@ for (const [language, index] of [["de", de], ["pt-BR", pt], ["it", it]] as const
   test(language + " course extensions play only their own published files at both speeds", () => {
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     const [text, path] = Object.entries(index)[0];
-    const player = (src: string) => React.createElement(ItalianAudioProvider, {
+    const player = (src: string) => jsx(ItalianAudioProvider, {
       language, paths: { [text]: src }, children: node(text),
-    });
+    } satisfies React.ComponentProps<typeof ItalianAudioProvider>);
     const view = render(player(path));
     const play = () => fireEvent.click(view.getByRole("button", { name: "Listen : " + text }));
     assert.equal(audioCalls.length, 0);
