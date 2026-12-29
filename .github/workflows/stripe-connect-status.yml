@@ -1,0 +1,65 @@
+name: Stripe status check
+
+# Scheduling only. The comparison itself is /api/cron/stripe-connect-status.
+#
+# Off until the repository variable STRIPE_STATUS_CHECK is set:
+#   report : count what would change, save nothing
+#   apply  : also save it
+#
+# This repository is public, so these logs show only whether the check worked.
+# The totals are in the site's private logs.
+on:
+  schedule:
+    - cron: "41 9 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "report = look only, apply = save the differences"
+        type: choice
+        options: [report, apply]
+        default: report
+
+permissions: {}
+
+concurrency:
+  group: stripe-connect-status
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch'
+      || vars.STRIPE_STATUS_CHECK == 'report'
+      || vars.STRIPE_STATUS_CHECK == 'apply' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      # No checkout or dependency scripts receive the production cron credential.
+      - name: Ask the site to compare teacher statuses with Stripe
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          MODE: ${{ inputs.mode || vars.STRIPE_STATUS_CHECK }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const secret = process.env.CRON_SECRET?.trim();
+          const mode = process.env.MODE === 'apply' ? 'apply' : 'report';
+          if (!secret) {
+            console.error('Stripe status check: CRON_SECRET is missing.');
+            process.exit(1);
+          }
+          try {
+            const response = await fetch(`https://www.pratiqo.ca/api/cron/stripe-connect-status?mode=${mode}`, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${secret}` },
+              redirect: 'error',
+              cache: 'no-store',
+              signal: AbortSignal.timeout(70_000),
+            });
+            console.log(`Stripe status check (${mode}): HTTP ${response.status}`);
+            if (!response.ok) process.exitCode = 1;
+          } catch {
+            console.error('Stripe status check: request failed.');
+            process.exitCode = 1;
+          }
+          NODE
