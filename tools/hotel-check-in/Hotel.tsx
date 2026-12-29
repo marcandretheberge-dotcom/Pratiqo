@@ -6,6 +6,8 @@ import {practiceRecap} from "../../lib/yo/scenarios/recap";
 import {PracticeRecap} from "./PracticeRecap";
 import {ProductionTransfer} from "./ProductionTransfer";
 import "./hotel.css";
+import { useScenarioSpeed } from "./ScenarioSpeed";
+import "./scenario-speed.css";
 import { installedOnDevice, practiceMedia } from "../../lib/yo/scenarios/practiceMedia";
 
 const locales:Locale[]=["fr","en","es"];
@@ -27,6 +29,7 @@ export function mountPractice(scenario:Practice){
   const [hintFor,setHintFor]=useState(""),[textFor,setTextFor]=useState(""),[heardFor,setHeardFor]=useState("");
   const [playing,setPlaying]=useState(""),[audioError,setAudioError]=useState(""),[pack,setPack]=useState<"saving"|"ready"|"failed">("saving"),[retry,setRetry]=useState(0);
   const player=useRef<HTMLAudioElement|null>(null), head=useRef<HTMLHeadingElement>(null), initial=useRef(true);
+  const { rate, speedControl } = useScenarioSpeed(player, lang);
   const visit=visits[mode], step=memory[mode], beat=visit.beats[step],prompt=beat?.prompt;
   // Bind each visible clue and listening gate to this exact question. A
   // render for the next question must not inherit a previous audio result.
@@ -70,6 +73,7 @@ export function mountPractice(scenario:Practice){
     player.current?.pause();player.current=null;
     if(playing===id){setPlaying("");return;}
     const a=new Audio(practiceMedia(id+".mp3"));player.current=a;setPlaying(id);setAudioError("");
+    a.playbackRate=rate;a.preservesPitch=true;
     const failed=()=>{if(player.current!==a)return;setPlaying("");setAudioError(id);if(id===voice?.id){markHelp();setTextFor(question);}};
     a.onerror=failed;a.onended=()=>{if(player.current===a){setPlaying("");if(id===voice?.id)setHeardFor(question);}};
     void a.play().catch(failed);
@@ -105,7 +109,8 @@ export function mountPractice(scenario:Practice){
     save(retryPractice(current,mode,index,typed));
   }
   const recap=practiceRecap(memory,visits,mode);
-  const listen=(id:string,label:string)=><button type="button" className="listen" aria-pressed={playing===id} onClick={()=>play(id)}>{playing===id?<Pause size={16}/>:<Volume2 size={16}/>} {playing===id?t("Pause","Pause","Pausa"):label}</button>;
+  const listen=(id:string,label:string)=>
+    <span className="scenario-audio"><button type="button" className="listen" aria-pressed={playing===id} onClick={()=>play(id)}>{playing===id?<Pause size={16}/>:<Volume2 size={16}/>} {playing===id?t("Pause","Pause","Pausa"):label}</button>{speedControl}</span>;
   return <main>
     <header><span className="brand"><img src={practiceMedia("icon.png")} width="26" height="26" alt=""/>YoPratiqo</span><label><Languages size={17}/><select aria-label={t("Langue de l’interface","Interface language","Idioma de la interfaz")} value={lang} onChange={e=>setLang(e.target.value as Locale)}>{locales.map(l=><option key={l} value={l}>{l.toUpperCase()}</option>)}</select></label></header>
     <section className="cover"><img className="scene" src={practiceMedia("desk.webp")} alt=""/><div className="cover-text"><span><MapPin size={14}/> {visit.city}</span><h1>{scenario.title[lang]}</h1></div></section>

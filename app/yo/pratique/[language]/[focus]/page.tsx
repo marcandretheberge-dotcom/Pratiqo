@@ -6,6 +6,7 @@ import { RememberStudy } from "@/components/yo/study/StudyBookmark";
 import { StudyLinks } from "@/components/yo/study/StudyLinks";
 import { learningLanguageId, learningLanguages } from "@/lib/yo/config/languages";
 import { getYoLocale, lstr, t } from "@/lib/yo/localize";
+import studyAudio from "@/lib/yo/study/audioPaths.json";
 import { loadStudyMaterial } from "@/lib/yo/study/material";
 import { sceneTitles, studyFocuses, studyHref, studyScenes, studyTracks } from "@/lib/yo/study/navigation";
 import { FocusedTapGame } from "@/components/yo/practice/FocusedTapGame";
@@ -33,10 +34,15 @@ export default async function StudyPage({ params, searchParams }: Props) {
   const vocabulary = wordRounds(lesson.terms.map((term, i) => ({ term, meaning: question.meanings[i] })));
   const answerField = { intermediate: "reply", grammar: "grammarAnswer", travel: "travelAnswer", vocabulary: "vocabAnswer" } as const;
   const field = answerField[focus];
+  const cue = focus === "grammar" ? lesson.grammarCue : lesson.speaker;
   const situation: TapRound = {
-    kind: "quiz", cue: focus === "grammar" ? lesson.grammarCue : lesson.speaker, prompt: question[focus],
+    kind: "quiz", cue, prompt: question[focus],
     answer: lesson[field], alternatives: studyScenes.filter(other => other !== scene).map(other => material[other][field]),
   };
+  // Keep the full index on the server. TapGame exposes the reply only after checking it.
+  const paths: Readonly<Record<string, string>> = studyAudio[language];
+  const recordings = Object.fromEntries([cue, situation.answer, ...lesson.terms]
+    .filter(text => Object.hasOwn(paths, text)).map(text => [text, paths[text]]));
   const rounds = focus === "vocabulary" ? [...vocabulary, situation] : [situation, ...vocabulary];
   const gameId = ["study", language, scene, focus].join(":");
   const nextScene = studyScenes[studyScenes.indexOf(scene) + 1];
@@ -61,7 +67,8 @@ export default async function StudyPage({ params, searchParams }: Props) {
       </nav>
       <article key={`${language}-${focus}-${scene}-${locale}`} className="space-y-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-7">
         <h2 className="text-xl font-bold">{t(sceneTitles[scene], locale)}</h2>
-        <FocusedTapGame key={gameId} gameId={gameId} rounds={rounds} language={target.speechLocale} locale={locale} focusTitle={title} startOpen/>
+        <FocusedTapGame key={gameId} gameId={gameId} rounds={rounds} recordings={recordings}
+          language={target.speechLocale} locale={locale} focusTitle={title} startOpen/>
         {focus === "grammar" && <details className="rounded-lg border border-emerald-100 p-3">
           <summary className="cursor-pointer font-semibold">{copy("Étudier la règle", "Study the pattern", "Estudiar la regla")}</summary>
           <p className="mt-2 text-sm leading-relaxed">{t(lesson.grammarNote, locale)}</p>

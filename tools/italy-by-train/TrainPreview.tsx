@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, Check, CheckCheck, ChevronRight, CircleHelp, Download, Headphones, Languages, MapPin, Ticket, TrainFront, Volume2 } from "lucide-react";
 import { answer, eligible, fresh, key, restore, submit, trips, type Memory, type Mode } from "../../lib/yo/train/mission";
 import "./train.css";
+import { useScenarioSpeed } from "../hotel-check-in/ScenarioSpeed";
+import "../hotel-check-in/scenario-speed.css";
 import { installedOnDevice, practiceMedia } from "../../lib/yo/scenarios/practiceMedia";
 import {ProductionTransfer} from "../hotel-check-in/ProductionTransfer";
 import { italianCulturePhotos } from "../../lib/yo/italian/course/courseCulture";
@@ -22,6 +24,7 @@ function App(){
   const [practice,setPractice]=useState(0),[hint,setHint]=useState(false),[wrong,setWrong]=useState(""),[spoken,setSpoken]=useState(""),[text,setText]=useState(false);
   const [readAnnouncement,setReadAnnouncement]=useState(false),[soundProblem,setSoundProblem]=useState(false),[storageProblem,setStorageProblem]=useState(false),[pack,setPack]=useState<"saving"|"ready"|"failed">("saving"),[packTry,retryPack]=useState(0),[now,setNow]=useState(Date.now);
   const player=useRef<HTMLAudioElement|null>(null), heading=useRef<HTMLHeadingElement>(null), first=useRef(true);
+  const { rate, speedControl } = useScenarioSpeed(player, lang);
   const step=mode==="rehearsal"?practice:m[mode].step, done=step===3, trip=trips[mode];
   const train=trip.board.find(row=>row[2]===trip.train)!;
   useEffect(()=>{document.documentElement.lang=lang;try{localStorage.setItem(key+".lang",lang);const url=new URL(location.href);url.searchParams.set("lang",lang);history.replaceState(null,"",url);}catch{/* optional */}},[lang]);
@@ -60,7 +63,10 @@ function App(){
   },[mode,step]);
   function play(file:string){
     if(spoken===file){player.current?.pause();setSpoken("");return;}
-    player.current?.pause();const a=new Audio(practiceMedia(file+".mp3"));player.current=a;setSoundProblem(false);setSpoken(file);
+    player.current?.pause();
+    const name = (rate === 1 ? "" : "indexed-") + file + ".mp3";
+    const a=new Audio(practiceMedia(name));player.current=a;setSoundProblem(false);setSpoken(file);
+    a.playbackRate=rate;a.preservesPitch=true;
     const end=()=>{if(player.current===a)setSpoken("");};
     a.onended=()=>{end();if(player.current===a&&file==="platform")setReadAnnouncement(true);};
     const unavailable=()=>{if(player.current===a){end();setSoundProblem(true);setText(true);if(file==="platform")setReadAnnouncement(true);}};
@@ -76,7 +82,8 @@ function App(){
   }
   const enter=(target:Mode)=>{setWrong("");setPractice(0);setMode(target);};
   const available=eligible(m,now);
-  const listen=(file:string,label:string)=><button className="listen" type="button" onClick={()=>play(file)} aria-pressed={spoken===file}><Volume2 size={17}/>{spoken===file?t("Arrêter","Stop","Detener"):label}</button>;
+  const listen=(file:string,label:string)=>
+    <span className="scenario-audio"><button className="listen" type="button" onClick={()=>play(file)} aria-pressed={spoken===file}><Volume2 size={17}/>{spoken===file?t("Arrêter","Stop","Detener"):label}</button>{speedControl}</span>;
   const hints=[t("Deux trains peuvent aller au même endroit. Compare aussi l’heure de départ.","Two trains can go to the same place. Match the departure time too.","Dos trenes pueden ir al mismo lugar. Compara también la hora de salida."),
     t("Binario signifie « voie ». Quanto dura demande la durée.","Binario means platform. Quanto dura asks how long.","Binario significa vía. Quanto dura pregunta por la duración."),
     t("Dal binario tre signifie « de la voie trois ». L’annonce remplace la voie imprimée.","Dal binario tre means “from platform three”. The announcement replaces the printed platform.","Dal binario tre significa «de la vía tres». El aviso sustituye la vía impresa.")];

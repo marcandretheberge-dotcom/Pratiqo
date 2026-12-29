@@ -14,6 +14,7 @@ import {
   dominicanRepublicA1ListeningDemo,
 } from "@/lib/yo/dominicanRepublicA1";
 import { lstr, t } from "@/lib/yo/localize";
+import { dominicanFirstMission } from "@/lib/yo/spanish/introAudio";
 import type {
   YoBulletGroup,
   YoDialogueScenarioData,
@@ -398,7 +399,7 @@ function PhrasesPracticePage({
       <PhraseFocusPage
         locale={locale}
         label={lstr("Première mission", "First mission")}
-        phrase="Buenas tardes. Me llamo Marc. Quiero practicar la conversación."
+        phrase={dominicanFirstMission}
         translation={lstr(
           "Tu salues, tu te présentes et tu dis quoi pratiquer.",
           "You greet, introduce yourself, and say what you want to practice.",

@@ -6,6 +6,7 @@ import { ArrowRight, BadgeCheck } from "lucide-react";
 import { FocusedTapGame, useExerciseView } from "../practice/FocusedTapGame";
 import { IntroAudio } from "../shared/IntroAudio";
 import { readInsteadPreferred } from "@/lib/yo/shared/readInsteadPreference";
+import { destinationAudioPath } from "@/lib/yo/spanish/destinationAudio";
 import { approvedMontevideoClip, listeningGameId, stopCaption, stopEntryExercise, stopListening } from "@/lib/yo/spanish/montevideoListening";
 import { TripCheck, TripSaveNotice } from "./UruguayTripBoard";
 import { useUruguayTrip } from "./useUruguayTrip";
@@ -60,7 +61,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
   };
   const finished = tripHomeAction(trip).kind === "done";
   const recordedAudio = (text: string, onUnavailable: () => void) => {
-    const clip = approvedMontevideoClip(text);
+    const clip = approvedMontevideoClip(text) ?? destinationAudioPath(text);
     return clip ? <IntroAudio key={clip} locale={locale} path={clip}
       text={text} label={text} speechLocale="es-UY" recordedOnly autoPlay suppressAutoPlay={readInsteadPreferred}
       onUnavailable={onUnavailable} playbackElement={() => player.current ?? (player.current = new Audio())} /> : null;
@@ -72,10 +73,10 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
     <TripSaveNotice failure={saveFailure} onRetry={retry} locale={locale} />
     <p className="es-trip-goal">{t(stop.goal, locale)}</p>
     {listening ? <FocusedTapGame singleTap key={listeningGameId(stopId)} gameId={listeningGameId(stopId)} rounds={stopListening(stopId)} language="es" locale={locale}
-      exerciseId="core" focusTitle={t(stop.title, locale)} audio={recordedAudio}
+      exerciseId="core" focusTitle={t(stop.title, locale)} speakModelAfterCue audio={recordedAudio}
       onComplete={() => setFinishedListening(stopId)} /> :
     <FocusedTapGame singleTap key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale} cheers={destinationCheers.uruguay}
-      exerciseId="core" focusTitle={t(stop.title, locale)} audio={recordedAudio}
+      exerciseId="core" focusTitle={t(stop.title, locale)} speakModelAfterCue audio={recordedAudio}
       onComplete={() => { setRetryTarget(null); update(state => stamp(state, stopId)); }} />}
     {stopListening(stopId).length > 0 && <details className="es-disclosure">
       <summary>{label("Réécouter les voix de l’escale","Listen to the stop again","Volver a escuchar la escala")}</summary>
@@ -107,7 +108,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
       {stop.interests.filter(item => item.id === (stop.interests.some(i => i.id === exercise) ? exercise : interest)).map(item => <div key={item.id} className="es-interest">
         <p>{t(item.body, locale)}</p>
         <FocusedTapGame singleTap gameId={`uruguay-trip:${stopId}:${item.id}`} rounds={item.rounds} language="es" locale={locale} cheers={destinationCheers.uruguay}
-          exerciseId={item.id} focusTitle={t(item.title, locale)} audio={recordedAudio} />
+          exerciseId={item.id} focusTitle={t(item.title, locale)} speakModelAfterCue audio={recordedAudio} />
       </div>)}
     </section>}
 

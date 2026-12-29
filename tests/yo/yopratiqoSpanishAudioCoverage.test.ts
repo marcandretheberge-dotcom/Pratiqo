@@ -52,6 +52,7 @@ import {
   type YoAudioAccentProfileId,
 } from "../../lib/yo/audio/accentProfiles";
 import { spanishIntroA1 } from "../../lib/yo/spanishIntroA1";
+import { spanishIntroRecording } from "../../lib/yo/spanish/introAudio";
 import { dominicanRepublicA1 } from "../../lib/yo/dominicanRepublicA1";
 
 // ─────────────────────────────────────────────────────────────────────
@@ -115,20 +116,6 @@ function normaliseLookup(text: string): string {
  */
 const INTENTIONALLY_EXCLUDED = new Set<string>(
   [
-    // Spelling alternates that share an MP3 with a sibling form.
-    // The lookup helper folds trailing ellipses, so "Me llamo…" and
-    // "Me llamo [ton prénom]" both resolve to the same audio item;
-    // the *placeholder* form below carries a French bracket the TTS
-    // engine should not read aloud.
-    "Me llamo [ton prénom]",
-
-    // UI shorthand: the universal-words list and quizzes render "Sí
-    // / No" as a single chip for visual density, but the underlying
-    // recordings are "Sí" and "No" as independent words. The wrapper
-    // gracefully falls back to Web Speech when a learner taps the
-    // combined chip; the canonical singletons remain covered.
-    "Sí / No",
-
     // The mini-mission options below are dynamic prompt variants,
     // not lesson vocabulary. They reuse the "La cuenta, por favor"
     // / "Quiero …, por favor" patterns that *are* covered as their
@@ -152,17 +139,6 @@ const INTENTIONALLY_EXCLUDED = new Set<string>(
     // intentionally do not get an MP3.
     "Buenas guaguas",
 
-    // Mixed-language data string in the food bullet group: the
-    // displayed text is "pollo ou carne" (French connector "ou"
-    // inside otherwise-Spanish copy). The TTS-friendly canonical
-    // form "pollo o carne" IS covered in the manifest; the wrapper
-    // falls back to Web Speech for the mixed string. Tracking the
-    // exclusion so a future copy clean-up flips it to direct
-    // coverage automatically.
-    "pollo ou carne",
-    // Hasta mañana / Hasta la próxima / Nos vemos / Adiós · Bien,
-    // gracias · Todo bien live in the goodbye/how-are-you bullets and
-    // already resolve to the universal-words manifest entries.
   ].map(normaliseLookup),
 );
 
@@ -174,7 +150,7 @@ function probeOK(probe: TextProbe): boolean {
     lessonId: probe.lessonId,
     accentProfile: probe.accentProfile,
   });
-  return Boolean(item);
+  return Boolean(item || spanishIntroRecording(probe.text));
 }
 
 // ─────────────────────────────────────────────────────────────────────

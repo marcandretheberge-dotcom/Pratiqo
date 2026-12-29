@@ -1,0 +1,4 @@
+.scenario-audio{display:inline-flex;max-width:100%;flex-wrap:wrap;align-items:center;gap:4px}
+.scenario-audio .listen,.scenario-speed{min-height:44px}
+.scenario-speed{font-size:13px;font-weight:650;color:#135a4a;background:transparent;border:0;border-radius:8px;padding:4px 8px;text-decoration:underline;text-underline-offset:3px}
+.scenario-speed[aria-pressed=true]{color:white;background:#175c48;text-decoration:none}

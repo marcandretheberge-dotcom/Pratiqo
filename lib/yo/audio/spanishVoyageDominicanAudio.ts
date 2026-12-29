@@ -359,7 +359,6 @@ export const spanishVoyageDominicanAudio: readonly YoAudioItem[] = [
     type: "phrase",
     text: "pollo o carne",
     slug: "pollo-o-carne",
-    notes: "Lesson copy uses 'pollo ou carne' (FR connector); spoken form keeps the Spanish 'o'",
   }),
   rdNeutralItem({
     type: "phrase",

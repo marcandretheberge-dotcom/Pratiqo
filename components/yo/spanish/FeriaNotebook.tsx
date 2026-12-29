@@ -1,4 +1,5 @@
 import { lstr, t } from "@/lib/yo/localize";
+import { IntroAudio } from "../shared/IntroAudio";
 import { phrases } from "@/lib/yo/spanish/montevideoArrival";
 import type { YoLocale } from "@/lib/yo/types";
 
@@ -18,7 +19,7 @@ export function FeriaNotebook({ locale }: { locale: YoLocale }) {
         return <div className="es-recording" key={id}>
           <strong>{name}</strong>
           <p lang="es">{phrases[id].es}</p>
-          <audio aria-label={name} controls preload="none" src={path} />
+          <IntroAudio text={phrases[id].es} path={path} locale={locale} speechLocale="es-UY" label={name} recordedOnly />
           <a className="es-text" href={path} download={"Montevideo-" + id + ".mp3"}>
             {t(lstr("Télécharger", "Download", "Descargar"), locale)} · {name}
           </a>

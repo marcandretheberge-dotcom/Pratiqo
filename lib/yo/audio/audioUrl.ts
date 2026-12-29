@@ -24,6 +24,7 @@ import { BUNDLED_AUDIO_REPAIRS } from "./bundledRepairs";
 import { isPublishedPremiumLocalAudioPath } from "./premiumPublished";
 import { isPublishedItalianInterestAudioPath } from "./italianInterestPublished";
 import { isItalianVoicePath } from "./italianPremium";
+import { isSpanishIntroRecording } from "../spanish/introAudio";
 import { YOPRATIQO_AUDIO_BUCKET_DEFAULT } from "@/lib/yo/audio/audioManifest.types-internal";
 
 /** Reserved query string used to bust the browser/CDN cache when audio is regenerated. */
@@ -58,7 +59,7 @@ export interface BuildAudioUrlOptions {
  * Build the public read URL for a manifest item.
  *
  * Bundled premium files use only their exact published path, without Supabase.
- * Storage paths return `null` when `NEXT_PUBLIC_SUPABASE_URL` is missing.
+ * Unrepaired Storage paths return `null` when `NEXT_PUBLIC_SUPABASE_URL` is missing.
  * Unpublished paths in the reserved premium directory also return `null`.
  * Callers MUST handle the null case —
  * the AudioPlayer renders a disabled fallback rather than a broken
@@ -71,6 +72,11 @@ export function buildPublicAudioUrl(
   // Storage keys may have a leading slash. Bundled premium files still require
   // their exact canonical path, rather than accepting that normalization.
   const normalisedPath = storagePath.replace(/^\/+/, "");
+  if (isSpanishIntroRecording(storagePath)) {
+    return options.version
+      ? `${storagePath}?${YOPRATIQO_AUDIO_VERSION_PARAM}=${encodeURIComponent(options.version)}`
+      : storagePath;
+  }
   if (normalisedPath.startsWith("audio/yo/italian-interests") || normalisedPath.startsWith("audio/yo/italian-voice")) {
     if (!isPublishedItalianInterestAudioPath(storagePath) && !isItalianVoicePath(storagePath)) return null;
     return options.version
@@ -84,12 +90,13 @@ export function buildPublicAudioUrl(
       : storagePath;
   }
 
-  const origin = getPublicSupabaseOrigin();
-  if (!origin) return null;
-
   const bucket = options.bucket?.trim() || YOPRATIQO_AUDIO_BUCKET_DEFAULT;
-
-  const base = (bucket === YOPRATIQO_AUDIO_BUCKET_DEFAULT && BUNDLED_AUDIO_REPAIRS[normalisedPath]) || `${origin}/storage/v1/object/public/${bucket}/${normalisedPath}`;
+  const bundled = bucket === YOPRATIQO_AUDIO_BUCKET_DEFAULT && Object.hasOwn(BUNDLED_AUDIO_REPAIRS, normalisedPath)
+    ? BUNDLED_AUDIO_REPAIRS[normalisedPath]
+    : undefined;
+  const origin = getPublicSupabaseOrigin();
+  if (!bundled && !origin) return null;
+  const base = bundled ?? `${origin}/storage/v1/object/public/${bucket}/${normalisedPath}`;
   if (options.version) {
     const sep = base.includes("?") ? "&" : "?";
     return `${base}${sep}${YOPRATIQO_AUDIO_VERSION_PARAM}=${encodeURIComponent(

@@ -112,3 +112,7 @@ apps/mobile/src/offline/italian/prepared/
 # Local copies built from assets/yo-recordings by prepare:yo-recordings
 /public/audio/yo/ko/v1/*.mp3
 /public/audio/yo/extension/*/*.mp3
+/public/audio/yo/practice/*/*.mp3
+
+# Seekable copies generated from the reviewed foundation MP3s
+/public/audio/yo/indexed/foundations/*.mp3

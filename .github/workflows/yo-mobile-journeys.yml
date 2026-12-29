@@ -14,6 +14,8 @@ on:
       - 'public/audio/yo/**'
       - 'assets/yo-recordings/**'
       - 'scripts/prepare-yo-recordings.mjs'
+      - 'scripts/prepare-yo-indexed-audio.mjs'
+      - 'apps/mobile/offline-media/it-bologna-*.mp3'
       - 'public/images/yo/**'
       - 'app/yo/**'
       - 'app/globals.css'
@@ -23,6 +25,10 @@ on:
       - 'next.config.*'
       - 'tests/seo/catalogFixture.mjs'
       - 'tools/course-device/build-travel-atlas.mjs'
+      - 'tools/hotel-check-in/**'
+      - 'tools/italy-by-train/**'
+      - 'tools/field-missions/**'
+      - 'app/practice/**'
       - 'tests/yo/**'
   pull_request:
     branches: [main]
@@ -57,6 +63,12 @@ jobs:
           tests/yo/departureFilms.test.ts
           tests/yo/yopratiqoAdventure.test.tsx
           tests/yo/yopratiqoKoreanTravel.test.ts
+          tests/yo/yopratiqoDirectStudy.test.tsx
+          tests/yo/yopratiqoStudyRecordings.test.tsx
+          tests/yo/yopratiqoDestinationAudio.test.tsx
+          tests/yo/yopratiqoLessonAudioSpeed.test.tsx
+          tests/yo/yopratiqoIndexedAudio.test.ts
+          tests/yo/yopratiqoSpanishAudioCoverage.test.ts
           tests/yo/yopratiqoCourseExtensionAudio.test.ts
           tests/yo/yopratiqoGermanAudio.test.ts
           tests/yo/yopratiqoPortugueseDepth.test.ts
@@ -120,6 +132,7 @@ jobs:
       - name: Recorded lesson audio at normal and reduced speed
         env:
           REPLY_BROWSER: ${{ matrix.browser }}
+          YO_AUDIO_SET: lessons
         run: node --test tests/yo/journeyRecordedAudio.test.mjs
       - name: Passport, progress and stamps
         if: matrix.browser == 'chromium'
@@ -142,6 +155,39 @@ jobs:
           path: ${{ runner.temp }}/yo-public-weeks/*.png
           if-no-files-found: ignore
           retention-days: 7
+
+  practice:
+    name: Practice recordings on ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run prepare:yo-recordings
+      - run: npx --no-install playwright install --with-deps "${{ matrix.browser }}"
+      - run: npm run build:yo-scenarios
+      - name: Test speed controls in the field missions, hotel and train
+        env:
+          REPLY_BROWSER: ${{ matrix.browser }}
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/yo/journeyScenarioSpeed.test.mjs tests/yo/journeyRailAudio.test.mjs
+          tests/yo/journeyLegacyAudio.test.mjs
+      - name: Play every practice clip to completion at both rates
+        env:
+          REPLY_BROWSER: ${{ matrix.browser }}
+          YO_AUDIO_SET: practice
+        run: node --test tests/yo/journeyRecordedAudio.test.mjs
 
   lessons:
     name: Mobile lessons on the built application
@@ -181,7 +227,7 @@ jobs:
             echo "::group::Lessons on $browser"
             REPLY_BROWSER="$browser" node --import tsx --test --test-concurrency=1 \
               tests/yo/journeyIntroResume.test.mjs tests/yo/journeyCourseResume.test.mjs \
-              tests/yo/journeySpanishMaps.test.mjs || status=1
+              tests/yo/journeySpanishMaps.test.mjs tests/yo/journeyStudyAudio.test.mjs || status=1
             echo "::endgroup::"
           done
           exit "$status"

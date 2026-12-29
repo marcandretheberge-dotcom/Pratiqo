@@ -395,7 +395,7 @@ const foodSection: YoIntroDetailedSection = {
           translation: lstr("haricots rouges", "red beans"),
         },
         {
-          target: "pollo ou carne",
+          target: "pollo o carne",
           translation: lstr("poulet ou viande", "chicken or meat"),
         },
         {
@@ -603,7 +603,7 @@ const firstPhrasesSection: YoIntroDetailedSection = {
       heading: lstr("Se présenter", "Introduce yourself"),
       items: [
         {
-          target: "Me llamo [ton prénom]",
+          target: "Me llamo…",
           translation: lstr(
             "Je m’appelle...",
             "My name is...",

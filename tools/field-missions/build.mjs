@@ -1,3 +1,4 @@
+import { indexedRecording } from "./indexedRecording.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
@@ -23,7 +24,7 @@ for(const mission of fieldMissions){
     const name=id+".mp3",local=path.join(root,"public/audio",storagePath);
     let src=local;
     try{await fs.access(local);}catch{src=path.join(here,"recordings",mission.id,name);}
-    await fs.copyFile(src,path.join(out,name));clips.push(name);
+    await fs.writeFile(path.join(out,name),await indexedRecording(src));clips.push(name);
   }
   await fs.writeFile(path.join(out,"index.html"),html.replace("En recepción · YoPratiqo",mission.title.fr+" · YoPratiqo"));
   await fs.writeFile(path.join(out,"manifest.webmanifest"),JSON.stringify({id:"./index.html",scope:"./",start_url:"./index.html",name:"YoPratiqo · "+mission.title.fr,short_name:mission.title.fr,display:"standalone",icons:[{src:"./icon.png",sizes:"192x192",type:"image/png"}]}));

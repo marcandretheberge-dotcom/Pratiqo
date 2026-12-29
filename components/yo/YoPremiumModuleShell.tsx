@@ -62,6 +62,7 @@ import { lstr, t } from "@/lib/yo/localize";
 import type { YoLocale, YoLocalizedString } from "@/lib/yo/types";
 import { YoBreadcrumb } from "@/components/yo/YoBreadcrumb";
 import { YoLegalDisclaimer } from "@/components/yo/YoLegalDisclaimer";
+import { LessonPhraseSpeed, LessonSpeedProvider } from "./audio/LessonPhraseSpeed";
 import { YoFrenchAudioButton } from "@/components/yo/YoFrenchAudioButton";
 import { YoLocaleSwitcher } from "@/components/yo/YoLocaleSwitcher";
 import { DeckYoppoCoach } from "@/components/yo/companion/DeckYoppoCoach";
@@ -608,6 +609,7 @@ function LessonOnePreview({
             <Clock className="size-3.5" aria-hidden />
             {formatMinutes(lesson.estimatedMinutes, locale)}
           </span>
+          <LessonPhraseSpeed locale={locale} />
         </div>
         <h2
           id="yo-fr-qc-mod1-lesson1-title"
@@ -1162,6 +1164,7 @@ function LessonTwoPreview({
             <Clock className="size-3.5" aria-hidden />
             {formatMinutes(lesson.estimatedMinutes, locale)}
           </span>
+          <LessonPhraseSpeed locale={locale} />
         </div>
         <h2
           id="yo-fr-qc-mod1-lesson2-title"
@@ -2045,31 +2048,33 @@ export function YoPremiumModuleShell(props: YoPremiumModuleShellProps) {
         {/* Rich free previews — one block per lesson tagged
             `status: "preview"`. Dispatch on `content.kind` so Lesson 1
             and Lesson 2 each get their dedicated renderer. */}
-        {previewLessons.map((previewLesson) => {
-          const content = previewLesson.content;
-          if (!content) return null;
-          if (content.kind === "lesson1") {
-            return (
-              <LessonOnePreview
-                key={previewLesson.id}
-                locale={locale}
-                lesson={previewLesson}
-                teacherBridgeHref={teacherBridgeHref}
-              />
-            );
-          }
-          if (content.kind === "lesson2") {
-            return (
-              <LessonTwoPreview
-                key={previewLesson.id}
-                locale={locale}
-                lesson={previewLesson}
-                teacherBridgeHref={teacherBridgeHref}
-              />
-            );
-          }
-          return null;
-        })}
+        <LessonSpeedProvider>
+          {previewLessons.map((previewLesson) => {
+            const content = previewLesson.content;
+            if (!content) return null;
+            if (content.kind === "lesson1") {
+              return (
+                <LessonOnePreview
+                  key={previewLesson.id}
+                  locale={locale}
+                  lesson={previewLesson}
+                  teacherBridgeHref={teacherBridgeHref}
+                />
+              );
+            }
+            if (content.kind === "lesson2") {
+              return (
+                <LessonTwoPreview
+                  key={previewLesson.id}
+                  locale={locale}
+                  lesson={previewLesson}
+                  teacherBridgeHref={teacherBridgeHref}
+                />
+              );
+            }
+            return null;
+          })}
+        </LessonSpeedProvider>
 
         {/* Lesson outline — 7 cards (locked / future status) */}
         <section

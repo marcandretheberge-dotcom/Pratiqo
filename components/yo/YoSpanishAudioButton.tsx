@@ -22,7 +22,8 @@
  *      accentProfile })`.
  *   2. If a manifest entry resolves → render `<YoAudioPlayer>` with
  *      the matching `storagePath`.
- *   3. Otherwise → render `<YoPronunciationButton>` so the learner
+ *   3. Look up the exact extra Spanish introduction recordings.
+ *   4. Otherwise → render `<YoPronunciationButton>` so the learner
  *      always gets *some* pronunciation cue (Web Speech, on-device).
  *
  * Security contract:
@@ -43,6 +44,7 @@
 import { useMemo } from "react";
 import { YoAudioPlayer } from "@/components/yo/YoAudioPlayer";
 import { YoPronunciationButton } from "@/components/yo/YoPronunciationButton";
+import { spanishIntroRecording } from "@/lib/yo/spanish/introAudio";
 import {
   findAudioItemForContext,
   type YoAudioItemType,
@@ -120,11 +122,12 @@ export function YoSpanishAudioButton({
     [text, moduleId, lessonId, type, accentProfile],
   );
 
-  if (item) {
+  const path = item?.storagePath ?? spanishIntroRecording(text);
+  if (path) {
     return (
       <YoAudioPlayer
-        storagePath={item.storagePath}
-        label={item.text}
+        storagePath={path}
+        label={item?.text ?? text}
         size={size}
         className={className}
       />

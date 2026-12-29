@@ -30,6 +30,7 @@ import type {
   YoLocalizedString,
   YoQuizQuestion,
 } from "@/lib/yo/types";
+import { LessonPhraseSpeed, LessonSpeedProvider } from "./audio/LessonPhraseSpeed";
 import { YoLessonCard } from "@/components/yo/YoLessonCard";
 import { YoIntroSectionPanel } from "@/components/yo/YoIntroSectionPanel";
 import { YoDominicanDictionary } from "@/components/yo/YoDominicanDictionary";
@@ -112,7 +113,7 @@ export function YoIntroExperience({
   const introNudge = t(YO_COPY.intro.nudge, locale);
 
   return (
-    <>
+    <LessonSpeedProvider>
       <IntroProgressStrip
         progress={introProgress}
         destinationCopy={destinationCopy}
@@ -156,6 +157,7 @@ export function YoIntroExperience({
           ref={panelRef}
           className="mx-auto w-full max-w-5xl overflow-hidden px-5 pt-6 sm:px-8 sm:pt-8"
         >
+          <LessonPhraseSpeed locale={locale} />
           <YoIntroSectionPanel
             section={selectedSection}
             locale={locale}
@@ -210,7 +212,7 @@ export function YoIntroExperience({
       <YoQuizPreview questions={quizQuestions} locale={locale} />
 
       <YoTeacherSignalPreview locale={locale} />
-    </>
+    </LessonSpeedProvider>
   );
 }
 

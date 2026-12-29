@@ -3,12 +3,17 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { chromium, webkit } from "playwright";
 
-const { clips } = JSON.parse(readFileSync("assets/yo-recordings/manifest.json", "utf8"));
+const { clips: catalog } = JSON.parse(readFileSync("assets/yo-recordings/manifest.json", "utf8"));
 const engine = process.env.REPLY_BROWSER === "webkit" ? webkit : chromium;
-const languages = ["ko", "en", "fr", "es", "es-do", "de", "pt", "ja", "zh", "it"];
+const subset = process.env.YO_AUDIO_SET ?? "all";
+assert.ok(["all", "lessons", "practice"].includes(subset));
+const isPractice = path => path.startsWith("/audio/yo/practice/");
+const clips = catalog.filter(c => subset === "all" || isPractice(c.path) === (subset === "practice"));
+const languages = ["ko", "en", "fr", "es", "es-do", "de", "pt", "ja", "zh", "it"]
+  .filter(language => subset !== "practice" || language !== "es-do");
 
 // Each new MP3 must decode in the browser. Exercise the playback clock
-// at both rates. For large sets check the first half-second after a full decode.
+// at both rates. Practice always plays to the end, including longer replies.
 test("Recorded speech on mobile", async t => {
   const browser = await engine.launch();
   t.after(() => browser.close());
@@ -47,13 +52,22 @@ test("Recorded speech on mobile", async t => {
         return errors;
       }, items);
       assert.deepEqual(failed, []);
-      const complete = language === "ko" || items.length <= 12 || process.env.YO_AUDIO_FULL === "1";
-      for (const speed of [1, language === "zh" ? 0.8 : 0.78]) {
-        for (let start = 0; start < items.length; start += 10) {
-          await page.evaluate(({ batch, speed, complete }) => {
+      const complete = language === "ko" || items.filter(item => !isPractice(item.path)).length <= 12 ||
+        process.env.YO_AUDIO_FULL === "1";
+      const batchSize = subset === "practice" ? 8 : 10;
+      for (const slow of [false, true]) {
+        for (let start = 0; start < items.length; start += batchSize) {
+          // Use the player's rate. Mandarin direct practice uses IntroAudio
+          // whereas Mandarin course lessons have a separate 0.8× player.
+          const batch = items.slice(start, start + batchSize).map(({ path, seconds, slowRate }) => ({
+            path, seconds, playToEnd: complete || isPractice(path),
+            speed: !slow ? 1 : slowRate ?? (path.startsWith("/voyages/") ? 0.75 :
+              language === "zh" && !isPractice(path) ? 0.8 : 0.78),
+          }));
+          await page.evaluate(batch => {
             window.results = null;
             document.querySelector("button").onclick = () => {
-              window.results = Promise.all(batch.map(({path, seconds}) => new Promise(resolve => {
+              window.results = Promise.all(batch.map(({path, seconds, speed, playToEnd}) => new Promise(resolve => {
                 const a = new Audio(path);
                 const done = msg => {
                   clearTimeout(timer);
@@ -63,20 +77,19 @@ test("Recorded speech on mobile", async t => {
                 };
                 const timer = setTimeout(() => done("timeout"), (seconds / speed + 12) * 1000);
                 let advanced = false;
-                const playbackRate = speed !== 1 && path.startsWith("/voyages/") ? 0.75 : speed;
-                a.playbackRate = playbackRate;
+                a.playbackRate = speed;
                 a.ontimeupdate = () => {
-                  if (!advanced && a.currentTime > 0.1 && Math.abs(a.playbackRate - playbackRate) < 0.01) {
+                  if (!advanced && a.currentTime > 0.1 && Math.abs(a.playbackRate - speed) < 0.01) {
                     advanced = true;
                   }
-                  if (!complete && advanced && a.currentTime >= 0.5) done("");
+                  if (!playToEnd && advanced && a.currentTime >= 0.5) done("");
                 };
                 a.onended = () => done(advanced && a.currentTime >= seconds - 0.25 ? "" : "clock stopped early");
                 a.onerror = () => done(a.error?.message || "media error");
                 a.play().catch(e => done(String(e)));
               })));
             };
-          }, { batch: items.slice(start,start+10), speed, complete });
+          }, batch);
           await page.getByRole("button").tap();
           const result = await page.evaluate(() => window.results);
           assert.deepEqual(result.filter(Boolean), []);

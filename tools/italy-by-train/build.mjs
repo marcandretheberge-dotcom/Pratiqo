@@ -1,3 +1,4 @@
+import { indexedRecording } from "../field-missions/indexedRecording.mjs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -21,6 +22,14 @@ for (const [name, source] of Object.entries(assets)) {
   await fs.copyFile(path.join(root, "public", source), path.join(out, name));
 }
 
+const indexedClips = [];
+for (const name of ["ask.mp3", "platform.mp3"]) {
+  const file = "indexed-" + name;
+  const original = path.join(root, "apps/mobile/offline-media/it-bologna-" + name);
+  await fs.writeFile(path.join(out, file), await indexedRecording(original));
+  indexedClips.push(file);
+}
+
 const poses = [
   { name: "map", pose: "map", width: 400 },
   { name: "happy", pose: "celebrating", width: 400 },
@@ -33,7 +42,7 @@ for (const { name, pose, width } of poses) {
 }
 await fs.copyFile(path.join(src,"index.html"),path.join(out,"index.html"));
 await fs.writeFile(path.join(out,"manifest.webmanifest"),JSON.stringify({id:"./index.html",scope:"./",start_url:"./index.html",name:"YoPratiqo · Italy by train",short_name:"Italy by train",display:"standalone",theme_color:"#175c48",background_color:"#ffffff",icons:[{src:"./icon.png",sizes:"192x192",type:"image/png"}]}));
-const files=["index.html","app.js","app.css","manifest.webmanifest",...Object.keys(assets), ...poses.map(({ name }) => `${name}.webp`)];
+const files=["index.html","app.js","app.css","manifest.webmanifest",...Object.keys(assets), ...indexedClips, ...poses.map(({ name }) => `${name}.webp`)];
 const hash=createHash("sha256");let size=0;
 for(const f of files){const bytes=await fs.readFile(path.join(out,f));hash.update(f).update(bytes);size+=bytes.length;}
 const worker=await fs.readFile(path.join(src,"sw.js"),"utf8");

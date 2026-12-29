@@ -22,6 +22,7 @@ import type {
   YoLocalizedString,
 } from "@/lib/yo/types";
 import { DominicanFlagPin } from "@/components/yo/YoVisuals";
+import { LessonPhraseSpeed } from "./audio/LessonPhraseSpeed";
 import {
   YoSpanishAudioButton,
   type YoSpanishAudioContext,
@@ -87,6 +88,7 @@ export function YoDominicanDictionary({
           <Sparkles aria-hidden className="size-3.5" />
           {safetyChip}
         </p>
+        <LessonPhraseSpeed locale={locale} />
       </div>
 
       <ul
