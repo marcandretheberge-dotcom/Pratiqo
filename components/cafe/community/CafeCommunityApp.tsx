@@ -16,6 +16,7 @@ import { useCafeCommunity } from "./useCafeCommunity";
 import styles from "./community.module.css";
 import { CafeAvatar, CafePhotoEditor, CafePhotoProvider } from "./CafeAvatar";
 import { CafeChat, ChatLoading, Faces } from "./CafeChat";
+import { CafeEmailSwitch } from "./CafeEmailSwitch";
 import { unsettled } from "./chatModel";
 import { CafeInbox, waitingCount } from "./CafeInbox";
 import { CafeModal } from "./CafeModal";
@@ -163,8 +164,8 @@ function ReportForm({ draft, locale, execute, onClose }: { draft: ReportDraft; l
 }
 
 /** The production view also accepts an explicit transport for deterministic component tests. */
-export function CafeCommunityApp({ identity, locale, transport, cafeHref = "/cafe", initialRoomId = null, languageHint, courseReturnHref, videoEnabled = false, heroVideoSrc = null, peopleEnabled = false }: {
-  identity: CafeIdentity; locale: CommunityLocale; transport?: CafeCommunityTransport; cafeHref?: string; initialRoomId?: string | null;
+export function CafeCommunityApp({ identity, locale, transport, cafeHref = "/cafe", initialRoomId = null, openMessages = false, languageHint, courseReturnHref, videoEnabled = false, heroVideoSrc = null, peopleEnabled = false }: {
+  identity: CafeIdentity; locale: CommunityLocale; transport?: CafeCommunityTransport; cafeHref?: string; initialRoomId?: string | null; openMessages?: boolean;
   languageHint?: string | null; courseReturnHref?: string | null; videoEnabled?: boolean; heroVideoSrc?: string | null; peopleEnabled?: boolean;
 }) {
   const t = (fr: string, en: string, es: string) => cafeText(locale, fr, en, es);
@@ -173,7 +174,7 @@ export function CafeCommunityApp({ identity, locale, transport, cafeHref = "/caf
   const outbox = useCafeOutbox(quiet);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [requestedScreen, setScreen] = useState<CafeScreen>(peopleEnabled || initialRoomId ? "lobby" : "entrance");
-  const [peopleTab, setPeopleTab] = useState<CafePeopleTab>(initialRoomId ? "rooms" : "people");
+  const [peopleTab, setPeopleTab] = useState<CafePeopleTab>(initialRoomId ? "rooms" : openMessages ? "messages" : "people");
   /** A table can be put aside without leaving it. */
   const [aside, setAside] = useState(false);
   const [opening, setOpening] = useState<CafeFriend | null>(null);
@@ -399,7 +400,7 @@ export function CafeCommunityApp({ identity, locale, transport, cafeHref = "/caf
     </CafeModal>}
     {settings && me && <CafeModal title={t("Mon profil", "My profile", "Mi perfil")} closeLabel={t("Fermer mon profil", "Close my profile", "Cerrar mi perfil")} onClose={() => { setSettings(false); setProfile(false); }}>
       {peopleEnabled && <CafePhotoEditor member={me} locale={locale} onSaved={community.refresh} />}
-      {profile ? <ProfileForm peopleEnabled={peopleEnabled} member={me} locale={locale} busy={community.busy} onCancel={() => setProfile(false)} onSave={async (command) => { const result = await saveProfile(command); if (result.ok) setProfile(false); return result; }} /> : <div className={styles.stack}><Member member={me} locale={locale} /><button className={styles.button} onClick={() => setProfile(true)}>{t("Modifier", "Edit", "Editar")}</button><h3 className={styles.smallHeading}>{t("Bloqués", "Blocked", "Bloqueados")}</h3>{snapshot.blockedMembers.length ? snapshot.blockedMembers.map((member) => <div key={member.id} className={styles.spread}><span>{member.displayName}</span><button className={styles.button} disabled={community.busy} onClick={() => void execute({ action: "member.unblock", targetId: member.id })}>{t("Débloquer", "Unblock", "Desbloquear")}</button></div>) : <p className={styles.note}>{t("Aucun.", "None.", "Ninguno.")}</p>}
+      {profile ? <ProfileForm peopleEnabled={peopleEnabled} member={me} locale={locale} busy={community.busy} onCancel={() => setProfile(false)} onSave={async (command) => { const result = await saveProfile(command); if (result.ok) setProfile(false); return result; }} /> : <div className={styles.stack}><Member member={me} locale={locale} /><button className={styles.button} onClick={() => setProfile(true)}>{t("Modifier", "Edit", "Editar")}</button>{peopleEnabled && <CafeEmailSwitch token={identity.accessToken} transport={transport} locale={locale} />}<h3 className={styles.smallHeading}>{t("Bloqués", "Blocked", "Bloqueados")}</h3>{snapshot.blockedMembers.length ? snapshot.blockedMembers.map((member) => <div key={member.id} className={styles.spread}><span>{member.displayName}</span><button className={styles.button} disabled={community.busy} onClick={() => void execute({ action: "member.unblock", targetId: member.id })}>{t("Débloquer", "Unblock", "Desbloquear")}</button></div>) : <p className={styles.note}>{t("Aucun.", "None.", "Ninguno.")}</p>}
         {peopleEnabled && <nav className={social.elsewhere} aria-label={t("Ailleurs sur Pratiqo", "Elsewhere on Pratiqo", "En otras partes de Pratiqo")}><Link href="/" prefetch={false}>Pratiqo</Link><Link href={yoLanguageHome(locale)} prefetch={false}>YoPratiqo</Link></nav>}</div>}
     </CafeModal>}
     {report && <CafeModal title={t("Signaler", "Report", "Denunciar")} closeLabel={t("Fermer", "Close", "Cerrar")} onClose={() => setReport(null)}><ReportForm key={report.target.id} draft={report} locale={locale} execute={execute} onClose={() => setReport(null)} /></CafeModal>}

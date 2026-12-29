@@ -56,6 +56,10 @@ Member mutations already attempt immediate provider teardown. The scheduled retr
 
 `20261229150000_cafe_conversation_state.sql` adds unread counts, "seen" and reactions. The site works before and after it, so either may ship first; until it is applied those three features stay hidden. See `docs/CAFE_CONVERSATIONS_2026-12-29.md` for checks and rollback.
 
+### Waiting-message emails (2026-12-29, off)
+
+`20261229180000_cafe_unread_email.sql`, `CAFE_UNREAD_EMAIL_ENABLED` in Vercel and the repository variable of the same name are three separate switches; nobody receives an email until all are on. See `docs/CAFE_COURRIELS_2026-12-29.md`.
+
 ## Real acceptance pass
 
 Use separate permanent development accounts and isolated browser contexts. Do not reuse an administrator token for ordinary participants.

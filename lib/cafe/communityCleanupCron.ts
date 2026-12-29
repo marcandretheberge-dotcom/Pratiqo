@@ -7,7 +7,7 @@ type CleanupDependencies = {
   cleanup: (input: { actorId: null }) => Promise<{ pending: boolean }>;
 };
 
-function authorized(request: Request, secret: string): boolean {
+export function isAuthorizedCafeCron(request: Request, secret: string): boolean {
   const header = request.headers.get("authorization") ?? "";
   // Fixed-size digests keep the secret comparison constant-time even for a wrong-length value.
   const match = /^Bearer[\t ]+(\S+)$/i.exec(header);
@@ -23,7 +23,7 @@ export function createCommunityCleanupCron(deps: CleanupDependencies) {
     try {
       const secret = deps.secret()?.trim();
       if (!secret) return communityJson({ ok: false, code: "cleanup_unavailable" }, 503);
-      if (!authorized(request, secret)) return communityJson({ ok: false, code: "unauthorized" }, 401);
+      if (!isAuthorizedCafeCron(request, secret)) return communityJson({ ok: false, code: "unauthorized" }, 401);
       if (request.method !== "GET" && request.method !== "POST") {
         return communityJson({ ok: false, code: "method_not_allowed" }, 405, { Allow: "GET, POST" });
       }

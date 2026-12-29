@@ -21,10 +21,13 @@ export function CafeCommunity({ videoEnabled, heroVideoSrc = null, peopleEnabled
   const languageHint = canonicalCafeLanguage(query.get("language"));
   const rawRoom = query.get("salon");
   const initialRoomId = rawRoom && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawRoom) ? rawRoom : null;
+  // The button of the "something is waiting" email; "step" survives signing in.
+  const openMessages = query.get("step") === "messages";
   const returnQuery = new URLSearchParams();
   if (courseReturnHref) returnQuery.set("yoReturn", courseReturnHref);
   if (languageHint) returnQuery.set("language", languageHint);
   if (initialRoomId) returnQuery.set("salon", initialRoomId);
+  if (openMessages) returnQuery.set("step", "messages");
   const cafeHref = `/cafe${returnQuery.size ? `?${returnQuery.toString()}` : ""}`;
   if (!identity) return <CommunityFrame locale={locale} courseReturnHref={courseReturnHref} cinematic>
     <CafeEntranceScreen locale={locale} heroVideoSrc={heroVideoSrc}
@@ -32,5 +35,5 @@ export function CafeCommunity({ videoEnabled, heroVideoSrc = null, peopleEnabled
       enterLabel={identity === undefined ? t("Ouverture du Café…", "Opening the Café…", "Abriendo el Café…") : undefined} />
     {authError && <p className={styles.error} role="alert">{t("Impossible de vérifier votre session pour le moment.", "We could not verify your session right now.", "No se pudo comprobar tu sesión por el momento.")}</p>}
   </CommunityFrame>;
-  return <CafeCommunityApp key={identity.userId} cafeHref={cafeHref} identity={identity} locale={locale} videoEnabled={videoEnabled} initialRoomId={initialRoomId} languageHint={languageHint} courseReturnHref={courseReturnHref} heroVideoSrc={heroVideoSrc} peopleEnabled={peopleEnabled} />;
+  return <CafeCommunityApp key={identity.userId} cafeHref={cafeHref} identity={identity} locale={locale} videoEnabled={videoEnabled} initialRoomId={initialRoomId} openMessages={openMessages} languageHint={languageHint} courseReturnHref={courseReturnHref} heroVideoSrc={heroVideoSrc} peopleEnabled={peopleEnabled} />;
 }

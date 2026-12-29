@@ -6,7 +6,7 @@ export function resendClient(): Resend | null {
   return new Resend(key);
 }
 
-export async function send(opts: { to: string; subject: string; html: string; idempotencyKey?: string }): Promise<boolean> {
+export async function send(opts: { to: string; subject: string; html: string; idempotencyKey?: string; headers?: Record<string, string> }): Promise<boolean> {
   const key = process.env.RESEND_API_KEY?.trim();
   if (!key) {
     console.warn("[email] RESEND_API_KEY missing — skipping email send");
@@ -21,6 +21,7 @@ export async function send(opts: { to: string; subject: string; html: string; id
       to: opts.to,
       subject: opts.subject,
       html: opts.html,
+      ...(opts.headers ? { headers: opts.headers } : {}),
     }, opts.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : undefined);
     if (result.error || !result.data?.id) {
       console.error("[email] provider rejected delivery");

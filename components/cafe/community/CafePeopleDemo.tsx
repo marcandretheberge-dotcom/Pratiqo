@@ -32,6 +32,7 @@ export function createPeopleDemoTransport({ history = false }: { history?: boole
     { id: "00000000-0000-4000-8000-000000000006", displayName: "Inès · démo", nativeLanguages: ["fr"], learningLanguages: ["de", "es"], online: true, roomId: null },
   ];
   let people: CafePerson[] = [];
+  let emails = true;
   const transport: CafeCommunityTransport = {
     async snapshot(token, roomId, signal) {
       const direct = friends.find(friend => friend.id === roomId);
@@ -119,6 +120,7 @@ export function createPeopleDemoTransport({ history = false }: { history?: boole
       return rooms.command(token, command, signal, keepalive);
     },
     async photo(_token, id) { return photos.get(id) ?? null; },
+    async emailAlerts(_token, enabled) { if (enabled !== undefined) emails = enabled; return { ok: true, enabled: emails }; },
     async savePhoto(_token, file) {
       if (!me) return { ok: false, code: "profile_required" };
       if (file) photos.set(ME, file); else photos.delete(ME);
