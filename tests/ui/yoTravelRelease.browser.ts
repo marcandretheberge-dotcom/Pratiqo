@@ -9,11 +9,17 @@ async function run() {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
     page.setDefaultTimeout(45000);
-    const skip = page.locator(".yo-film-skip:visible").first();
+    const skip = page.locator(".yo-film-skip:visible, yo-departure header button:visible").first();
     await page.addLocatorHandler(skip, () => skip.click(), { noWaitAfter: true });
     await page.goto(base + "/yo?lang=en");
     await page.getByTestId("cookie-consent-banner").getByRole("button",{name:/necessary only|nécessaires seulement/i}).click();
-    assert.equal(await page.getByTestId("yo-paid-courses").getByRole("link").count(), 2);
+    const openSpanishCourses = async () => {
+      await page.getByTestId("yo-language-quick-start").getByRole("link", { name: /Spanish/ }).tap();
+      const courses = page.getByTestId("yo-paid-courses");
+      await courses.waitFor();
+      assert.equal(await courses.getByRole("link").count(), 2);
+    };
+    await openSpanishCourses();
     await page.getByTestId("yo-course-uruguay").click();
     const notebook = page.getByRole("link",{name:/Montevideo with Valeria/});
     await notebook.click();
@@ -50,6 +56,7 @@ async function run() {
       console.log("Mobile entry: " + language.slug + " → " + new URL(page.url()).pathname);
     }
     await page.goto(base + "/yo?lang=en");
+    await openSpanishCourses();
     await page.getByTestId("yo-course-republique-dominicaine").click();
     assert.equal(await page.locator('[data-yo-premium-unlock-cta-button], a[href*="buy.stripe.com"], a[href*="checkout.stripe.com"]').count(), 0);
     await page.locator('[data-testid="yo-course-hero-primary-cta"]:visible').first().click();
