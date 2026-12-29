@@ -15,6 +15,9 @@ export type CafeFriend = {
   status: "pending" | "accepted";
   introduction: string;
   updatedAt: string;
+  /** Accepted conversations only, and only once the database reports them. */
+  unread?: number;
+  lastMessage?: { body: string; createdAt: string; mine: boolean } | null;
 };
 
 export type CafePerson = CafeMember & { online: boolean; roomId: string | null };
@@ -33,14 +36,20 @@ export type CafeCommunityRoom = {
   rsvpCount: number;
   myRsvp: boolean;
 };
+export const CAFE_REACTIONS = ["like", "love", "laugh", "wow", "sad", "thanks"] as const;
+export type CafeReactionKey = typeof CAFE_REACTIONS[number];
+export type CafeReaction = { reaction: CafeReactionKey; count: number; mine: boolean };
 export type CafeChatMessage = {
   id: string;
   roomId: string;
   sender: CafeMember;
   body: string;
   createdAt: string;
+  /** Absent when the database does not support reactions yet: the interface then hides them. */
+  reactions?: CafeReaction[];
 };
-export type CafeCommunityRoomView = CafeCommunityRoom & { messages: CafeChatMessage[] };
+/** peerReadAt: undefined = not supported, null = never opened, otherwise the last message they saw. */
+export type CafeCommunityRoomView = CafeCommunityRoom & { messages: CafeChatMessage[]; peerReadAt?: string | null };
 export type CafeCallStatus = "pending" | "accepted" | "declined" | "cancelled" | "ended" | "expired";
 export type CafeCallInvitation = {
   id: string;
@@ -76,6 +85,8 @@ export type CafeCommunityCommand =
   | { action: "room.rsvp"; roomId: string; attending: boolean }
   | { action: "room.remove"; roomId: string; targetId: string }
   | { action: "message.send"; roomId: string; body: string; requestId: string }
+  | { action: "message.react"; roomId: string; messageId: string; reaction: CafeReactionKey | null }
+  | { action: "conversation.read"; roomId: string; messageId: string }
   | { action: "member.block" | "member.unblock"; targetId: string }
   | { action: "report.submit"; targetId: string; roomId?: string | null; callId?: string | null; reason: CafeReportReason; messageIds: string[]; details?: string }
   | { action: "call.invite"; roomId: string; targetId: string; requestId: string }

@@ -256,16 +256,26 @@ async function exercise(browser: Browser, label: string, options: BrowserContext
       }
       await page.setViewportSize(originalViewport);
     }
+    // Report and block live in the person's menu; on a narrow screen, in the list behind the faces.
+    const memberMenu = async () => {
+      const seated = page.getByRole("button", { name: /^See who is in the room/ });
+      if (await seated.isVisible() && await seated.getAttribute("aria-expanded") === "false") await seated.click();
+      await page.getByRole("button", { name: "Options for Maya · démo", exact: true }).click();
+    };
     const plainMessage = "Hello! <strong>This stays plain text.</strong>";
     await page.getByLabel("Your message", { exact: true }).fill(plainMessage);
     await page.getByRole("button", { name: "Send", exact: true }).click();
     await page.getByRole("log").getByText(plainMessage, { exact: true }).waitFor();
     assert.equal(await page.getByRole("log").locator("strong").filter({ hasText: "This stays plain text." }).count(), 0);
-    await page.getByRole("button", { name: "Block", exact: true }).waitFor();
-    await page.getByRole("button", { name: "Report", exact: true }).click();
+    await memberMenu();
+    await page.getByRole("menuitem", { name: "Block", exact: true }).waitFor();
+    await screenshot("member-menu");
+    await page.getByRole("menuitem", { name: "Report", exact: true }).click();
     await page.getByRole("dialog", { name: "Report" }).waitFor();
     await screenshot("report-controls");
     await page.getByRole("button", { name: "Cancel report", exact: true }).click();
+    const closeList = page.getByRole("button", { name: "Close the list", exact: true });
+    if (await closeList.isVisible()) await closeList.click();
     await screenshot("chat");
     await page.getByRole("button", { name: "Leave the room", exact: true }).click();
     await page.getByRole("heading", { name: "Inside the Café", exact: true }).waitFor();
@@ -293,7 +303,8 @@ async function exercise(browser: Browser, label: string, options: BrowserContext
 
     // Discrete block control inside a shared room, independent of finishing a report.
     await page.getByRole("button", { name: "Join the chat", exact: true }).click();
-    await page.getByRole("button", { name: "Block", exact: true }).click();
+    await memberMenu();
+    await page.getByRole("menuitem", { name: "Block", exact: true }).click();
     await page.getByText("Person blocked.", { exact: true }).waitFor();
     await page.getByRole("button", { name: "My profile · Asha · browser demo" }).click();
     await page.getByRole("dialog", { name: "My profile" }).getByRole("button", { name: "Unblock", exact: true }).waitFor();

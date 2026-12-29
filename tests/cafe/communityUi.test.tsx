@@ -71,14 +71,21 @@ async function profileChoosesLanguagesOutsideCourses() {
   assert.equal(view.container.querySelector("iframe"), null); assert.equal(mediaRequests, 0);
 }
 
+function choose(view: ReturnType<typeof mount>, menu: string, item: string) {
+  fireEvent.click(view.getAllByRole("button", { name: menu })[0]);
+  fireEvent.click(within(view.getByRole("menu", { name: menu })).getByRole("menuitem", { name: item }));
+}
+
+/** The message was saved but its answer was lost, then a message that never reached the server. */
 async function joinAndIdempotentPlainTextRetry() {
   const source = createCommunityDemoTransport();
-  let failures = 1;
+  let lostAnswer = true, unreachable = false;
   const requests: string[] = [];
   const transport: CafeCommunityTransport = { ...source, command: async (...args) => {
     const command = args[1];
+    if (command.action === "message.send") { requests.push(command.requestId); if (unreachable) throw new Error("Never reached the server"); }
     const result = await source.command(...args);
-    if (command.action === "message.send") { requests.push(command.requestId); if (failures--) throw new Error("Response lost after server committed"); }
+    if (command.action === "message.send" && lostAnswer) { lostAnswer = false; throw new Error("Response lost after server committed"); }
     return result;
   } };
   const view = mount(transport); await join(view);
@@ -86,13 +93,21 @@ async function joinAndIdempotentPlainTextRetry() {
   assert.equal(view.queryByRole("heading", { name: "Café des langues" }), null);
   const text = "<script>alert('escaped')</script> Hello!";
   fireEvent.change(view.getByLabelText("Your message"), { target: { value: text } });
-  fireEvent.click(view.getByRole("button", { name: "Send" })); await flush();
-  assert.equal((view.getByRole("button", { name: "Send" }) as HTMLButtonElement).disabled, true);
-  assert.equal((view.getByLabelText("Your message") as HTMLTextAreaElement).value, text);
-  fireEvent.click(view.getByRole("button", { name: "Refresh" })); await flush();
-  fireEvent.click(view.getByRole("button", { name: "Send" })); await flush();
-  assert.equal(requests.length, 2); assert.equal(requests[0], requests[1]);
+  fireEvent.click(view.getByRole("button", { name: "Send" }));
+  assert.equal(within(view.getByRole("log")).getAllByText(text).length, 1, "shown before the server answers");
+  assert.equal((view.getByLabelText("Your message") as HTMLTextAreaElement).value, "", "the box is free for the next message");
+  await flush(); await flush();
   assert.equal(within(view.getByRole("log")).getAllByText(text).length, 1);
+  assert.equal(view.queryByText("Not sent."), null, "a saved message is recognised without sending it again");
+  assert.equal(requests.length, 1);
+  unreachable = true;
+  fireEvent.change(view.getByLabelText("Your message"), { target: { value: "Second" } });
+  fireEvent.keyDown(view.getByLabelText("Your message"), { key: "Enter" }); await flush(); await flush();
+  assert.ok(view.getByText("Not sent.")); assert.equal(within(view.getByRole("log")).getAllByText("Second").length, 1);
+  unreachable = false;
+  fireEvent.click(view.getByRole("button", { name: "Try again" })); await flush(); await flush();
+  assert.equal(view.queryByText("Not sent."), null); assert.equal(within(view.getByRole("log")).getAllByText("Second").length, 1);
+  assert.equal(requests.length, 3); assert.equal(requests[1], requests[2], "a retry keeps its request key");
   assert.equal(view.container.querySelector("script"), null); assert.equal(mediaRequests, 0);
 }
 
@@ -131,7 +146,7 @@ async function blockDoesNotDependOnSubmittingReport() {
     async command(...args) { commands.push(args[1]); return source.command(...args); },
   };
   const view = mount(transport); await join(view);
-  fireEvent.click(view.getByRole("button", { name: "Block and report" })); await flush();
+  choose(view, "Message options, Maya · démo", "Block and report"); await flush();
   assert.ok(view.getByRole("dialog", { name: "Report" }));
   assert.ok(view.getByText("Unwanted comment fixture"));
   assert.equal(commands.filter((command) => command.action === "member.block").length, 1);
@@ -155,7 +170,7 @@ async function reportIncludesOnlySelectedMessages() {
     async command(...args) { if (args[1].action === "report.submit") report = args[1]; return source.command(...args); },
   };
   const view = mount(transport); await join(view);
-  fireEvent.click(view.getAllByRole("button", { name: "Report message from Maya · démo" })[0]);
+  choose(view, "Message options, Maya · démo", "Report");
   fireEvent.click(view.getByRole("button", { name: "Submit report" })); await flush();
   const sent = report as CafeCommunityCommand | null;
   assert.equal(sent?.action, "report.submit");
@@ -168,7 +183,7 @@ async function failedBlockNeverClaimsPersistence() {
   const source = createCommunityDemoTransport();
   const transport: CafeCommunityTransport = { ...source, command: async (...args) => args[1].action === "member.block" ? { ok: false, code: "unavailable" } : source.command(...args) };
   const view = mount(transport); await join(view);
-  fireEvent.click(view.getByRole("button", { name: "Block" })); await flush();
+  choose(view, "Options for Maya · démo", "Block"); await flush();
   assert.ok(view.getByRole("button", { name: "Retry" }));
   assert.equal(view.queryByText("Person blocked."), null);
   assert.equal(view.queryByRole("log"), null);
@@ -185,7 +200,7 @@ async function reportingWhileBlockPendingDoesNotCancelBlock() {
     async command(...args) { if (args[1].action === "member.block") await pending.promise; return source.command(...args); },
   };
   const view = mount(transport); await join(view);
-  fireEvent.click(view.getByRole("button", { name: "Block and report" })); await flush();
+  choose(view, "Message options, Maya · démo", "Block and report"); await flush();
   fireEvent.click(view.getByRole("button", { name: "Submit report" })); await flush();
   assert.ok(view.getByText("Your report was saved for the moderation team."));
   pending.resolve(); await flush();

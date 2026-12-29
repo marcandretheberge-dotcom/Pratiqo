@@ -1,4 +1,4 @@
-import type { CafeCommunityCommand, CafeReportReason } from "./communityTypes";
+import { CAFE_REACTIONS, type CafeCommunityCommand, type CafeReactionKey, type CafeReportReason } from "./communityTypes";
 
 export const CAFE_COMMUNITY_MAX_BODY_BYTES = 16_384;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -167,6 +167,16 @@ export function parseCommunityCommand(raw: unknown, now = Date.now()): CafeCommu
     case "message.send": {
       const text = communityText(body.body, 2_000, false, true);
       return roomId && requestId && text ? { action: body.action, roomId, body: text, requestId } : null;
+    }
+    case "conversation.read": {
+      const messageId = communityUuid(body.messageId);
+      return roomId && messageId ? { action: body.action, roomId, messageId } : null;
+    }
+    case "message.react": {
+      const messageId = communityUuid(body.messageId);
+      const reaction = body.reaction as CafeReactionKey | null;
+      if (!roomId || !messageId || (reaction !== null && !CAFE_REACTIONS.includes(reaction))) return null;
+      return { action: body.action, roomId, messageId, reaction };
     }
     case "member.block":
     case "member.unblock":

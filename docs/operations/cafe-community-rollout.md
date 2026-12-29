@@ -52,6 +52,10 @@ Member mutations already attempt immediate provider teardown. The scheduled retr
 6. Review adult onboarding/rules, text/report retention and moderation coverage for the intended pilot. The current implementation has an attestation, not identity or age verification. It retains messages/reports until their documented deletion cascades; automatic time-based text/report purging is not yet implemented.
 7. Review the release candidate and production environment changes before activating it. Ship the visible navigation with the community. Enable video after real Daily validation succeeds. No automatic production activation is part of this branch.
 
+### Conversation state (2026-12-29)
+
+`20261229150000_cafe_conversation_state.sql` adds unread counts, "seen" and reactions. The site works before and after it, so either may ship first; until it is applied those three features stay hidden. See `docs/CAFE_CONVERSATIONS_2026-12-29.md` for checks and rollback.
+
 ## Real acceptance pass
 
 Use separate permanent development accounts and isolated browser contexts. Do not reuse an administrator token for ordinary participants.

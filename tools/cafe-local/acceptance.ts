@@ -31,7 +31,7 @@ async function dismissConsent(page: Page) {
 
 async function selectLanguages(page: Page, account: Account, failSave = false) {
   await page.getByRole("button", { name: "Entrer", exact: true }).click();
-  await page.getByLabel("Votre nom au Café", { exact: true }).fill(account.displayName);
+  await page.getByLabel("Ton nom au Café", { exact: true }).fill(account.displayName);
   const native = page.getByRole("group", { name: "Langue(s) maternelle(s)", exact: true });
   await native.getByRole("searchbox").fill("français");
   await native.getByRole("checkbox", { name: "français", exact: true }).check();
@@ -49,7 +49,7 @@ async function selectLanguages(page: Page, account: Account, failSave = false) {
     });
     await submit.click();
     await page.getByRole("alert").first().waitFor();
-    assert.equal(await page.getByLabel("Votre nom au Café", { exact: true }).inputValue(), account.displayName);
+    assert.equal(await page.getByLabel("Ton nom au Café", { exact: true }).inputValue(), account.displayName);
     assert.equal(await learning.getByRole("checkbox", { name: "italien", exact: true }).isChecked(), true);
     await page.unroute("**/api/cafe/community");
     record(`${account.alias}.profile.save-error-preserves-input`);
@@ -151,18 +151,18 @@ async function main() {
     const dialog = pageA.getByRole("dialog");
     await dialog.getByLabel("Nom du salon", { exact: true }).fill(roomName);
     await dialog.getByRole("button", { name: "Ouvrir mon salon et attendre", exact: true }).click();
-    await pageA.getByRole("heading", { name: "Votre conversation au Café", exact: true }).waitFor();
+    await pageA.getByRole("heading", { name: "Ta conversation au Café", exact: true }).waitFor();
     await pageB.getByRole("button", { name: "À deux", exact: true }).click();
     const roomCard = pageB.locator("article").filter({ has: pageB.getByRole("heading", { name: roomName, exact: true }) });
     await roomCard.getByRole("button", { name: "Rejoindre le chat", exact: true }).click({ timeout: 45_000 });
-    await pageB.getByRole("heading", { name: "Votre conversation au Café", exact: true }).waitFor();
+    await pageB.getByRole("heading", { name: "Ta conversation au Café", exact: true }).waitFor();
     const room = (await api(a)).json.rooms.find(item => item.title === roomName)!;
     assert.ok(room);
     const roomPath = `/api/cafe/community?roomId=${room.id}`;
     assert.equal(room.capacity, 2); assert.equal(room.participants.length, 2);
     record("real-two-account-room-and-presence");
     const hello = "Ciao! Come stai?"; const reply = "Bene, grazie!";
-    await pageA.getByLabel("Votre message", { exact: true }).fill(hello);
+    await pageA.getByLabel("Ton message", { exact: true }).fill(hello);
     await pageA.getByRole("button", { name: "Envoyer", exact: true }).click();
     await pageB.getByRole("log").getByText(hello, { exact: true }).waitFor({ timeout: 20_000 });
     let lostResponse = true; const messageIds: string[] = [];
@@ -173,15 +173,14 @@ async function main() {
       }
       await route.continue();
     });
-    await pageB.getByLabel("Votre message", { exact: true }).fill(reply);
+    await pageB.getByLabel("Ton message", { exact: true }).fill(reply);
     await pageB.getByRole("button", { name: "Envoyer", exact: true }).click();
-    await pageB.getByRole("alert").first().waitFor();
-    assert.equal(await pageB.getByLabel("Votre message", { exact: true }).inputValue(), reply);
-    await pageB.getByRole("button", { name: "Actualiser", exact: true }).click();
-    await pageB.getByRole("button", { name: "Envoyer", exact: true }).click();
+    // The message was saved and only its answer was lost: the page recognises it without a second send.
     await pageA.getByRole("log").getByText(reply, { exact: true }).waitFor({ timeout: 20_000 });
     await pageB.unroute("**/api/cafe/community");
-    assert.equal(messageIds.length, 2); assert.equal(messageIds[0], messageIds[1]);
+    await pageB.getByText("Envoi…", { exact: true }).waitFor({ state: "hidden", timeout: 20_000 });
+    assert.equal(await pageB.getByText("Non envoyé.").count(), 0); assert.equal(messageIds.length, 1);
+    assert.equal((await api(b, { action: "message.send", roomId: room.id, body: reply, requestId: messageIds[0] })).json.ok, true, "the same request key never posts twice");
     assert.equal((await api(a, undefined, roomPath)).json.room!.messages.filter(message => message.body === reply).length, 1);
     record("persisted-message-lost-response-idempotent-retry");
     for (const [alias, page] of [["A", pageA], ["B", pageB]] as const) {
@@ -197,12 +196,14 @@ async function main() {
     record("reload-restores-real-history");
     assert.equal(await pageB.getByRole("button", { name: "Proposer un appel", exact: true }).count(), 0);
     record("video-remains-off-no-media-request");
-    await pageB.getByRole("button", { name: `Signaler le message de ${a.displayName}`, exact: true }).click();
+    await pageB.getByRole("log").getByText(hello, { exact: true }).click();
+    await pageB.getByRole("button", { name: `Options du message de ${a.displayName}`, exact: true }).first().click();
+    await pageB.getByRole("menuitem", { name: "Signaler", exact: true }).click();
     const report = pageB.getByRole("dialog");
     await report.getByLabel(/^Motif/).selectOption("other");
     await report.getByLabel("Précisions (facultatif)", { exact: true }).fill(`Synthetic review ${run}`);
     await report.getByRole("button", { name: "Envoyer le signalement", exact: true }).click();
-    await report.getByText("Votre signalement a été enregistré pour l’équipe de modération.", { exact: true }).waitFor();
+    await report.getByText("Ton signalement a été enregistré pour l’équipe de modération.", { exact: true }).waitFor();
     await report.getByLabel("Fermer", { exact: true }).click();
     assert.equal((await api(b, undefined, "/api/admin/cafe/community/reports")).status, 403);
     const reports = await api(moderator, undefined, "/api/admin/cafe/community/reports");
@@ -213,7 +214,9 @@ async function main() {
     await adminPage.getByText(`Synthetic review ${run}`, { exact: true }).waitFor();
     await adminPage.screenshot({ path: resolve(out, "admin-report.png"), fullPage: true });
     record("report-selected-evidence-member-denied-admin-visible");
-    await pageB.getByRole("button", { name: "Bloquer", exact: true }).click();
+    await pageB.getByRole("button", { name: /^Voir les personnes au salon/ }).click();
+    await pageB.getByRole("button", { name: `Options pour ${a.displayName}`, exact: true }).click();
+    await pageB.getByRole("menuitem", { name: "Bloquer", exact: true }).click();
     await pageB.getByText("Personne bloquée.", { exact: true }).waitFor();
     const denied = await api(b, { action: "message.send", roomId: room.id, requestId: randomUUID(), body: "Not deliverable" });
     assert.equal(denied.json.ok, false);

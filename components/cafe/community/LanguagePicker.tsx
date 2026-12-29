@@ -30,11 +30,11 @@ export function LanguagePicker({ label, value, onChange, locale, disabled = fals
         <input type="checkbox" checked={value.includes(option.code)} disabled={!value.includes(option.code) && value.length >= 10} onChange={() => toggle(option.code)} />
         <span>{option.label}</span>
       </label>)}
-      {visible.length === 0 && <p className={styles.small}>{t("Aucune correspondance. Vous pouvez ajouter un code ci-dessous.", "No matches. You can add a language code below.", "Sin resultados. Puedes añadir un código abajo.")}</p>}
+      {visible.length === 0 && <p className={styles.small}>{t("Aucune correspondance. Tu peux ajouter un code ci-dessous.", "No matches. You can add a language code below.", "Sin resultados. Puedes añadir un código abajo.")}</p>}
     </div>
     <details>
       <summary className={styles.small}>{t("Une autre langue ou variante ?", "Another language or variety?", "¿Otro idioma o variedad?")}</summary>
-      <p className={styles.small}>{t("Ajoutez son code ISO / BCP 47, par exemple cmn, yue ou pt-br. Jusqu’à 10 langues.", "Add its ISO / BCP 47 code, such as cmn, yue or pt-br. Up to 10 languages.", "Añade su código ISO / BCP 47, por ejemplo cmn, yue o pt-br. Hasta 10 idiomas.")}</p>
+      <p className={styles.small}>{t("Ajoute son code ISO / BCP 47, par exemple cmn, yue ou pt-br. Jusqu’à 10 langues.", "Add its ISO / BCP 47 code, such as cmn, yue or pt-br. Up to 10 languages.", "Añade su código ISO / BCP 47, por ejemplo cmn, yue o pt-br. Hasta 10 idiomas.")}</p>
       <div className={styles.customCode}>
         <input className={styles.search} aria-label={t("Code de langue", "Language code", "Código de idioma")} value={custom} maxLength={35} onChange={(event) => setCustom(event.target.value)} />
         <button className={styles.button} type="button" disabled={!code || value.includes(code) || value.length >= 10} onClick={() => { if (code) { toggle(code); setCustom(""); } }}>{t("Ajouter", "Add", "Añadir")}</button>
