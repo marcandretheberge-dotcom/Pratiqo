@@ -1,17 +1,20 @@
-import type {
-  CafeCallInvitation,
-  CafeCallStatus,
-  CafeChatMessage,
-  CafeCommunityCallJoin,
-  CafeCommunityRoom,
-  CafeCommunityRoomState,
-  CafeCommunityRoomView,
-  CafeCommunitySnapshot,
-  CafeMember,
-  CafeModerationReport,
-  CafePerson,
-  CafeFriend,
-  CafeReportReason,
+import {
+  CAFE_REACTIONS,
+  type CafeCallInvitation,
+  type CafeCallStatus,
+  type CafeChatMessage,
+  type CafeCommunityCallJoin,
+  type CafeCommunityRoom,
+  type CafeCommunityRoomState,
+  type CafeCommunityRoomView,
+  type CafeCommunitySnapshot,
+  type CafeMember,
+  type CafeModerationReport,
+  type CafePerson,
+  type CafeFriend,
+  type CafeReaction,
+  type CafeReactionKey,
+  type CafeReportReason,
 } from "./communityTypes";
 import { communityLanguages, communityRecord, communityTimestamp, communityUuid } from "./communityValidation";
 
@@ -85,6 +88,25 @@ function projectRoom(raw: unknown): CafeCommunityRoom | null {
     ...(value.kind === "direct" ? { kind: "direct" as const } : {}) };
 }
 
+function projectReaction(raw: unknown): CafeReaction | null {
+  const value = communityRecord(raw);
+  const reaction = value?.reaction as CafeReactionKey;
+  if (!value || !CAFE_REACTIONS.includes(reaction) || typeof value.mine !== "boolean"
+    || typeof value.count !== "number" || !Number.isInteger(value.count) || value.count < 1) return null;
+  return { reaction, count: value.count, mine: value.mine };
+}
+
+/** undefined: this database does not report conversation state yet. null: malformed. */
+function projectConversationState(friend: Record<string, unknown>): Pick<CafeFriend, "unread" | "lastMessage"> | null {
+  if (friend.unread === undefined && friend.lastMessage === undefined) return {};
+  if (typeof friend.unread !== "number" || !Number.isInteger(friend.unread) || friend.unread < 0) return null;
+  if (friend.lastMessage === null) return { unread: friend.unread, lastMessage: null };
+  const last = communityRecord(friend.lastMessage);
+  const body = boundedText(last?.body, 320), createdAt = communityTimestamp(last?.createdAt);
+  return last && body !== null && createdAt && typeof last.mine === "boolean"
+    ? { unread: friend.unread, lastMessage: { body, createdAt, mine: last.mine } } : null;
+}
+
 function projectMessage(raw: unknown): CafeChatMessage | null {
   const value = communityRecord(raw);
   if (!value) return null;
@@ -93,7 +115,9 @@ function projectMessage(raw: unknown): CafeChatMessage | null {
   const sender = projectCafeMember(value.sender);
   const body = boundedText(value.body, 2_000);
   const createdAt = communityTimestamp(value.createdAt);
-  return id && roomId && sender && body !== null && createdAt ? { id, roomId, sender, body, createdAt } : null;
+  const reactions = value.reactions === undefined ? undefined : projectArray(value.reactions, CAFE_REACTIONS.length, projectReaction);
+  if (reactions === null) return null;
+  return id && roomId && sender && body !== null && createdAt ? { id, roomId, sender, body, createdAt, ...(reactions ? { reactions } : {}) } : null;
 }
 
 function projectRoomView(raw: unknown): CafeCommunityRoomView | null {
@@ -102,7 +126,9 @@ function projectRoomView(raw: unknown): CafeCommunityRoomView | null {
   if (!value || !room) return null;
   const messages = projectArray(value.messages, 100, projectMessage);
   if (!messages || messages.some(message => message.roomId !== room.id)) return null;
-  return { ...room, messages };
+  const peerReadAt = value.peerReadAt == null ? null : communityTimestamp(value.peerReadAt);
+  if (value.peerReadAt != null && !peerReadAt) return null;
+  return { ...room, messages, ...(room.kind === "direct" && value.peerReadAt !== undefined ? { peerReadAt } : {}) };
 }
 
 function projectCall(raw: unknown): CafeCallInvitation | null {
@@ -135,9 +161,10 @@ export function projectCommunitySnapshot(raw: unknown, actorId: string, requeste
     if (!friend) return null;
     const id = communityUuid(friend.id), member = projectPerson(friend.member);
     const updatedAt = communityTimestamp(friend.updatedAt), introduction = boundedText(friend.introduction, 300);
-    if (!id || !member || member.id === actorId || !updatedAt || introduction === null
+    const state = projectConversationState(friend);
+    if (!id || !member || member.id === actorId || !updatedAt || introduction === null || !state
       || !["incoming", "outgoing"].includes(String(friend.direction)) || !["pending", "accepted"].includes(String(friend.status))) return null;
-    return { id, member, updatedAt, introduction, direction: friend.direction as CafeFriend["direction"], status: friend.status as CafeFriend["status"] };
+    return { id, member, updatedAt, introduction, direction: friend.direction as CafeFriend["direction"], status: friend.status as CafeFriend["status"], ...state };
   });
   if (friends === null || (!me && friends?.length) || rooms?.some(item => item.kind === "direct")) return null;
   if ((value.me !== null && !me) || (me && me.id !== actorId) || !people || !rooms

@@ -51,7 +51,7 @@ async function run() {
     const response = await handlers.snapshot(request(actor, undefined, room)); const result = await response.json();
     assert.equal(response.status, expected, JSON.stringify(result));
     assert.equal(response.headers.get("cache-control"), "private, no-store, max-age=0");
-    assert.doesNotMatch(JSON.stringify(result), /example\.test|avatar_version|requester_id|accepted_at/);
+    assert.doesNotMatch(JSON.stringify(result), /example\.test|avatar_version|requester_id|accepted_at|read_at|counted_from/);
     checks++; return result;
   };
   for (const actor of [alice, bob, stranger, hidden]) await command(actor, { action: "profile.save", displayName: `Test ${actor.slice(-1)}`,
@@ -78,6 +78,48 @@ async function run() {
   await command(alice, message); await command(alice, message);
   const conversation = await view(bob, connection);
   assert.equal(conversation.room?.kind, "direct"); assert.equal(conversation.room?.messages.length, 1);
+  // Unread, seen and reactions: only between the two people, and never guessed.
+  const first = conversation.room!.messages[0].id;
+  const friendOf = async (actor: string) => (await view(actor)).friends!.find(friend => friend.id === connection)!;
+  assert.equal((await friendOf(bob)).unread, 1); assert.equal((await friendOf(alice)).unread, 0, "own messages are never unread");
+  assert.deepEqual({ ...(await friendOf(bob)).lastMessage, createdAt: "" }, { body: message.body, createdAt: "", mine: false });
+  assert.equal((await friendOf(alice)).lastMessage?.mine, true);
+  assert.equal((await view(alice, connection)).room?.peerReadAt, null, "sending is not the same as being seen");
+  const markRead = { action: "conversation.read", roomId: connection, messageId: first };
+  await command(stranger, markRead, 404); await command(bob, { ...markRead, messageId: randomUUID() }, 404);
+  await command(bob, { ...markRead, messageId: "x" }, 400);
+  await command(bob, markRead); await command(bob, markRead);
+  assert.equal((await friendOf(bob)).unread, 0);
+  const seen = (await view(alice, connection)).room!;
+  assert.equal(seen.peerReadAt, seen.messages[0].createdAt);
+  const later = { action: "message.send", roomId: connection, body: "Tutto bene?", requestId: randomUUID() };
+  await command(alice, later); await command(bob, markRead);
+  assert.equal((await friendOf(bob)).unread, 1, "re-reading an old message does not hide a newer one");
+  assert.equal((await friendOf(bob)).lastMessage?.body, "Tutto bene?");
+  const react = { action: "message.react", roomId: connection, messageId: first, reaction: "love" };
+  await command(stranger, react, 404); await command(bob, { ...react, reaction: "<b>" }, 400); await command(bob, { ...react, reaction: undefined }, 400);
+  await command(bob, react); await command(bob, { ...react, reaction: "thanks" }); await command(alice, { ...react, reaction: "thanks" });
+  assert.deepEqual((await view(bob, connection)).room!.messages[0].reactions, [{ reaction: "thanks", count: 2, mine: true }], "one reaction each, the last one wins");
+  await command(alice, { ...react, reaction: null }); await command(bob, { ...react, reaction: null });
+  assert.deepEqual((await view(bob, connection)).room!.messages[0].reactions, []);
+  // The same rules at a table: seated members only, and no "seen" there.
+  const table = await command(alice, { action: "room.create", requestId: randomUUID(), title: "Tavola", languages: ["it"], mode: "now", capacity: 3 });
+  assert.ok(table.ok && table.roomId); const tableId = table.ok ? table.roomId! : "";
+  await command(alice, { action: "message.send", roomId: tableId, body: "Prima", requestId: randomUUID() });
+  const early = (await view(alice, tableId)).room!; assert.equal("peerReadAt" in early, false);
+  const atTable = { ...react, roomId: tableId, messageId: early.messages[0].id };
+  await command(bob, atTable, 404); await command(bob, { action: "room.join", roomId: tableId });
+  await command(bob, atTable, 404);
+  // Reading a private conversation costs nobody their seat: presence stays at the table meanwhile.
+  await command(bob, { action: "room.join", roomId: connection });
+  await command(bob, { action: "presence.heartbeat", presenceSessionId: randomUUID(), roomId: tableId });
+  assert.ok((await view(bob, connection)).rooms.find(room => room.id === tableId)!.participants.some(person => person.id === bob));
+  await command(alice, { action: "message.send", roomId: tableId, body: "Benvenuto", requestId: randomUUID() });
+  const visible = (await view(bob, tableId)).room!.messages; assert.deepEqual(visible.map(item => item.body), ["Benvenuto"]);
+  await command(bob, { ...atTable, messageId: visible[0].id });
+  assert.deepEqual((await view(alice, tableId)).room!.messages[1].reactions, [{ reaction: "love", count: 1, mine: false }]);
+  await command(bob, { action: "conversation.read", roomId: tableId, messageId: visible[0].id }, 403);
+  await command(alice, { action: "room.end", roomId: tableId });
   const messageId = conversation.room!.messages[0].id;
   assert.equal((await view(stranger)).rooms.some(room => room.id === connection), false);
   assert.equal((await view(stranger)).friends!.length, 0);
@@ -85,12 +127,13 @@ async function run() {
   await command(stranger, { ...message, requestId: randomUUID() }, 403);
   await command(alice, { ...message, body: "Changed nonce payload" }, 409);
   await command(alice, { action: "room.leave", roomId: connection });
-  assert.equal((await view(bob, connection)).room!.messages.length, 1, "leaving does not expire a private conversation");
+  assert.equal((await view(bob, connection)).room!.messages.length, 2, "leaving does not expire a private conversation");
   await command(alice, { action: "presence.heartbeat", presenceSessionId: randomUUID(), roomId: connection });
   await command(alice, { action: "call.invite", roomId: connection, targetId: bob, requestId: randomUUID() }, 404);
   await command(alice, { action: "room.end", roomId: connection }, 403);
   await command(bob, { action: "member.block", targetId: alice });
   await view(alice, connection, 403);
+  await command(alice, react, 404); await command(alice, markRead, 404);
   await command(alice, { ...message, requestId: randomUUID() }, 403);
   assert.equal((await view(alice)).friends!.length, 0);
   await command(bob, { action: "report.submit", targetId: alice, roomId: connection, reason: "spam", messageIds: [messageId], details: "" });

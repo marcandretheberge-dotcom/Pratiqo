@@ -17,6 +17,7 @@ PSQL=(psql -X -h "$CAFE_DB_HOST" -p "$CAFE_DB_PORT" -U "$CAFE_DB_USER" -d "$CAFE
 "${PSQL[@]}" -f supabase/migrations/20261111140000_cafe_daily_binding_race_hardening.sql
 "${PSQL[@]}" -f supabase/migrations/20261113111051_cafe_community_text_first.sql
 "${PSQL[@]}" -f supabase/migrations/20261116201115_cafe_people_first.sql
+"${PSQL[@]}" -f supabase/migrations/20261229150000_cafe_conversation_state.sql
 "${PSQL[@]}" -f tests/cafe/sql/community.sql
 
 CAFE_TEMP_DIR=$(mktemp -d)

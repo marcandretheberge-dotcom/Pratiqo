@@ -165,7 +165,7 @@ export function createCafeCommunityHandlers(deps: CafeCommunityServerDependencie
         const command = parseCommunityCommand(body.value, now());
         if (!command) return failure("invalid_request", 400);
         const people = deps.peopleEnabled?.() === true;
-        if (!people && (command.action.startsWith("friend.") || (command.action === "profile.save" && command.discoverable !== undefined)
+        if (!people && (command.action.startsWith("friend.") || command.action === "conversation.read" || command.action === "message.react" || (command.action === "profile.save" && command.discoverable !== undefined)
           || (command.action === "report.submit" && !command.roomId && !command.callId))) return failure("not_found", 404);
         if ((command.action === "call.invite" || (command.action === "call.respond" && command.accept)) && (!deps.videoEnabled() || people)) return failure("not_found", 404);
         if (("targetId" in command && command.targetId === actorId)) return failure("invalid_request", 400);

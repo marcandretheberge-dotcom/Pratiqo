@@ -162,8 +162,8 @@ Before activating this feature, separately authorize and perform:
    activation. No automated image moderation or new retention job is included.
 
 Current bounds: at most 500 directory entries/active connections and the latest
-100 messages per conversation; no history pagination, read receipts, typing
-indicators, media messages, email/push notifications or global social feed.
+100 messages per conversation; no history pagination, read receipts (added on
+2026-12-29, see `CAFE_CONVERSATIONS_2026-12-29.md`), typing indicators, media messages, email/push notifications or global social feed.
 Private means authorized participants only, not end-to-end encrypted messaging.
 Moderators receive only the evidence explicitly submitted in a report.
 

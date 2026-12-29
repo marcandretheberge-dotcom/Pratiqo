@@ -12,7 +12,12 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
   const [state, setState] = useState<State>({ snapshot: null, connection: "loading", error: null, owner: identity.userId });
   const [busy, setBusy] = useState(false);
   const [blocking, setBlocking] = useState<string[]>([]);
+  /** The conversation on screen. */
   const roomId = useRef(initialRoomId);
+  /** The table where I am seated: it stays mine while I read a private conversation. */
+  const seat = useRef<string | null>(null);
+  const [seatId, setSeatId] = useState<string | null>(null);
+  const takeSeat = useCallback((id: string | null) => { seat.current = id; setSeatId(id); }, []);
   const auth = useRef(identity);
   useLayoutEffect(() => { auth.current = identity; }, [identity]);
   const epoch = useRef(0);
@@ -38,7 +43,7 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
     const revision = epoch.current;
     const token = identity.accessToken;
     const selected = roomId.current;
-    const current = () => mounted.current && revision === epoch.current
+    const current = () => mounted.current && revision === epoch.current && !controller.signal.aborted
       && auth.current.userId === identity.userId && auth.current.accessToken === token;
     try {
       let result = await transport.snapshot(token, selected, controller.signal);
@@ -48,6 +53,7 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
         // Remove private messages immediately, then read the lobby in the same request generation.
         roomLost = true;
         roomId.current = null;
+        if (seat.current === selected) takeSeat(null);
         if (snapshot.current) snapshot.current = { ...snapshot.current, room: null, calls: [] };
         setState({ snapshot: snapshot.current, owner: identity.userId, connection: "stale", error: result.code });
         result = await transport.snapshot(token, null, controller.signal);
@@ -73,6 +79,8 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
       };
       const lost = roomLost || (selected && !safe.room);
       if (lost) roomId.current = null;
+      if (safe.room && safe.room.kind !== "direct") takeSeat(safe.room.id);
+      else if (seat.current && !safe.rooms.some(room => room.id === seat.current)) takeSeat(null);
       snapshot.current = safe;
       setState({ snapshot: safe, owner: identity.userId, connection: "ready", error: lost ? "not_room_member" : null });
     } catch {
@@ -82,20 +90,24 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
     } finally {
       if (poll.current === controller) poll.current = null;
     }
-  }, [identity.userId, identity.accessToken, transport]);
+  }, [identity.userId, identity.accessToken, transport, takeSeat]);
 
   const heartbeat = useCallback(async () => {
     if (!mounted.current || heartbeatRequest.current || !snapshot.current?.me || document.hidden || !presenceId.current) return;
     const token = identity.accessToken;
     const revision = epoch.current;
+    const present = seat.current ?? roomId.current;
     const controller = new AbortController();
     heartbeatRequest.current = controller;
     try {
       const result = await transport.command(token, {
-        action: "presence.heartbeat", presenceSessionId: presenceId.current, roomId: roomId.current,
+        action: "presence.heartbeat", presenceSessionId: presenceId.current, roomId: present,
       }, controller.signal);
       if (!mounted.current || revision !== epoch.current || auth.current.accessToken !== token) return;
-      if (!result.ok && roomId.current && LOST_ROOM.has(result.code)) {
+      if (!result.ok && present && LOST_ROOM.has(result.code)) {
+        if (seat.current === present) takeSeat(null);
+        // Losing the table does not close the private conversation being read.
+        if (roomId.current !== present) return;
         roomId.current = null;
         invalidate();
         if (snapshot.current) snapshot.current = { ...snapshot.current, room: null, calls: [] };
@@ -104,7 +116,7 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
       }
     } catch { /* Read polling exposes connection failures without inventing presence. */ }
     finally { if (heartbeatRequest.current === controller) heartbeatRequest.current = null; }
-  }, [identity.userId, identity.accessToken, transport, invalidate, refresh]);
+  }, [identity.userId, identity.accessToken, transport, invalidate, refresh, takeSeat]);
 
   useEffect(() => {
     mounted.current = true;
@@ -115,6 +127,7 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
     if (snapshot.current?.me?.id !== identity.userId) {
       snapshot.current = null;
       suppressed.current.clear();
+      takeSeat(null);
       setState({ snapshot: null, owner: identity.userId, connection: "loading", error: null });
     }
     void refresh().then(heartbeat);
@@ -151,7 +164,7 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
       window.removeEventListener("pagehide", leave);
       leave();
     };
-  }, [identity.userId, identity.accessToken, transport, refresh, heartbeat, invalidate]);
+  }, [identity.userId, identity.accessToken, transport, refresh, heartbeat, invalidate, takeSeat]);
 
   const execute = useCallback(async (command: CafeCommunityCommand): Promise<CafeCommunityCommandResult> => {
     // Safety controls remain independently available while an ordinary send is pending.
@@ -172,7 +185,10 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
         if (command.action === "room.join" || (command.action === "room.create" && command.mode === "now")) {
           roomId.current = result.roomId ?? (command.action === "room.join" ? command.roomId : null);
         }
-        if (command.action === "room.leave" || command.action === "room.end") roomId.current = null;
+        if (command.action === "room.leave" || command.action === "room.end") {
+          if (roomId.current === command.roomId) roomId.current = null;
+          if (seat.current === command.roomId) takeSeat(null);
+        }
         if (command.action === "member.unblock") suppressed.current.delete(command.targetId);
         invalidate();
         await refresh();
@@ -190,7 +206,24 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
       mutations.current.delete(controller);
       if (!independent) { busyRef.current = false; if (mounted.current) setBusy(false); }
     }
-  }, [identity.accessToken, identity.userId, transport, invalidate, refresh, heartbeat]);
+  }, [identity.accessToken, identity.userId, transport, invalidate, refresh, heartbeat, takeSeat]);
+
+  /** Messages, reactions and read marks: they never lock the page or cancel another action in flight. */
+  const quiet = useCallback(async (command: CafeCommunityCommand): Promise<CafeCommunityCommandResult> => {
+    const token = identity.accessToken;
+    const controller = new AbortController();
+    mutations.current.add(controller);
+    let result: CafeCommunityCommandResult;
+    try { result = await transport.command(token, command, controller.signal); }
+    catch { result = { ok: false, code: "network_error" }; }
+    finally { mutations.current.delete(controller); }
+    if (!mounted.current || auth.current.userId !== identity.userId || auth.current.accessToken !== token) return { ok: false, code: "superseded" };
+    // Read again after a failure too: the server may have saved the message before its answer was lost.
+    poll.current?.abort();
+    poll.current = null;
+    await refresh();
+    return result;
+  }, [identity.accessToken, identity.userId, transport, refresh]);
 
   const block = useCallback(async (target: CafeMember) => {
     suppressed.current.add(target.id);
@@ -200,7 +233,10 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
     if (previous) {
       // Exit the shared view immediately; the server decides whether the creator keeps the room.
       const shared = previous.room?.participants.some((member) => member.id === target.id);
-      if (shared && (previous.room?.kind === "direct" || previous.room?.creator.id !== identity.userId)) roomId.current = null;
+      if (shared && (previous.room?.kind === "direct" || previous.room?.creator.id !== identity.userId)) {
+        if (seat.current === roomId.current) takeSeat(null);
+        roomId.current = null;
+      }
       snapshot.current = {
         ...previous,
         people: previous.people.filter((member) => member.id !== target.id),
@@ -215,11 +251,11 @@ export function useCafeCommunity(identity: CafeIdentity, transport: CafeCommunit
     if (mounted.current) setBlocking((items) => items.filter((id) => id !== target.id));
     // A failed block stays visually suppressed locally, but is never represented as persisted.
     return result;
-  }, [identity.userId, execute, invalidate]);
+  }, [identity.userId, execute, invalidate, takeSeat]);
 
   return {
     snapshot: state.owner === identity.userId ? state.snapshot : null,
-    connection: state.connection, error: state.error, busy, blocking, execute, block, refresh,
+    connection: state.connection, error: state.error, busy, blocking, execute, quiet, block, refresh, seatId,
     canWrite: state.connection === "ready" && !busy,
   };
 }
