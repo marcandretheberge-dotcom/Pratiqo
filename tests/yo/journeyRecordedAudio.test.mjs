@@ -30,18 +30,13 @@ test("Recorded speech on mobile", async t => {
       const failed = await page.evaluate(async clips => {
         const ctx = new AudioContext();
         const errors = [];
-        window.clips = new Map();
         let index = 0;
         async function worker() {
           while (index < clips.length) {
             const {path, seconds} = clips[index++];
             try {
               const res = await fetch(path);
-              const source = await res.blob();
-              // A Playwright route does not emulate HTTP range requests. Give the
-              // engine the exact bytes through a seekable, page-local object URL.
-              window.clips.set(path, URL.createObjectURL(source));
-              const buffer = await ctx.decodeAudioData(await source.arrayBuffer());
+              const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
               if (Math.abs(buffer.duration - seconds) > 0.22 ||
                   !buffer.getChannelData(0).some(x => Math.abs(x) > 0.015)) errors.push([path, buffer.duration, seconds]);
             } catch (error) { errors.push([path, String(error)]); }
@@ -59,13 +54,11 @@ test("Recorded speech on mobile", async t => {
             window.results = null;
             document.querySelector("button").onclick = () => {
               window.results = Promise.all(batch.map(({path, seconds}) => new Promise(resolve => {
-                const a = new Audio(window.clips.get(path));
+                const a = new Audio(path);
                 const done = msg => {
                   clearTimeout(timer);
                   a.onended = a.onerror = a.ontimeupdate = null;
                   a.pause();
-                  a.removeAttribute("src");
-                  a.load();
                   resolve(msg ? [path, speed, msg] : null);
                 };
                 const timer = setTimeout(() => done("timeout"), (seconds / speed + 12) * 1000);
