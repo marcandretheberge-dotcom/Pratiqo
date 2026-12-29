@@ -41,6 +41,8 @@ class FakeAudio {
   onplaying: (() => void) | null = null;
   onerror: (() => void) | null = null;
   onwaiting: (() => void) | null = null;
+  onpause: (() => void) | null = null;
+  ended = false;
   paused = false;
   constructor(public src: string) {
     audios.push(this);
@@ -213,6 +215,31 @@ test("listening requires ended audio; errors and interrupted playback cannot val
   act(() => audios.at(-1)!.onended?.());
   click(view.getByRole("button", { name: "Vérifier" }));
   assert.equal(saved().results[exercise.id].passed, true);
+});
+test("a system pause releases Mandarin playback and a retry must finish to count", () => {
+  let heard = 0;
+  const view = render(React.createElement(MandarinAudio, {
+    text: "你好！", locale: "en", onHeard: () => { heard++; },
+  }));
+  const listen = () => click(view.getByRole("button", { name: "Listen : 你好！" }));
+  listen();
+  const interrupted = audios[0], staleEnd = interrupted.onended;
+  act(() => interrupted.onpause?.());
+  assert.equal(interrupted.paused, true);
+  fireEvent.click(view.getByRole("button", { name: "1×" }));
+  listen();
+  const retry = audios[1];
+  assert.match(retry.src, /^\/audio\/yo\/indexed\//);
+  assert.equal(retry.playbackRate, 0.8);
+  act(() => staleEnd?.());
+  assert.equal(heard, 0);
+  retry.ended = true;
+  act(() => { retry.onpause?.(); retry.onended?.(); });
+  assert.equal(heard, 1);
+  listen();
+  act(() => window.dispatchEvent(new Event("pagehide")));
+  assert.equal(audios[2].paused, true);
+  assert.equal(heard, 1);
 });
 test("audio never overlaps, playback is explicit and unavailable source is honest", () => {
   const view = render(

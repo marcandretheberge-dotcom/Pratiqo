@@ -33,7 +33,7 @@ export default async function Page({ params, searchParams }: {
       </details>
     </>}
     <FocusedTapGame focusTitle={title} key={unitId} gameId={"ko:travel:v1:" + unitId} rounds={final ? koreanCheckpoint : koreanRounds(stop)}
-      language="ko-KR" locale={locale} checkpoint={final} completion={
+      language="ko-KR" deviceVoice locale={locale} checkpoint={final} completion={
         <Link href={buildYoLocaleHref(nextHref,locale)} className="block w-full rounded-xl bg-emerald-900 p-4 text-center font-bold text-white">{cta} →</Link>
       } />
   </main>;

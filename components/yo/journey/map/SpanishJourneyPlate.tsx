@@ -140,7 +140,7 @@ function Flights({chapter,id}:{chapter:number;id:string}){
      <g transform={`translate(${i%2?-53:53} 33) scale(.86)`}><CityEngraving code={code}/></g>
      <Placename small x={0} y={63}>{town}</Placename>
    </g>})}
-   <Plane transform="translate(215 209) rotate(-22)" size={31} stroke="#577d80" fill="#fff4d8" strokeWidth={1.6}/>
+   <g transform="translate(215 209) rotate(-22)"><Plane size={31} stroke="#577d80" fill="#fff4d8" strokeWidth={1.6}/></g>
  </>;
 }
 export function SpanishJourneyPlate({chapter,locale,nextLocked}:{chapter:number;locale:YoLocale;nextLocked:boolean}){
@@ -160,21 +160,23 @@ export function SpanishJourneyPlate({chapter,locale,nextLocked}:{chapter:number;
    <pattern id={id+"grid"} width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0v30" fill="none" stroke="#adab88" strokeDasharray="2 3" strokeWidth="1"/></pattern>
   </defs>
   {chapter<3?<CitySheet chapter={chapter} id={id}/>:<Flights chapter={chapter} id={id}/>}
+  <g transform="translate(0 -21)">
   <path d="M14 77h218l11 -11 -9 -9 9 -9 -9 -9 9 -9H14Z" fill="#867d66" opacity=".18" transform="translate(1 3)"/>
   <path d="M14 77h218l11 -11 -9 -9 9 -9 -9 -9 9 -9H14Z" fill={cream} stroke="#a69a76"/>
   <text x="26" y="46" fontSize="9.5" fontWeight="700" fill="#496d60">{t("CARNET DE VOYAGE","TRAVEL JOURNAL","DIARIO DE VIAJE",locale)} · 0{chapter+1}/05</text>
-  <text x="25" y="67" fontFamily="Georgia,serif" fontWeight="700" fontSize={chapter===3?16:22} fill={ink}>{spanishJourneyPlates[chapter].title}</text>
+  <text x="25" y="67" fontFamily="Georgia,serif" fontWeight="700" fontSize={chapter>=3?17:22} fill={ink}>{spanishJourneyPlates[chapter].title}</text>
+  </g>
   <g transform="translate(443 41)" stroke={ink}>
     <circle r="16" fill={cream} strokeWidth="1.6"/><path d="M0 -13l4 13 -4 -2 -4 2Z" fill={ink}/><path d="M0 12l-4 -12 4 2 4 -2Z" fill="#b1c6af"/>
     <path d="M-13 0h5m16 0h5" strokeWidth="1"/><text y="-20" textAnchor="middle" stroke="none" fill={ink} fontSize="10" fontWeight="700">N</text>
   </g>
   {next&&<g fill={ink}>
      <path d={["M333 150Q377 120 367 76T387 -6","M101 351Q65 282 67 168T95 -6","M181 159Q245 117 286 111T387 -6","M155 507Q32 401 50 285T90 -6"][chapter]} fill="none" stroke="#648785" strokeWidth="2" strokeDasharray="2 6"/>
-     <g transform="translate(298 60)" opacity={nextLocked?.47:.67} fill="#697e70">
+     <g transform="translate(278 26)" opacity={nextLocked?.47:.67} fill="#697e70">
        <path d="M0 6h5v-10h7v-5l4 -5 4 5v5h7v-8h6v8h6v10z"/>
        {nextLocked?<LockKeyhole x={43} y={-6} size={13}/>:chapter===0?<Ship x={43} y={-6} size={14}/>:<Plane x={43} y={-6} size={14}/>}
      </g>
-     <text x="297" y="86" fontSize="11" fontWeight="700" stroke={cream} strokeWidth="3" paintOrder="stroke">{t("Carte","Map","Mapa",locale)} {chapter+2}/5 · {["Colonia","Buenos Aires","Madrid","Quito"][chapter]}</text>
+     <text x="277" y="46" fontSize="11" fontWeight="700" stroke={cream} strokeWidth="3" paintOrder="stroke">{t("Carte","Map","Mapa",locale)} {chapter+2}/5 · {["Colonia","Buenos Aires","Madrid","Quito"][chapter]}</text>
   </g>}
  </svg>;
 }

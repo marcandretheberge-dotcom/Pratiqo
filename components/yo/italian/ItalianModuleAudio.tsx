@@ -7,6 +7,7 @@ import { getItalianBolognaAudioItem } from "@/lib/yo/audio/italianBolognaAudio";
 import type { YoLocale } from "@/lib/yo/types";
 import { useCourseLanguage, useItalianAudioPath } from "./ItalianAudioProvider";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
+import { indexedPlaybackPath } from "@/lib/yo/audio/indexedPlayback";
 
 import { beginLessonAudio } from "@/lib/yo/audio/lessonAudioActivity";
 import { IntroAudio } from "../shared/IntroAudio";
@@ -75,11 +76,13 @@ function RecordedModuleAudio({ text, locale, onListen, label, autoPlay = false }
   useLayoutEffect(() => {
     const visibility = () => { if (document.visibilityState !== "visible") stop(); };
     window.addEventListener(ITALIAN_MODULE_AUDIO_STOP_EVENT, stop);
+    window.addEventListener("pagehide", stop);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       window.removeEventListener(ITALIAN_MODULE_AUDIO_STOP_EVENT, stop);
+      window.removeEventListener("pagehide", stop);
       document.removeEventListener("visibilitychange", visibility);
-      stop();
+      stop(); setError(null); setNeedsTap(false);
     };
   }, [text, coursePath, stop]);
 
@@ -94,7 +97,8 @@ function RecordedModuleAudio({ text, locale, onListen, label, autoPlay = false }
       /^\/audio\/yo\/de\/german-course-foundations\/v1\/german-standard\/sentence\/[a-z0-9-]+\.mp3$/.test(storagePath);
     const bundledPortuguese = language === "pt-BR" && storagePath &&
       /^\/audio\/yo\/pt-br\/portuguese-course-foundations\/v1\/brazilian-portuguese\/sentence\/[a-z0-9-]+\.mp3$/.test(storagePath);
-    const url = bundledGerman || bundledPortuguese ? storagePath : storagePath && buildPublicAudioUrl(storagePath);
+    const source = bundledGerman || bundledPortuguese ? storagePath : storagePath && buildPublicAudioUrl(storagePath);
+    const url = slow && source ? indexedPlaybackPath(source) : source;
     if (!url || typeof window.Audio !== "function") { setError("unavailable"); return; }
 
     stopLessonAudio();

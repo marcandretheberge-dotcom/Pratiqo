@@ -41,7 +41,10 @@ export default async function CountryMap({ params, searchParams }: Props) {
   const requested = query.niveau?.toUpperCase();
   const selected = isLevel(requested) ? requested : levels[0];
   const design = cours === "uruguay" && (query.vue === "carte-postale" || query.vue === "fenetre") ? query.vue : undefined;
-  const mapHref = mapPath(cours) + (design ? "?vue=" + design : "");
+  // Preserve the notebook on language switches. Bare French Uruguay starts the public week.
+  const notebook = query.vue === "carnet" || isLevel(requested);
+  const mapHref = isLevel(requested) ? mapPath(cours, selected)
+    : mapPath(cours) + (design ? "?vue=" + design : notebook ? "?vue=carnet" : "");
   const label = (fr: string, en: string, es: string) => t(lstr(fr, en, es), locale);
   const name = t(course.name, locale);
   const extra = cours === "uruguay"
@@ -55,7 +58,7 @@ export default async function CountryMap({ params, searchParams }: Props) {
     {cours === "uruguay" ? <>
       <header className="es-map-heading"><p className="es-kicker">{name}</p><h1>{course.city}</h1></header>
       {!query.vue && !query.niveau && <DepartureFilm city="montevideo" locale={locale} />}
-      <MontevideoArrival countryMap locale={locale} mapHref={buildYoLocaleHref(mapPath(cours), locale)} />
+      <MontevideoArrival countryMap locale={locale} mapHref={buildYoLocaleHref(mapPath(cours) + "?vue=carnet", locale)} />
       <Link className="es-row es-extra" href={buildYoLocaleHref(mapPath(cours)+"/carnet-audio",locale)}>
         <span><strong>{label("Montevideo avec Valeria","Montevideo with Valeria","Montevideo con Valeria")}</strong>
           <small>{label("Carnet audio · 5 escales","Audio notebook · 5 stops","Cuaderno sonoro · 5 paradas")}</small></span><ChevronRight size={17} aria-hidden/>
@@ -70,14 +73,14 @@ export default async function CountryMap({ params, searchParams }: Props) {
       </div>
       <Image className="es-course-cover" src={course.cover} alt="" width={840} height={560} sizes="(min-width: 768px) 32rem, 100vw" loading="eager" />
     </div>}
-    <details className="es-disclosure es-course-options" id={cours === "uruguay" ? "carnet" : undefined} open={cours === "uruguay" && (query.vue === "carnet" || isLevel(requested)) || undefined}>
+    <details className="es-disclosure es-course-options" id={cours === "uruguay" ? "carnet" : undefined} open={notebook || undefined}>
       <summary>{cours === "uruguay" ? label("Carnet de révision", "Review notebook", "Cuaderno de repaso") : label("Options du cours", "Course options", "Opciones del curso")}</summary>
     <div className="es-map-layout">
       {cours !== "uruguay" && <DestinationMap id={cours} locale={locale}/>}
       <div className="es-map-actions">
         <h2 className="es-list-title">{label("Cartes postales", "Postcards", "Postales")}</h2>
         <nav className="es-rows es-postcards" aria-label={label("Cartes postales", "Postcards", "Postales")}>
-          {levels.map(value => <Link className="es-row" key={value} href={buildYoLocaleHref(mapPath(cours) + "/" + value.toLowerCase(), locale)}>
+          {levels.map(value => <Link className="es-row" key={value} aria-current={requested === value ? "step" : undefined} href={buildYoLocaleHref(mapPath(cours) + "/" + value.toLowerCase(), locale)}>
             <span><small>{label("Carte postale", "Postcard", "Postal")} {postcardNumber(value)}</small>
               <strong>{t(destinationLessons[cours][value].title, locale)}</strong></span><ChevronRight size={16} aria-hidden/>
           </Link>)}

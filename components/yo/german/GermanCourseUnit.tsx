@@ -38,29 +38,31 @@ import { useMissionCinema } from "../travel/useMissionCinema";
 import { YoSpeechPractice } from "../speech/YoSpeechPractice";
 import { courseSpeechLanguage, courseSpeechScenario } from "@/lib/yo/shared/speechLanguage";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
-import { editUnitTypedResponse, emptyUnitTypedResponse, mergeUnitTypedResponses, parseUnitSession, restartUnitTypedResponse, unitSessionScope, UNIT_SESSION_MAX_LENGTH, type UnitSessionDraft, type UnitTypedResponse } from "@/lib/yo/foundations/unitSession";
+import { editUnitTypedResponse, emptyUnitTypedResponse, mergeUnitTypedResponses, parseUnitSession, restartUnitTypedResponse, unitSessionScope, UNIT_SESSION_MAX_LENGTH, type RecallCursor, type UnitSessionDraft, type UnitTypedResponse } from "@/lib/yo/foundations/unitSession";
 import { exerciseDraftRevision } from "@/lib/yo/foundations/typedDraft";
 
 function RecallCards({
   lesson,
   locale,
   onHelp,
+  cursor,
+  onChange,
 }: {
   lesson: CourseLesson;
   locale: YoLocale;
   onHelp: () => void;
+  cursor?: RecallCursor;
+  onChange: (value: RecallCursor) => void;
 }) {
   const experience = useCourseExperience();
-  const [index, setIndex] = useState(0),
-    [revealed, setRevealed] = useState(false),
-    [reverse, setReverse] = useState(false),
-    [queue, setQueue] = useState(() => lesson.vocabulary.map((_, i) => i));
-  const word = lesson.vocabulary[queue[index]],
-    c = copy[locale];
+  const initial = { position: 0, remaining: lesson.vocabulary.map((_, i) => i), reverse: false, revealed: false };
+  const state = cursor ?? initial;
+  const { position, remaining, reverse, revealed } = state;
+  const word = lesson.vocabulary[remaining[0]], c = copy[locale];
   function next(again: boolean) {
-    if (again) setQueue((q) => [...q, queue[index]]);
-    setIndex((i) => i + 1);
-    setRevealed(false);
+    const [current, ...rest] = remaining;
+    if (again) rest.push(current);
+    onChange({ ...state, position: position + 1, remaining: rest, revealed: false });
   }
   if (!word)
     return (
@@ -77,11 +79,7 @@ function RecallCards({
         <button
           type="button"
           className={`${outline} mt-4`}
-          onClick={() => {
-            setQueue(lesson.vocabulary.map((_, i) => i));
-            setIndex(0);
-            setRevealed(false);
-          }}
+          onClick={() => onChange(initial)}
         >
           {c.replay}
         </button>
@@ -91,16 +89,13 @@ function RecallCards({
     <div className="py-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-bold">
-          {index + 1}/{queue.length}
+          {position + 1}/{position + remaining.length}
         </p>
         <button
           type="button"
           className={outline}
           aria-pressed={reverse}
-          onClick={() => {
-            setReverse(!reverse);
-            setRevealed(false);
-          }}
+          onClick={() => onChange({ ...state, reverse: !reverse, revealed: false })}
         >
           <RotateCcw size={16} aria-hidden />
           {reverse
@@ -135,7 +130,7 @@ function RecallCards({
           className={`${button} mt-4`}
           onClick={() => {
             onHelp();
-            setRevealed(true);
+            onChange({ ...state, revealed: true });
           }}
         >
           {t("Retourner la carte", "Turn the card", "Girar la tarjeta")[locale]}
@@ -349,6 +344,7 @@ function GermanUnitSession({
     [resultAssisted, setResultAssisted] = useState(false),
     [wrong, setWrong] = useState(false);
   const [sessionReady, setSessionReady] = useState(false), [sessionStored, setSessionStored] = useState(true), [restoredSolved, setRestoredSolved] = useState(false);
+  const [recall, setRecall] = useState<RecallCursor>();
   const [typedValue, setTypedValue] = useState("");
   const typedResponses = useRef<Record<string, UnitTypedResponse>>({});
   const observedRevision = useRef<string | null>(null), invalidated = useRef(false), live = useRef(true);
@@ -409,7 +405,7 @@ function GermanUnitSession({
     const synchronized = synchronizeTyped();
     if (!synchronized.allowed) return false;
     const draft: UnitSessionDraft = { version: 1, unitId: unit.id, resetAt: state.progress.resetAt, lessonId: lesson.id, activityId: activity.id,
-      view, study, assisted: assisted.current, solved, wrong, resultAssisted, ...extra,
+      view, study, recall, assisted: assisted.current, solved, wrong, resultAssisted, ...extra,
       courseKey: experience.progressKey, activityRevision: exerciseDraftRevision(activity), unitRevision };
     if (activity.kind === "type") {
       const previous = typedResponses.current[activity.id] ?? emptyUnitTypedResponse(exerciseDraftRevision(activity));
@@ -428,7 +424,7 @@ function GermanUnitSession({
     try { const raw = JSON.stringify(draft); if (raw.length > UNIT_SESSION_MAX_LENGTH) throw new Error("Unit session limit"); window.localStorage.setItem(sessionKey, raw); observedRevision.current = unitRevision; setSessionStored(true); }
     catch { setSessionStored(false); }
     return !synchronized.changedGeneration;
-  }, [synchronizeTyped, unit.id, state.progress.resetAt, lesson.id, activity, view, study, solved, wrong, resultAssisted, experience.progressKey, sessionKey, unitRevision]);
+  }, [synchronizeTyped, unit.id, state.progress.resetAt, lesson.id, activity, view, study, recall, solved, wrong, resultAssisted, experience.progressKey, sessionKey, unitRevision]);
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(sessionKey);
@@ -440,6 +436,7 @@ function GermanUnitSession({
       const ai = matchesLink ? unit.lessons[li].activities.findIndex(item => item.id === draft.activityId) : Math.max(0, initialActivity);
       const nextActivity = unit.lessons[li].activities[ai];
       const response = typedResponses.current[nextActivity.id];
+      setRecall(matchesLink ? draft?.recall : undefined);
       setLessonIndex(li); setActivityIndex(ai); setTypedValue(response?.text ?? "");
       if (draft && matchesLink) {
         // Old sessions can point to the retired sixth study panel. Resume on the scene, not a claimed result.
@@ -506,6 +503,7 @@ function GermanUnitSession({
   }
   function chooseLesson(i: number) {
     restoreResponse(unit.lessons[i].activities[0]);
+    if (i !== lessonIndex) setRecall(undefined);
     setLessonIndex(i);
     setActivityIndex(0);
     setStudy(0);
@@ -566,6 +564,7 @@ function GermanUnitSession({
       l.activities.some((a) => a.id === id),
     );
     restoreResponse(unit.lessons[li].activities.find(item => item.id === id)!, true);
+    if (li !== lessonIndex) setRecall(undefined);
     setLessonIndex(li);
     setActivityIndex(unit.lessons[li].activities.findIndex((a) => a.id === id));
     setView("practice");
@@ -805,7 +804,7 @@ function GermanUnitSession({
                   </div>
                 ) : null}
                 {study === 1 ? (
-                  <RecallCards lesson={lesson} locale={locale} onHelp={help} />
+                  <RecallCards lesson={lesson} locale={locale} onHelp={help} cursor={recall} onChange={setRecall} />
                 ) : null}
                 {study === 2 ? (
                   <div>

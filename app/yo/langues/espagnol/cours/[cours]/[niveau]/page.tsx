@@ -24,14 +24,15 @@ export default async function MissionPage({ params, searchParams }: Props) {
   const locale = getYoLocale((await searchParams).lang);
   const backLabel = {fr:"Carte du cours", en:"Course map", es:"Mapa del curso"}[locale];
   const path = mapPath(cours) + "/" + niveau;
-  if (cours === "uruguay" && niveau === "arrivee") return <SpanishScreen locale={locale} path={path} back={mapPath(cours)} backLabel={backLabel}>
+  const notebook = mapPath(cours) + "?vue=carnet";
+  if (cours === "uruguay" && niveau === "arrivee") return <SpanishScreen locale={locale} path={path} back={notebook} backLabel={backLabel}>
     <div className="es-reading"><p className="es-kicker">{t(destinations[cours].name, locale)}</p><h1>Montevideo</h1>
-      <MontevideoArrival locale={locale} mapHref={buildYoLocaleHref(mapPath(cours),locale)}/></div>
+      <MontevideoArrival locale={locale} mapHref={buildYoLocaleHref(notebook,locale)}/></div>
   </SpanishScreen>;
   const level = niveau.toUpperCase();
   if (!isLevel(level)) notFound();
   const lesson = destinationLessons[cours][level];
-  return <SpanishScreen locale={locale} path={path} back={mapPath(cours)} backLabel={backLabel}>
+  return <SpanishScreen locale={locale} path={path} back={mapPath(cours,level)} backLabel={backLabel}>
     <article className="es-reading"><p className="es-kicker">{t(destinations[cours].name,locale)} · {postcardLabel[locale]} {postcardNumber(level)}</p>
       <h1>{t(lesson.title,locale)}</h1>
       <DestinationLesson key={cours + level} id={cours} level={level} locale={locale} lesson={lesson}/>

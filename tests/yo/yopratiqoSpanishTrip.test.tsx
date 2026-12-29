@@ -41,7 +41,10 @@ for (const locale of ["fr", "en", "es"] as const) {
     assert.equal(page.querySelectorAll("a.es-primary, button.es-primary").length, 0, "a first visit spends nothing: choosing a destination comes first");
     const hrefs = [...page.querySelectorAll("a")].map(a => a.getAttribute("href"));
     const target = learningLanguageId("es")!;
-    for (const path of [buildYoLocaleHref(tripPath, locale), buildYoLocaleHref(mapPath("republique-dominicaine"), locale), ...studyFocuses.map(focus => studyHref(target, focus, locale)),
+    for (const path of [buildYoLocaleHref(tripPath, locale),
+      buildYoLocaleHref(mapPath("uruguay") + "?vue=carnet", locale),
+      buildYoLocaleHref(mapPath("republique-dominicaine") + "?vue=carnet", locale),
+      ...studyFocuses.map(focus => studyHref(target, focus, locale)),
       buildYoLocaleHref("/yo/langues/espagnol/parcours?vue=carte#carte", locale), buildYoLocaleHref(spanishHub + "/intro?vue=carte", locale)])
       assert.ok(hrefs.includes(path), `home links to ${path}`);
     assert.doesNotMatch(visibleText(page), CEFR, "the home claims no CEFR level");

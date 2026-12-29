@@ -20,7 +20,9 @@ import { dominicanRepublicA1ListeningDemo } from "@/lib/yo/dominicanRepublicA1";
 import { publishedPremiumAudioPath } from "@/lib/yo/audio/premiumPublished";
 import { italianBolognaAudio } from "@/lib/yo/audio/italianBolognaAudio";
 import { italianViolettaPath } from "@/lib/yo/audio/italianPremium";
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { indexedPlaybackPath } from "@/lib/yo/audio/indexedPlayback";
 
 const require = createRequire(`${process.cwd()}/package.json`);
 const { JSDOM } = require("jsdom");
@@ -70,6 +72,63 @@ test("the actual intro resolver supplies a local recording, with no eager audio 
   act(() => audio.emit("playing"));
   assert.equal(listened, 1, "stale events cannot award listening after unmount");
   assert.equal(lessonAudioIsBusy(), false);
+});
+
+test("slow introductory clips preserve the original frames, including both Mandarin recordings", () => {
+  const checked = new Set<string>();
+  for (const course of introCourses) {
+    for (const [text, path] of Object.entries(introAudioPaths(course))) {
+      if (!/^\/audio\/yo\/(de|pt-br|zh)\//.test(path)) {
+        assert.equal(indexedPlaybackPath(path), path);
+        continue;
+      }
+      const indexed = indexedPlaybackPath(path);
+      const source = readFileSync("public" + path);
+      const bytes = readFileSync("public" + indexed);
+      const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+      assert.equal(indexed, "/audio/yo/indexed/" + hash + ".mp3");
+      // MPEG-2 mono. The Mandarin source additionally has a 45-byte ID3 tag.
+      const start = source.toString("ascii", 0, 3) === "ID3" ? 45 : 0;
+      const frameSize = bytes.length - source.length;
+      assert.ok(frameSize === 288 || frameSize === 384);
+      assert.equal(bytes.indexOf("Info"), start + 13);
+      assert.equal(bytes.readUInt32BE(start + 21), (source.length - start) / frameSize);
+      assert.equal(bytes.readUInt32BE(start + 25), bytes.length - start);
+      assert.ok(bytes.subarray(0, start).equals(source.subarray(0, start)));
+      assert.ok(bytes.subarray(start + frameSize).equals(source.subarray(start)), text);
+      const view = render(<IntroAudio text={text} speechLocale={course.speechLocale} path={path} locale="en"/>);
+      const listen = () => fireEvent.click(view.getByRole("button", { name: "Listen to the message" }));
+      listen();
+      assert.equal(audioCalls.at(-1)?.initialSrc, path);
+      fireEvent.click(view.getByRole("button", { name: /Slow down/ }));
+      listen();
+      assert.equal(audioCalls.at(-1)?.initialSrc, indexed);
+      assert.equal(audioCalls.at(-1)?.playbackRate, 0.78);
+      view.unmount();
+      checked.add(indexed);
+    }
+  }
+  assert.equal(checked.size, 11);
+  assert.equal(voiceReads, 0);
+  assert.equal(lessonAudioIsBusy(), false);
+});
+
+test("German and Portuguese course players use the indexed clip only at reduced speed", () => {
+  for (const language of ["de", "pt-BR"] as const) {
+    const course = introCourses.find(c => c.language === language)!;
+    const paths = introAudioPaths(course);
+    const [text, path] = Object.entries(paths).find(([, src]) => indexedPlaybackPath(src) !== src)!;
+    const view = render(<ItalianAudioProvider language={language} paths={paths}>
+      <ItalianModuleAudio locale="en" text={text}/>
+    </ItalianAudioProvider>);
+    fireEvent.click(view.getByRole("button", { name: /Slow down/ }));
+    fireEvent.click(view.getByRole("button", { name: "Listen : " + text }));
+    assert.equal(audioCalls.at(-1)?.initialSrc, indexedPlaybackPath(path));
+    act(() => window.dispatchEvent(new Event("pagehide")));
+    assert.equal(audioCalls.at(-1)?.src, "");
+    assert.equal(lessonAudioIsBusy(), false);
+    view.unmount();
+  }
 });
 
 test("a previously missing instrument word plays Violetta without device speech", () => {

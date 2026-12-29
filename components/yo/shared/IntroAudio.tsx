@@ -3,6 +3,7 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import { Volume2, Square, Loader2 } from "lucide-react";
 import type { YoLocale } from "@/lib/yo/types";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
+import { indexedPlaybackPath } from "@/lib/yo/audio/indexedPlayback";
 import { beginLessonAudio } from "@/lib/yo/audio/lessonAudioActivity";
 import { buildPublicAudioUrl } from "@/lib/yo/audio/audioUrl";
 import { L } from "@/lib/yo/shared/types";
@@ -28,7 +29,12 @@ export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPla
     const hide = () => { if (document.hidden) stop(); };
     window.addEventListener("yo-audio-stop", stop); window.addEventListener("pagehide", stop);
     document.addEventListener("visibilitychange", hide);
-    return () => { window.removeEventListener("yo-audio-stop", stop); window.removeEventListener("pagehide", stop); document.removeEventListener("visibilitychange", hide); stop(); };
+    return () => {
+      window.removeEventListener("yo-audio-stop", stop); window.removeEventListener("pagehide", stop);
+      document.removeEventListener("visibilitychange", hide);
+      // A reused player must not carry the previous question's retry notice.
+      stop(); setFailed(false); setNeedsTap(false);
+    };
   }, [stop, text, speechLocale, path]);
   // During a tap-driven page transition, a layout effect can still inherit the user's
   // activation. Waiting for rAF (and synthesizing .click()) loses it on iOS Safari.
@@ -72,7 +78,8 @@ export function IntroAudio({ text, speechLocale, path, locale, onListen, autoPla
       synth.addEventListener("voiceschanged", speak); arm(fail, 1800); speak();
     };
     const legacyLocalPath = path?.startsWith("/audio/yo/") && !path.startsWith("/audio/yo/premium");
-    const url = legacyLocalPath ? path : path ? buildPublicAudioUrl(path) : null;
+    const source = legacyLocalPath ? path : path ? buildPublicAudioUrl(path) : null;
+    const url = slow && source ? indexedPlaybackPath(source) : source;
     if (!url) { deviceVoice(); return; }
     try {
       const audio = playbackElement ? playbackElement() : new window.Audio(url);

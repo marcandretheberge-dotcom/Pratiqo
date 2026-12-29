@@ -46,9 +46,11 @@ export function JapaneseCourseAudio({ text, locale, onListen, label }: { text: s
     setError(null);
     const visibility = () => { if (document.visibilityState !== "visible") stop(); };
     window.addEventListener(AUDIO_STOP_EVENT, stop);
+    window.addEventListener("pagehide", stop);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       window.removeEventListener(AUDIO_STOP_EVENT, stop);
+      window.removeEventListener("pagehide", stop);
       document.removeEventListener("visibilitychange", visibility);
       stop();
     };

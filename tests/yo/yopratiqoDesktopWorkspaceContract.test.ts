@@ -35,6 +35,7 @@
  * Style: `node:test`-style runtime + static assertions.
  */
 
+import { PaidSpanishCourses } from "@/components/yo/PaidSpanishCourses";
 import assert from "node:assert/strict";
 import type { ReactElement, ReactNode } from "react";
 import { readFileSync } from "node:fs";
@@ -141,8 +142,10 @@ test("direct catalog keeps shared chrome, scrolling and a full-width responsive 
 test("Spanish hub uses a single responsive course collection on both layouts", async () => {
   const tree = await renderPage(YoSpanishLandingPage) as ReactElement;
   const links = [...walk(tree)].map(el => (el.props as {href?: string}).href).filter(Boolean);
-  assert.ok(links.includes("/yo/langues/espagnol/cours/uruguay"));
-  assert.ok(links.includes("/yo/langues/espagnol/cours/republique-dominicaine"));
+  assert.equal([...walk(tree)].filter(el => el.type === PaidSpanishCourses).length, 1);
+  for (const country of ["uruguay", "republique-dominicaine"]) {
+    assert.equal(links.filter(href => href === "/yo/langues/espagnol/cours/" + country + "?vue=carnet").length, 1);
+  }
   assert.ok(links.some(href => href?.includes("/parcours?vue=carte")));
 });
 

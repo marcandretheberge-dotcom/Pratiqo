@@ -9,32 +9,19 @@ on:
       - 'tsconfig.json'
       - 'public/voyages/**'
       - 'public/companion/travel/departures/**'
-      - 'public/images/yo/voyage/**'
       - 'scripts/prepare-semesters.cjs'
       - 'scripts/test-semesters.cjs'
-      - 'app/yo/langues/**'
-      - 'components/yo/journey/**'
-      - 'components/yo/shared/**'
-      - 'components/yo/DepartureFilm.tsx'
-      - 'components/yo/JourneyLink.tsx'
-      - 'components/yo/YoNavButton.tsx'
-      - 'lib/yo/adventure.ts'
-      - 'lib/yo/atlasShapes.json'
-      - 'lib/yo/courseJourney.ts'
-      - 'lib/yo/german/**'
-      - 'lib/yo/korean/**'
-      - 'lib/yo/shared/**'
-      - 'lib/yo/studyPlan.ts'
+      - 'public/audio/yo/**'
+      - 'public/images/yo/**'
+      - 'app/yo/**'
+      - 'app/globals.css'
+      - 'components/yo/**'
+      - 'lib/yo/**'
+      - 'lib/yopratiqo/**'
+      - 'next.config.*'
+      - 'tests/seo/catalogFixture.mjs'
       - 'tools/course-device/build-travel-atlas.mjs'
-      - 'lib/yo/travelAtlas.ts'
-      - 'lib/yo/worldMap.ts'
-      - 'tests/yo/journey*.test.mjs'
-      - 'tests/yo/firstWeekPublic.test.ts'
-      - 'tests/yo/departureFilms.test.ts'
-      - 'tests/yo/yopratiqoAdventure.test.tsx'
-      - 'tests/yo/yopratiqoKoreanTravel.test.ts'
-      - 'tests/yo/yopratiqoCourseJourney.test.ts'
-      - 'tests/yo/yopratiqoSharedWorldMap.test.tsx'
+      - 'tests/yo/**'
   pull_request:
     branches: [main]
     paths: *journey_paths
@@ -62,13 +49,41 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: >-
-          node --import tsx --test
+          node --import tsx --test --test-concurrency=2
           tests/yo/firstWeekPublic.test.ts
           tests/yo/departureFilms.test.ts
           tests/yo/yopratiqoAdventure.test.tsx
           tests/yo/yopratiqoKoreanTravel.test.ts
           tests/yo/yopratiqoCourseJourney.test.ts
           tests/yo/yopratiqoSharedWorldMap.test.tsx
+          tests/yo/yopratiqoAllLanguageJourneys.test.ts
+          tests/yo/yopratiqoAllLanguageIntrosConsistency.test.ts
+          tests/yo/yopratiqoPremiumPublishedAudio.test.ts
+          tests/yo/yopratiqoPremiumAudioPlayback.test.tsx
+          tests/yo/yopratiqoPronunciationSession.test.tsx
+          tests/yo/yopratiqoPageTransitionAudio.test.tsx
+          tests/yo/yopratiqoItalianModuleAudio.test.ts
+          tests/yo/yopratiqoJapaneseRecordedAudio.test.ts
+          tests/yo/yopratiqoIntroSync.test.ts
+          tests/yo/yopratiqoIntroSyncPlayer.test.tsx
+          tests/yo/yopratiqoOnboardingResume.test.tsx
+          tests/yo/yopratiqoJapaneseResume.test.tsx
+          tests/yo/yopratiqoFrenchResponsiveDraft.test.tsx
+          tests/yo/yopratiqoDominicanCourseProgressResume.test.ts
+          tests/yo/yopratiqoDominicanModule2QuizAudioUx.test.ts
+          tests/yo/yopratiqoArrivalListeningLesson.test.ts
+          tests/yo/yopratiqoMobileNoHorizontalOverflowContract.test.ts
+          tests/yo/yopratiqoMobileNoScrollContract.test.ts
+          tests/yo/yopratiqoSpanishTrip.test.tsx
+          tests/yo/montevideoValeriaAudio.test.ts
+          tests/yo/yopratiqoDesktopWorkspaceContract.test.ts
+          tests/yo/yopratiqoLanguageCatalogAppShell.test.ts
+          tests/yo/yopratiqoCourseLocaleNavigation.test.ts
+          tests/yo/yopratiqoMandarinPlayer.test.ts
+          tests/yo/yopratiqoFoundationRecordedCoverage.test.tsx
+          tests/yo/yopratiqoGuidedItalianPlayer.test.tsx
+          tests/yo/yopratiqoMandarinDepthPlayer.test.tsx
+          tests/yo/yopratiqoTypedDrafts.test.tsx
 
   mobile:
     name: Mobile journeys on ${{ matrix.browser }}
@@ -88,10 +103,10 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx --no-install playwright install --with-deps "${{ matrix.browser }}"
-      - name: Postcards, listening, lesson resume and the Korean map
+      - name: Postcards, listening, lesson resume and all language maps
         env:
           REPLY_BROWSER: ${{ matrix.browser }}
-        run: node --test tests/yo/journeyReplies.test.mjs tests/yo/journeyKoreanMap.test.mjs
+        run: node --test tests/yo/journeyReplies.test.mjs tests/yo/journeyLanguageMaps.test.mjs
       - name: Passport, progress and stamps
         if: matrix.browser == 'chromium'
         run: node --test tests/yo/journeyPassport.test.mjs
@@ -113,3 +128,46 @@ jobs:
           path: ${{ runner.temp }}/yo-public-weeks/*.png
           if-no-files-found: ignore
           retention-days: 7
+
+  lessons:
+    name: Mobile lessons on the built application
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: seo-fixture-anon
+      SUPABASE_SERVICE_ROLE_KEY: seo-fixture-service
+      YO_MOBILE_ORIGIN: http://127.0.0.1:3187
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps chromium webkit
+      - name: Build once and exercise each course on both mobile engines
+        shell: bash
+        run: |
+          node tests/seo/catalogFixture.mjs &
+          catalogue=$!
+          trap 'kill "$catalogue" ${app:-} 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 \
+            "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/teachers" -o /dev/null
+          npm run build
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3187 &
+          app=$!
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 1 --max-time 10 \
+            "$YO_MOBILE_ORIGIN/yo/langues" -o /dev/null
+          status=0
+          for browser in chromium webkit; do
+            echo "::group::Lessons on $browser"
+            REPLY_BROWSER="$browser" node --import tsx --test --test-concurrency=1 \
+              tests/yo/journeyIntroResume.test.mjs tests/yo/journeyCourseResume.test.mjs \
+              tests/yo/journeySpanishMaps.test.mjs || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"

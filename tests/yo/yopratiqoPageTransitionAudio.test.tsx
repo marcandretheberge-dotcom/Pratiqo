@@ -43,6 +43,21 @@ test("new question cancels the old clip; stale events do not count as listening"
  assert.equal(heard,1);assert.ok(v.getByText(/automatic playback was blocked/i));
  tap(v.getByRole("button",{name:"Listen to the message"}));await flush();assert.equal(heard,2);
 });
+test("a tap prompt belongs to the failed phrase, not the next on-demand question",async()=>{
+ const v=render(<IntroAudio text="Bonjour" path="yo/fr/bonjour.mp3" speechLocale="fr-CA" locale="en" autoPlay/>);
+ await flush();assert.ok(v.getByText(/automatic playback was blocked/i));
+ v.rerender(<IntroAudio text="Merci" path="yo/fr/merci.mp3" speechLocale="fr-CA" locale="en"/>);
+ await flush();assert.ok(!v.queryByRole("status"));
+ tap(v.getByRole("button",{name:"Listen to the message"}));await flush();assert.equal(starts,1);
+});
+test("changing an on-demand course phrase clears the old error and remains silent",async()=>{
+ const v=render(<ItalianAudioProvider paths={{"Ciao!":"yo/it/ciao.mp3","Salve":"yo/it/salve.mp3"}}><LearningAudio text="Ciao!" locale="en"/></ItalianAudioProvider>);
+ tap(v.getByRole("button",{name:"Listen : Ciao!"}));await flush();
+ act(()=>recordings.at(-1)?.dispatchEvent(new Event("error")));
+ assert.ok(v.getByRole("status"));
+ v.rerender(<ItalianAudioProvider paths={{"Ciao!":"yo/it/ciao.mp3","Salve":"yo/it/salve.mp3"}}><LearningAudio text="Salve" locale="en"/></ItalianAudioProvider>);
+ await flush();assert.ok(!v.queryByRole("status"));assert.equal(starts,1);
+});
 test("Italian recordings share the tap recovery instead of a synthetic delayed click",async()=>{
  const v=render(<ItalianAudioProvider paths={{"Ciao!":"yo/it/ciao.mp3"}}><LearningAudio text="Ciao!" locale="en" autoPlay onListen={()=>heard++}/></ItalianAudioProvider>);
  await flush();assert.equal(starts,0);assert.equal(lessonAudioIsBusy(),false);

@@ -330,6 +330,38 @@ cases.push(["assessment question advance, completion and explicit restart clear 
   assert.equal(parseAssessmentDraft(localStorage.getItem(context.key), context).currentHelp, false);
 }]);
 
+cases.push(["vocabulary card order and direction survive reload without awarding progress or restoring malformed cursors", async () => {
+  const { units: [unit], catalog, key } = courses.de;
+  const mount = (locale: YoLocale) => render(<CourseExperience language="de">
+    <GermanCourseUnit unit={unit} catalog={catalog} audioPaths={{}} locale={locale}/>
+  </CourseExperience>);
+  seen("de");
+  let view = mount("fr"); await flush();
+  const scores = saved("de").activities;
+  fireEvent.click(view.getByRole("button", { name: "2. Les mots" }));
+  fireEvent.click(view.getByRole("button", { name: "Retourner la carte" }));
+  fireEvent.click(view.getByRole("button", { name: "À revoir encore" }));
+  fireEvent.click(view.getByRole("button", { name: /^FR →/ }));
+  fireEvent.click(view.getByRole("button", { name: "Retourner la carte" }));
+  await flush();
+  const order = unit.lessons[0].vocabulary.map((_, i) => i);
+  const cursor = { position: 1, remaining: [...order.slice(1), 0], reverse: true, revealed: true };
+  assert.deepEqual(unitSession("de").recall, cursor);
+  view.unmount(); view = mount("en"); await flush();
+  assert.ok(view.getByRole("button", { name: "Next card" }));
+  assert.equal(view.getByRole("button", { name: /→ EN$/ }).getAttribute("aria-pressed"), "true");
+  assert.deepEqual(saved("de").activities, scores);
+  assert.deepEqual(receipts(), []);
+  const draft = unitSession("de");
+  const parse = (patch: object) => parseUnitSession(JSON.stringify({ ...draft, ...patch }), unit, 0, key);
+  for (const remaining of [[0, 0], [...order, 0], [...order.slice(1), -1], [...order.slice(1), order.length]]) {
+    assert.equal(parse({ recall: { ...cursor, remaining } })?.recall, undefined);
+  }
+  assert.equal(parse({ unitRevision: "old" })?.recall, undefined);
+  assert.equal(parse({ resetAt: 1 }), null);
+  assert.equal(parse({ courseKey: courses.es.key }), null);
+}]);
+
 cases.push(["unit parser keeps legacy cursor compatibility and rejects foreign, oversized or changed-response payloads", () => {
   const unit = courses.en.units[0], { lesson, activity } = recall(unit);
   const legacy = { version: 1 as const, unitId: unit.id, resetAt: 0, lessonId: lesson.id, activityId: activity.id, view: "practice" as const, study: 0, assisted: true, solved: false, wrong: false, resultAssisted: false };

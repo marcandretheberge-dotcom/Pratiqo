@@ -7,7 +7,12 @@ export interface UnitTypedResponse {
   revision: string; text: string; assisted: boolean; solved: boolean; wrong: boolean; resultAssisted: boolean;
   generation: number; textAt: number; updatedAt: number;
 }
+/** Only unreviewed words are queued. Repeating a card moves it to the end without growing the save. */
+export interface RecallCursor {
+  position: number; remaining: number[]; reverse: boolean; revealed: boolean;
+}
 export interface UnitSessionDraft {
+  recall?: RecallCursor;
   version: 1; unitId: string; resetAt: number; lessonId: string; activityId: string;
   view: UnitSessionView; study: number; assisted: boolean; solved: boolean; wrong: boolean; resultAssisted: boolean;
   courseKey?: string; activityRevision?: string; unitRevision?: string; typedResponses?: Record<string, UnitTypedResponse>;
@@ -81,6 +86,16 @@ export function parseUnitSession(raw: string | null, unit: CourseUnit, resetAt: 
       draft.courseKey = courseKey;
       draft.activityRevision = exerciseDraftRevision(activity);
       if (typeof value.unitRevision === "string" && value.unitRevision.length <= 80) draft.unitRevision = value.unitRevision;
+      const recall = value.recall;
+      if (recall && value.unitRevision === exerciseDraftRevision(unit.lessons) &&
+        Number.isSafeInteger(recall.position) && recall.position >= 0 && recall.position < Number.MAX_SAFE_INTEGER - lesson.vocabulary.length &&
+        typeof recall.reverse === "boolean" && typeof recall.revealed === "boolean" &&
+        Array.isArray(recall.remaining) && recall.remaining.length <= lesson.vocabulary.length &&
+        recall.position + recall.remaining.length >= lesson.vocabulary.length &&
+        new Set(recall.remaining).size === recall.remaining.length &&
+        recall.remaining.every(id => Number.isInteger(id) && id >= 0 && id < lesson.vocabulary.length)) {
+        draft.recall = { position: recall.position, remaining: recall.remaining, reverse: recall.reverse, revealed: recall.revealed };
+      }
       draft.typedResponses = {};
       const responses = value.typedResponses;
       if (responses && typeof responses === "object" && !Array.isArray(responses)) {

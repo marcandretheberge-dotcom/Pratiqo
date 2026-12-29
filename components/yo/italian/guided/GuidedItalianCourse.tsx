@@ -295,7 +295,12 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
     <Dialog.Root open={ui.view !== "map"} onOpenChange={open => { if (!open) leave(); }}>
       <Dialog.Portal>
         <Dialog.Overlay data-yoppo-mission-backdrop className="fixed inset-0 z-40 bg-[#16382f]/36 backdrop-blur-[1px]"/>
-        <Dialog.Content asChild>
+        <Dialog.Content asChild onPointerDownOutside={event => {
+          // Radix defers touch dismissal until click, when the film may have already unmounted.
+          // Skipping a film must not also exit the lesson underneath it.
+          const target = event.detail.originalEvent.target;
+          if (target instanceof Element && (!target.isConnected || target.closest("[data-cinema-id]"))) event.preventDefault();
+        }}>
           <motion.div ref={missionContent} data-yoppo-mission-window data-journey-italian={(ui.view === "mission" && !briefingOpen && !taxiOpen || challengeMode) || undefined} data-final-challenge={ui.view !== "mission" ? ui.view : undefined} aria-describedby={undefined}
             initial={reduceMotion ? false : { y: 54, opacity: .94, scale: .995 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}

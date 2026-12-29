@@ -143,14 +143,15 @@ export function RegionalJourneyPlate({plate,count,locale,nextLocked}:{plate:Regi
    <><CityPrint city={plate.a} x={chapter===0?172:294} y={chapter===0?241:273} scale={1.15}/>
     <Letter x={chapter===0?170:293} y={chapter===0?264:297}>{from.landmark}</Letter>
     <CountryInset plate={plate}/></>}
-  <g transform="translate(18 19)"><path d="M2 4h258l-9 24 9 25H2Z" fill="#756e56" opacity=".16" transform="translate(2 3)"/>
+  <g transform="translate(18 4)"><path d="M2 4h258l-9 24 9 25H2Z" fill="#756e56" opacity=".16" transform="translate(2 3)"/>
     <path d="M0 1h260l-8 25 8 26H0Z" fill="#fff5dc" stroke="#a09577"/><path d="M0 1h6v51H0Z" fill={theme.ink}/>
     <text x="15" y="18" fontSize="11" fill={theme.ink} fontWeight="700">{l.journal} · 0{chapter+1}/0{count}</text>
     <text x="14" y="42" fontFamily="Georgia,serif" fill="#314f47" fontWeight="700" fontSize={plate.title.length>17?19:23}>{plate.title}</text></g>
   <g transform="translate(446 44)" fill={theme.ink}><circle r="16" fill="#fff5df" stroke={theme.ink}/><path d="M1 -13l4 14 -5 -2 -4 2Z"/><path d="M-1 13l-3 -12 4 2 4 -2Z" opacity=".52"/><text y="-20" textAnchor="middle" fontSize="10">N</text></g>
   {chapter+1<count&&<g stroke={theme.ink}><path d={chapter===0?"M331 158q50 -33 42 -76t24 -90":"M353 202q40 -60 16 -99t28 -110"} strokeWidth="2" strokeDasharray="2 6" fill="none"/>
+    <g transform="translate(-26 -62)">
     {plate.nextCity&&<g opacity={nextLocked?.55:.85}><CityPrint city={plate.nextCity} x={323} y={89} scale={.32} horizon/></g>}
     {nextLocked?<LockKeyhole x={343} y={75} size={14}/>:<Vehicle x={343} y={75} size={14}/>}
-    <text x="315" y="108" fontSize="12" fontWeight="700" stroke="#fff7e4" strokeWidth="3" paintOrder="stroke" fill={theme.ink}>{l.card} {chapter+2} · {plate.next}</text></g>}
+    <text x="315" y="108" fontSize="12" fontWeight="700" stroke="#fff7e4" strokeWidth="3" paintOrder="stroke" fill={theme.ink}>{l.card} {chapter+2} · {plate.next}</text></g></g>}
  </svg>;
 }

@@ -6,6 +6,7 @@ import toneAssets from "@/lib/yo/mandarin/toneAssets.json";
 import { L } from "@/lib/yo/mandarin/types";
 import type { YoLocale } from "@/lib/yo/types";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
+import { indexedPlaybackPath } from "@/lib/yo/audio/indexedPlayback";
 
 export const MANDARIN_AUDIO_STOP = "yo-mandarin-audio-stop";
 export function stopMandarinAudio() {
@@ -40,6 +41,7 @@ export function MandarinAudio({
     audio.current = null;
     if (current) {
       current.onended =
+        current.onpause =
         current.onerror =
         current.onplaying =
         current.onwaiting =
@@ -56,17 +58,20 @@ export function MandarinAudio({
       if (document.visibilityState !== "visible") stop();
     };
     window.addEventListener(MANDARIN_AUDIO_STOP, stop);
+    window.addEventListener("pagehide", stop);
     window.addEventListener("yo-speech-start", stop);
     window.addEventListener("yo-cinema-open", stop);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       window.removeEventListener(MANDARIN_AUDIO_STOP, stop);
+      window.removeEventListener("pagehide", stop);
       window.removeEventListener("yo-speech-start", stop);
       window.removeEventListener("yo-cinema-open", stop);
       document.removeEventListener("visibilitychange", visibility);
       stop();
+      setFailed(false);
     };
-  }, [stop, text]);
+  }, [stop, text, path]);
   function play() {
     if (audio.current) {
       stop();
@@ -80,7 +85,7 @@ export function MandarinAudio({
     }
     let current: HTMLAudioElement;
     try {
-      current = new Audio(path);
+      current = new Audio(slow ? indexedPlaybackPath(path) : path);
     } catch {
       setFailed(true);
       return;
@@ -109,6 +114,11 @@ export function MandarinAudio({
       if (audio.current !== current) return;
       callbacks.current.onHeard?.();
       stop();
+    };
+    // WebKit may report pause immediately before a natural end. Only cancel
+    // an interrupted clip. A stale ended event must not unlock the exercise.
+    current.onpause = () => {
+      if (audio.current === current && !current.ended) stop();
     };
     current.onerror = fail;
     current.onwaiting = arm;

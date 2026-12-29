@@ -25,7 +25,7 @@ const copy = {
   es: { map: "Mi viaje con Yoppo", continue: "Continuar", explore: "Explorar", chapter: "Etapas", previous: "Etapas anteriores", next: "Etapas siguientes", loading: "Yoppo prepara el mapa…", locked: "Completa las etapas anteriores para continuar." },
 };
 
-// The native picker has about 120px for text on small phones. Keep both scripts on the map.
+// Keep both scripts on the Korean map and a localized name in the native picker.
 const koreanChapters = {
   fr: ["Séoul", "Séoul → Busan", "Busan"],
   en: ["Seoul", "Seoul → Busan", "Busan"],
@@ -114,9 +114,10 @@ export function WorldJourneyMap({ model, locale, ready = true, active = true, hr
         <div className="yo-map-chapter-picker">
           {count>1?<select aria-label={chooseLabel} value={chapter} onChange={e=>changeChapter(Number(e.target.value))}>
             {groups.map((group,i)=>{
-              const title=(regional && regionalPlate(model.world,i,intro)?.title) || group[0].title[locale];
-              const shortTitle=model.world==="korean" ? koreanChapters[locale][i] : undefined;
-              return <option key={group[0].id} value={i}>{shortTitle ?? `${worldLabel} ${i+1} · ${title}`}</option>;
+              const plate = spanish ? spanishJourneyPlates[i] : regional && regionalPlate(model.world,i,intro);
+              const title = model.world === "korean" ? koreanChapters[locale][i]
+                : regional?.world === "portuguese" && i === 1 ? "Rio → Salvador" : plate?.title;
+              return <option key={group[0].id} value={i}>{title ?? `${worldLabel} ${i+1}`}</option>;
             })}
           </select>:<strong>{worldLabel} 1</strong>}
           <small>{c.chapter} {first}–{first + destinations.length - 1}/{model.destinations.length}</small>

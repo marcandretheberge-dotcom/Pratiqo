@@ -362,15 +362,15 @@ test("mobile and desktop sub-trees of each audited page are structurally distinc
   }
 });
 
-test("both Spanish destinations link directly to their maps", async () => {
+test("the Spanish map drawer links directly to both open notebooks", async () => {
   const tree = await renderSpanishHub();
   const destinations = [...walk(tree)]
     .map(element => element.props as { className?: string; href?: string })
-    .filter(props => props.className === "es-cover")
+    .filter(props => props.href?.startsWith("/yo/langues/espagnol/cours/"))
     .map(props => props.href);
   assert.deepEqual(destinations.sort(), [
-    "/yo/langues/espagnol/cours/republique-dominicaine",
-    "/yo/langues/espagnol/cours/uruguay",
+    "/yo/langues/espagnol/cours/republique-dominicaine?vue=carnet",
+    "/yo/langues/espagnol/cours/uruguay?vue=carnet",
   ]);
 });
 
