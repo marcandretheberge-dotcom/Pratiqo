@@ -110,7 +110,11 @@ async function italian(page, path) {
   for (const leave of [
     () => page.getByRole("button", { name: "Quitter et garder ma place" }).tap(),
     () => page.keyboard.press("Escape"),
-    () => page.locator("[data-yoppo-mission-backdrop]").tap({ position: { x: 8, y: 8 } }),
+    async () => {
+      // Phones use a full-screen lesson. Only wider touch screens expose the backdrop.
+      await page.setViewportSize({ width: 900, height: 1024 });
+      await page.locator("[data-yoppo-mission-backdrop]").tap({ position: { x: 8, y: 8 } });
+    },
   ]) {
     await leave();
     await study.waitFor({ state: "hidden" });
