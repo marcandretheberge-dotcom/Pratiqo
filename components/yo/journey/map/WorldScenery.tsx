@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { AdventureWorld } from "@/lib/yo/adventure";
 import type { AtlasCountry } from "@/lib/yo/travelAtlas";
+import { CityPrint } from "./CityPrint";
 import { AtlasPostmark } from "./AtlasPostmark";
 
 const palette: Record<AdventureWorld, [string, string, string]> = {
@@ -8,6 +9,7 @@ const palette: Record<AdventureWorld, [string, string, string]> = {
   german: ["#e4f0ee", "#6e9276", "#b9c899"],
   portuguese: ["#daf1f1", "#66a586", "#afd095"],
   japanese: ["#f5eaf0", "#81a28b", "#c6d6bb"],
+  korean: ["#e6f0f5", "#719c8d", "#b9d5c6"],
   mandarin: ["#eaf2e3", "#7f9b8f", "#b9cfaa"],
   french: ["#e3eff5", "#719995", "#c8d9bf"],
   english: ["#e8f2f4", "#7e9e8b", "#b8d0b3"],
@@ -100,6 +102,12 @@ export function WorldScenery({ world, country, chapter = 0, regionChapter = chap
       <g transform="translate(312 424)"><rect x="0" y="-65" width="93" height="62" fill="#ddd5bd"/><path d="M-12 -65 Q44 -85 105 -65 L92 -58 H0Z" fill="#596c6d"/><g fill="#568d93">{[10,32,54,76].map(x=><rect key={x} x={x} y="-46" width="12" height="25"/>)}</g><path d="M-15 4 H110 M-15 12 H110" stroke="#747b71" strokeWidth="3"/></g>
       <Tree x={40} y={313} pink/><Tree x={432} y={272} pink/><Tree x={62} y={490} pink/><Tree x={202} y={564} pink/>
       <g transform="translate(190 244)"><path d="M0 -28 V24 M56 -28 V24 M-9 -26 H65 M-4 -16 H60" fill="none" stroke="#b85f52" strokeWidth="6"/></g>
+    </>}
+    {world === "korean" && <>
+      <path d="M0 322Q106 285 249 350T480 352" fill="none" stroke="#a1cddb" strokeWidth="29"/>
+      <CityPrint city="seoul" x={332} y={219} scale={1.15}/>
+      <CityPrint city="busan" x={344} y={417} scale={1.18}/>
+      <Tree x={48} y={242}/><Tree x={99} y={266}/><Tree x={217} y={550}/>
     </>}
     {world === "mandarin" && <>
       <path d="M362 118 C321 200 435 249 388 343 S401 449 456 600" stroke="#87b9b1" strokeWidth="42" fill="none"/>

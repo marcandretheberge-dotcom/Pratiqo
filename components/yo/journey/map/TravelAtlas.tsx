@@ -7,7 +7,7 @@ import shapes from "@/lib/yo/atlasShapes.json";
 import type { CoursePhoto } from "@/lib/yo/italian/course/courseTypes";
 import { CourseCulturePhoto } from "../../italian/course/CourseCulturePhoto";
 
-const ink:Record<AdventureWorld,string>={italian:"#a54a37",spanish:"#176a75",english:"#406777",french:"#3b6a59",german:"#596a3f",japanese:"#ad505d",mandarin:"#9d4b35",portuguese:"#277758"};
+const ink:Record<AdventureWorld,string>={italian:"#a54a37",spanish:"#176a75",english:"#406777",french:"#3b6a59",german:"#596a3f",japanese:"#ad505d",korean:"#345c7d",mandarin:"#9d4b35",portuguese:"#277758"};
 /** Static chart: no tiles, GPS, keys or network requests on a downloaded course. */
 function Chart({country,pin,world,small=false}:{country:AtlasCountry;pin?:AtlasPin;world:AdventureWorld;small?:boolean}){
   const id=useId().replace(/[^a-zA-Z0-9_-]/g,""),geo=shapes[country];

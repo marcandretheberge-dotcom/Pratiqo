@@ -29,7 +29,7 @@ Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});
 const {render,cleanup,fireEvent}=require('@testing-library/react') as typeof import('@testing-library/react');
 let checks=0;
 function test(name:string,run:()=>void){cleanup();sessionStorage.clear();run();checks++;console.log('PASS '+name);}
-test('all seven real introductions preserve their mission IDs, order and eligibility',()=>{
+test('all eight real introductions preserve their mission IDs, order and eligibility',()=>{
  for(const c of introCourses){
   const state=freshIntro(c), before=JSON.stringify(state), m=introMap(c,state,adventureWorld(c.slug));
   assert.deepEqual(m.destinations.slice(0,3).map(d=>d.id),c.missions.map(m=>m.id));
@@ -161,7 +161,33 @@ test('worlds have distinct routes, shared by traveler and markers, and country b
  assert.equal(scene,view.container.querySelector('.yo-shared-scenery'));assert.equal(traveler,view.container.querySelector('[data-yoppo-traveler]'));
  assert.equal(JSON.stringify(s),before);assert.equal(localStorage.length,0);
 });
-test('six regional itineraries keep earned access separate from browsing and match the gateway',()=>{
+test('Korean introductions show South Korea, Seoul and the train to Busan in every interface language',()=>{
+ const course=introCourses.find(c=>c.slug==='coreen')!, world=adventureWorld(course.slug);
+ assert.equal(world,'korean');
+ assert.equal(adventureWorld('/yo/langues/coreen/demarrer'),world);
+ assert.equal(atlasPlace(world).country,'KOR');
+ assert.equal(atlasPlace(world).pin?.name,'서울 · Seoul');
+ const rail=regionalPlate(world,1,true)!;
+ assert.deepEqual([rail.a,rail.b,rail.modes.at(-1)],['seoul','busan','rail']);
+ const state=freshIntro(course),m=introStageMap(course,state,world);
+ for(const [locale,title,country] of [
+   ['fr','De Séoul à Busan','Corée du Sud'],
+   ['en','From Seoul to Busan','South Korea'],
+   ['es','De Seúl a Busan','Corea del Sur'],
+ ] as const){
+  sessionStorage.clear();
+  const view=render(<WorldJourneyMap model={m} locale={locale} onContinue={()=>assert.fail('unexpected lesson entry')}/>);
+  assert.equal(view.container.querySelector('h2')?.textContent,title);
+  const atlas=()=>view.container.querySelector('details[data-atlas-country="KOR"]');
+  assert.ok(atlas()?.querySelector('summary')?.textContent?.includes(country+' · 서울 · Seoul'));
+  assert.ok(view.container.querySelector('[data-city-print="seoul"]'));
+  fireEvent.change(view.getByRole('combobox'),{target:{value:'2'}});
+  assert.ok(atlas()?.querySelector('summary')?.textContent?.includes(country+' · 부산 · Busan'));
+  assert.ok(view.container.querySelector('[data-city-print="busan"]'));
+  view.unmount();
+ }
+});
+test('seven regional itineraries keep earned access separate from browsing and match the gateway',()=>{
  for(const course of introCourses.filter(c=>c.slug!=='espagnol')){
   const world=adventureWorld(course.slug), fresh=freshIntro(course), m=introStageMap(course,fresh,world);
   const sheets=mapChapters(m).map((_,i)=>regionalPlate(world,i,true)!);

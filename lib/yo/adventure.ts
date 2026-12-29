@@ -1,7 +1,7 @@
 import type { LearningJourney } from "./learningJourney";
 import type { YoLocale } from "./types";
 
-export type AdventureWorld = "italian" | "german" | "portuguese" | "japanese" | "mandarin" | "french" | "english" | "spanish";
+export type AdventureWorld = "italian" | "german" | "portuguese" | "japanese" | "korean" | "mandarin" | "french" | "english" | "spanish";
 export type AdventureKind = "unlock" | "checkpoint" | "recap" | "mastery" | "finale";
 export type DestinationState = "locked" | "available" | "progress" | "completed" | "mastered";
 export type AdventureMilestone = { id: string; kind: AdventureKind; unitId?: string; title: Record<YoLocale, string>; skills: Record<YoLocale, string>[] };
@@ -48,6 +48,7 @@ export function adventureWorld(path: string): AdventureWorld {
   if (path.includes("allemand")) return "german";
   if (path.includes("portugais")) return "portuguese";
   if (path.includes("japonais")) return "japanese";
+  if (path.includes("coreen") || path.includes("korean")) return "korean";
   if (path.includes("mandarin")) return "mandarin";
   if (path.includes("francais") || path.includes("french")) return "french";
   if (path.includes("anglais") || path.includes("english")) return "english";

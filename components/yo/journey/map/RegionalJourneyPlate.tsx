@@ -16,7 +16,7 @@ function Letter({x,y,children,large=false}:{x:number;y:number;children:string;la
  return <text x={x} y={y} textAnchor="middle" fontFamily={large?"Georgia,serif":"system-ui,sans-serif"} fontSize={large?20:13} fontWeight={large?700:600} fill="#344f49" paintOrder="stroke" stroke="#fff5de" strokeWidth="4" strokeLinejoin="round">{children}</text>;
 }
 function Streets({x,y,s,plate}:{x:number;y:number;s:number;plate:RegionalPlate}){
- const {world,theme}=plate,east=world==="japanese"||world==="mandarin";
+ const {world,theme}=plate,east=world==="japanese"||world==="korean"||world==="mandarin";
  return <g transform={`translate(${x} ${y}) scale(${s})`} strokeWidth="1.15" strokeLinejoin="round" stroke="#847866">
   <path d="M-8 4l77 -14 18 11 -78 16Z" fill="#8c9c7e" opacity=".37" stroke="none"/>
   {[0,1,2].map(i=><g key={i} transform={`translate(${22*i} ${-4*i})`}>
@@ -72,6 +72,11 @@ function IntercityLandscape({plate}:{plate:RegionalPlate}){
    <path d="M183 160l33 13 38 -45 31 23 -28 -10 -16 15 -22 26Z" fill="#eee9d5"/>
    <path d="M154 600q7 -75 99 -108t126 -94 119 -56v258Z" fill="#b5c692"/>
    {[0,1,2,3,4,5,6].map(i=><path key={i} transform={`translate(${i*9} ${i*13})`} d="M162 588q21 -62 97 -88t114 -84 123 -57" fill="none" stroke={i%2?"#96ae83":"#e7dfab"} strokeWidth="5"/>)}</g>;
+  case "korean":return <g>
+   <path d="M0 191L76 119l53 27 61 -61 80 64 41 -36 82 50 46 -33 41 29v52l-115 -25 -93 15 -98 -48 -83 45 -91 17Z" fill="#8faea4"/>
+   <path d="M206 602Q225 530 305 500T408 417T488 386" fill="none" stroke={plate.theme.water} strokeWidth="28"/>
+   {[0,1,2,3,4].map(i=><Grove key={i} x={276+i*30} y={555-17*i} scale={.8} color={plate.theme.trees}/>)}
+  </g>;
   case "mandarin":return <g>
    <path d="M0 169q91 -87 179 -46l87 -68 67 35 63 -50 106 95v52q-82 -21 -137 -12l-93 -25 -89 30 -96 -15L0 204Z" fill="#a7bba2"/>
    <path d="M291 601q-28 -46 44 -95t98 -73 63 -28" fill="none" stroke="#dbe3be" strokeWidth="34"/><path d="M291 601q-28 -46 44 -95t98 -73 63 -28" fill="none" stroke="#9dc8c3" strokeWidth="23"/>
@@ -100,12 +105,12 @@ export function RegionalJourneyPlate({plate,count,locale,nextLocked}:{plate:Regi
  const {world,chapter,theme,from,to}=plate,id=useId().replace(/[^a-zA-Z0-9_-]/g,""),l=labels[locale];
  const middle=chapter===1,ferry=middle&&theme.mode==="ferry";
  const inland=plate.a==="beijing"||plate.a==="saopaulo";
- const shore=["toronto","rio","salvador"].includes(plate.a);
+ const shore=["toronto","rio","salvador","busan"].includes(plate.a);
  const bank=ferry?ports:middle||inland?valley:shore?cityBank:world==="french"?island:canal;
  const river=!inland;
  const Vehicle=theme.mode==="rail"?TrainFront:theme.mode==="flight"?Plane:Ship;
  const field=world==="portuguese"?"#d0d9b2":world==="mandarin"?"#d2d6b7":"#dddcbc";
- const angles={english:-12,french:-25,german:14,portuguese:-20,japanese:24,mandarin:3};
+ const angles={english:-12,french:-25,german:14,portuguese:-20,japanese:24,korean:11,mandarin:3};
  return <svg className="yo-shared-scenery" data-regional-plate={chapter+1} data-scenery={world} role="img" aria-label={`${l.journal} · ${plate.title} · ${middle?from.landmark+" / ":""}${to.landmark}`} viewBox="0 0 480 600">
   <defs>
    <clipPath id={id+"bank"}><path d={bank}/></clipPath>

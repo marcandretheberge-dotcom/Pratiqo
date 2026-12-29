@@ -23,6 +23,7 @@ export const worldTitles: Record<AdventureWorld, YoLocalizedString> = {
   german: l("Rencontres en allemand", "Encounters in German", "Encuentros en alemán"),
   portuguese: l("Rencontres au Brésil", "Encounters in Brazil", "Encuentros en Brasil"),
   japanese: l("Un quartier japonais", "A Japanese neighborhood", "Un barrio japonés"),
+  korean: l("De Séoul à Busan", "From Seoul to Busan", "De Seúl a Busan"),
   mandarin: l("La vie en mandarin", "Life in Mandarin", "La vida en mandarín"),
   french: l("La vie au Québec", "Life in Quebec", "La vida en Quebec"),
   english: l("Rencontres à Toronto", "Encounters in Toronto", "Encuentros en Toronto"),
@@ -58,7 +59,8 @@ export function introMap(course: IntroCourse, state: IntroState, world: Adventur
     id: item.id, title: item.region, goal: l("Pratique régionale écrite · observe le contexte.", "Written regional practice · read the context.", "Práctica regional escrita · observa el contexto."),
     accessible: true, state: "available" as const,
   })));
-  return { id: `intro:${course.language}`, world, title: course.slug === "espagnol" ? worldTitles.spanish : { fr: course.city, en: course.city, es: course.city }, guideId, destinations };
+  const title = course.slug === "coreen" || course.slug === "espagnol" ? worldTitles[world] : l(course.city, course.city, course.city);
+  return { id: `intro:${course.language}`, world, title, guideId, destinations };
 }
 
 /** Keep the mission as the canonical entry; expose real, reached sections for replay. */

@@ -11,7 +11,7 @@ const object = (value: unknown): value is Record<string, unknown> => typeof valu
 const introLanguages = { en: "en", fr: "fr-CA", es: "es", de: "de", pt: "pt-BR", ja: "ja", zh: "zh-Hans", ko: "ko" } as const;
 
 export const studyLanguageForWorld: Record<AdventureWorld, YoLearningLanguage> = {
-  italian: "it", english: "en", french: "fr", spanish: "es", german: "de", portuguese: "pt", japanese: "ja", mandarin: "zh",
+  italian: "it", english: "en", french: "fr", spanish: "es", german: "de", portuguese: "pt", japanese: "ja", korean: "ko", mandarin: "zh",
 };
 
 export function studyPreferenceSource(language: string) {

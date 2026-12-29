@@ -149,10 +149,10 @@ test("failed persistence keeps learning usable but never announces a saved rewar
     assert.equal(v.container.querySelector("[data-celebration]"), null);
   } finally { Object.defineProperty(window, "localStorage", storage); }
 });
-test("eight cultural visual themes share the same semantic states without fabricated mastery", () => {
-  const paths = ["italien", "allemand", "portugais", "japonais", "mandarin", "francais", "anglais", "espagnol"];
+test("nine cultural visual themes share the same semantic states without fabricated mastery", () => {
+  const paths = ["italien", "allemand", "portugais", "japonais", "coreen", "mandarin", "francais", "anglais", "espagnol"];
   const worlds = paths.map(path => adventureWorld("/yo/langues/" + path));
-  assert.equal(new Set(worlds).size, 8);
+  assert.equal(new Set(worlds).size, 9);
   for (const world of worlds) {
     const v = render(<AdventureScenery world={world} state="completed" />);
     assert.equal(v.container.querySelector("svg")?.getAttribute("data-evolved"), "false");

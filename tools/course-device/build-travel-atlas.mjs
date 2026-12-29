@@ -9,7 +9,7 @@ const polygons = JSON.parse(bytes).features.flatMap(f => (f.geometry.type === "P
 // Bounds are regional windows, not political or course eligibility rules.
 const windows = {
   URY:[-63,-37,-49,-28],DEU:[3,46,18,56],BRA:[-76,-36,-32,8],ITA:[5,35,21,48],
-  JPN:[126,29,149,47],CHN:[69,15,139,55],CAN:[-102,39,-55,60],
+  JPN:[126,29,149,47],KOR:[123,32.5,132,39.5],CHN:[69,15,139,55],CAN:[-102,39,-55,60],
   ESP:[-13,34,6,46],MEX:[-120,13,-85,35],DOM:[-76,15,-65,22],GTM:[-94,12,-86,19],
   ECU:[-84,-6,-72,4],ARG:[-78,-57,-50,-20],
 };

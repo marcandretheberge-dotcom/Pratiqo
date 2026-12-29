@@ -1,0 +1,115 @@
+name: YoPratiqo mobile journeys
+
+on:
+  push:
+    branches: [main, 'fix/yo-postcards-*']
+    paths: &journey_paths
+      - '.github/workflows/yo-mobile-journeys.yml'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - 'public/voyages/**'
+      - 'public/companion/travel/departures/**'
+      - 'public/images/yo/voyage/**'
+      - 'scripts/prepare-semesters.cjs'
+      - 'scripts/test-semesters.cjs'
+      - 'app/yo/langues/**'
+      - 'components/yo/journey/**'
+      - 'components/yo/shared/**'
+      - 'components/yo/DepartureFilm.tsx'
+      - 'components/yo/JourneyLink.tsx'
+      - 'components/yo/YoNavButton.tsx'
+      - 'lib/yo/adventure.ts'
+      - 'lib/yo/atlasShapes.json'
+      - 'lib/yo/courseJourney.ts'
+      - 'lib/yo/german/**'
+      - 'lib/yo/korean/**'
+      - 'lib/yo/shared/**'
+      - 'lib/yo/studyPlan.ts'
+      - 'tools/course-device/build-travel-atlas.mjs'
+      - 'lib/yo/travelAtlas.ts'
+      - 'lib/yo/worldMap.ts'
+      - 'tests/yo/journey*.test.mjs'
+      - 'tests/yo/firstWeekPublic.test.ts'
+      - 'tests/yo/departureFilms.test.ts'
+      - 'tests/yo/yopratiqoAdventure.test.tsx'
+      - 'tests/yo/yopratiqoKoreanTravel.test.ts'
+      - 'tests/yo/yopratiqoCourseJourney.test.ts'
+      - 'tests/yo/yopratiqoSharedWorldMap.test.tsx'
+  pull_request:
+    branches: [main]
+    paths: *journey_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  maps:
+    name: Course maps and public content
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: >-
+          node --import tsx --test
+          tests/yo/firstWeekPublic.test.ts
+          tests/yo/departureFilms.test.ts
+          tests/yo/yopratiqoAdventure.test.tsx
+          tests/yo/yopratiqoKoreanTravel.test.ts
+          tests/yo/yopratiqoCourseJourney.test.ts
+          tests/yo/yopratiqoSharedWorldMap.test.tsx
+
+  mobile:
+    name: Mobile journeys on ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps "${{ matrix.browser }}"
+      - name: Postcards, listening, lesson resume and the Korean map
+        env:
+          REPLY_BROWSER: ${{ matrix.browser }}
+        run: node --test tests/yo/journeyReplies.test.mjs tests/yo/journeyKoreanMap.test.mjs
+      - name: Passport, progress and stamps
+        if: matrix.browser == 'chromium'
+        run: node --test tests/yo/journeyPassport.test.mjs
+      - name: Complete both public weeks with the H.264 departure films
+        if: matrix.browser == 'chromium'
+        env:
+          YO_TEST_OUT: ${{ runner.temp }}/yo-public-weeks
+        run: |
+          mkdir -p "$YO_TEST_OUT"
+          # The runner's Google Chrome includes the codecs for the original MP4s.
+          YO_CHROME="$(command -v google-chrome)"
+          export YO_CHROME
+          node scripts/test-semesters.cjs public/voyages public
+      - name: Keep public week screenshots on failure
+        if: failure() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v6
+        with:
+          name: yo-public-week-screenshots
+          path: ${{ runner.temp }}/yo-public-weeks/*.png
+          if-no-files-found: ignore
+          retention-days: 7

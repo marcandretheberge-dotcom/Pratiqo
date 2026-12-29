@@ -59,6 +59,20 @@ export function CityPrint({city,x,y,scale=1,horizon=false}:{city:CityKey;x:numbe
    <path d="M-30 -5v-53h12V-6Zm15 -53v-11l48 -4v11Z" fill="#efe0b2"/><path d="M-34 -59v-10l19 -2v14Z" fill="#d7c59c"/>
    <path d="M-25 -52v43m5 -43v43m8 -54 42 -4" stroke="#9a927e"/><path d="M-37 0v-7l25 -2v8Z" fill="#e9dcb3"/>
  </>;break;
+ case "seoul":art=<>
+   <path d="M-55 0v-32h13v19h7v-34h10v47m46 0v-39h13v15h7v-34h10v58" fill="#99aeb3"/>
+   <path d="M-54 0q24 -27 45 -29T53 0Z" fill="#779989"/>
+   <path d="M-5 -28l2 -35h6l2 35Z" fill="#eadabb"/><path d="M-11 -73h22l-2 10H-9Z" fill="#78929d"/>
+   <path d="M-12 -73h24m-22 5h20M0 -73v-29" fill="none" stroke="#a75845" strokeWidth="2.5"/>
+   <path d="M-5 -73v-6H5v6" fill="#e0d6b9"/>
+ </>;break;
+ case "busan":art=<>
+   <path d="M-53 -12v-30h9v9h5v-19h8v40m39 0v-46h9v46m17 0v-58l10 6v52m2 0v-25h7v25" fill="#a2b7b7"/>
+   <path d="M-56 -10q8 -4 16 0t16 0t16 0t16 0t16 0t16 0t16 0V0H-56Z" fill="#a1cddb"/>
+   <path d="M-55 -18Q-36 -24 -24 -51Q0 4 24 -51Q36 -24 55 -18" fill="none" stroke="#516e80"/>
+   {row([-44,-36,-14,-7,0,7,14,36,44],-24,7)}
+   <path d="M-24 -7v-48M24 -7v-48M-56 -16H56" stroke="#516e80" strokeWidth="4"/>
+ </>;break;
  case "tokyo":art=<>
    <path d="M-39 0v-39h7V0m63 0v-39h8V0" fill="#b75e49"/><path d="M-48 -41q13 -1 24 -17H24q10 15 24 17l-7 7h-82Z" fill="#566e6b"/>
    <path d="M-39 -34h78v7h-78Z" fill="#bb6a4f"/><path d="M-15 -18q0 -10 15 -10t15 10v8q0 8 -15 8t-15 -8Z" fill="#cd6550"/>
