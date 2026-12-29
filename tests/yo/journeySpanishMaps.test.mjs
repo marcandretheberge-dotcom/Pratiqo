@@ -19,10 +19,13 @@ test("Spanish map links and return from a saved postcard", { skip: !base }, asyn
       const errors = [];
       page.on("pageerror", e => errors.push(e.message));
       const cookies = page.getByRole("button", { name: "Nécessaires seulement", exact: true });
-      await page.addLocatorHandler(cookies, () => cookies.tap());
       const hub = "/yo/langues/espagnol";
       const route = hub + "/cours/" + country;
       await page.goto(base + hub, { waitUntil: "domcontentloaded", timeout: 45000 });
+      // Let the client mount before tapping the native disclosure. A newly inserted
+      // banner between touchstart and click can otherwise absorb the gesture in WebKit.
+      await cookies.tap();
+      await cookies.waitFor({ state: "hidden" });
       const drawer = page.locator("details.es-disclosure");
       await drawer.locator("summary").tap();
       await drawer.locator('a[href="' + route + '?vue=carnet"]').tap();
