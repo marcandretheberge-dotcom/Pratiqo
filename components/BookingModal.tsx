@@ -65,7 +65,9 @@ import {
 import { isPublicTeacherIdentityVerified } from "@/lib/teachers/badges";
 import { YoBookingTeacherBridgeConsent } from "@/components/yo/YoBookingTeacherBridgeConsent";
 import type { YoLocale } from "@/lib/yo/types";
-import { fetchBookingModulePreview } from "@/lib/yopratiqo/fetchAuthenticatedProgressSnapshots";
+import { fetchBookingModulePreview, type BookingPreview } from "@/lib/yopratiqo/fetchAuthenticatedProgressSnapshots";
+import { NOTHING_CHOSEN, type PracticeChoice } from "@/lib/yopratiqo/practiceChoices";
+import { sharePractice } from "@/lib/yopratiqo/practiceShare";
 import { bookingBridgeLanguage } from "@/lib/yopratiqo/bookingBridgeLanguage";
 import { BookingOfferPicker } from "@/components/teacher/BookingOfferPicker";
 import { BookingOfferSelectionSummary } from "@/components/teacher/BookingOfferSelectionSummary";
@@ -234,11 +236,13 @@ export function BookingModal({
   const [creditBalance, setCreditBalance] = useState(0);
   const [applyCredits, setApplyCredits] = useState(false);
   const [loadingCredits, setLoadingCredits] = useState(false);
-  // YoPratiqo → teacher bridge consent for THIS booking only. Unchecked by
-  // default. Toggling the box does NOT share anything; the server builds the
-  // privacy-safe summary after the booking row exists when consent is granted.
+  // YoPratiqo → teacher bridge consent for THIS booking only. Off by default,
+  // and so is every box of the card. Ticking does NOT share anything: the server
+  // builds the privacy-safe summary after the booking row exists, once the
+  // learner has agreed to the exact list.
   const [yoBridgeConsent, setYoBridgeConsent] = useState(false);
-  const [bridgePreview, setBridgePreview] = useState<{ scope: string; modules: string[]; revision: string } | null>(null);
+  const [practiceChoice, setPracticeChoice] = useState<PracticeChoice>(NOTHING_CHOSEN);
+  const [bridgePreview, setBridgePreview] = useState<BookingPreview & { scope: string } | null>(null);
   const [learnerProfiles, setLearnerProfiles] = useState<BookingLearnerProfile[]>([]);
   const [selectedLearnerId, setSelectedLearnerId] = useState<string>("");
   const [loadingLearners, setLoadingLearners] = useState(false);
@@ -756,6 +760,7 @@ export function BookingModal({
 
   useEffect(() => {
     setYoBridgeConsent(false);
+    setPracticeChoice(NOTHING_CHOSEN);
     setBridgePreview(null);
     if (step !== "confirm" || !user?.id || !bridgeLanguage) return;
     const controller = new AbortController();
@@ -764,6 +769,12 @@ export function BookingModal({
     }).catch(() => { /* Sharing is optional when the preview is unavailable. */ });
     return () => controller.abort();
   }, [user?.id, bridgeLanguage, bookingScope, step, locale]);
+
+  /** Sends nothing without an explicit yes to the list on screen (yoBridgeConsent). */
+  async function shareChosenPractice(bookingId: string, accessToken: string) {
+    if (!hasYoPratiqoProgress || !bridgePreview || !bridgeLanguage || !user?.id) return;
+    await sharePractice({ consentGranted: yoBridgeConsent, bookingId, owner: user.id, accessToken, language: bridgeLanguage, locale, offer: bridgePreview, choice: practiceChoice });
+  }
 
   const calendarCells = useMemo(() => {
     const availableFrom = normalizeAvailableFromDate(teacher.availableFromDate);
@@ -1013,18 +1024,7 @@ export function BookingModal({
           return;
         }
 
-        try {
-          if (yoBridgeConsent && hasYoPratiqoProgress) await fetch(`/api/bookings/${redeemPayload.booking.id}/yopratiqo-bridge`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify({ consent_granted: yoBridgeConsent, language: bridgeLanguage, locale, revision: bridgePreview?.revision }),
-          });
-        } catch {
-          // Bridge consent is not on the critical path.
-        }
+        await shareChosenPractice(redeemPayload.booking.id, accessToken);
 
         redirecting = true;
         window.location.assign(`/booking/success?booking_id=${encodeURIComponent(redeemPayload.booking.id)}&package_credit=1`);
@@ -1129,28 +1129,10 @@ export function BookingModal({
       }
       const bookingId = createPayload.id;
 
-      // Persist the YoPratiqo → teacher bridge consent for THIS booking.
-      // Fire-and-forget: a transient failure here must NOT block checkout
-      // (consent can be re-emitted later from a booking detail surface).
-      // The server validates auth + ownership, reads the student's own
-      // snapshots, and builds the privacy-safe summary when consent is granted.
-      try {
-        if (yoBridgeConsent && hasYoPratiqoProgress) await fetch(`/api/bookings/${bookingId}/yopratiqo-bridge`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify({
-            consent_granted: yoBridgeConsent,
-            language: bridgeLanguage,
-            locale,
-            revision: bridgePreview?.revision,
-          }),
-        });
-      } catch {
-        // Swallow: bridge consent is not on the critical-path of payment.
-      }
+      // Send what the learner agreed to share for THIS booking. It never throws and
+      // never decides about the payment: the confirmation page reads the real status
+      // from the server and offers to try again.
+      await shareChosenPractice(bookingId, accessToken);
 
       // PostHog: emit product-side checkout-started intent BEFORE the
       // Stripe fetch. We do NOT pass the address, learner profile, or
@@ -2243,14 +2225,17 @@ export function BookingModal({
                 </span>
               </div>
               {bridgeLanguage && bridgePreview?.scope === bookingScope && <YoBookingTeacherBridgeConsent
+                key={bookingScope}
                 locale={locale as YoLocale}
                 checked={yoBridgeConsent && hasYoPratiqoProgress}
                 onCheckedChange={setYoBridgeConsent}
                 disabled={isSubmitting}
                 hasYoPratiqoProgress={hasYoPratiqoProgress}
-                language={bridgeLanguage}
                 teacherName={formatPublicTeacherDisplayName(teacher.name)}
-                completedModules={bridgeModules}
+                offer={bridgePreview}
+                suggestions={bridgePreview.suggestions}
+                choice={practiceChoice}
+                onChoiceChange={setPracticeChoice}
               />}
               <BookingLegalAcceptanceLine />
               <div className="flex gap-2">

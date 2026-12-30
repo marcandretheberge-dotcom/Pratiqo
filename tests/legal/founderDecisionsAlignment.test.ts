@@ -839,7 +839,7 @@ test("branch did not touch restricted systems", () => {
       assert.doesNotMatch(migration, /SECURITY DEFINER|DISABLE ROW LEVEL SECURITY|\bGRANT\b|price_cents|stripe|(?:ALTER TABLE|UPDATE|DELETE FROM|INSERT INTO) public\.(?:bookings|booking_payments|teachers|profiles)\b/i);
       continue;
     }
-    // Four files that need the account, by exact name and content (tests/legal/reviewedAccountScope.test.ts).
+    // Five files that need the account, by exact name and content (tests/legal/reviewedAccountScope.test.ts).
     if (isReviewedAccountChange(file, read(file))) continue;
     // Lesson files may change next to a legal text, but only as lessons (tests/legal/yoLessonScope.test.ts).
     const added = lessonChangeAgainstMain(file);

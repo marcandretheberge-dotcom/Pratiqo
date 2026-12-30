@@ -243,10 +243,11 @@ assert.match(
   /const \[yoBridgeConsent, setYoBridgeConsent\] = useState\(false\)/,
   "BookingModal must initialize the consent checkbox to false (default off)",
 );
+assert.match(bookingModalSrc, /sharePractice\(\{ consentGranted: yoBridgeConsent, bookingId,/, "BookingModal must share through practiceShare.ts, with the learner's own yes");
 assert.match(
-  bookingModalSrc,
+  read("lib/yopratiqo/practiceShare.ts"),
   /\/api\/bookings\/\$\{bookingId\}\/yopratiqo-bridge/,
-  "BookingModal must POST to /api/bookings/<id>/yopratiqo-bridge",
+  "sharing must POST to /api/bookings/<id>/yopratiqo-bridge",
 );
 ok("10) BookingModal mounts the consent surface, defaults to false, and POSTs to the bridge route");
 

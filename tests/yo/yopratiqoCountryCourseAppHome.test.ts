@@ -402,9 +402,10 @@ assert.match(
   /import\s*\{\s*YoBookingTeacherBridgeConsent\s*\}\s*from\s*["']@\/components\/yo\/YoBookingTeacherBridgeConsent["']/,
 );
 assert.match(bookingModalSrc, /<YoBookingTeacherBridgeConsent\b/);
+assert.match(bookingModalSrc, /sharePractice\(\{ consentGranted: yoBridgeConsent, bookingId,/, "BookingModal must share only with the learner's own yes");
 assert.match(
-  bookingModalSrc,
-  /\/api\/bookings\/\$\{bookingId\}\/yopratiqo-bridge/,
+  read("lib/yopratiqo/practiceShare.ts"),
+  /if \(!consentGranted\) return;[\s\S]*\/api\/bookings\/\$\{bookingId\}\/yopratiqo-bridge/,
 );
 assert.match(
   bookingModalSrc,

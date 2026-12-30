@@ -3,11 +3,13 @@ import { createClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import {
   BOOKING_BRIDGE_SUMMARY_VERSION,
+  buildSafeBookingSummary,
   parseClientConsentPayload,
   type BookingBridgeSummaryJson,
 } from "@/lib/yopratiqo/teacherBridgeBookingPersistence";
 import { bookingBridgeLanguage } from "@/lib/yopratiqo/bookingBridgeLanguage";
-import { loadBookingProgressSummary, modulePreviewRevision } from "@/lib/yopratiqo/bookingBridgeProgress";
+import { isNothing, offeredPhrases, practiceToShare, type SharedPractice } from "@/lib/yopratiqo/practiceChoices";
+import { loadBookingProgressSummary } from "@/lib/yopratiqo/bookingBridgeProgress";
 import { getYoLocale } from "@/lib/yo/localize";
 import { teacherBookingTimeZone, zonedWallTimeToUtc } from "@/lib/timezones";
 import { yoAccountRateLimit, yoIpRateLimit, type YoRateLimitRoute } from "@/lib/yopratiqo/routeRateLimits";
@@ -92,7 +94,11 @@ async function ownedBooking(req: Request, { params }: RouteParams, route: YoRate
   return { admin, booking, user, language, upcoming };
 }
 
-/** The learner can check the exact list before sharing an existing booking. */
+/** What a teacher reads in a saved summary. One agreed to before learners could choose has lessons only. */
+const practiceIn = (summary: BookingBridgeSummaryJson): SharedPractice =>
+  ({ goals: summary.goals ?? [], phrases: summary.phrases ?? [], modules: summary.completedModules });
+
+/** The learner checks what is really shared, and what they can choose from. */
 export async function GET(req: Request, ctx: RouteParams): Promise<Response> {
   const context = await ownedBooking(req, ctx, "bridge-read");
   if (context instanceof Response) return context;
@@ -106,14 +112,14 @@ export async function GET(req: Request, ctx: RouteParams): Promise<Response> {
     const active = ["confirmed", "pending_payment"].includes(booking.status);
     const shared = active && consent?.teacher_id === booking.teacher_id && consent.consent_granted === true && consent.shared_language != null
       && consent.summary_version === BOOKING_BRIDGE_SUMMARY_VERSION && consent.summary?.discipline === consent.shared_language;
-    const preview = !shared && upcoming && language ? await loadBookingProgressSummary(admin, user.id, language, locale) : null;
-    const modules: string[] = shared ? consent.summary.completedModules : preview?.completedModules ?? [];
+    const current = upcoming && language ? await loadBookingProgressSummary(admin, user.id, language, locale) : null;
     return NextResponse.json({
-      language: shared ? consent.shared_language : language, modules, shared,
+      language: shared ? consent.shared_language : language,
+      shared: shared ? practiceIn(consent.summary) : null,
+      offer: current?.offer ?? null,
       // The teacher reads it only from then on.
       confirmed: booking.status === "confirmed",
       consentGranted: consent?.consent_granted === true, consentRevision: consent?.updated_at ?? null,
-      revision: language ? modulePreviewRevision(language, modules) : null,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "Progress lookup failed" }, { status: 503 });
@@ -129,17 +135,27 @@ export async function POST(req: Request, ctx: RouteParams): Promise<Response> {
   const { admin, booking, user, language, upcoming } = context;
   let summary: BookingBridgeSummaryJson | null = null;
   if (parsed.value.consentGranted) {
+    const { choice } = parsed.value;
+    // A plain yes, as older pages send, agrees to nothing in particular.
+    if (isNothing(choice)) return NextResponse.json({ error: "Choose what to share" }, { status: 400 });
     if (!upcoming || !language || body.language !== language) {
       return NextResponse.json({ error: "Booking language or eligibility changed" }, { status: 409 });
     }
     try {
       // In the words the learner read: the revision below only matches those.
-      summary = await loadBookingProgressSummary(admin, user.id, language, getYoLocale(body.locale));
+      const current = await loadBookingProgressSummary(admin, user.id, language, getYoLocale(body.locale));
+      // Only what was on the learner's screen: this version of the list, and expressions from it.
+      // Anything else is refused, never quietly dropped.
+      const offered = offeredPhrases(current?.offer.choices ?? []);
+      if (current && body.revision === current.offer.revision && choice.phrases.every(phrase => offered.has(phrase))) {
+        const { modules, ...chosen } = practiceToShare(choice, current.offer);
+        summary = buildSafeBookingSummary({ ...current.summary, ...chosen, completedModules: modules });
+      }
     } catch {
       return NextResponse.json({ error: "Progress lookup failed" }, { status: 503 });
     }
-    if (!summary || body.revision !== modulePreviewRevision(language, summary.completedModules)) {
-      return NextResponse.json({ error: "Review the current list of modules" }, { status: 409 });
+    if (!summary) {
+      return NextResponse.json({ error: "Review the current list" }, { status: 409 });
     }
   }
   const summaryVersion = summary ? BOOKING_BRIDGE_SUMMARY_VERSION : null;
@@ -157,7 +173,7 @@ export async function POST(req: Request, ctx: RouteParams): Promise<Response> {
     : typeof body.consentRevision === "string"
       ? records.update(record).eq("booking_id", booking.id).eq("student_id", user.id).eq("updated_at", body.consentRevision)
       : records.insert(record);
-  const { data: saved, error } = await save.select("booking_id").maybeSingle();
+  const { data: saved, error } = await save.select("booking_id,summary").maybeSingle<{ summary: BookingBridgeSummaryJson | null }>();
   if (error?.code === "23505" || (!error && !saved)) {
     return NextResponse.json({ error: "Refresh the booking before sharing" }, { status: 409 });
   }
@@ -168,5 +184,7 @@ export async function POST(req: Request, ctx: RouteParams): Promise<Response> {
     consent_granted: parsed.value.consentGranted,
     summary_present: summary != null,
     summary_version: summaryVersion,
+    // Read back from what was saved, so the page never announces a sharing that did not happen.
+    shared: parsed.value.consentGranted && saved?.summary ? practiceIn(saved.summary) : null,
   });
 }

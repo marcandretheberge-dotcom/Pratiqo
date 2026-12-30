@@ -1,5 +1,6 @@
 /** Per-appointment consent and the allow-listed summary shared with a teacher. */
 import type { YoLearningLanguage } from "@/lib/yo/config/languages";
+import { isGoal, MAX_PHRASE_LENGTH, MAX_PHRASES, type Goal, type PracticeChoice } from "@/lib/yopratiqo/practiceChoices";
 import { assertSafeTeacherBridgeSummary } from "@/lib/yopratiqo/teacherBridgeSummary";
 import type {
   CompanionBridgeSummary,
@@ -19,6 +20,9 @@ export type BookingBridgeSummaryJson = {
   currentLevel: string | null;
   strengths: LearningSkillTag[];
   difficultyTags: LearningDifficultyTag[];
+  /** What the learner ticked for this class. Absent from summaries agreed to before these choices existed. */
+  goals?: Goal[];
+  phrases?: string[];
   suggestedTeacherFocus: string[];
   companion: CompanionBridgeSummary | null;
 };
@@ -63,6 +67,8 @@ export const ALLOWED_BOOKING_BRIDGE_SUMMARY_KEYS = [
   "currentLevel",
   "strengths",
   "difficultyTags",
+  "goals",
+  "phrases",
   "suggestedTeacherFocus",
   "companion",
 ] as const satisfies readonly (keyof BookingBridgeSummaryJson)[];
@@ -75,6 +81,8 @@ export const ALLOWED_BOOKING_BRIDGE_SUMMARY_KEYS = [
  */
 export type ParsedClientConsentPayload = {
   consentGranted: boolean;
+  /** The boxes the learner ticked. The route refuses any phrase that is not in their finished lessons. */
+  choice: PracticeChoice;
 };
 
 export type ParseClientConsentResult =
@@ -189,6 +197,8 @@ export function buildSafeBookingSummary(
     currentLevel: asString(src.currentLevel, 32),
     strengths: asSkillTagArray(src.strengths),
     difficultyTags: asDifficultyTagArray(src.difficultyTags),
+    goals: Array.isArray(src.goals) ? [...new Set(src.goals.filter(isGoal))] : [],
+    phrases: asStringArray(src.phrases, MAX_PHRASES, MAX_PHRASE_LENGTH),
     suggestedTeacherFocus: asStringArray(src.suggestedTeacherFocus, 5, 160),
     companion: asCompanion(src.companion),
   };
@@ -200,7 +210,10 @@ export function buildSafeBookingSummary(
   return safe;
 }
 
-/** The server builds the shared content. A checkbox only expresses consent. */
+/**
+ * The server builds the shared content. The learner says yes or no, and which boxes they ticked.
+ * A list that can't be read is refused whole: nothing is shared that they did not see.
+ */
 export function parseClientConsentPayload(body: unknown): ParseClientConsentResult {
   if (!isPlainObject(body)) {
     return { ok: false, reason: "Body must be a JSON object" };
@@ -214,9 +227,17 @@ export function parseClientConsentPayload(body: unknown): ParseClientConsentResu
   if (body.summary != null) {
     return { ok: false, reason: "Only the booking consent can be submitted" };
   }
+  const { goals = [], phrases = [], lessons = false } = body;
+  if (!Array.isArray(goals) || !goals.every(isGoal) || typeof lessons !== "boolean"
+    || !Array.isArray(phrases) || phrases.length > MAX_PHRASES || !phrases.every(phrase => typeof phrase === "string")) {
+    return { ok: false, reason: "Unreadable choices" };
+  }
   return {
     ok: true,
-    value: { consentGranted: body.consent_granted === true || body.consent_granted === "true" },
+    value: {
+      consentGranted: body.consent_granted === true || body.consent_granted === "true",
+      choice: { goals: [...new Set(goals)], phrases: [...new Set(phrases)], lessons },
+    },
   };
 }
 

@@ -6,13 +6,15 @@ import type { CourseCatalog } from "@/lib/yo/italian/course/courseTypes";
 import { DOMINICAN_MODULES, DOMINICAN_RD_COURSE_ID } from "@/lib/yo/dominicanRepublicProgressPayloads";
 import { montevideoStops } from "@/lib/yo/spanish/montevideoStops";
 import { bridgeCourseIds } from "./bookingBridgeLanguage";
+import type { LessonChoice, PracticeOffer } from "./practiceChoices";
 import { MAX_SHARED_MODULES } from "./teacherBridgeBookingPersistence";
+import { japaneseExercises, montevideoExercises, type ExercisePhrases } from "./teacherLessonExercises";
 import { dominicanNotes, montevideoNotes, noteLines, type TeacherNote } from "./teacherLessonNotes";
 import { summarizeSnapshotsForBridge, type ProgressSnapshotRow } from "./progressSnapshotPersistence";
 
 /** What the lesson works on, as written in its course. Shared with a teacher after its title. */
 type Unit = { id: string; title: YoLocalizedString; objectives?: readonly YoLocalizedString[]; goals?: readonly YoLocalizedString[] };
-type Lesson = { title: YoLocalizedString; goals?: readonly YoLocalizedString[]; note?: TeacherNote };
+type Lesson = { title: YoLocalizedString; goals?: readonly YoLocalizedString[]; note?: TeacherNote; exercises?: ExercisePhrases };
 type Lessons = Map<string, Lesson>;
 type Snapshot = Pick<ProgressSnapshotRow, "course_id" | "module_id" | "module_title" | "last_activity_at" | "progress_state">;
 
@@ -42,6 +44,10 @@ async function catalogForBooking(language: YoLearningLanguage) {
   }
   const lessons = (list: readonly Unit[]): Lessons => new Map(list.map(unit => [unit.id, { title: unit.title, goals: unit.objectives ?? unit.goals }]));
   const standard = lessons(units);
+  if (language === "ja") {
+    const { japaneseCourseUnits } = await import("@/lib/yo/japaneseCourse");
+    for (const unit of japaneseCourseUnits) standard.get(unit.id)!.exercises = japaneseExercises(unit);
+  }
   const courses = new Map(bridgeCourseIds[language].map(course => [course, standard]));
   if (language === "es") {
     const travel: Lessons = new Map(Object.entries(DOMINICAN_MODULES).map(([id, meta]) => [id, { title: meta.titles, note: dominicanNotes[id] }]));
@@ -49,7 +55,7 @@ async function catalogForBooking(language: YoLearningLanguage) {
     travel.set("module-1", { title: dominicanRepublicA1.module.heroTitle, note: dominicanNotes["module-1"] });
     courses.set(DOMINICAN_RD_COURSE_ID, travel);
     courses.set("yopratiqo:es:dr", travel);
-    for (const [course, stops] of Object.entries(montevideoStops)) courses.set(course, new Map(stops.map(([id, title]) => [id, { title, note: montevideoNotes[id] }])));
+    for (const [course, stops] of Object.entries(montevideoStops)) courses.set(course, new Map(stops.map(([id, title]) => [id, { title, note: montevideoNotes[id], exercises: montevideoExercises[course][id] }])));
   }
   if (language === "fr") {
     const { frQuebecWorkplaceSurvivalModule: unit } = await import("@/lib/yo/frQuebecWorkplaceSurvivalModule");
@@ -82,10 +88,13 @@ function lessonForTeacher({ title, goals, note }: Lesson, locale: YoLocale): str
   return [title, ...goals].map(text => text[locale] ?? text.fr).join("\n");
 }
 
+/** What the learner can ask to practise from one lesson: its key sentences, then every expression it made them find, right or wrong. */
+const phrasesOf = ({ note, exercises }: Lesson) => [...new Set([...note?.phrases ?? [], ...Object.values(exercises ?? {})])];
+
 /** Every lesson of a language that can be shared, by course and module. */
 export async function lessonsForTeacher(language: YoLearningLanguage, locale: YoLocale) {
   return Array.from(await catalogForBooking(language), ([course, lessons]) =>
-    Array.from(lessons, ([id, lesson]) => ({ course, id, title: lesson.title.fr, text: lessonForTeacher(lesson, locale) }))).flat();
+    Array.from(lessons, ([id, lesson]) => ({ course, id, text: lessonForTeacher(lesson, locale), phrases: phrasesOf(lesson), exercises: lesson.exercises ?? {} }))).flat();
 }
 
 /** Use the same authored current/legacy catalog for writes and teacher reads. */
@@ -133,13 +142,15 @@ export async function loadOwnerProgressSnapshots(db: SupabaseClient, userId: str
   return groups.flat().sort((a, b) => b.last_activity_at.localeCompare(a.last_activity_at) || a.course_id.localeCompare(b.course_id) || a.module_id.localeCompare(b.module_id));
 }
 
-export function modulePreviewRevision(language: YoLearningLanguage, modules: readonly string[]) {
-  return createHash("sha256").update(JSON.stringify([language, [...modules].sort()])).digest("hex");
+/** Proof of what the learner had in front of them: the language, the lessons and every expression they could tick. */
+export function modulePreviewRevision(language: YoLearningLanguage, modules: readonly string[], choices: readonly LessonChoice[] = []) {
+  return createHash("sha256").update(JSON.stringify([language, [...modules].sort(), choices.flatMap(lesson => lesson.phrases).sort()])).digest("hex");
 }
 
 /**
  * What the learner finished in this language, written in the language they read Pratiqo in:
- * they agree to these exact words, and the teacher receives them.
+ * they agree to these exact words, and the teacher receives them. `choices`: the expressions of
+ * the same lessons they can pick, the only text a learner can add to a summary.
  */
 export async function loadBookingProgressSummary(db: SupabaseClient, userId: string, language: YoLearningLanguage, locale: YoLocale) {
   const catalog = await catalogForBooking(language);
@@ -154,7 +165,7 @@ export async function loadBookingProgressSummary(db: SupabaseClient, userId: str
     return ((data ?? []) as Snapshot[]).flatMap(row => {
       const lesson = modules.get(row.module_id), text = lesson && lessonForTeacher(lesson, locale);
       if (!text || row.course_id !== course) return [];
-      return [{ ...row, canonicalTitle: lesson.title.fr, module_title: text }];
+      return [{ ...row, canonicalTitle: lesson.title.fr, module_title: text, phrases: phrasesOf(lesson), exercises: lesson.exercises ?? {} }];
     });
   }));
   const latest = rows.flat().sort((a, b) => b.last_activity_at.localeCompare(a.last_activity_at) || a.course_id.localeCompare(b.course_id));
@@ -168,5 +179,15 @@ export async function loadBookingProgressSummary(db: SupabaseClient, userId: str
   // neither the learner's list nor the teacher's says when each was done.
   const order = Array.from(catalog, ([course, modules]) => Array.from(modules.keys(), id => course + " " + id)).flat();
   const place = (row: Snapshot) => order.indexOf(row.course_id + " " + row.module_id);
-  return summarizeSnapshotsForBridge(distinct.slice(0, MAX_SHARED_MODULES).sort((a, b) => place(a) - place(b)), language);
+  const shared = distinct.slice(0, MAX_SHARED_MODULES).sort((a, b) => place(a) - place(b));
+  const summary = summarizeSnapshotsForBridge(shared, language);
+  if (!summary) return null;
+  // The same expression in two lessons is offered once.
+  const offered = new Set<string>();
+  const choices: LessonChoice[] = shared.map(row => ({
+    title: row.module_title.split("\n")[0], exercises: row.exercises,
+    phrases: row.phrases.filter(phrase => !offered.has(phrase) && offered.add(phrase)),
+  }));
+  const offer: PracticeOffer = { modules: summary.completedModules, choices, revision: modulePreviewRevision(language, summary.completedModules, choices) };
+  return { summary, offer };
 }

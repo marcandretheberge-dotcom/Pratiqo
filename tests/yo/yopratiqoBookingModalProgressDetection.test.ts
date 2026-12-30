@@ -18,6 +18,7 @@ function read(relativePath: string): string {
 assert.ok(existsSync(path.join(root, bookingModalPath)));
 
 const bookingModal = read(bookingModalPath);
+const practiceShare = read("lib/yopratiqo/practiceShare.ts");
 
 const spanish = { relationship: "self", context_type: "language", target_language: "Espagnol" };
 assert.equal(bookingBridgeLanguage(null, spanish, "Langues"), "es");
@@ -69,11 +70,10 @@ assert.doesNotMatch(
   /summary:\s*\{/,
   "BookingModal must not send a client-built summary object",
 );
-assert.match(
-  bookingModal,
-  /consent_granted:\s*yoBridgeConsent/,
-  "bridge POST must send consent flag only",
-);
+// The request itself lives in lib/yopratiqo/practiceShare.ts: the learner's flag and the boxes they ticked.
+assert.match(bookingModal, /sharePractice\(\{ consentGranted: yoBridgeConsent,/, "the learner's own yes decides");
+assert.match(practiceShare, /if \(!consentGranted\) return;[\s\S]*consent_granted:\s*consentGranted/, "nothing is sent without it");
+assert.doesNotMatch(practiceShare, /summary|exercises|title/, "bridge POST must send consent and choices only");
 assert.doesNotMatch(
   bookingModal,
   /summary:\s*null/,

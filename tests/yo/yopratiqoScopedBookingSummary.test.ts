@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TeacherLearningInsightCard } from "@/components/yo/TeacherLearningInsightCard";
 import { YoBookingTeacherBridgeConsent } from "@/components/yo/YoBookingTeacherBridgeConsent";
+import { NOTHING_CHOSEN, type PracticeChoice, type PracticeOffer } from "@/lib/yopratiqo/practiceChoices";
 import type { BookingBridgeSummaryJson } from "@/lib/yopratiqo/teacherBridgeBookingPersistence";
 import { PGlite } from "@electric-sql/pglite";
 import { GET, POST } from "@/app/api/bookings/[id]/yopratiqo-bridge/route";
@@ -90,7 +91,7 @@ async function checkRoutes() {
       return json({ code: "23505", message: "Duplicate booking" }, 409);
     }
     records.set(key, { ...row, updated_at: String(++tick) });
-    return json([{ booking_id: key }]);
+    return json([{ booking_id: key, summary: row.summary }]);
   };
   try {
     const oldPayload = parseProgressSnapshotPayload(first);
@@ -127,17 +128,21 @@ async function checkRoutes() {
     // The same lesson in the learner's own language, and an agreement to one text never covers another.
     const en = await (await previewProgress(request(undefined, base + "/?bridgeLanguage=es&locale=en"))).json();
     assert.match(en.modules[0], /^Take a taxi and check in at a hotel\nPhrases: “¿Dónde puedo tomar un taxi\?”/);
-    assert.deepEqual((await (await GET(request(undefined, base + "/?locale=en"), ctx(spanish))).json()).modules, en.modules);
-    assert.equal((await POST(request({ consent_granted: true, language: "es", locale: "fr", revision: en.revision }), ctx(spanish))).status, 409);
-    assert.equal(records.size, 0);
+    assert.deepEqual((await (await GET(request(undefined, base + "/?locale=en"), ctx(spanish))).json()).offer.modules, en.modules);
+    assert.equal((await POST(request({ consent_granted: true, language: "es", locale: "fr", lessons: true, revision: en.revision }), ctx(spanish))).status, 409);
     const jpPreview = await (await GET(request(), ctx(japanese))).json();
-    assert.deepEqual(jpPreview.modules, [jpLesson]);
-    const grant = { consent_granted: true, language: "es", revision: es.revision };
+    assert.deepEqual([jpPreview.shared, jpPreview.offer.modules], [null, [jpLesson]]);
+    // A plain yes, as pages opened before these choices send, agrees to nothing.
+    const yes = { consent_granted: true, language: "es", revision: es.revision };
+    assert.equal((await POST(request(yes), ctx(spanish))).status, 400);
+    assert.equal(records.size, 0);
+    const grant = { ...yes, lessons: true };
     assert.equal((await POST(request(grant), ctx(japanese))).status, 409);
     assert.equal((await POST(request(grant), ctx(spanish))).status, 200);
     const summary = records.get(spanish)?.summary as BookingBridgeSummaryJson;
     assert.deepEqual(summary.completedModules, es.modules, "word for word what the learner read");
     assert.deepEqual([summary.strengths, summary.difficultyTags, summary.currentLevel, summary.suggestedTeacherFocus], [[], ["not_enough_signal"], null, []]);
+    assert.deepEqual([summary.goals, summary.phrases], [[], []], "agreeing to show lessons says nothing about goals or expressions");
     const rendered = renderToStaticMarkup(createElement(TeacherLearningInsightCard, {
       locale: "fr", insight: {
         id: spanish, generatedAt: first.last_activity_at, sharedByStudentConsent: true,
@@ -146,37 +151,61 @@ async function checkRoutes() {
     }));
     for (const line of hotel.split("\n")) assert.ok(rendered.includes(line), line);
     // Only what the learner saw first: the language and these words. Never when.
-    assert.deepEqual(Object.keys(summary).sort(), ["companion", "completedModules", "courseTitle", "currentLevel", "difficultyTags", "discipline", "product", "strengths", "suggestedTeacherFocus"]);
+    assert.deepEqual(Object.keys(summary).sort(), ["companion", "completedModules", "courseTitle", "currentLevel", "difficultyTags", "discipline", "goals", "phrases", "product", "strengths", "suggestedTeacherFocus"]);
     assert.deepEqual([summary.product, summary.discipline, summary.courseTitle, summary.companion], ["YoPratiqo", "es", "Espagnol", null]);
-    for (const text of [JSON.stringify(summary), rendered]) assert.doesNotMatch(text, /2026|T01:00|activity/i);
+    for (const text of [JSON.stringify(summary), rendered]) assert.doesNotMatch(text, /2026|T01:00|activity[A-Z_]/);
     assert.match(rendered, /restent à évaluer/);
     assert.doesNotMatch(rendered, /Forces|À pratiquer|developing|not enough signal|A1/);
     const oldGrant = { ...records.get(spanish)!, booking_id: japanese, shared_language: null, summary_version: "v1" };
     records.set(japanese, oldGrant);
     const recheck = await (await GET(request(), ctx(japanese))).json();
-    assert.equal(recheck.shared, false);
-    assert.deepEqual(recheck.modules, [jpLesson]);
-    assert.equal((await POST(request({ consent_granted: true, language: "ja", revision: recheck.revision, consentRevision: recheck.consentRevision }), ctx(japanese))).status, 200);
-    assert.deepEqual((records.get(japanese)?.summary as BookingBridgeSummaryJson).completedModules, [jpLesson]);
+    assert.deepEqual([recheck.shared, recheck.offer.modules, recheck.offer.choices.length], [null, [jpLesson], 1]);
+    // The learner picks expressions of the finished lesson. The server accepts those only, whole or not at all.
+    const [phrase, second] = recheck.offer.choices[0].phrases as string[], again = { consent_granted: true, language: "ja", revision: recheck.offer.revision, consentRevision: recheck.consentRevision };
+    assert.match(phrase, /[\u3040-\u30ff\u4e00-\u9fff]/);
+    const answer = (more: object) => POST(request({ ...again, ...more }), ctx(japanese));
+    assert.equal((await answer({ phrases: [phrase, "Call me at 555-0100"] })).status, 409, "no free text reaches a teacher");
+    assert.equal((await answer({ phrases: ["¿Dónde puedo tomar un taxi?"] })).status, 409, "nor an expression from another course");
+    assert.equal((await answer({ phrases: [phrase], revision: es.revision })).status, 409, "nor a list the learner did not see");
+    for (const more of [{}, { phrases: "x" }, { phrases: [{ answer: "x" }] }, { phrases: Array(11).fill(phrase) }, { goals: ["lazy"] }, { goals: ["not_enough_signal"] }, { goals: "x" }, { lessons: "yes" }, { phrases: [], goals: [], lessons: false }]) {
+      assert.equal((await answer(more)).status, 400, JSON.stringify(more));
+    }
+    assert.deepEqual(records.get(japanese), oldGrant, "a refusal changes nothing");
+    const said = await answer({ phrases: [phrase, phrase, second], goals: ["speak_with_confidence"] });
+    assert.equal(said.status, 200);
+    const practice = { goals: ["speak_with_confidence"], phrases: [phrase, second], modules: [] };
+    assert.deepEqual((await said.json()).shared, practice, "what was saved comes back");
+    const jpSummary = records.get(japanese)?.summary as BookingBridgeSummaryJson;
+    assert.deepEqual([jpSummary.goals, jpSummary.phrases, jpSummary.completedModules], [practice.goals, practice.phrases, []], "the lessons were not ticked");
+    const jpAgreed = await (await GET(request(), ctx(japanese))).json();
+    assert.deepEqual(jpAgreed.shared, practice, "the learner can read again what they shared");
+    // Changing it is a new yes, to the current version, and replaces the whole choice.
+    assert.equal((await answer({ goals: ["pronounce_better"] })).status, 409, "an older page changes nothing");
+    assert.equal((await answer({ goals: ["pronounce_better"], consentRevision: jpAgreed.consentRevision })).status, 200);
+    assert.deepEqual((await (await GET(request(), ctx(japanese))).json()).shared, { goals: ["pronounce_better"], phrases: [], modules: [] });
+    // A summary agreed to before these choices existed keeps its lessons and never gains anything.
+    const lessonsOnly = Object.fromEntries(Object.entries(summary).filter(([key]) => key !== "goals" && key !== "phrases"));
+    records.set(spanish, { ...records.get(spanish)!, summary: lessonsOnly });
+    assert.deepEqual((await (await GET(request(), ctx(spanish))).json()).shared, { goals: [], phrases: [], modules: es.modules });
     snapshots.push({ ...first, module_id: "module-3", module_title: "Old free-form title" });
     const shared = await (await GET(request(), ctx(spanish))).json();
-    assert.equal(shared.shared, true);
     assert.equal(shared.confirmed, true);
-    assert.deepEqual(shared.modules, es.modules);
+    assert.deepEqual(shared.shared.modules, es.modules, "a lesson finished later is not added by itself");
     // Agreed before paying: the learner is told the teacher doesn't see it yet.
     bookings[0].status = "pending_payment";
     const waiting = await (await GET(request(), ctx(spanish))).json();
-    assert.deepEqual([waiting.shared, waiting.confirmed], [true, false]);
+    assert.deepEqual([waiting.shared.modules, waiting.confirmed], [es.modules, false]);
     bookings[0].status = "confirmed";
     assert.equal((await POST(request({ consent_granted: false }), ctx(spanish))).status, 200);
     assert.equal(records.get(spanish)?.summary, null);
     const newPreview = await (await GET(request(), ctx(spanish))).json();
-    assert.deepEqual(newPreview.modules, [hotel, (await lessonsForTeacher("es", "fr")).find(lesson => lesson.id === "module-3")!.text]);
-    assert.match(newPreview.modules[1], /^Commander un repas et payer\n/);
-    assert.equal((await POST(request({ ...grant, consentRevision: shared.consentRevision, revision: newPreview.revision }), ctx(spanish))).status, 409);
+    assert.equal(newPreview.shared, null);
+    assert.deepEqual(newPreview.offer.modules, [hotel, (await lessonsForTeacher("es", "fr")).find(lesson => lesson.id === "module-3")!.text]);
+    assert.match(newPreview.offer.modules[1], /^Commander un repas et payer\n/);
+    assert.equal((await POST(request({ ...grant, consentRevision: shared.consentRevision, revision: newPreview.offer.revision }), ctx(spanish))).status, 409);
     assert.equal((await POST(request({ ...grant, consentRevision: newPreview.consentRevision }), ctx(spanish))).status, 409);
     bookings[0].status = "cancelled";
-    assert.equal((await POST(request({ ...grant, consentRevision: newPreview.consentRevision, revision: newPreview.revision }), ctx(spanish))).status, 409);
+    assert.equal((await POST(request({ ...grant, consentRevision: newPreview.consentRevision, revision: newPreview.offer.revision }), ctx(spanish))).status, 409);
     assert.equal((await POST(request({ consent_granted: false }), ctx(spanish))).status, 200);
     assert.equal(bookingBridgeLanguage(null, null, "Langues", [{ discipline: "espagnol" }, { discipline: "japonais" }]), null);
     assert.equal(bookingBridgeLanguage(null, null, "Japonais"), "ja");
@@ -288,22 +317,40 @@ async function checkDatabase() {
 
 /** The card before booking, as the learner reads it. */
 function checkCard() {
+  const offer: PracticeOffer = { revision: "r", modules: ["Commander à boire\nPhrases : « Un vaso de agua. »\nMots : el mozo", "Suivre un trajet à pied\nPhrases : « Sigo derecho por… »"],
+    choices: [{ title: "Commander à boire", phrases: ["Un vaso de agua.", "el mozo"], exercises: {} }, { title: "Suivre un trajet à pied", phrases: ["Sigo derecho por…", "el arco", "a pie"], exercises: {} }] };
   const card = (over: object = {}) => renderToStaticMarkup(createElement(YoBookingTeacherBridgeConsent, {
-    locale: "fr", checked: false, onCheckedChange: () => {}, hasYoPratiqoProgress: true, language: "es", teacherName: "Francis T.",
-    completedModules: ["Commander à boire\nPhrases : « Un vaso de agua. »\nMots : el mozo", "Suivre un trajet à pied\nPhrases : « Sigo derecho por… »"], ...over,
+    locale: "fr", checked: false, onCheckedChange: () => {}, hasYoPratiqoProgress: true, teacherName: "Francis T.", offer,
+    suggestions: ["Sigo derecho por…", "Un vaso de agua.", "el arco", "el mozo"], choice: NOTHING_CHOSEN, onChoiceChange: () => {}, ...over,
   }));
   const text = (html: string) => html.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|").replaceAll("&#x27;", "'");
+  const ticked = (html: string) => html.match(/checked=""/g)?.length ?? 0;
   const fr = card();
-  assert.match(text(fr), /Aide ton professeur à préparer ton cours\|Partager mes progrès YoPratiqo avec Francis T\. pour cette réservation\.\|/);
-  assert.match(text(fr), /Ce que ton professeur verra : tes dernières leçons terminées\|Espagnol\|Commander à boire\|Phrases : « Un vaso de agua\. »\|Mots : el mozo\|Suivre un trajet à pied\|Phrases : « Sigo derecho por… »\|Tes réponses personnelles et tes résultats restent privés\./);
-  assert.match(text(fr), /facultatif.*une fois la réservation confirmée.*retirer ton accord/);
-  assert.doesNotMatch(fr, /checked=""/, "unchecked until the learner ticks it");
-  assert.match(card({ checked: true }), /checked=""/);
-  assert.doesNotMatch(fr, /étape|compagnon/i, "nothing is promised that the teacher does not receive");
-  assert.match(text(card({ teacherName: " " })), /avec ce professeur pour/);
-  assert.match(text(card({ locale: "en" })), /with Francis T\. for this booking\..*Spanish\|Commander à boire/);
-  assert.match(text(card({ locale: "es" })), /con Francis T\. para esta reserva\..*Español\|Commander à boire/);
-  for (const none of [{ completedModules: [] }, { hasYoPratiqoProgress: false }]) assert.doesNotMatch(card(none), /type="checkbox"/);
+  assert.match(text(fr), /^\|Ce que je veux pratiquer avec Francis T\.\|Coche ce qui t’aiderait\. C’est facultatif\.\|Mes objectifs\|Comprendre quand on me parle vite\|/);
+  // Three suggestions at first, the others behind one button, then every other expression by lesson.
+  assert.match(text(fr), /\|Des expressions de tes leçons\|Sigo derecho por…\|Un vaso de agua\.\|el arco\|Voir plus de suggestions\|＋\|Choisir une autre expression\|Commander à boire\|el mozo\|Suivre un trajet à pied\|a pie\|Montrer aussi mes 2 dernières leçons terminées\|/);
+  assert.match(text(fr), /\|Pour ce cours, Francis T\. verra seulement ce que tu coches\. Tes réponses et tes résultats restent privés\. Tu peux retirer le partage dans ta réservation\.\|/);
+  assert.match(text(fr), /\|Partager pour ce cours\|Continuer sans partager\|$/);
+  assert.equal(ticked(fr), 0, "nothing is ticked for the learner");
+  assert.match(fr, /<button[^>]*disabled=""[^>]*>Partager pour ce cours/, "nothing to share yet");
+  assert.doesNotMatch(text(fr), /rat[ée]|erreur|indice|difficile|faute|compagnon/i, "a suggestion never says why");
+  assert.doesNotMatch(text(fr), /Phrases : « Un vaso de agua/, "the lessons are listed once ticked");
+  const choice: PracticeChoice = { goals: ["understand_fast_speech"], phrases: ["el mozo", "Un vaso de agua."], lessons: true };
+  const chosen = card({ choice });
+  assert.equal(ticked(chosen), 4); assert.match(text(chosen), /Choisir une autre expression \(1 choisie\)|Sigo derecho por…\|Un vaso de agua\.\|el arco\|el mozo/);
+  assert.match(text(chosen), /Commander à boire\|Phrases : « Un vaso de agua\. »\|Mots : el mozo/);
+  assert.match(chosen, /data-yo-teacher-bridge-share="false"/, "ticking is not agreeing");
+  // After the yes: the exact list, and no box left.
+  const agreed = card({ choice: { ...choice, phrases: [...choice.phrases, "no longer offered"] }, checked: true });
+  assert.match(text(agreed), /^\|Ce que Francis T\. verra\|Mes objectifs\|Comprendre quand on me parle vite\|Expressions à pratiquer\|el mozo\|Un vaso de agua\.\|Leçons terminées\|Commander à boire\|/);
+  assert.match(text(agreed), /visible pour Francis T\. une fois la réservation confirmée\.\|Modifier mes choix\|$/);
+  assert.doesNotMatch(agreed, /type="checkbox"|no longer offered/);
+  const full = card({ choice: { goals: [], lessons: false, phrases: [...Array(9).keys()].map(String).concat("el mozo") } });
+  assert.match(text(full), /10 expressions au maximum\./); assert.match(full, /<input[^>]*disabled=""[^>]*\/><span[^>]*>Un vaso de agua/);
+  assert.match(text(card({ teacherName: " " })), /avec ton professeur\|/);
+  assert.match(text(card({ locale: "en" })), /^\|What I want to practise with Francis T\.\|.*Share for this lesson\|Continue without sharing\|$/);
+  assert.match(text(card({ locale: "es" })), /^\|Lo que quiero practicar con Francis T\.\|.*Compartir para esta clase\|Continuar sin compartir\|$/);
+  assert.doesNotMatch(card({ hasYoPratiqoProgress: false }), /type="checkbox"/);
 }
 
 async function main() {

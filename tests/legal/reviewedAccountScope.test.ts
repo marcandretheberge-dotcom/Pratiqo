@@ -1,8 +1,8 @@
-// The four files allowed by name stay allowed only as reviewed.
+// The five files allowed by name stay allowed only as reviewed.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isReviewedAccountChange as reviewed, LEARNER_SHARING_CONTROLS, SIGNED_IN_LESSONS, TEACHER_SUMMARY_MIGRATION } from "../helpers/reviewedAccountScope";
+import { BOOKING_CONFIRMATION, confirmation, isReviewedAccountChange as reviewed, LEARNER_SHARING_CONTROLS, SIGNED_IN_LESSONS, TEACHER_SUMMARY_MIGRATION } from "../helpers/reviewedAccountScope";
 
 const sql = readFileSync(TEACHER_SUMMARY_MIGRATION, "utf8");
 
@@ -25,4 +25,17 @@ test("the sharing control and the signed-in lessons pass; reaching anything else
     const source = readFileSync(file, "utf8") + "\n" + added;
     if (added) assert.throws(() => reviewed(file, source), assert.AssertionError, file + ": " + added); else assert.equal(reviewed(file, source), true);
   }
+});
+
+test("the page after payment gains the sharing control and nothing else", () => {
+  const page = readFileSync(BOOKING_CONFIRMATION, "utf8").replace(/\r\n/g, "\n");
+  assert.equal(reviewed(BOOKING_CONFIRMATION, page), true);
+  for (const [from, to] of [
+    ['session.payment_status !== "paid"', "false"], ['.update({ status: "confirmed"', '.update({ price: 0, status: "confirmed"'], ["          afterBooking\n", ""],
+    ["teacherName={formatPublicTeacherDisplayName(booking.teacherName)}", "teacherName={booking.teacherName}"], ["bookingId={booking.bookingId}", "bookingId={sessionId}"],
+  ]) {
+    const changed = page.replace(from, to); assert.notEqual(changed, page, from);
+    assert.throws(() => confirmation(changed), assert.AssertionError, from + " → " + to);
+  }
+  assert.throws(() => confirmation(page + '\nfetch("/api/stripe/refund");'), assert.AssertionError);
 });

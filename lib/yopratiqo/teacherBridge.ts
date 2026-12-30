@@ -50,6 +50,9 @@ export type YoPratiqoProgressSummary = {
   currentLevel: string | null;
   strengths: LearningSkillTag[];
   difficultyTags: LearningDifficultyTag[];
+  /** What the learner chose to practise in this class. Never an assessment, and never why. */
+  goals?: string[];
+  phrases?: string[];
   suggestedTeacherFocus: string[];
   companion: CompanionBridgeSummary | null;
   consentState: LearningShareConsentState;

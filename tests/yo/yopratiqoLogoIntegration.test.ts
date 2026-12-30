@@ -323,10 +323,11 @@ assert.match(
   /<YoBookingTeacherBridgeConsent\b/,
   "BookingModal must still render <YoBookingTeacherBridgeConsent />",
 );
+assert.match(bookingModalSrc, /sharePractice\(\{ consentGranted: yoBridgeConsent, bookingId,/, "BookingModal must share only with the learner's own yes");
 assert.match(
-  bookingModalSrc,
-  /\/api\/bookings\/\$\{bookingId\}\/yopratiqo-bridge/,
-  "BookingModal must still POST to /api/bookings/<id>/yopratiqo-bridge",
+  read("lib/yopratiqo/practiceShare.ts"),
+  /if \(!consentGranted\) return;[\s\S]*\/api\/bookings\/\$\{bookingId\}\/yopratiqo-bridge/,
+  "sharing must still POST to /api/bookings/<id>/yopratiqo-bridge, and nothing without a yes",
 );
 ok("10) BookingModal still mounts YoBookingTeacherBridgeConsent and still POSTs to the bridge API");
 

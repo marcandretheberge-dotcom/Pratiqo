@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { PracticeOffer, SharedPractice } from "../../lib/yopratiqo/practiceChoices";
 import { GET as readBridge, POST as answerBridge } from "../../app/api/bookings/[id]/yopratiqo-bridge/route";
 import { GET as readProgress, POST as saveProgress } from "../../app/api/yo/progress/route";
 import { POST as passPilot } from "../../app/api/yo/pass-pilot/route";
@@ -86,12 +87,13 @@ test("a forged answer from the account opens only the lessons that exist", async
 
 test("no code that sells, checks or opens paid content reads finished stops", () => {
   const files = ["app", "lib", "components"].flatMap(root => (readdirSync(root, { recursive: true }) as string[]).map(name => join(root, name).replace(/\\/g, "/"))).filter(name => /\.tsx?$/.test(name));
-  const readers = files.filter(name => /yopratiqo_progress_snapshots|yopratiqo:es:montevideo|montevideoAccount|spanish\/montevideoStops/.test(readFileSync(name, "utf8"))).sort();
+  const readers = files.filter(name => /yopratiqo_progress_snapshots|yopratiqo:es:montevideo|montevideoAccount|spanish\/montevideoStops|VOYAGE_SAVE|MONTEVIDEO\b/.test(readFileSync(name, "utf8"))).sort();
   assert.deepEqual(readers, [
     "app/api/yo/progress/route.ts", "components/yo/LearningOwner.tsx",
     "components/yo/YoMarkModuleCompletedButton.tsx", "components/yo/spanish/MontevideoGuidePreview.tsx",
-    "lib/yo/learningOwner.page.ts", "lib/yo/montevideoAccount.ts", "lib/yo/spanish/montevideoStops.ts",
-    "lib/yopratiqo/bookingBridgeLanguage.ts", "lib/yopratiqo/bookingBridgeProgress.ts", "lib/yopratiqo/progressSnapshotPersistence.ts", "lib/yopratiqo/studentCompanionState.ts",
+    "lib/yo/learningOwner.page.ts", "lib/yo/learningOwner.ts", "lib/yo/montevideoAccount.ts", "lib/yo/spanish/montevideoStops.ts",
+    "lib/yopratiqo/bookingBridgeLanguage.ts", "lib/yopratiqo/bookingBridgeProgress.ts", "lib/yopratiqo/deviceSuggestions.ts", "lib/yopratiqo/progressSnapshotPersistence.ts", "lib/yopratiqo/studentCompanionState.ts",
+    "lib/yopratiqo/teacherLessonExercises.ts",
   ], "a new reader of saved stops: check first that it opens nothing paid and shows nothing to a teacher");
   assert.ok(files.some(name => name.startsWith("lib/yo/passPilot/")) && files.some(name => name.startsWith("lib/offers/")), "the paid code is where this test looks");
 });
@@ -112,17 +114,19 @@ test("a teacher sees finished stops only after the learner says yes, for that bo
   assert.deepEqual((await (await readProgress(ask(TEACHER))).json()).snapshots, [], "only their own progress"); assert.equal(shared.size, 0);
 
   // The learner reads the exact list first. Looking is not agreeing, and neither is an answer without that list.
-  const look = async (id = SPANISH) => await (await readBridge(ask(ANA), booking(id))).json() as { shared: boolean; modules: string[]; revision: string; consentRevision: string | null };
-  const preview = await look();
-  assert.equal(preview.shared, false); assert.deepEqual(preview.modules, useful(salvo, day)); assert.equal(shared.size, 0);
+  const look = async (id = SPANISH) => await (await readBridge(ask(ANA), booking(id))).json() as { shared: SharedPractice | null; offer: PracticeOffer | null; consentRevision: string | null };
+  const preview = (await look()).offer!;
+  assert.equal((await look()).shared, null); assert.deepEqual(preview.modules, useful(salvo, day)); assert.equal(shared.size, 0);
   assert.match(preview.modules[0], /^Comprendre quelqu’un qui se présente[^\n]*\nPhrases\s: .*¿Y vos, cómo te llamás\?/);
-  assert.deepEqual((await look(JAPANESE)).modules, [], "nothing of Montevideo in a Japanese lesson");
-  assert.notEqual((await answerBridge(ask(ANA, { consent_granted: true, language: "es" }), booking(SPANISH))).status, 200); assert.equal(shared.size, 0);
+  assert.equal((await look(JAPANESE)).offer, null, "nothing of Montevideo in a Japanese lesson");
+  for (const vague of [{ lessons: true }, { revision: preview.revision }, { revision: preview.revision, goals: [], phrases: [], lessons: false }]) {
+    assert.notEqual((await answerBridge(ask(ANA, { consent_granted: true, language: "es", ...vague }), booking(SPANISH))).status, 200); assert.equal(shared.size, 0);
+  }
   assert.equal((await answerBridge(ask(ANA, { consent_granted: false }), booking(SPANISH))).status, 200);
   assert.equal(shared.get(SPANISH)?.summary, null); assert.doesNotMatch(JSON.stringify([...shared.values()]), names, "a no shares nothing");
 
   // Yes: what these two stops work on, word for word, and no more. A place or an episode name would not help a teacher.
-  const yes = async () => { const now = await look(); return answerBridge(ask(ANA, { consent_granted: true, language: "es", revision: now.revision, consentRevision: now.consentRevision }), booking(SPANISH)); };
+  const yes = async () => { const now = await look(); return answerBridge(ask(ANA, { consent_granted: true, language: "es", lessons: true, revision: now.offer!.revision, consentRevision: now.consentRevision }), booking(SPANISH)); };
   assert.equal((await yes()).status, 200);
   const summary = () => shared.get(SPANISH)?.summary as { completedModules: string[] } | null;
   assert.deepEqual(summary()!.completedModules, preview.modules); assert.equal(shared.size, 1, "this booking only");
@@ -130,11 +134,11 @@ test("a teacher sees finished stops only after the learner says yes, for that bo
   // A stop finished later is not added by itself, and an old list cannot be used to agree to a new one.
   await save(mercado); assert.equal(summary()!.completedModules.length, 2);
   assert.equal((await answerBridge(ask(ANA, { consent_granted: false }), booking(SPANISH))).status, 200); assert.equal(summary(), null, "taken back");
-  const stale = await answerBridge(ask(ANA, { consent_granted: true, language: "es", revision: preview.revision, consentRevision: (await look()).consentRevision }), booking(SPANISH));
+  const stale = await answerBridge(ask(ANA, { consent_granted: true, language: "es", lessons: true, revision: preview.revision, consentRevision: (await look()).consentRevision }), booking(SPANISH));
   assert.equal(stale.status, 409); assert.equal(summary(), null);
   assert.equal((await yes()).status, 200); assert.deepEqual(summary()!.completedModules, useful(salvo, mercado, day));
   // The voyage's stamp is a quiz about the city: finishing it adds nothing for a teacher.
   await save(all.find(s => s.id === "week-1-stamp")!);
   assert.equal((await answerBridge(ask(ANA, { consent_granted: false }), booking(SPANISH))).status, 200);
-  assert.deepEqual((await look()).modules, useful(salvo, mercado, day));
+  assert.deepEqual((await look()).offer!.modules, useful(salvo, mercado, day));
 });
