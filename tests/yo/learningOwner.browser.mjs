@@ -309,7 +309,9 @@ async function twoDevices(engine, name) {
     const heading = d => d.page.locator("h1").first().innerText();
     /** Answers the culture quiz of a stop, as a person would, from its last page. */
     const finishStop = async (d, stop) => {
-      await d.travel(); await d.page.evaluate(([k, stop]) => localStorage.setItem(k, JSON.stringify({ stop, phase: "quiz" })), [bookmark, stop]); await d.travel();
+      // The title is there before the page is awake. A save written that early has no known owner, and is hidden.
+      await d.travel(); await d.page.locator("main button:enabled").first().waitFor();
+      await d.page.evaluate(([k, stop]) => localStorage.setItem(k, JSON.stringify({ stop, phase: "quiz" })), [bookmark, stop]); await d.travel();
       await d.page.getByRole("button", { name: "Reprendre l’escale" }).click();
       for (const { answer } of quizzes[stop].quiz) {
         // Right after a new question, taps are ignored on purpose (a double tap must not answer it).
