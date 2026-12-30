@@ -3,6 +3,7 @@ import { hasOnlyGuidedStripeReturnChange } from "../helpers/guidedStripeReturnSc
 import { assertItalianLearningSurface, italianLearningFiles } from "../helpers/italianLearningScope";
 import { assertJourneyLearningSurface, journeyLearningFiles } from "../helpers/italianLearningScope";
 import { assertYoPublicSeoSurface, yoPublicSeoFiles } from "../helpers/yoPublicSeoScope";
+import { lessonChangeAgainstMain } from "../helpers/yoLessonScope";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -1706,6 +1707,12 @@ test("safe-disclosure branch did not touch restricted systems", () => {
       assert.match(migration, /marketing_consent boolean NOT NULL DEFAULT false/);
       assert.match(migration, /REVOKE ALL ON public\.learner_unmet_demand_summary FROM PUBLIC, anon, authenticated/);
       assert.doesNotMatch(migration, /DISABLE ROW LEVEL SECURITY|CREATE POLICY|\b(?:bookings|booking_payments|teachers|profiles)\b/);
+      continue;
+    }
+    // Lesson files may change next to a legal text, but only as lessons (tests/legal/yoLessonScope.test.ts).
+    const added = lessonChangeAgainstMain(file);
+    if (added) {
+      violations.push(...added.map(use => `${file} adds ${use}`));
       continue;
     }
     for (const rule of restrictedRules) {

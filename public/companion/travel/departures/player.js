@@ -28,7 +28,7 @@ function subtitles(video, city, lang, t) {
 class DepartureFilm extends HTMLElement {
   connectedCallback() {
     const city = this.getAttribute("city");
-    if (!Object.hasOwn(cities, city) || typeof HTMLDialogElement === "undefined") return;
+    if (!Object.hasOwn(cities, city) || typeof HTMLDialogElement === "undefined" || window.yoLearner?.asking) return;
     const requested = this.lang || new URLSearchParams(location.search).get("lang");
     const lang = ["en", "es"].includes(requested) ? requested : "fr";
     const t = (fr, en, es) => ({ fr, en, es })[lang];

@@ -41,6 +41,7 @@ import {
 import { useMandarinProgress } from "./useMandarinProgress";
 import { MissionFilm } from "../travel/MissionFilm";
 import { useMissionCinema } from "../travel/useMissionCinema";
+import { missionDone } from "@/lib/yo/guestVisit";
 import { YoSpeechPractice } from "../speech/YoSpeechPractice";
 import { courseSpeechScenario } from "@/lib/yo/shared/speechLanguage";
 import { recordReviewAttempt } from "@/lib/yo/review/store";
@@ -141,6 +142,7 @@ export function MandarinCoursePlayer({
   const allPassed = unit.exercises.every(
     (exercise) => progress.results[exercise.id]?.passed,
   );
+  useEffect(() => { if (allPassed) missionDone(); }, [allPassed]);
   function go(index: number) {
     stopMandarinAudio();
     update((value) => ({

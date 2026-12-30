@@ -41,7 +41,7 @@ def seed(page, route):
                   "completed": [], "visited": [], "answers": [], "best": 0}}
     page.goto(base + "/companion/travel/films/departure.webp")
     page.evaluate("""values => {
-      localStorage.clear(); sessionStorage.clear();
+      localStorage.clear(); sessionStorage.clear(); localStorage['pratiqo.learning-owner.v1'] ||= 'visitor'; if(!/pratiqo_guest=/.test(document.cookie)) document.cookie='pratiqo_guest=planted-visit; path=/'; localStorage['pratiqo.learning-guest.v1'] ||= JSON.stringify({session:/pratiqo_guest=([^;]+)/.exec(document.cookie)[1],at:Date.now(),asked:''});
       localStorage.setItem('yo.italian.guided.tour.v1', 'seen');
       for (const [key, value] of Object.entries(values)) localStorage.setItem(key, JSON.stringify(value));
     }""", values)

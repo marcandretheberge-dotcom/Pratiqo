@@ -1,0 +1,28 @@
+/* It stays in view: some lessons go straight to the current step, far below the top of the page.
+   Above the page headers (40), under everything that opens over a lesson (50 and more). */
+.yo-guest-notice { position: sticky; top: 0; z-index: 45; display: flex; align-items: center; justify-content: center; gap: 4px 14px; padding: 2px 16px; padding-top: max(2px, env(safe-area-inset-top)); background: #e8f3ee; color: #214238; font-size: .875rem; line-height: 1.35; }
+:root:has(.yo-guest-notice) { scroll-padding-top: var(--yo-guest-notice, 0px); }
+:root:has(.yo-guest-notice) header.sticky.top-0.z-50 { top: var(--yo-guest-notice, 0px); }
+.yo-guest-notice p { margin: 0; padding: 6px 0; }
+.yo-guest-notice a { color: #0f5c4c; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.yo-guest-notice button { flex: none; min-height: 44px; padding: 0 6px; color: #0f5c4c; font-weight: 700; }
+.yo-guest-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; padding: 4px 16px max(4px, env(safe-area-inset-bottom)); }
+.yo-guest-footer a, .yo-guest-footer button { display: inline-flex; align-items: center; min-height: 44px; color: #115e59; font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.yo-guest-sheet { width: min(26rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 24px 20px 20px; overflow-y: auto; border: 0; border-radius: 20px; background: #fffdf8; color: #214238; text-align: center; }
+.yo-guest-sheet::backdrop { background: rgb(9 24 29 / 55%); }
+.yo-guest-sheet img { margin: 0 auto 6px; }
+.yo-guest-sheet h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.yo-guest-sheet p { margin: 10px 0 18px; font-size: 1.05rem; line-height: 1.45; }
+.yo-guest-sheet > a, .yo-guest-sheet > button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-top: 8px; padding: 10px 16px; border: 2px solid #166254; border-radius: 12px; color: #166254; font-weight: 650; }
+.yo-guest-sheet > .yo-guest-main, .yo-guest-ended .yo-guest-main { background: #166254; color: #fff; }
+.yo-guest-ended { display: grid; gap: 16px; max-width: 34rem; margin: 0 auto; padding: 72px 20px; color: #214238; }
+.yo-guest-ended h1 { font-size: 1.9rem; font-weight: 700; outline: none; }
+.yo-guest-ended p { font-size: 1.1rem; line-height: 1.5; }
+.yo-guest-ended .yo-guest-main { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 16px; border-radius: 12px; font-weight: 650; }
+.yo-guest-notice :is(a, button):focus-visible, .yo-guest-footer :is(a, button):focus-visible, .yo-guest-sheet :is(a, button):focus-visible, .yo-guest-ended a:focus-visible { outline: 3px solid #0872bd; outline-offset: 2px; }
+
+/* Lessons that fill the screen give the notice its room, so that their own buttons stay visible. */
+.h-\[100dvh\]:not(.lg\:h-auto) { height: calc(100dvh - var(--yo-guest-notice, 0px)); }
+@media (max-width: 1023.98px) { .h-\[100dvh\].lg\:h-auto { height: calc(100dvh - var(--yo-guest-notice, 0px)); } }
+.yo-guest-menu { display: flex; align-items: center; width: 100%; min-height: 44px; padding: .65rem .8rem; border-top: 1px solid var(--product-line); text-align: start; }
+@media print { .yo-guest-notice, .yo-guest-footer { display: none; } }

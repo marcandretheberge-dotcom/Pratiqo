@@ -16,6 +16,7 @@ export const yoPublicSeoFiles = new Set([
   "components/yo/study/StudyLinks.tsx",
   "components/yo/study/StudyBookmark.tsx",
   "components/yo/YoDocumentLanguage.tsx",
+  "components/yo/JourneyLink.tsx",
   "lib/seo/config.ts",
   "lib/yo/publicCatalog.ts",
   "lib/yo/yopratiqoLandingContent.ts",
@@ -39,7 +40,8 @@ const publicImports = new Set([
 const studyImports: Record<string, string[]> = {
   "components/yo/YoCourseOverview.tsx": ["components/yo/study/StudyLinks"],
   "components/yo/study/StudyLinks.tsx": ["components/yo/study/StudyBookmark", "lib/yo/config/languages", "lib/yo/study/navigation"],
-  "components/yo/study/StudyBookmark.tsx": ["lib/yo/config/languages", "lib/yo/study/navigation"],
+  // JourneyLink is reviewed above like this file: a link, and nothing else.
+  "components/yo/study/StudyBookmark.tsx": ["components/yo/JourneyLink", "lib/yo/config/languages", "lib/yo/study/navigation"],
 };
 
 export function assertYoPublicSeoSurface(file: string, source: string): void {

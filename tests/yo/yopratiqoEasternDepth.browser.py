@@ -192,7 +192,7 @@ def verify(browser, engine, course, width):
         assert not set(course["newIds"]).intersection(course["progress"]["results"])
         assert set(course["progress"]["results"]) == set(course["originalIds"])
         page.goto(base + "/companion/travel/films/departure.webp")
-        page.evaluate("data => {localStorage.clear();sessionStorage.clear();localStorage.setItem(data.key,JSON.stringify(data.progress));}",
+        page.evaluate("data => {localStorage.clear();sessionStorage.clear();localStorage['pratiqo.learning-owner.v1'] ||= 'visitor'; if(!/pratiqo_guest=/.test(document.cookie)) document.cookie='pratiqo_guest=planted-visit; path=/'; localStorage['pratiqo.learning-guest.v1'] ||= JSON.stringify({session:/pratiqo_guest=([^;]+)/.exec(document.cookie)[1],at:Date.now(),asked:''});localStorage.setItem(data.key,JSON.stringify(data.progress));}",
                       {"key": course["progressKey"], "progress": course["progress"]})
         page.goto(route + "?lang=en")
         resume = page.get_by_role("link", name="Resume my session", exact=True)

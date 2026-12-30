@@ -13,6 +13,7 @@ import {
   acceptAllCookieConsent,
   acceptNecessaryOnlyCookieConsent,
   COOKIE_CONSENT_EVENT,
+  COOKIE_CONSENT_STORAGE_KEY,
   hasRecordedCookieConsent,
   OPEN_COOKIE_PREFERENCES_EVENT,
   readCookieConsent,
@@ -55,15 +56,20 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
       setBannerVisible(!detail);
     };
 
+    // Another tab changed something: only the cookie choice (or a full clear) matters here.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === COOKIE_CONSENT_STORAGE_KEY) onConsentChange(event);
+    };
+
     const onOpenPreferences = () => setPreferencesOpen(true);
 
     window.addEventListener(COOKIE_CONSENT_EVENT, onConsentChange as EventListener);
     window.addEventListener(OPEN_COOKIE_PREFERENCES_EVENT, onOpenPreferences);
-    window.addEventListener("storage", onConsentChange);
+    window.addEventListener("storage", onStorage);
     return () => {
       window.removeEventListener(COOKIE_CONSENT_EVENT, onConsentChange as EventListener);
       window.removeEventListener(OPEN_COOKIE_PREFERENCES_EVENT, onOpenPreferences);
-      window.removeEventListener("storage", onConsentChange);
+      window.removeEventListener("storage", onStorage);
     };
   }, []);
 

@@ -27,6 +27,7 @@
  */
 
 import assert from "node:assert/strict";
+import { lessonChangeAgainstMain } from "../helpers/yoLessonScope";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -356,6 +357,12 @@ test("V9 branch did not touch Stripe/payments/tax/Supabase/RLS/migrations/YoPrat
   const violations: string[] = [];
   for (const file of changed) {
     if (allowedPostV9StripeEdits.has(file)) continue;
+    // Lesson files may change next to a legal text, but only as lessons (tests/legal/yoLessonScope.test.ts).
+    const added = lessonChangeAgainstMain(file);
+    if (added) {
+      violations.push(...added.map(use => `${file} adds ${use}`));
+      continue;
+    }
     for (const rule of restricted) {
       if (rule.re.test(file)) violations.push(`${file} (${rule.label})`);
     }

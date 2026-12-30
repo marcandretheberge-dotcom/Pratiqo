@@ -82,8 +82,9 @@ const fresh=()=>({week:1,log:{},seals:{},tests:{},cards:{},muted:false});
 let db=fresh(),local=true, w, day, log, steps, curr, ix, mode, auto, hold, replay, timer, seq=0, bank=[], reply, writing=false;
 const dayKey=(week,j)=>week+'-'+j;
 const storage=yoJourney.native||{
-  getItem:key=>localStorage.getItem(key),
-  setItem:(key,value)=>localStorage.setItem(key,value)
+  // Never read or save for someone else: ../owner.js knows who these lessons belong to.
+  getItem:key=>{window.yoLearner?.check();return localStorage.getItem(key)},
+  setItem:(key,value)=>{window.yoLearner?.check();localStorage.setItem(key,value)}
 };
 let revision;
 function save(){
@@ -414,6 +415,8 @@ function endDay(){
 function finishPage(){
   mode='summary';const last=next(w)<0;
   if(last&&w.project&&!db.seals[w.week])return seal();
+  // Without an account, ../owner.js may now offer to keep this progress. Once per visit.
+  if(!replay)window.dispatchEvent(new Event('yo-mission-done'));
   const d=w.days[day],k=d.facts?.[0],culture=w.culture?.[k];
   frame('<main class="stack pad">'+p(w.city+' · '+done(w)+'/5 séances','k')+'<h1>'+esc(d.name||d.title)+'</h1>'+
     p(replay?'Révision terminée. Tes messages d’origine sont conservés.':'Séance terminée. Tes messages sont dans le Carnet.')+(culture?photo(w)+fact(w,k):'')+

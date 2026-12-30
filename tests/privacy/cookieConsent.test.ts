@@ -322,6 +322,24 @@ test("readPostHogConfig unchanged when key missing", () => {
   }
 });
 
+test("reading the choice writes nothing, so two open tabs never answer each other forever", () => {
+  installBrowserMocks();
+  try {
+    const write = localStorage.setItem, remove = localStorage.removeItem;
+    localStorage.setItem = () => { throw new Error("a read must not write"); };
+    localStorage.removeItem = () => { throw new Error("a read must not remove"); };
+    assert.equal(readCookieConsent(), null);
+    assert.equal(hasRecordedCookieConsent(), false);
+    assert.equal(hasAnalyticsConsent(), false);
+    assert.equal(acceptAllCookieConsent("fr"), null, "a choice that cannot be saved is not a yes");
+    localStorage.setItem = write; localStorage.removeItem = remove;
+    assert.equal(acceptAllCookieConsent("fr")?.analytics, true);
+    assert.equal(hasAnalyticsConsent(), true);
+    localStorage.getItem = () => { throw new Error("blocked"); };
+    assert.equal(readCookieConsent(), null, "blocked storage: no analytics");
+  } finally { clearBrowserMocks(); }
+});
+
 // ── Runner ──────────────────────────────────────────────────────────────────
 
 async function run() {

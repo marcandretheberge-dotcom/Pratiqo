@@ -63,7 +63,7 @@ try{
  await page.setViewportSize({width:1280,height:900});await pick.selectOption("0");
  if(output)await map.screenshot({path:path.join(output,"ordinateur.png")});
  const beginner={...freshIntro(course),profile:{...state.profile,entry:0,experience:"new"}};
- await page.evaluate(([key,value])=>{localStorage.clear();sessionStorage.clear();localStorage.setItem(key,JSON.stringify(value));},[key,beginner]);
+ await page.evaluate(([key,value])=>{localStorage.clear();sessionStorage.clear();localStorage["pratiqo.learning-owner.v1"] ||= "visitor"; if(!/pratiqo_guest=/.test(document.cookie)) document.cookie="pratiqo_guest=planted-visit; path=/"; localStorage["pratiqo.learning-guest.v1"] ||= JSON.stringify({session:/pratiqo_guest=([^;]+)/.exec(document.cookie)[1],at:Date.now(),asked:""});localStorage.setItem(key,JSON.stringify(value));},[key,beginner]);
  await page.setViewportSize({width:320,height:740});await page.reload({waitUntil:"domcontentloaded"});
  const skip=page.locator(".yo-film-skip").first();await page.addLocatorHandler(skip,()=>skip.click());
  await pick.selectOption("1");assert.equal(await sheet.locator("li button:not(:disabled)").count(),0);

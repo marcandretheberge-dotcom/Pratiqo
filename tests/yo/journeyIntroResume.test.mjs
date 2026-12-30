@@ -72,6 +72,7 @@ test("Mobile introduction, recording and saved answer on the real course route",
         // No system voices on a clean CI machine. Exercise the assisted route deterministically.
         Object.defineProperty(window, "speechSynthesis", { configurable: true, value: undefined });
         if (localStorage.getItem(key) === null) {
+          localStorage["pratiqo.learning-owner.v1"] ||= "visitor"; if(!/pratiqo_guest=/.test(document.cookie)) document.cookie="pratiqo_guest=planted-visit; path=/"; localStorage["pratiqo.learning-guest.v1"] ||= JSON.stringify({session:/pratiqo_guest=([^;]+)/.exec(document.cookie)[1],at:Date.now(),asked:""});
           localStorage.setItem(key, JSON.stringify(state));
           localStorage.setItem("yo.travel.last-place.v1", JSON.stringify(place));
         }
@@ -133,7 +134,7 @@ test("Mobile introduction, recording and saved answer on the real course route",
       const selected = question.locator('[data-answer-id][aria-pressed="true"]');
       assert.equal(await selected.getAttribute("data-answer-id"), answer);
       await checkLayout(page);
-      await frame.getByRole("button", { name: "Quitter et garder ma place", exact: true }).tap();
+      await frame.getByRole("button", { name: "Retour au parcours", exact: true }).tap();
       await map.waitFor();
       const progress = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
       const saved = await progress();
