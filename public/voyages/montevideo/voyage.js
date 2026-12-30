@@ -91,8 +91,9 @@ const fresh=()=>({week:1,log:{},seals:{},tests:{},cards:{},muted:false});
 let db=fresh(),local=true, w, day, log, steps, curr, ix, mode, auto, hold, replay, timer, seq=0, bank=[], reply, writing=false;
 const dayKey=(week,j)=>week+'-'+j;
 const storage=yoJourney.native||{
-  getItem:key=>localStorage.getItem(key),
-  setItem:(key,value)=>localStorage.setItem(key,value)
+  // Never read or save for someone else: ../owner.js knows who these lessons belong to.
+  getItem:key=>{window.yoLearner?.check();return localStorage.getItem(key)},
+  setItem:(key,value)=>{window.yoLearner?.check();localStorage.setItem(key,value)}
 };
 let revision;
 function save(){
