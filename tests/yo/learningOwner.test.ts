@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { addGuestLessons, addGuestTab, declineGuest, furtherSave, guestCookie, guestOffer, guestSession, isPersonalSave, isProgress, MONTEVIDEO, noteGuest, NOTEBOOK_PHASES,
-  OWNER_KEY, QUESTION, settleLearningOwner, signedInOwner, UNCLAIMED, VISITOR, VOYAGE, type Disk } from "../../lib/yo/learningOwner";
+  OWNER_KEY, QUESTION, settleLearningOwner, signedInOwner, VISITOR, VOYAGE, type Disk } from "../../lib/yo/learningOwner";
 import { learningOwnerScript, target } from "../../scripts/build-learning-owner.mjs";
 import { phases } from "../../lib/yo/spanish/valeriaPreview/course";
 import { arrivalKey } from "../../lib/yo/spanish/montevideoArrival";
@@ -55,10 +55,10 @@ test("signing in never takes a visitor's lessons: the person is asked, and only 
   settleLearningOwner(d, ANA);
   assert.deepEqual(d.open(), {}, "before any answer, nothing of the visitor's is open");
   const offer = guestOffer(d, ANA, S1, NOW + 5 * MINUTE);
-  assert.ok(offer?.recent, "the visit going on now");
+  assert.ok(offer, "the visit going on now");
   settleLearningOwner(d, ANA);
   assert.deepEqual(d.open(), {}, "reloading is not an answer");
-  assert.equal(addGuestLessons(d, ANA, offer), true);
+  assert.equal(addGuestLessons(d, ANA, offer, S1, NOW + 5 * MINUTE), true);
   assert.deepEqual(d.open(), lia);
   assert.equal(guestOffer(d, ANA, S1, NOW), null, "asked once");
   settleLearningOwner(d, VISITOR); assert.deepEqual(d.open(), {}, "they left the visitor's side");
@@ -66,64 +66,92 @@ test("signing in never takes a visitor's lessons: the person is asked, and only 
   settleLearningOwner(d, ANA); assert.deepEqual(d.open(), lia);
 });
 
-test("saying no keeps a child's lessons out of the account, and gives them back to the child", () => {
+test("after a no, the lessons stay the child's: no account can take them, now or later", () => {
   const d = visitor();
   settleLearningOwner(d, ANA);
-  const offer = guestOffer(d, ANA, S1, NOW); assert.ok(offer);
-  declineGuest(d, ANA, offer);
-  assert.equal(guestOffer(d, ANA, S1, NOW), null, "not asked again about the same lessons");
+  assert.ok(guestOffer(d, ANA, S1, NOW));
+  declineGuest(d, ANA);
   d.setItem(german, "Ana");
-  settleLearningOwner(d, VISITOR); noteGuest(d, S2, NOW + MINUTE);
-  assert.deepEqual(d.open(), lia, "signed out: the child continues");
-  d.setItem(place, at(2, "quiz"));
-  settleLearningOwner(d, ANA);
-  assert.deepEqual(d.open(), { [german]: "Ana" });
-  assert.equal(guestOffer(d, ANA, S2, NOW + MINUTE)?.recent, false, "new progress is asked about again, as older lessons");
+  // The same browser session, a new one, more lessons, and another account.
+  let session = S1;
+  for (const minutes of [1, 2, 3]) {
+    const now = NOW + minutes * MINUTE;
+    for (const account of [ANA, BEN]) {
+      settleLearningOwner(d, account);
+      assert.equal(guestOffer(d, account, session, now), null, account);
+      assert.equal(addGuestLessons(d, account, "any mark", session, now), false);
+      assert.deepEqual(d.open(), account === ANA ? { [german]: "Ana" } : {});
+    }
+    settleLearningOwner(d, VISITOR); noteGuest(d, session, now);
+    assert.equal(d.open()[answer], lia[answer], "signed out: the child continues");
+    d.setItem(place, at(minutes, "quiz"));
+    session = S2;
+  }
 });
 
-test("only the visit going on now is called yours; anything else is of unknown owner", () => {
-  const recent = (session: string, now: number, d = visitor()) => { settleLearningOwner(d, ANA); return guestOffer(d, ANA, session, now)?.recent; };
-  assert.equal(recent(S1, NOW + 119 * MINUTE), true);
-  assert.equal(recent(S1, NOW + 121 * MINUTE), false, "too long ago");
-  assert.equal(recent(S1, NOW - MINUTE), false, "the clock moved");
-  assert.equal(recent("", NOW), false, "the browser was closed");
-  assert.equal(recent(S2, NOW), false, "another browser session");
-  // Someone continues lessons that were already here: their owner is still unknown.
-  assert.equal(recent(S1, NOW, visitor({ [german]: "Wer bin ich?" })), false);
+test("lessons are offered only during the visit they were made in; later they stay closed for every account", () => {
+  const offered = (session: string, now: number, d = visitor()) => [ANA, BEN].map(account => { settleLearningOwner(d, account); return !!guestOffer(d, account, session, now); });
+  assert.deepEqual(offered(S1, NOW + 119 * MINUTE), [true, false], "and only to the first account that signs in");
+  const none = [false, false];
+  assert.deepEqual(offered(S1, NOW + 120 * MINUTE), none, "two hours later");
+  assert.deepEqual(offered(S1, NOW - MINUTE), none, "the clock moved");
+  assert.deepEqual(offered("", NOW), none, "the browser was closed");
+  assert.deepEqual(offered(S2, NOW), none, "another browser session");
+  // Opening the page again, or doing more, doesn't make old lessons claimable.
+  for (const [session, now] of [[S1, NOW + 121 * MINUTE], [S2, NOW + MINUTE], [S1, NOW - MINUTE]] as const) {
+    const d = visitor(); noteGuest(d, session, now); d.setItem(place, at(4, "quiz")); noteGuest(d, session, now + MINUTE);
+    assert.deepEqual(offered(session, now + 2 * MINUTE, d), none);
+    settleLearningOwner(d, VISITOR); assert.equal(d.open()[answer], lia[answer], "still there for the visitor");
+  }
+  // A long visit counts from the last page opened.
+  const long = visitor(); noteGuest(long, S1, NOW + 100 * MINUTE); assert.deepEqual(offered(S1, NOW + 200 * MINUTE, long), [true, false]);
   // Someone who only looked around has not begun anything: the next session is a fresh one.
   const looked = disk(); settleLearningOwner(looked, VISITOR); noteGuest(looked, S1, NOW); looked.setItem("yo:departure:v1:bologne", "seen");
-  noteGuest(looked, S2, NOW); looked.setItem(answer, "Ciao"); settleLearningOwner(looked, ANA);
-  assert.equal(guestOffer(looked, ANA, S2, NOW)?.recent, true);
+  noteGuest(looked, S2, NOW); looked.setItem(answer, "Ciao");
+  assert.deepEqual(offered(S2, NOW, looked), [true, false]);
   assert.equal(guestSession("a=1; " + guestCookie(S1, true).split(";")[0] + "; b=2"), S1);
   assert.doesNotMatch(guestCookie(S1, true), /Max-Age|Expires/i, "gone when the browser closes");
   assert.match(guestCookie("", false), /Max-Age=0/);
 });
 
-test("answers saved before this protection never open for anyone without a yes", () => {
+test("a question left unanswered is never put to someone else", () => {
+  const d = visitor();
+  settleLearningOwner(d, ANA); const offer = guestOffer(d, ANA, S1, NOW)!;
+  settleLearningOwner(d, VISITOR); noteGuest(d, S1, NOW + MINUTE);
+  settleLearningOwner(d, BEN); assert.equal(guestOffer(d, BEN, S1, NOW + MINUTE), null);
+  assert.equal(addGuestLessons(d, BEN, offer, S1, NOW + MINUTE), false); assert.deepEqual(d.open(), {});
+  settleLearningOwner(d, ANA); assert.equal(guestOffer(d, ANA, S1, NOW + MINUTE), offer, "Ana can still answer");
+  assert.equal(addGuestLessons(d, ANA, offer, S1, NOW + 3 * 60 * MINUTE), false, "but not the next day");
+  assert.equal(addGuestLessons(d, ANA, offer, S1, NOW + 2 * MINUTE), true); assert.deepEqual(d.open(), lia);
+});
+
+test("answers saved before this protection open for no one, whoever comes first, and are not deleted", () => {
   const old = { [answer]: "Scritto prima", [place]: at(3, "quiz") };
-  const d = disk(Infinity, old);
-  settleLearningOwner(d, ANA);
-  assert.deepEqual(d.open(), {});
-  const offer = guestOffer(d, ANA, S1, NOW);
-  assert.deepEqual({ ...offer, seal: "" }, { from: UNCLAIMED, recent: false, seal: "" });
-  declineGuest(d, ANA, offer!);
-  settleLearningOwner(d, VISITOR); noteGuest(d, S1, NOW); assert.deepEqual(d.open(), {}, "not for a visitor either");
-  settleLearningOwner(d, BEN); assert.deepEqual(d.open(), {});
-  const mine = guestOffer(d, BEN, S1, NOW); assert.equal(mine?.recent, false);
-  assert.equal(addGuestLessons(d, BEN, mine!), true); assert.deepEqual(d.open(), old, "Ben says they are his");
-  settleLearningOwner(d, ANA); assert.deepEqual(d.open(), {}); assert.equal(guestOffer(d, ANA, S1, NOW), null);
+  for (const first of [VISITOR, ANA, BEN]) {
+    const d = disk(Infinity, old);
+    for (const person of [first, VISITOR, ANA, VISITOR, BEN, first]) {
+      settleLearningOwner(d, person);
+      if (person === VISITOR) noteGuest(d, S1, NOW);
+      assert.deepEqual(d.open(), {}, first + " then " + person);
+      assert.equal(guestOffer(d, person, S1, NOW), null);
+    }
+    for (const value of Object.values(old)) assert.ok(Object.values(d.all()).includes(value), "kept on the device");
+    // They don't get in the way of a new visit either.
+    settleLearningOwner(d, VISITOR); noteGuest(d, S2, NOW); d.setItem(answer, "Ciao"); settleLearningOwner(d, ANA);
+    assert.equal(addGuestLessons(d, ANA, guestOffer(d, ANA, S2, NOW)!, S2, NOW), true); assert.deepEqual(d.open(), { [answer]: "Ciao" });
+  }
 });
 
 test("an answer counts only for the account and the lessons it was given for", () => {
   const d = visitor(); settleLearningOwner(d, ANA);
   const offer = guestOffer(d, ANA, S1, NOW)!;
   settleLearningOwner(d, BEN);
-  assert.equal(addGuestLessons(d, ANA, offer), false, "Ben signed in from another tab meanwhile"); assert.deepEqual(d.open(), {});
+  assert.equal(addGuestLessons(d, ANA, offer, S1, NOW), false, "Ben signed in from another tab meanwhile"); assert.deepEqual(d.open(), {});
   settleLearningOwner(d, VISITOR); d.setItem(answer, "Someone else wrote this"); settleLearningOwner(d, ANA);
-  assert.equal(addGuestLessons(d, ANA, offer), false, "the lessons changed after the question"); assert.deepEqual(d.open(), {});
+  assert.equal(addGuestLessons(d, ANA, offer, S1, NOW), false, "the lessons changed after the question"); assert.deepEqual(d.open(), {});
   const tab = disk(); settleLearningOwner(tab, VISITOR); tab.setItem("yo.test-pass.x", "half done"); settleLearningOwner(tab, ANA);
-  assert.deepEqual(tab.open(), {}); addGuestTab(tab, BEN, VISITOR); assert.deepEqual(tab.open(), {});
-  addGuestTab(tab, ANA, VISITOR); assert.deepEqual(tab.open(), { "yo.test-pass.x": "half done" });
+  assert.deepEqual(tab.open(), {}); addGuestTab(tab, BEN); assert.deepEqual(tab.open(), {});
+  addGuestTab(tab, ANA); assert.deepEqual(tab.open(), { "yo.test-pass.x": "half done" });
 });
 
 test("only looking at a page is not progress; anything written or finished is", () => {
@@ -144,10 +172,10 @@ test("signing back in keeps whichever Montevideo save goes further, and never an
   }
   const d = disk();
   settleLearningOwner(d, ANA); d.setItem(place, at(2, "guide")); d.setItem(answer, "Ana");
-  settleLearningOwner(d, VISITOR); d.setItem(place, at(4, "done")); d.setItem(answer, "visitor"); d.setItem(german, "neu");
+  settleLearningOwner(d, VISITOR); noteGuest(d, S1, NOW); d.setItem(place, at(4, "done")); d.setItem(answer, "visitor"); d.setItem(german, "neu");
   settleLearningOwner(d, ANA);
   assert.deepEqual(d.open(), { [place]: at(2, "guide"), [answer]: "Ana" });
-  addGuestLessons(d, ANA, guestOffer(d, ANA, "", 0)!);
+  addGuestLessons(d, ANA, guestOffer(d, ANA, S1, NOW)!, S1, NOW);
   assert.deepEqual(d.open(), { [place]: at(4, "done"), [answer]: "Ana", [german]: "neu" });
   for (const kept of ["visitor", at(2, "guide")]) assert.ok(Object.values(d.all()).includes(kept), "the other copy is kept aside, not deleted");
   settleLearningOwner(d, BEN);
@@ -223,5 +251,5 @@ test("the standalone voyages run the same rules, before they read a lesson", asy
     assert.match(code, new RegExp(`yopratiqo\\.public\\.${city}\\.1`)); assert.match("yopratiqo.public." + city + ".1", VOYAGE);
     assert.equal(code.match(/localStorage\./g)?.length, code.match(/yoLearner\?\.check\(\);localStorage|yoLearner\?\.check\(\);return localStorage/g)?.length, "every read and save checks the person");
   }
-  assert.deepEqual(QUESTION.fr.recent, ["Continuer ton apprentissage?", "Tu as commencé un parcours sur cet appareil. Veux-tu l’ajouter à ton compte?", "Ajouter ma progression", "Continuer sans importer"]);
+  assert.deepEqual(QUESTION.fr.question, ["Continuer ton apprentissage?", "Tu as commencé un parcours sur cet appareil. Veux-tu l’ajouter à ton compte?", "Ajouter ma progression", "Continuer sans importer"]);
 });

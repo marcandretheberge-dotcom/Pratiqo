@@ -72,7 +72,7 @@ async function device(context) {
   };
 }
 const phone = { ...devices["iPhone 14"], serviceWorkers: "block" };
-const YES = "Ajouter ma progression", NO = "Continuer sans importer", OLD_YES = "Oui, les ajouter à mon compte", OLD_NO = "Non, continuer sans elles";
+const YES = "Ajouter ma progression", NO = "Continuer sans importer";
 
 async function twoPeople(engine, name, app) {
   const browser = await engine.launch(), context = await browser.newContext(phone);
@@ -136,9 +136,10 @@ async function twoPeople(engine, name, app) {
 }
 
 async function voyages(engine, name) {
-  const browser = await engine.launch(), d = await device(await browser.newContext(phone)), { page } = d;
+  const browser = await engine.launch();
   try {
     for (const [city, other] of [["bologne", "montevideo"], ["montevideo", "bologne"]]) {
+      const d = await device(await browser.newContext(phone)), { page } = d;
       await d.signIn(null); await d.voyage(city); await d.walk();
       const child = await d.walked(city); assert.match(child, /"1-0"/);
       // The page opened directly, without passing by YoPratiqo first.
@@ -151,22 +152,21 @@ async function voyages(engine, name) {
       await page.waitForTimeout(150); assert.equal(await d.walked(city), null);
       await d.signIn(null); await d.voyage(city); assert.equal(await d.walked(city), child, "the child continues");
       await d.voyage(other); assert.equal(await d.question().count(), 0);
-      // Ben says yes to the same lessons: they were made in an earlier visit now.
+      // Refused lessons can't be taken by the next account either.
       await d.signIn(BEN); await d.voyage(city);
-      await d.reply(OLD_YES).catch(async e => { throw Error(e.message + "\n" + await page.locator("body").innerText()); });
-      await page.waitForFunction(([c, v]) => localStorage.getItem("yopratiqo.public." + c + ".1") === v, [city, child]);
-      await page.locator('[data-act="start:0"]').first().waitFor({ state: "attached" });
+      assert.equal(await d.question().count(), 0); assert.equal(await d.walked(city), null, "Ben is offered nothing");
+      await d.walk(); const bens = await d.walked(city); assert.match(bens, /"1-0"/);
       // Ana signs in from another tab while Ben's voyage is open here: it closes, and saves nothing for her.
       const tab = await d.tab(); await d.signIn(ANA); await d.voyage(city, tab);
       await page.waitForFunction(c => !document.documentElement.hidden && document.readyState === "complete" && localStorage.getItem("yopratiqo.public." + c + ".1") === null, city);
       await page.waitForLoadState(); await tab.close();
-      await d.signIn(BEN); await d.voyage(city); assert.equal(await d.walked(city), child, "Ben's voyage is intact");
-      await d.signIn(null); await d.voyage(city); assert.equal(await d.walked(city), null, "signed out: nothing of Ben's");
+      await d.signIn(BEN); await d.voyage(city); assert.equal(await d.walked(city), bens, "Ben's voyage is intact");
+      await d.signIn(null); await d.voyage(city); assert.equal(await d.walked(city), child, "signed out: the child's again");
+      // The Italian course page and the voyage follow the same person.
+      await d.signIn(ANA); await page.goto(base + course); await page.locator("h1").first().waitFor();
+      assert.equal(await d.walked(city), null); assert.equal(await d.question().count(), 0);
+      assert.deepEqual(d.errors, []); await d.context.close();
     }
-    // The Italian course page and the voyage follow the same person.
-    await d.signIn(null); await page.goto(base + course); await page.locator("h1").first().waitFor();
-    assert.equal(await d.walked("bologne"), null);
-    assert.deepEqual(d.errors, []);
     console.log("PASS " + name + ": Bologna and Montevideo voyages, no, yes, direct link, two tabs.");
   } finally { await browser.close(); }
 }
@@ -184,27 +184,41 @@ async function restart(engine, name) {
     await context.close(); context = await open(); d = await device(context);
     assert.equal(await d.write(), "", "after a restart, still signed out: nothing of Ana's");
     await d.travel(); assert.equal(await d.place(), visited, "the visitor continues");
-    // After a restart nobody can say whose lessons these are: the careful question, in two tabs.
-    await d.signIn(ANA); await d.travel(); await d.page.getByRole("heading", { name: "Ces leçons sont-elles à toi?" }).waitFor();
+    // After a restart nobody can say whose lessons these are: they are offered to no account.
+    for (const id of [ANA, BEN]) { await d.signIn(id); await d.travel(); assert.equal(await d.question().count(), 0); assert.equal(await d.place(), null); }
+    await d.signIn(ANA); assert.equal(await d.write(), answer, "Ana's own answer is there");
+    await d.signIn(null); await d.travel(); assert.equal(await d.place(), visited, "and the visitor's lessons are theirs");
+
+    // A new device, as it was before this protection: written answers of an unknown person.
+    await d.page.evaluate(() => { const saves = [["yopratiqo:german-draft:u01:v1", "Von früher."], ["yo:montevideo:audio-notebook:v1", '{"phase":"quiz","stop":3}']]; localStorage.clear(); for (const [k, v] of saves) localStorage.setItem(k, v); });
+    for (const id of [null, ANA, null, BEN]) {
+      await d.signIn(id); assert.equal(await d.write(), "", "first visit, " + (id ?? "signed out"));
+      assert.equal(await d.question().count(), 0); assert.equal(await d.place(), null); assert.ok(!(await d.opened()).includes("Von früher."));
+    }
+    assert.ok(await d.page.evaluate(() => Object.values(localStorage).includes("Von früher.")), "kept on the device");
+
+    // The question open in two tabs, answered offline.
+    await d.signIn(null); await d.travel(); await d.begin();
+    await d.signIn(ANA); await d.travel(); await d.question().waitFor();
     const second = await d.tab(); await d.travel(second); await d.question(second).waitFor();
-    assert.equal(await d.place(), null);
-    // Offline when answering.
     await context.setOffline(true);
-    await d.reply(OLD_NO);
+    await d.reply(NO);
     await second.evaluate(() => window.dispatchEvent(new Event("focus")));
     await d.question(second).waitFor({ state: "detached" });
     assert.equal(await d.place(), null, "no stays no, offline too");
     await context.setOffline(false);
-    assert.equal(await d.write(), answer, "Ana's own answer is there");
+    await d.write(); await d.page.locator("#german-draft").fill(answer);
+    await d.page.waitForFunction(a => Object.values(localStorage).includes(a), answer);
     await context.close(); context = await open(); d = await device(context);
     await d.travel(); assert.equal(await d.question().count(), 0, "the answer survives a restart"); assert.equal(await d.place(), null);
     assert.equal(await d.write(), answer, "and so does her sign-in");
 
     // Saying yes on a voyage without a network: kept, and opened once back online.
+    await d.page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("pratiqo.learning-shelf.v1.visitor.")) localStorage.removeItem(k); });
     await d.signIn(null); await d.voyage("bologne"); await d.walk(); const walked = await d.walked("bologne");
     await d.signIn(BEN); await d.voyage("bologne"); await d.question().waitFor();
     await context.setOffline(true);
-    await d.page.getByRole("button", { name: OLD_YES, exact: true }).click();
+    await d.page.getByRole("button", { name: YES, exact: true }).click();
     await d.page.getByText("C’est noté").waitFor();
     await context.setOffline(false);
     await d.page.waitForFunction(() => !document.querySelector(".learner-question"));
@@ -215,7 +229,7 @@ async function restart(engine, name) {
     await d.page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await d.page.waitForFunction(() => localStorage.getItem("yopratiqo.public.bologne.1") === null);
     assert.deepEqual(d.errors, []);
-    console.log("PASS " + name + ": browser restarts, offline answers, older lessons, two questions open.");
+    console.log("PASS " + name + ": browser restarts, lessons from before, offline answers, two questions open.");
   } finally { await context.close().catch(() => {}); }
 }
 

@@ -59,7 +59,7 @@ export function LearningOwner({ children }: { children: ReactNode }) {
   const words = QUESTION[awake ? getYoLocale(new URLSearchParams(location.search).get("lang") ?? locale) : locale];
   if (visit.saves === "full") return <p role="alert" className="mx-auto max-w-xl px-5 py-16 text-lg text-[#214238]">{words.full}</p>;
   if (awake && visit.offer) {
-    const [title, text, yes, no] = words[visit.offer.recent ? "recent" : "older"];
+    const [title, text, yes, no] = words.question;
     const answer = (add: boolean) => { answerOffer(visit, add, site); setVisit(null); };
     const button = "min-h-12 rounded-xl border-2 border-[#166254] px-5 py-3 text-base font-semibold text-[#166254] hover:bg-[#e0f6ef] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#166254]";
     return <section aria-labelledby="learner-question" className="mx-auto grid max-w-xl gap-4 px-5 py-14 text-[#214238]">

@@ -4,19 +4,20 @@
  * open names always belong to one person: when the signed-in account changes,
  * that person's saves are put on their own shelf and the next person's come back.
  *
- * Lessons made without an account never join one by themselves: the person is
- * asked, and until they agree those lessons stay closed on the visitor's shelf.
+ * Lessons made without an account never join one by themselves. Only those of the
+ * visit going on now can be added, by the first account that signs in, if the person
+ * agrees. Saying yes can't prove whose older answers are, so those are never offered.
  * Nothing here is sent to a server, and nothing is deleted.
  *
  * No imports: the standalone voyages run this same file, see scripts/build-learning-owner.mjs.
  */
 export type Disk = Pick<Storage, "length" | "key" | "getItem" | "setItem" | "removeItem">;
 export const VISITOR = "visitor";
-/** Saves from before this protection, found while someone was signed in. Nobody knows whose they are. */
+/** Saves from before this protection. Nobody knows whose they are: kept on the device, opened for no one. */
 export const UNCLAIMED = "unclaimed";
 export const OWNER_KEY = "pratiqo.learning-owner.v1";
 const SHELF = "pratiqo.learning-shelf.v1.", ASIDE = "pratiqo.learning-aside.v1.";
-const GUEST = "pratiqo.learning-guest.v1", DECLINED = "pratiqo.learning-declined.v1.";
+const GUEST = "pratiqo.learning-guest.v1";
 const LEARNING = /^(?:yo|yopratiqo)[.:]/;
 // These names already contain the account, and check it before every use.
 const LABELLED = /^yo\.(?:srs\.pending|learning-home\.weekly-goal)\.v1\./;
@@ -137,7 +138,7 @@ function open(disk: Disk, owner: string, { name, key, saved }: { name: string; k
 export type Settled = "ready" | "full";
 /** Give the open saves to `owner`. Safe to repeat: an interrupted change is completed by the next call. */
 export function settleLearningOwner(disk: Disk, owner: string): Settled {
-  const current = disk.getItem(OWNER_KEY) ?? (owner === VISITOR ? VISITOR : UNCLAIMED);
+  const current = disk.getItem(OWNER_KEY) ?? UNCLAIMED;
   if (current !== owner) {
     // Only when everything is put away may the next person's lessons open.
     for (const key of names(disk).filter(isPersonalSave)) {
@@ -149,56 +150,59 @@ export function settleLearningOwner(disk: Disk, owner: string): Settled {
   return "ready";
 }
 
-/** A visitor is here: remember in which browser session these lessons began. */
-export function noteGuest(disk: Disk, session: string, now = Date.now()): void {
-  const begun = names(disk).some(key => isPersonalSave(key) && isProgress(key, disk.getItem(key) ?? ""));
-  disk.setItem(GUEST, JSON.stringify({ session: begun ? readGuest(disk).session : session, at: now }));
-}
-function readGuest(disk: Disk): { session: string; at: number } {
+// Which browser session a visitor's lessons were made in, when it last opened a page, and the account
+// that was asked about them. No session: they can't be told apart any more, and stay the visitor's.
+type Guest = { session: string; at: number; asked: string };
+const SESSION = 2 * 60 * 60 * 1000;
+function readGuest(disk: Disk): Guest {
   try {
-    const guest = JSON.parse(disk.getItem(GUEST) ?? "") as { session?: unknown; at?: unknown };
-    if (typeof guest.session === "string" && typeof guest.at === "number") return { session: guest.session, at: guest.at };
-  } catch { /* Nothing noted: the lessons are older. */ }
-  return { session: "", at: 0 };
+    const { session, at, asked } = JSON.parse(disk.getItem(GUEST) ?? "") as Record<string, unknown>;
+    if (typeof session === "string" && typeof at === "number" && typeof asked === "string") return { session, at, asked };
+  } catch { /* Nothing noted. */ }
+  return { session: "", at: 0, asked: "" };
+}
+const writeGuest = (disk: Disk, guest: Guest) => disk.setItem(GUEST, JSON.stringify(guest));
+const ongoing = (guest: Guest, session: string, now: number) => session !== "" && guest.session === session && now >= guest.at && now - guest.at < SESSION;
+
+/** A visitor opened a page. Lessons continued in a later visit can no longer join an account. */
+export function noteGuest(disk: Disk, session: string, now = Date.now()): void {
+  const begun = names(disk).some(key => isPersonalSave(key) && isProgress(key, disk.getItem(key) ?? "")), guest = readGuest(disk);
+  writeGuest(disk, begun ? { ...guest, session: ongoing(guest, session, now) ? session : "", at: now } : { session, at: now, asked: "" });
 }
 
-/** Lessons made without an account that this person may choose to add. `seal` changes whenever they do. */
-export type GuestOffer = { from: typeof VISITOR | typeof UNCLAIMED; recent: boolean; seal: string };
-const SESSION = 2 * 60 * 60 * 1000;
-function sealOf(disk: Disk, from: string): string {
+function sealOf(disk: Disk): string {
   let hash = 5381, size = 0;
-  for (const { key, saved } of onShelf(disk, from).filter(save => isProgress(save.key, save.saved)).sort((a, b) => a.key < b.key ? -1 : 1)) {
+  for (const { key, saved } of onShelf(disk, VISITOR).filter(save => isProgress(save.key, save.saved)).sort((a, b) => a.key < b.key ? -1 : 1)) {
     for (const char of key + "\n" + saved + "\n") { hash = (hash * 33 ^ (char.codePointAt(0) ?? 0)) >>> 0; size++; }
   }
   return size ? size + "-" + hash.toString(36) : "";
 }
-export function guestOffer(disk: Disk, owner: string, session: string, now = Date.now()): GuestOffer | null {
+/** The lessons this account may be asked about, as a mark that changes whenever they do. Usually null. */
+export function guestOffer(disk: Disk, owner: string, session: string, now = Date.now()): string | null {
   if (owner === VISITOR || disk.getItem(OWNER_KEY) !== owner) return null;
-  for (const from of [VISITOR, UNCLAIMED] as const) {
-    const seal = sealOf(disk, from);
-    if (!seal || disk.getItem(DECLINED + owner + "." + from) === seal) continue;
-    const guest = readGuest(disk), age = now - guest.at;
-    return { from, seal, recent: from === VISITOR && session !== "" && guest.session === session && age >= 0 && age < SESSION };
-  }
-  return null;
+  const guest = readGuest(disk);
+  if (!ongoing(guest, session, now) || guest.asked && guest.asked !== owner) return null;
+  const seal = sealOf(disk);
+  // The next account to sign in on this device is not asked.
+  if (seal && !guest.asked) writeGuest(disk, { ...guest, asked: owner });
+  return seal || null;
 }
 
-/** Keep these lessons closed for this account; they are asked about again only if they change. */
-export function declineGuest(disk: Disk, owner: string, offer: GuestOffer): void {
-  disk.setItem(DECLINED + owner + "." + offer.from, offer.seal);
+/** Keep these lessons with the visitor, closed for every account. */
+export function declineGuest(disk: Disk, owner: string): void {
+  if (disk.getItem(OWNER_KEY) === owner) writeGuest(disk, { session: "", at: 0, asked: "" });
 }
-/** The person said yes. Does nothing if the account, or the lessons they were asked about, changed meanwhile. */
-export function addGuestLessons(disk: Disk, owner: string, offer: GuestOffer): boolean {
-  if (disk.getItem(OWNER_KEY) !== owner || sealOf(disk, offer.from) !== offer.seal) return false;
-  for (const save of onShelf(disk, offer.from)) open(disk, owner, save, false);
-  // A full device can leave some behind: keep them closed rather than ask in a loop.
-  const left = sealOf(disk, offer.from);
-  if (left) declineGuest(disk, owner, { ...offer, seal: left });
+/** The person said yes. Does nothing if the account, the visit or the lessons they were asked about changed meanwhile. */
+export function addGuestLessons(disk: Disk, owner: string, offer: string, session: string, now = Date.now()): boolean {
+  if (guestOffer(disk, owner, session, now) !== offer) return false;
+  for (const save of onShelf(disk, VISITOR)) open(disk, owner, save, false);
+  // A full device can leave some behind: they stay the visitor's.
+  declineGuest(disk, owner);
   return true;
 }
 /** Films, map position and unfinished tests are kept by this tab alone, and follow the same answer. */
-export function addGuestTab(tab: Disk, owner: string, from: GuestOffer["from"]): void {
-  if (tab.getItem(OWNER_KEY) === owner) for (const save of onShelf(tab, from)) open(tab, owner, save, false);
+export function addGuestTab(tab: Disk, owner: string): void {
+  if (tab.getItem(OWNER_KEY) === owner) for (const save of onShelf(tab, VISITOR)) open(tab, owner, save, false);
 }
 
 /** The browser session a visitor is in. It ends when the browser closes, or once they answer. */
@@ -207,12 +211,12 @@ export const guestSession = (cookies: string) => new RegExp("(?:^|;\\s*)" + GUES
 export const guestCookie = (session: string, secure: boolean) =>
   GUEST_COOKIE + "=" + session + "; Path=/; SameSite=Lax" + (secure ? "; Secure" : "") + (session ? "" : "; Max-Age=0");
 
-export type Visit = { owner: string; saves: Settled; offer: GuestOffer | null };
+export type Visit = { owner: string; saves: Settled; offer: string | null };
 /** Everything a page does before it reads a lesson. */
 export function openLessons(supabaseUrl?: string): Visit {
   // An unreadable sign-in counts as signed out: the account's lessons wait on its shelf.
   const owner = signedInOwner(document.cookie, supabaseUrl) ?? VISITOR;
-  let saves: Settled = "ready", offer: GuestOffer | null = null;
+  let saves: Settled = "ready", offer: string | null = null;
   try {
     saves = settleLearningOwner(localStorage, owner);
     let session = guestSession(document.cookie);
@@ -232,30 +236,27 @@ export function answerOffer(visit: Visit, add: boolean, supabaseUrl?: string): v
   // The account may have changed in another tab while the question was open.
   if (!visit.offer || signedInOwner(document.cookie, supabaseUrl) !== visit.owner) return;
   try {
-    if (!add) declineGuest(localStorage, visit.owner, visit.offer);
-    else if (addGuestLessons(localStorage, visit.owner, visit.offer)) addGuestTab(sessionStorage, visit.owner, visit.offer.from);
+    if (!add) declineGuest(localStorage, visit.owner);
+    else if (addGuestLessons(localStorage, visit.owner, visit.offer, guestSession(document.cookie))) addGuestTab(sessionStorage, visit.owner);
   } catch { /* Nothing was changed; the question comes back on the next visit. */ }
   document.cookie = guestCookie("", location.protocol === "https:");
 }
 
 export const QUESTION = {
   fr: {
-    recent: ["Continuer ton apprentissage?", "Tu as commencé un parcours sur cet appareil. Veux-tu l’ajouter à ton compte?", "Ajouter ma progression", "Continuer sans importer"],
-    older: ["Ces leçons sont-elles à toi?", "Des leçons plus anciennes sont enregistrées sur cet appareil. Nous ne savons pas à qui elles sont, et elles peuvent contenir des réponses écrites. Ajoute-les seulement si c’est toi qui les as faites.", "Oui, les ajouter à mon compte", "Non, continuer sans elles"],
+    question: ["Continuer ton apprentissage?", "Tu as commencé un parcours sur cet appareil. Veux-tu l’ajouter à ton compte?", "Ajouter ma progression", "Continuer sans importer"],
     account: "Compte : ", note: "Pour l’instant, ta progression reste sur cet appareil.",
     offline: "C’est noté. Ta progression s’ouvrira dès que tu seras de nouveau en ligne.",
     full: "Cet appareil n’a plus d’espace pour séparer tes leçons de celles de la personne précédente. Libère de l’espace, puis recharge la page.",
   },
   en: {
-    recent: ["Continue your learning?", "You started a course on this device. Do you want to add it to your account?", "Add my progress", "Continue without importing"],
-    older: ["Are these lessons yours?", "Older lessons are saved on this device. We don’t know whose they are, and they may include written answers. Add them only if you did them yourself.", "Yes, add them to my account", "No, continue without them"],
+    question: ["Continue your learning?", "You started a course on this device. Do you want to add it to your account?", "Add my progress", "Continue without importing"],
     account: "Account: ", note: "For now, your progress stays on this device.",
     offline: "Got it. Your progress will open as soon as you’re back online.",
     full: "This device is out of space, so we can’t keep your lessons separate from the previous person’s. Free up some space, then reload the page.",
   },
   es: {
-    recent: ["¿Continuar tu aprendizaje?", "Empezaste un curso en este dispositivo. ¿Quieres añadirlo a tu cuenta?", "Añadir mi progreso", "Continuar sin importar"],
-    older: ["¿Estas lecciones son tuyas?", "Hay lecciones anteriores guardadas en este dispositivo. No sabemos de quién son y pueden contener respuestas escritas. Añádelas solo si las hiciste tú.", "Sí, añadirlas a mi cuenta", "No, continuar sin ellas"],
+    question: ["¿Continuar tu aprendizaje?", "Empezaste un curso en este dispositivo. ¿Quieres añadirlo a tu cuenta?", "Añadir mi progreso", "Continuar sin importar"],
     account: "Cuenta: ", note: "Por ahora, tu progreso se queda en este dispositivo.",
     offline: "Listo. Tu progreso se abrirá en cuanto vuelvas a estar en línea.",
     full: "Este dispositivo no tiene espacio para separar tus lecciones de las de la persona anterior. Libera espacio y vuelve a cargar la página.",

@@ -15,7 +15,7 @@ with sync_playwright() as pw:
    profile={'version':1,'language':'it','experience':'conversation','goal':'thorough','weeklyMinutes':60,'startUnitId':'u01','placement':'manual','reviewUnitIds':[],'updatedAt':0}
    ctx=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
    seed={'yo.learning-profile.v1.it':profile,'yo.italian.guided.v2.u01':state}
-   ctx.add_init_script("for (const [k,v] of Object.entries("+json.dumps(seed)+")) { if (!localStorage.getItem(k)) localStorage.setItem(k,JSON.stringify(v)); } localStorage.setItem('yo.italian.guided.tour.v1','seen');")
+   ctx.add_init_script("localStorage['pratiqo.learning-owner.v1'] ||= 'visitor'; for (const [k,v] of Object.entries("+json.dumps(seed)+")) { if (!localStorage.getItem(k)) localStorage.setItem(k,JSON.stringify(v)); } localStorage.setItem('yo.italian.guided.tour.v1','seen');")
    page=ctx.new_page();page.set_default_timeout(30000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    try:
     page.goto(base+'?lang='+locale,timeout=60000)

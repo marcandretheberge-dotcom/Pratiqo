@@ -143,6 +143,7 @@ test("Mobile course units retain the active lesson across a reload", { skip: !ba
       page.setDefaultTimeout(10000);
       await page.addInitScript(slug => {
         if (slug === "italien" && !localStorage.getItem("yo.learning-profile.v1.it")) {
+          localStorage["pratiqo.learning-owner.v1"] ||= "visitor";
           localStorage.setItem("yo.learning-profile.v1.it", JSON.stringify({
             version: 1, language: "it", experience: "new", goal: "thorough", weeklyMinutes: 60,
             startUnitId: "u01", placement: "beginner", reviewUnitIds: [], updatedAt: Date.now(),

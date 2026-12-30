@@ -118,6 +118,10 @@ Pratiqo utiliza **cookies**, **almacenamiento local** y tecnologías similares p
 
 Permiten el inicio de sesión, la seguridad, el idioma y el funcionamiento básico. No pueden desactivarse en el panel de preferencias sin afectar el uso normal de Pratiqo.
 
+**Aprender sin cuenta en YoPratiqo.** Una cookie necesaria, `pratiqo_guest`, contiene un número elegido al azar, sin información sobre usted. Solo sirve para saber si las lecciones guardadas en el dispositivo son de la visita en curso y preguntarle, al iniciar sesión, si quiere añadirlas a su cuenta. No se utiliza para reconocerle de una visita a otra ni con fines publicitarios. Desaparece cuando responde a esa pregunta o cuando termina la sesión del navegador.
+
+**Lecciones guardadas en el dispositivo.** Su progreso y sus respuestas escritas se guardan en el **almacenamiento local** de su navegador. YoPratiqo los separa por cuenta y no muestra los de otras personas, pero permanecen en el dispositivo después de cerrar sesión. En un dispositivo compartido o público, borre los datos del sitio en su navegador para eliminarlos.
+
 ### 7.2 Analítica opcional — PostHog
 
 Con su **consentimiento explícito**, podemos enviar eventos agregados a **PostHog** (host configurado, p. ej. `us.i.posthog.com`) para comprender el uso general (páginas vistas, flujos de búsqueda agregados). **No** usamos PostHog para:

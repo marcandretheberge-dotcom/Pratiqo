@@ -118,6 +118,10 @@ Pratiqo utilise des **témoins** (cookies), du **stockage local** et des technol
 
 Ces éléments permettent la connexion, la sécurité, la langue et le fonctionnement de base. Ils ne peuvent pas être désactivés via le panneau de préférences sans empêcher l’usage normal de Pratiqo.
 
+**Apprendre sans compte sur YoPratiqo.** Un témoin nécessaire, `pratiqo_guest`, contient un numéro choisi au hasard, sans renseignement sur vous. Il sert seulement à savoir si les leçons présentes sur l’appareil viennent de la visite en cours, pour vous demander, à la connexion, si vous voulez les ajouter à votre compte. Il n’est pas utilisé pour vous reconnaître d’une visite à l’autre ni pour la publicité. Il disparaît quand vous répondez à cette question ou à la fin de la session du navigateur.
+
+**Leçons enregistrées sur l’appareil.** Votre progression et vos réponses écrites sont gardées dans le **stockage local** de votre navigateur. YoPratiqo les sépare d’un compte à l’autre et ne montre pas celles des autres personnes, mais elles restent sur l’appareil après la déconnexion. Sur un appareil partagé ou public, effacez les données du site dans votre navigateur pour les supprimer.
+
 ### 7.2 Analytique optionnelle — PostHog
 
 Avec votre **consentement explicite**, nous pouvons envoyer des événements agrégés à **PostHog** (hébergement configuré, par ex. `us.i.posthog.com`) pour comprendre l’usage général (pages vues, parcours de recherche agrégés). Nous **n’utilisons pas** PostHog pour :

@@ -28,7 +28,7 @@ if (!window.semesterHost) {
     };
     if (full) add("p", words.full).setAttribute("role", "alert");
     else if (visit.offer) {
-      const [title, text, yes, no] = words[visit.offer.recent ? "recent" : "older"];
+      const [title, text, yes, no] = words.question;
       const heading = add("h2", title); heading.id = "learnerQuestion";
       box.setAttribute("aria-labelledby", heading.id);
       add("p", text); add("small", words.note);

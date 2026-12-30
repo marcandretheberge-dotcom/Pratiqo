@@ -118,6 +118,10 @@ Pratiqo uses **cookies**, **local storage**, and similar technologies to operate
 
 These items support sign-in, security, language, and core functionality. They cannot be turned off in the preferences panel without breaking normal use of Pratiqo.
 
+**Learning on YoPratiqo without an account.** A necessary cookie, `pratiqo_guest`, holds a randomly chosen number with no information about you. Its only purpose is to tell whether the lessons on the device come from the current visit, so that we can ask, when you sign in, whether you want to add them to your account. It is not used to recognize you from one visit to the next, or for advertising. It disappears when you answer that question or when the browser session ends.
+
+**Lessons saved on the device.** Your progress and written answers are kept in your browser’s **local storage**. YoPratiqo keeps them separate for each account and does not show you other people’s, but they stay on the device after you sign out. On a shared or public device, clear the site’s data in your browser to delete them.
+
 ### 7.2 Optional analytics — PostHog
 
 With your **explicit consent**, we may send aggregate events to **PostHog** (configured host, e.g. `us.i.posthog.com`) to understand general usage (page views, aggregated search flows). We do **not** use PostHog for:

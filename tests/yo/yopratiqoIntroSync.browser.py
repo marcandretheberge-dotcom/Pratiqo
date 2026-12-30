@@ -156,7 +156,7 @@ def verify(browser, engine):
                  "finalIndex": 0, "draft": {"selected": None, "tiles": [], "checked": False, "correct": False,
                                           "assisted": False, "heard": False, "transcript": False},
                  "completed": [], "visited": [], "answers": [], "best": 0}
-        a.evaluate("""data => { localStorage.clear(); sessionStorage.clear();
+        a.evaluate("""data => { localStorage.clear(); sessionStorage.clear(); localStorage['pratiqo.learning-owner.v1'] ||= 'visitor';
           localStorage.setItem(data.key, JSON.stringify(data.state));
           localStorage.setItem('yo.practice.auto-next.v1', 'off');
           localStorage.setItem('yopratiqo.audio.muted', 'true');

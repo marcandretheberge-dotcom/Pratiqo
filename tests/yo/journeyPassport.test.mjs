@@ -52,6 +52,7 @@ test("shared passport shows real sessions, responses and earned stamps", async t
         const saved = progress(city, days, stamped);
         const previousStamps=width===375?["Palacio Salvo","Mercado del Puerto","Teatro Solís"]:[];
         await page.addInitScript(([k, value, stamps]) => {
+          localStorage["pratiqo.learning-owner.v1"] ||= "visitor";
           localStorage.setItem(k, JSON.stringify(value));
           if(stamps.length)window.semesterHost={
             previousStamps:stamps,

@@ -18,10 +18,12 @@ Les règles sont dans `lib/yo/learningOwner.ts`. Elles sont appliquées à deux 
 | Déconnexion | Les leçons de la personne sont rangées à son nom ; l’écran redevient vide |
 | Autre compte sur l’appareil | Il commence à zéro ou retrouve les siennes |
 | Retour de la première personne | Elle retrouve tout |
-| Visiteur qui se connecte | **Rien n’est ajouté automatiquement.** La question ci-dessous est posée avant d’ouvrir la leçon |
-| Réponse « Continuer sans importer » | Le compte ouvre ses propres leçons. Celles du visiteur restent à part et reviennent après la déconnexion. La question n’est pas reposée, sauf si elles changent |
+| Visiteur qui se connecte pendant sa visite | **Rien n’est ajouté automatiquement.** La question ci-dessous est posée avant d’ouvrir la leçon |
+| Réponse « Continuer sans importer » | Le compte ouvre ses propres leçons. Celles du visiteur restent à part, reviennent après la déconnexion, et ne seront **plus jamais proposées à un compte**, ni au même ni à un autre |
 | Réponse « Ajouter ma progression » | Les leçons rejoignent ce compte, une seule fois. Si le compte en avait déjà : Montevideo ouvre la sauvegarde la plus avancée, ailleurs celle du compte reste ouverte, et l’autre est toujours conservée à part |
-| Leçons d’avant la protection, sans propriétaire connu | Jamais attribuées à un compte sans un oui explicite |
+| Question laissée sans réponse | Seul le premier compte interrogé peut encore répondre ; le compte suivant n’est pas interrogé |
+| Leçons d’un visiteur, plus de deux heures après sa dernière page ou après la fermeture du navigateur | Elles restent au visiteur. **Aucun compte ne peut les prendre** |
+| Leçons d’avant la protection, sans propriétaire connu | **Cachées à tout le monde**, même à la première visite sans compte. Elles restent sur l’appareil, rien n’est effacé |
 | Hors ligne ou connexion expirée | Ce n’est pas une déconnexion : rien ne disparaît |
 | Deux onglets | L’autre onglet ferme la leçon ouverte |
 | Appareil plein | Message clair ; jamais les leçons d’une autre personne |
@@ -36,13 +38,21 @@ Le son, la vibration et le confort de lecture restent des réglages de l’appar
 
 - Elle montre l’adresse du compte, quand la page la connaît, et précise que la progression reste sur l’appareil.
 - Les deux boutons ont la même importance. Recharger la page n’est pas une réponse.
-- Cette version sert seulement si les leçons ont été faites dans **la même session du navigateur**, il y a moins de deux heures.
-- Sinon (navigateur redémarré, leçons plus anciennes, propriétaire inconnu), la question devient prudente : « **Ces leçons sont-elles à toi?** », avec « Oui, les ajouter à mon compte » et « Non, continuer sans elles ».
+- Elle est posée seulement si les leçons ont été faites dans **la même session du navigateur**, avec une page ouverte il y a moins de deux heures. Sinon, elle n’est pas posée du tout : un « oui » ne prouve pas à qui sont des réponses écrites.
+- Continuer d’anciennes leçons ne les rajeunit pas : une fois la visite terminée, elles restent au visiteur.
 - Regarder une page sans répondre à rien ne compte pas comme une progression : aucune question.
 
 Exemple : une enfant apprend sans compte sur l’iPad familial, puis un parent se connecte. Le parent choisit « Continuer sans importer » et l’enfant retrouve ses leçons après la déconnexion.
 
-Pour reconnaître la session, un témoin nécessaire (`pratiqo_guest`) est gardé jusqu’à la fermeture du navigateur. Il contient un numéro au hasard, sans aucune donnée sur la personne. À mentionner dans la politique de confidentialité avant la mise en ligne.
+Pour reconnaître la session, un témoin nécessaire (`pratiqo_guest`) est gardé jusqu’à la fermeture du navigateur. Il contient un numéro au hasard, sans aucune donnée sur la personne. Le texte proposé pour la politique de confidentialité (section 7.1, en français, en anglais et en espagnol) est dans cette même demande : il serait publié en même temps que la protection, une fois relu. Mettre aussi à jour la date du document ce jour-là.
+
+### Ce que cette règle coûte
+
+1. **Le jour de la mise en ligne**, la progression gardée seulement dans le navigateur disparaît de l’écran pour tout le monde. Ce qui est déjà enregistré dans un compte revient.
+2. **Quelqu’un qui essaie sans compte pendant plusieurs jours, puis s’inscrit**, recommence à zéro dans son compte. Ses anciennes leçons restent visibles seulement hors connexion à un compte.
+3. Après un refus, les prochaines leçons sans compte sur cet appareil ne sont plus proposées non plus, parce qu’elles se mélangent à celles qui ont été refusées.
+
+Ces trois effets viennent de la règle demandée : ne jamais donner à un compte des réponses dont on ne connaît pas l’auteur. Rien n’est supprimé, donc une récupération reste possible si une meilleure preuve d’appartenance est trouvée.
 
 ### L’application
 
@@ -56,8 +66,8 @@ La bannière de témoins (en ligne depuis juin) écrivait une valeur d’essai �
 
 ## Vérifié
 
-- `tests/yo/learningOwner.test.ts` : accord, refus, limite de session, leçons sans propriétaire, interruption, appareil plein, et `owner.js` à jour.
-- `tests/yo/learningOwner.browser.mjs` : vraies pages, moteurs de Safari et de Chrome. Un visiteur et deux comptes ; carnet de Montevideo, allemand écrit, voyages de Bologne et de Montevideo ouverts directement ; plusieurs onglets ; fermeture et réouverture du navigateur ; réponse hors ligne ; connexion expirée ; fenêtre de l’application.
+- `tests/yo/learningOwner.test.ts` : accord, refus définitif, visite terminée, question sans réponse, leçons sans propriétaire, interruption, appareil plein, et `owner.js` à jour.
+- `tests/yo/learningOwner.browser.mjs` : vraies pages, moteurs de Safari et de Chrome. Un visiteur et deux comptes ; carnet de Montevideo, allemand écrit, voyages de Bologne et de Montevideo ouverts directement ; plusieurs onglets ; fermeture et réouverture du navigateur ; première visite sans compte avec d’anciennes réponses ; deuxième compte après un refus ; réponse hors ligne ; connexion expirée ; fenêtre de l’application.
 - `tests/privacy/cookieConsent.test.ts` : lire le choix des témoins n’écrit rien.
 - Reste à faire par une personne : un vrai iPhone, avec de vraies connexions Google et Apple.
 
@@ -76,35 +86,43 @@ La table `yopratiqo_progress_snapshots` existe déjà. Elle garde une ligne par 
 
 ### Étape B — l’endroit exact, avec un ajout à la base (à approuver)
 
-À faire seulement si l’étape A ne suffit pas. Une nouvelle table, sans toucher aux autres :
+À faire seulement si l’étape A ne suffit pas. Une nouvelle table, sans toucher aux autres.
+
+**Corrigé après la relecture :** la première proposition gardait une seule ligne par leçon et acceptait toute version différente du cours. Un téléphone resté hors ligne avec une ancienne version pouvait donc écraser une progression plus récente. Maintenant, **chaque version du cours a sa propre ligne** : une ancienne version ne peut plus toucher à la ligne d’une nouvelle, et dans une même version la position ne fait qu’avancer.
 
 ```sql
 -- PROPOSITION, NON APPLIQUÉE. Annulation : supprimer la fonction, puis la table.
 CREATE TABLE public.yo_montevideo_places (
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   item text NOT NULL CHECK (item ~ '^(notebook|arrival|game:[a-z0-9:_-]{1,80})$'),
+  course_version smallint NOT NULL CHECK (course_version BETWEEN 1 AND 999),
   reached smallint NOT NULL CHECK (reached BETWEEN 0 AND 1000),
-  course_version text NOT NULL CHECK (char_length(course_version) BETWEEN 1 AND 40),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, item)
+  PRIMARY KEY (user_id, item, course_version)
 );
 ALTER TABLE public.yo_montevideo_places ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.yo_montevideo_places FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.yo_montevideo_places TO service_role;
 
--- N’avance que vers l’avant : un vieux téléphone ne peut rien effacer.
-CREATE FUNCTION public.save_yo_montevideo_place(p_user uuid, p_item text, p_reached smallint, p_version text)
+-- Une version n’écrit que sur sa propre ligne, et seulement vers l’avant.
+CREATE FUNCTION public.save_yo_montevideo_place(p_user uuid, p_item text, p_version smallint, p_reached smallint)
 RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path = pg_catalog, public, pg_temp AS $$
-  INSERT INTO public.yo_montevideo_places AS saved (user_id, item, reached, course_version)
-  VALUES (p_user, p_item, p_reached, p_version)
-  ON CONFLICT (user_id, item) DO UPDATE SET reached = excluded.reached, course_version = excluded.course_version, updated_at = now()
-  WHERE saved.course_version <> excluded.course_version OR excluded.reached > saved.reached;
+  INSERT INTO public.yo_montevideo_places AS saved (user_id, item, course_version, reached)
+  VALUES (p_user, p_item, p_version, p_reached)
+  ON CONFLICT (user_id, item, course_version) DO UPDATE SET reached = excluded.reached, updated_at = now()
+  WHERE excluded.reached > saved.reached;
 $$;
-REVOKE ALL ON FUNCTION public.save_yo_montevideo_place(uuid, text, smallint, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.save_yo_montevideo_place(uuid, text, smallint, text) TO service_role;
+REVOKE ALL ON FUNCTION public.save_yo_montevideo_place(uuid, text, smallint, smallint) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.save_yo_montevideo_place(uuid, text, smallint, smallint) TO service_role;
 ```
 
+- **Lecture :** un appareil demande seulement la ligne de sa propre version. S’il n’y en a pas (cours mis à jour), il reprend au début de la première escale non terminée, grâce à l’étape A. Les escales terminées, elles, ne dépendent pas de la version.
+- **Serveur :** il refuse un numéro de version qu’il ne connaît pas, et prend la personne dans la connexion, jamais dans la demande.
+- **Numéro de version :** il augmente seulement quand l’ordre ou le nombre des étapes change.
+
 Seulement des positions : jamais les réponses écrites, ni les points, ni l’accès payant.
+
+`tests/yo/montevideoPlacesProposal.test.mjs` exécute ce texte exact dans une base jetable : ancienne version arrivée après la nouvelle, demandes en désordre ou répétées, deux personnes, accès fermé aux navigateurs, annulation.
 
 ### Avant de promettre « ta progression est sauvegardée »
 

@@ -157,7 +157,7 @@ def italian(page, legacy):
     if legacy:
         # A stored edition selects the old material without manufacturing answers or rewards.
         page.goto(BASE + "/companion/travel/films/departure.webp")
-        page.evaluate("([key, plan]) => localStorage.setItem(key, JSON.stringify(plan))",
+        page.evaluate("([key, plan]) => {localStorage['pratiqo.learning-owner.v1'] ||= 'visitor'; localStorage.setItem(key, JSON.stringify(plan));}",
                       [fixture["selectionKey"], fixture["legacySelection"]])
     words = authored["vocabulary"]
     assert authored["steps"][0]["stage"] == ("prepare" if legacy else "words") and len(words) >= 2
