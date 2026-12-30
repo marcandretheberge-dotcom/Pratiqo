@@ -21,8 +21,13 @@ test("signing in returns to the learning page asked for, through either door", (
   }
 });
 
+// The whole trip, through the real callback route: tests/workspaces/oauthReturn.mjs
 test("Google and Apple return with the page when the learner door was used", () => {
-  for (const page of learning) assert.equal(resolveOAuthCallbackRedirect({ intent: "learner", next: page, role: "teacher", profile: both }), page, page);
+  for (const page of learning.filter(page => page !== "/learn")) {
+    const back = new URL("https://example.invalid/auth/callback?" + new URLSearchParams({ intent: "learner", next: page }));
+    const params = resolveAuthCallbackParams(back, { get: () => undefined });
+    assert.equal(resolveOAuthCallbackRedirect({ ...params, role: "teacher", profile: both }), page, page);
+  }
 });
 
 test("the learner door opens the learning side, never the companion choice again", () => {

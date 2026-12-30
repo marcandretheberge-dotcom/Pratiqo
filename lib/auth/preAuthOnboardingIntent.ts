@@ -2,6 +2,7 @@ import { sanitizeRelativeRedirectPath } from "@/lib/auth/redirects";
 import type { ProfileRole } from "@/lib/auth/postAuthRedirect";
 import { mergeOnboardingRoleConfirmedDashboard, ONBOARDING_ROLE_CHOICE_PATH } from "@/lib/auth/onboardingRoleChoice";
 import { hasTeacherOnboardingIntent } from "@/lib/auth/teacherOnboardingIntent";
+import { learnerDoorPage } from "@/lib/auth/workspaces";
 import { readPendingOnboardingIntentClient } from "@/lib/auth/pendingOnboardingIntent";
 import { hasPendingTeacherIntentClient, readPendingTeacherNextClient } from "@/lib/auth/pendingTeacherIntent";
 
@@ -121,7 +122,8 @@ export function resolveLoginOAuthNextPath(
   }
 
   if (intent === "learner") {
-    return oauthNextPathForPreAuthIntent("learner");
+    // A lesson to book or pay must survive the trip to Google or Apple and back.
+    return learnerDoorPage(safeNext) ?? oauthNextPathForPreAuthIntent("learner");
   }
 
   if (hasTeacherOnboardingIntent(roleParam, nextParam)) {

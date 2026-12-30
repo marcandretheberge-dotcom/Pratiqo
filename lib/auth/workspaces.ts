@@ -43,6 +43,16 @@ export function sideOf(path: string | null): Side | null {
   return /^\/teacher\/(?!profile\/)/.test(path ?? "") ? "teach" : null;
 }
 
+/**
+ * The page wanted before signing in through the learner door (Google, Apple or email).
+ * Null for anything a learner doesn't open this way: the door's own welcome comes next.
+ */
+export function learnerDoorPage(next: string | null) {
+  const path = next?.split(/[?#]/)[0] ?? "";
+  if (path === "/student/choose-companion") return null;
+  return teacherLearningPage(path) || /^\/(?:messages|(?:teacher\/profile|group-sessions)\/[\w%-]+)$/.test(path) ? next : null;
+}
+
 /** The learning page a person who also teaches asked for before signing in. */
 export function learnerReturn(profile: Profile, next: string | null) {
   const path = next?.split(/[?#]/)[0] ?? null;

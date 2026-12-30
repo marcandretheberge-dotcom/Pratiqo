@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 
+// The site and the database must agree on which learner terms are in force.
+const version = /STUDENT_ONBOARDING_CONSENT_VERSION = "([^"]+)"/.exec(fs.readFileSync("lib/auth/studentOnboardingConsent.ts", "utf8"))[1];
 const db = new PGlite();
 const id = n => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
 const as = n => db.exec(`RESET ROLE; SET ROLE authenticated; SELECT set_config('request.jwt.claim.sub', '${id(n)}', false);`);
@@ -17,10 +19,10 @@ try {
     CREATE SCHEMA auth;
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     GRANT USAGE ON SCHEMA auth TO authenticated, anon;
-    CREATE TABLE profiles (id uuid PRIMARY KEY, role text NOT NULL, companion_chosen boolean, student_onboarding_consent_completed_at timestamptz,
+    CREATE TABLE profiles (id uuid PRIMARY KEY, role text NOT NULL, companion_chosen boolean, student_onboarding_consent_completed_at timestamptz, student_onboarding_consent_version text,
       name text, email text, city text, created_at timestamptz DEFAULT now(), is_active boolean, deactivated_at timestamptz, deleted_at timestamptz, anonymized_at timestamptz);
-    INSERT INTO profiles (id, role, companion_chosen, student_onboarding_consent_completed_at) VALUES
-      ('${id(1)}','student',true,now()), ('${id(2)}','student',true,now()), ('${id(3)}','teacher',false,NULL), ('${id(4)}','teacher',true,NULL);
+    INSERT INTO profiles (id, role, companion_chosen, student_onboarding_consent_completed_at, student_onboarding_consent_version) VALUES
+      ('${id(1)}','student',true,now(),'${version}'), ('${id(2)}','student',true,now(),'${version}'), ('${id(3)}','teacher',false,NULL,NULL), ('${id(4)}','teacher',true,NULL,'${version}');
     ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
     CREATE POLICY self_read ON profiles FOR SELECT TO authenticated USING (id = auth.uid());
     GRANT SELECT ON profiles TO authenticated, service_role;`);
@@ -39,6 +41,13 @@ try {
   await db.query("UPDATE student_learning_projects SET subject='x' WHERE user_id=$1", [id(2)]);
   await assert.rejects(db.query("INSERT INTO student_learning_projects(user_id) VALUES ($1)", [id(3)]), /row-level security/);
   for (const n of [3, 4]) { await as(n); assert.deepEqual(await mine(), []); await assert.rejects(save("Piano"), /row-level security/, "only teaches"); }
+  // Terms accepted long ago, or never recorded: closed until the ones in force are accepted, then everything is back.
+  for (const old of ["'student_onboarding_consent_v0'", "NULL", "''"]) {
+    await db.exec(`RESET ROLE; UPDATE profiles SET student_onboarding_consent_version=${old} WHERE id='${id(1)}'`);
+    await as(1); assert.deepEqual(await mine(), [], "old terms: " + old); await assert.rejects(save("Chant"), /row-level security/);
+  }
+  await db.exec(`RESET ROLE; UPDATE profiles SET student_onboarding_consent_version='${version}' WHERE id='${id(1)}'`);
+  await as(1); assert.equal((await mine())[0].subject, "Piano", "nothing was lost meanwhile");
   await as(2); assert.deepEqual(await mine(), [{ user_id: id(2), subject: "Guitare" }], "learners: unchanged");
   await db.exec("RESET ROLE; SET ROLE anon"); await assert.rejects(db.query("SELECT teaches_and_learns()"), /permission denied/);
 

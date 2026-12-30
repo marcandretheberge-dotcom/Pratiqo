@@ -106,9 +106,7 @@ export function resolveAuthCallbackParams(
     if (!next || !hasTeacherOnboardingIntent(role, next)) {
       next = readPendingTeacherNextFromCookies(cookieReader) ?? "/onboarding/teacher";
     }
-  } else if (intent === "learner") {
-    next = "/student/choose-companion";
-  } else if (hasPendingTeacherIntentFromCookies(cookieReader)) {
+  } else if (intent !== "learner" && hasPendingTeacherIntentFromCookies(cookieReader)) {
     role = "teacher";
     next = readPendingTeacherNextFromCookies(cookieReader) ?? "/onboarding/teacher";
   }
