@@ -11,7 +11,7 @@ const l = (fr: string, en: string, es: string): YoLocalizedString => ({ fr, en, 
 /** By the expressions they make useful. Spanish only: other courses use the general activities below. */
 export const SCENES: readonly Scene[] = [
   {
-    phrases: ["¿Dónde estás?", "Ya voy.", "Estoy en…", "Estamos en…", "Estoy en la puerta del…", "Estoy en la puerta…", "Estoy en la puerta.", "Te espero acá.", "Te espero en la entrada.", "Voy para la entrada.",
+    phrases: ["¿Dónde estás?", "Ya voy.", "Estoy en…", "Estamos en…", "Estoy en la puerta…", "Te espero acá.", "Te espero en la entrada.", "Voy para la entrada.",
       "Nos vemos en la puerta…", "la puerta", "la torre", "la estatua", "estatua", "la valija", "En la esquina", "En el centro", "las columnas", "dos entradas", "la fila", "la boletería"],
     play: l(
       "Vous avez rendez-vous, mais tu attends à une autre entrée. Laisse l’élève te poser des questions pour te retrouver, puis change le lieu du rendez-vous.",
@@ -29,7 +29,7 @@ export const SCENES: readonly Scene[] = [
     ),
   },
   {
-    phrases: ["¿Y para tomar?", "Un vaso de agua.", "un vaso de agua", "la parrilla", "la barra", "el mozo", "el humo", "esa servilleta", "¿Qué me recomienda?", "¿Qué viene con…", "Sin azúcar, por favor.", "¿Me trae la cuenta, por favor?"],
+    phrases: ["¿Y para tomar?", "Un vaso de agua.", "la parrilla", "la barra", "el mozo", "el humo", "esa servilleta", "¿Qué me recomienda?", "¿Qué viene con…", "Sin azúcar, por favor.", "¿Me trae la cuenta, por favor?"],
     play: l(
       "Tu sers à table. Prends la commande, puis annonce qu’il ne reste plus ce que l’élève a choisi.",
       "You are waiting tables. Take the order, then say that what the learner chose has run out.",

@@ -8,6 +8,9 @@ type Copy = {
   notSent: (teacher: string) => string; unchanged: (teacher: string) => string; stillShared: (teacher: string) => string; withdrawn: string; retry: string; unknown: string; loading: string; legacy: string; empty: string; cancel: string;
 };
 
+/** « avec Lucía E. »: a short name already ends the sentence. */
+const end = (teacher: string) => teacher.endsWith(".") ? teacher : teacher + ".";
+
 /** The same words before booking, on the confirmation page and in the learner's bookings. */
 export const PRACTICE_COPY: Record<YoLocale, Copy> = {
   fr: {
@@ -22,9 +25,9 @@ export const PRACTICE_COPY: Record<YoLocale, Copy> = {
     shared: teacher => `Partagé avec ${teacher} pour ce cours.`,
     waiting: teacher => `Ton choix est enregistré. Il sera visible pour ${teacher} une fois la réservation confirmée.`,
     withdraw: "Retirer le partage",
-    notSent: teacher => `Ton choix n’a pas été partagé avec ${teacher}. Ta réservation n’est pas touchée.`,
-    unchanged: teacher => `Ton changement n’a pas été enregistré. Voici ce qui est encore partagé avec ${teacher}.`,
-    stillShared: teacher => `Le retrait n’a pas fonctionné. Ton choix est encore partagé avec ${teacher}.`,
+    notSent: teacher => `Ton choix n’a pas été partagé avec ${end(teacher)} Ta réservation n’est pas touchée.`,
+    unchanged: teacher => `Ton changement n’a pas été enregistré. Voici ce qui est encore partagé avec ${end(teacher)}`,
+    stillShared: teacher => `Le retrait n’a pas fonctionné. Ton choix est encore partagé avec ${end(teacher)}`,
     withdrawn: "Partage retiré. Rien n’est partagé pour ce cours.",
     retry: "Réessayer", unknown: "Impossible de vérifier le partage pour le moment. Ta réservation n’est pas touchée.", loading: "Chargement…",
     legacy: "Ton ancien partage est masqué. Choisis de nouveau ce que tu veux partager.",
@@ -42,9 +45,9 @@ export const PRACTICE_COPY: Record<YoLocale, Copy> = {
     shared: teacher => `Shared with ${teacher} for this lesson.`,
     waiting: teacher => `Your choice is saved. It becomes visible to ${teacher} once the booking is confirmed.`,
     withdraw: "Stop sharing",
-    notSent: teacher => `Your choice was not shared with ${teacher}. Your booking is not affected.`,
-    unchanged: teacher => `Your change was not saved. This is still shared with ${teacher}.`,
-    stillShared: teacher => `We could not stop the sharing. Your choice is still shared with ${teacher}.`,
+    notSent: teacher => `Your choice was not shared with ${end(teacher)} Your booking is not affected.`,
+    unchanged: teacher => `Your change was not saved. This is still shared with ${end(teacher)}`,
+    stillShared: teacher => `We could not stop the sharing. Your choice is still shared with ${end(teacher)}`,
     withdrawn: "Sharing stopped. Nothing is shared for this lesson.",
     retry: "Try again", unknown: "We can’t check the sharing right now. Your booking is not affected.", loading: "Loading…",
     legacy: "What you shared before is hidden. Choose again what you want to share.",
@@ -62,9 +65,9 @@ export const PRACTICE_COPY: Record<YoLocale, Copy> = {
     shared: teacher => `Compartido con ${teacher} para esta clase.`,
     waiting: teacher => `Tu elección está guardada. Será visible para ${teacher} cuando la reserva esté confirmada.`,
     withdraw: "Dejar de compartir",
-    notSent: teacher => `Tu elección no se compartió con ${teacher}. Tu reserva no se ve afectada.`,
-    unchanged: teacher => `Tu cambio no se guardó. Esto sigue compartido con ${teacher}.`,
-    stillShared: teacher => `No se pudo dejar de compartir. Tu elección sigue compartida con ${teacher}.`,
+    notSent: teacher => `Tu elección no se compartió con ${end(teacher)} Tu reserva no se ve afectada.`,
+    unchanged: teacher => `Tu cambio no se guardó. Esto sigue compartido con ${end(teacher)}`,
+    stillShared: teacher => `No se pudo dejar de compartir. Tu elección sigue compartida con ${end(teacher)}`,
     withdrawn: "Ya no compartes nada para esta clase.",
     retry: "Reintentar", unknown: "No podemos comprobar lo compartido por ahora. Tu reserva no se ve afectada.", loading: "Cargando…",
     legacy: "Lo que compartiste antes está oculto. Elige de nuevo lo que quieres compartir.",

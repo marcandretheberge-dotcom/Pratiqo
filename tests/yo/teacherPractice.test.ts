@@ -42,7 +42,7 @@ test("every phrase that can be shared is what that exercise really asks for", ()
     assert.deepEqual(Object.keys(phrases), rounds.map((_, round) => `notebook:${i}:${round}`), "one phrase for each exercise, in the same order");
     rounds.forEach((round, n) => {
       const asked = round.kind === "tiles" ? round.pieces.join(" ") : round.kind === "quiz" ? round.cue! : round.answer;
-      assert.ok(round.kind === "word" ? phrases[`notebook:${i}:${n}`] === asked : within(phrases[`notebook:${i}:${n}`], asked), asked);
+      assert.ok(round.kind === "word" ? plain(phrases[`notebook:${i}:${n}`]) === plain(asked) : within(phrases[`notebook:${i}:${n}`], asked), asked);
     });
   });
   sessions.forEach((day, i) => {
@@ -52,6 +52,9 @@ test("every phrase that can be shared is what that exercise really asks for", ()
     assert.deepEqual(Object.keys(phrases), asked.map(n => `voyage:${i}:${n}`));
     for (const n of asked) assert.ok(within(phrases[`voyage:${i}:${n}`], [day[n].q, ...day[n].keys, day[n].feedback].join(" | ")), i + ":" + n + " " + phrases[`voyage:${i}:${n}`]);
   });
+  // The same expression written two ways would look like a mistake in the list.
+  const all = [...new Set(Object.values(spanish))]; assert.equal(new Set(all.map(plain)).size, all.length);
+  assert.deepEqual(all.filter(phrase => /^Estoy en la puerta/.test(phrase)), ["Estoy en la puerta…"]);
   // A name from the story or a place would mean nothing to a teacher.
   for (const phrase of Object.values(spanish)) assert.doesNotMatch(phrase, /Leo|Ana|Sol\b|Paz|Lima|México|Canadá|Salvo|Sarandí/, phrase);
   const reviews = new Map(japaneseReviewItems(japaneseCourseUnits).map(item => [item.id, item.correctForm.fr]));
