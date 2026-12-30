@@ -31,6 +31,7 @@ import { hasOnlyGuidedStripeReturnChange } from "../helpers/guidedStripeReturnSc
 import { hasOnlyMandarinAudioAddition } from "../helpers/mandarinAudioScope";
 import { hasOnlyItalianVoiceAddition } from "../helpers/italianVoiceScope";
 import { hasOnlyMontevideoAudioAddition, matchesApprovedMontevideoBytes } from "../helpers/montevideoAudioScope";
+import { isReviewedAccountChange, TEACHER_SUMMARY_MIGRATION } from "../helpers/reviewedAccountScope";
 
 const REPO_ROOT = process.cwd();
 
@@ -502,6 +503,8 @@ test("forbidden files: PR does not touch Stripe checkout/webhook, Supabase/RLS/m
 
   const violations: string[] = [];
   for (const file of changed) {
+    // Teacher summaries: this one migration, by name and exact content (tests/legal/reviewedAccountScope.test.ts).
+    if (file === TEACHER_SUMMARY_MIGRATION && isReviewedAccountChange(file, readFileSync(file, "utf8"))) continue;
     // Exact fixed-return diff only; negative tampering cases live in guidedSetup.test.ts.
     if (hasOnlyGuidedStripeReturnChange(file)) continue;
     for (const rule of forbidden) {

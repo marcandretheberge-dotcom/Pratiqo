@@ -10,6 +10,7 @@ import { hasOnlyGuidedStripeReturnChange } from "../helpers/guidedStripeReturnSc
 import { hasOnlyMandarinAudioAddition } from "../helpers/mandarinAudioScope";
 import { hasOnlyItalianVoiceAddition } from "../helpers/italianVoiceScope";
 import { hasOnlyMontevideoAudioAddition } from "../helpers/montevideoAudioScope";
+import { isReviewedAccountChange, TEACHER_SUMMARY_MIGRATION } from "../helpers/reviewedAccountScope";
 
 const REPO_ROOT = process.cwd();
 
@@ -394,6 +395,8 @@ test("forbidden files: branch does not touch Stripe checkout/webhook, Supabase/R
 
   const violations: string[] = [];
   for (const file of changed) {
+    // Teacher summaries: this one migration, by name and exact content (tests/legal/reviewedAccountScope.test.ts).
+    if (file === TEACHER_SUMMARY_MIGRATION && isReviewedAccountChange(file, readFileSync(file, "utf8"))) continue;
     // Only the approved fixed internal return URLs; all other Connect edits fail.
     if (hasOnlyGuidedStripeReturnChange(file)) continue;
     for (const rule of forbidden) {
