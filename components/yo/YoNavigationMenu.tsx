@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ProductMenu } from "@/components/ui/ProductMenu";
 import { CafeNavLink } from "@/components/cafe/community/CafeNavLink";
 import { RankingNavLink } from "./rankings/RankingNavLink";
+import { EndVisitMenuItem } from "./GuestVisit";
 import { learningHomeCopy } from "@/lib/yo/daily/learningHomeCopy";
 import { buildYoLocaleHref } from "@/lib/yo/localize";
 import type { YoLocale } from "@/lib/yo/types";
@@ -18,5 +19,6 @@ export function YoNavigationMenu({ locale, path, children, id, showToday = true 
       <p>{{ fr: "Langue d’affichage", en: "Display language", es: "Idioma de la interfaz" }[locale]}</p>
       {children}
     </div>
+    <EndVisitMenuItem />
   </ProductMenu>;
 }

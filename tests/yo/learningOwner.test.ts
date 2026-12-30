@@ -2,8 +2,10 @@ import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { addGuestLessons, addGuestTab, answerOffer, declineGuest, furtherSave, guestCookie, guestOffer, guestSession, isPersonalSave, isProgress, MONTEVIDEO, noteGuest, NOTEBOOK_PHASES, openLessons,
-  OWNER_KEY, QUESTION, settleLearningOwner, signedInOwner, stillVisiting, VISITOR, VOYAGE, type Disk } from "../../lib/yo/learningOwner";
+import { runInNewContext } from "node:vm";
+import { addGuestLessons, addGuestTab, answerOffer, declineGuest, endVisit, guestCookie, guestOffer, guestSession, guestTold, isPersonalSave, isProgress, joinSaves, MONTEVIDEO, noteGuest, NOTEBOOK_PHASES, openLessons,
+  OWNER_KEY, QUESTION, settleLearningOwner, signedInOwner, stillVisiting, tellGuest, VISITOR, VOYAGE, type Disk } from "../../lib/yo/learningOwner";
+import { GUEST_WORDS } from "../../lib/yo/guestVisit";
 import { learningOwnerScript, target } from "../../scripts/build-learning-owner.mjs";
 import { phases } from "../../lib/yo/spanish/valeriaPreview/course";
 import { arrivalKey } from "../../lib/yo/spanish/montevideoArrival";
@@ -149,7 +151,7 @@ test("closing a visit survives an interruption and a full device, and shows noth
     assert.deepEqual(d.open(), {}, "step " + steps); for (const value of [...Object.values(lia), "Lia"]) assert.ok(closed(d).includes(value), value);
   }
   // No room to put them away: the page says so instead of opening them.
-  const tight = disk(4600); settleLearningOwner(tight, VISITOR); noteGuest(tight, S1, NOW); tight.setItem(answer, "A".repeat(4440));
+  const tight = disk(4630); settleLearningOwner(tight, VISITOR); noteGuest(tight, S1, NOW); tight.setItem(answer, "A".repeat(4440));
   assert.equal(noteGuest(tight, S2, NOW), "full"); assert.equal(tight.getItem(answer)?.length, 4440, "nothing lost");
   assert.equal(noteGuest(tight, S2, NOW + MINUTE), "full", "and it says so again");
 });
@@ -195,6 +197,41 @@ test("on a shared device: one page after another, tab by tab", t => {
   answerOffer(visit, true); assert.deepEqual([b.local.open(), visit.tab.open()], [{ [answer]: "Sono Zoé" }, { "yo.test-pass.x": "Zoé" }]);
   b.signIn(null); visit = b.open("second"); assert.deepEqual([b.local.open(), visit.tab.open()], [{}, {}]);
   for (const kept of ["Ciao, sono Lia", "Sono Max"]) assert.ok(closed(b.local).includes(kept), "kept on the device");
+});
+
+test("« Terminer ma visite » closes this visit for everyone, and nothing else", t => {
+  const b = browser(t);
+  // Ana's own lessons wait on her shelf throughout.
+  b.signIn(ANA); b.open(); b.local.setItem(answer, "Sono Ana"); b.signIn(null);
+  let visit = b.open(); b.local.setItem(answer, "Ciao, sono Lia"); visit.tab.setItem("yo.test-pass.x", "Lia, half done");
+  const before = b.jar.get("pratiqo_guest");
+  endVisit(visit); assert.deepEqual([b.local.open(), visit.tab.open(), b.jar.has("pratiqo_guest")], [{}, {}, false], "closed at once");
+  // A lesson still on the screen saves a moment later: that stays closed too.
+  b.local.setItem(answer, "Ciao, sono Lia e scrivo ancora");
+  visit = b.open(); assert.deepEqual([b.local.open(), visit.tab.open()], [{}, {}], "the next person starts empty"); assert.notEqual(b.jar.get("pratiqo_guest"), before);
+  for (const id of [BEN, ANA]) { b.signIn(id); visit = b.open(); assert.equal(visit.offer, null, "nobody is offered an ended visit"); }
+  assert.deepEqual(b.local.open(), { [answer]: "Sono Ana" });
+  assert.ok(closed(b.local).includes("Ciao, sono Lia"), "kept on the device, as the privacy policy says");
+  // A signed-in person has no visit to end, and an old page cannot end someone else's.
+  endVisit(visit); assert.deepEqual(b.local.open(), { [answer]: "Sono Ana" });
+  b.signIn(null); const old = b.open(); b.signIn(ANA); b.open(); endVisit(old); assert.deepEqual(b.local.open(), { [answer]: "Sono Ana" });
+  b.signIn(null); const first = b.open(); b.clock.now += 121 * MINUTE; b.open("second"); b.local.setItem(answer, "Sono Max"); endVisit(first);
+  assert.deepEqual(b.local.open(), { [answer]: "Sono Max" }, "a page left open from an earlier visit");
+});
+
+test("the notice and Yoppo's offer are said once per visit, and again to the next person", t => {
+  const b = browser(t), said = () => { const { notice, offer } = guestTold(); return [notice, offer]; };
+  b.open(); assert.deepEqual(said(), [false, ""]);
+  tellGuest({ notice: true }); tellGuest({ offer: "due" }); b.clock.now += 30 * MINUTE; b.open("second"); assert.deepEqual(said(), [true, "due"], "the offer waits through a reload, in any tab");
+  tellGuest({ offer: "done" }); b.clock.now += 100 * MINUTE; b.open(); assert.deepEqual(said(), [true, "done"], "« Plus tard » lasts the whole visit");
+  b.clock.now += 121 * MINUTE; b.open(); assert.deepEqual(said(), [false, ""], "the next visit is someone else");
+  tellGuest({ notice: true, offer: "done" }); endVisit(b.open()); b.open(); assert.deepEqual(said(), [false, ""]);
+  // Being told something is not a sign of life, and says nothing once the visit is over.
+  const at = () => (JSON.parse(b.local.getItem("pratiqo.learning-guest.v1")!) as { at: number }).at, was = at();
+  b.clock.now += 5 * MINUTE; tellGuest({ notice: true }); assert.equal(at(), was);
+  endVisit(b.open()); tellGuest({ notice: true }); assert.deepEqual(said(), [false, ""]);
+  assert.equal(GUEST_WORDS.fr.notice.join(""), "En mode invité, tu repars à zéro à ta prochaine visite. Connecte-toi pour conserver ta progression.");
+  assert.deepEqual([GUEST_WORDS.fr.offer[3], GUEST_WORDS.fr.end], ["Plus tard", "Terminer ma visite"]);
 });
 
 test("on a device used before this protection, no page opens the older lessons", t => {
@@ -271,8 +308,8 @@ test("signing back in keeps whichever Montevideo save goes further, and never an
   const trip = (n: number, s: number) => JSON.stringify({ visited: Array(n).fill(0), stamped: Array(s).fill(0) });
   for (const [key, less, more] of [[place, at(1, "quiz"), at(2, "guide")], [game, old, far], [MONTEVIDEO.arrival, '{"step":1}', '{"step":4}'], [MONTEVIDEO.trip, trip(1, 0), trip(1, 1)],
     ["yopratiqo.public.montevideo.1", '{"log":{"1-0":{"i":3}}}', '{"log":{"1-0":{"i":3},"1-1":{"i":1}}}']]) {
-    assert.equal(furtherSave(key, less, more), more); assert.equal(furtherSave(key, more, less), more);
-    assert.equal(furtherSave(key, more, "damaged{"), more); assert.equal(furtherSave(key, "damaged{", less), less);
+    assert.equal(joinSaves(key, less, more), more); assert.equal(joinSaves(key, more, less), more);
+    assert.equal(joinSaves(key, more, "damaged{"), more); assert.equal(joinSaves(key, "damaged{", less), less);
   }
   const d = disk();
   settleLearningOwner(d, ANA); d.setItem(place, at(2, "guide")); d.setItem(answer, "Ana");
@@ -284,6 +321,59 @@ test("signing back in keeps whichever Montevideo save goes further, and never an
   for (const kept of ["visitor", at(2, "guide")]) assert.ok(Object.values(d.all()).includes(kept), "the other copy is kept aside, not deleted");
   settleLearningOwner(d, BEN);
   assert.deepEqual(d.open(), {});
+});
+
+/** The published Montevideo voyage's own check of a save, on its real lessons: a save it refuses would not open. */
+function voyageRules() {
+  const window: { weekData?: { weeks: unknown[]; sessions: unknown[][] }; yoJourney?: { validate(save: unknown, weeks: unknown[], session: (week: number, day: number) => unknown[]): unknown } } = {};
+  for (const file of ["montevideo/week.js", "journey.js"]) runInNewContext(readFileSync("public/voyages/" + file, "utf8"), { window });
+  const { weekData, yoJourney } = window, session = (_week: number, day: number) => weekData!.sessions[day];
+  // The rules run apart from this file, so what they check has to be made there too.
+  const validate = (save: unknown, weeks: unknown[], lessons: typeof session) => { yoJourney!.validate(runInNewContext("(" + JSON.stringify(save) + ")"), weeks, lessons); return save; };
+  return { validate, weeks: weekData!.weeks, session };
+}
+test("a stamp earned without an account survives a yes, when both had already finished the five days", () => {
+  const { validate, weeks, session } = voyageRules(), KEY = "yopratiqo.public.montevideo.1";
+  type Save = { week: number; muted: boolean; log: Record<string, { i: number; done: boolean; text: Record<string, string> }>; seals: Record<string, number>; tests: Record<string, unknown>; cards: Record<string, { due: number; box: number }> };
+  /** A real save: `days` finished in week 1, signed by whoever wrote it. */
+  const voyage = (name: string, days: number[], more: Partial<Save> = {}, steps = Infinity): string => JSON.stringify(validate({ week: 1, muted: false, tests: {}, cards: {}, seals: {},
+    log: Object.fromEntries(days.map(j => { const length = session(1, j).length, i = Math.min(length, steps); return ["1-" + j, { i, done: i === length, missed: [], notes: {}, help: {}, text: { 0: name + " " + j } }]; })), ...more }, weeks, session));
+  const all = [0, 1, 2, 3, 4], opened = (d: Disk) => validate(JSON.parse(d.getItem(KEY)!), weeks, session) as Save;
+  /** Ana's save on the device, then a visit's, then Ana signs in and answers. */
+  const answered = (ana: string, visit: string, yes = true) => {
+    const d = disk(); settleLearningOwner(d, ANA); d.setItem(KEY, ana); settleLearningOwner(d, VISITOR); noteGuest(d, S1, NOW); d.setItem(KEY, visit); settleLearningOwner(d, ANA);
+    if (yes) assert.ok(addGuestLessons(d, ANA, guestOffer(d, ANA, S1, NOW)!, S1, NOW)); else declineGuest(d, ANA, NOW);
+    return d;
+  };
+  const five = voyage("Ana", all), stamped = voyage("visitor", all, { seals: { 1: 1700 } });
+  let d = answered(five, stamped);
+  assert.deepEqual(opened(d).seals, { 1: 1700 }, "the stamp is Ana's now");
+  assert.equal(opened(d).log["1-2"].text[0], "Ana 2", "her own messages stay");
+  for (const copy of [five, stamped]) assert.ok(Object.values(d.all()).includes(copy), "both saves are kept as they were");
+  // Whichever side has the stamp, it stays, with its first date. A no brings nothing.
+  assert.deepEqual(opened(answered(stamped, five)).seals, { 1: 1700 });
+  assert.deepEqual(opened(answered(stamped, voyage("visitor", all, { seals: { 1: 9 } }))).seals, { 1: 1700 });
+  d = answered(five, stamped, false); assert.equal(d.getItem(KEY), five); assert.deepEqual(opened(d).seals, {});
+  // Nothing new: the save is not rewritten.
+  assert.equal(answered(stamped, five).getItem(KEY), stamped);
+
+  // Days done by both add up, day by day, and stamps never appear alone.
+  const mixed = opened(answered(voyage("Ana", [0, 1, 2]), voyage("visitor", [0, 3, 4], { cards: { mate: { due: 5, box: 1 } } })));
+  assert.deepEqual(all.map(j => mixed.log["1-" + j].text[0]), ["Ana 0", "Ana 1", "Ana 2", "visitor 3", "visitor 4"]); assert.deepEqual(mixed.seals, {}); assert.equal(mixed.cards.mate.box, 1);
+  assert.equal(opened(answered(voyage("Ana", [0], {}, 2), voyage("visitor", [0]))).log["1-0"].text[0], "visitor 0", "the day that goes further");
+  const quiz = (i: number) => ({ tests: { 1: { i, errors: [], notes: {}, text: {}, help: {}, missed: [], done: false } } });
+  assert.equal((opened(answered(voyage("Ana", all, quiz(2)), voyage("visitor", all, quiz(4)))).tests[1] as { i: number }).i, 4);
+  assert.deepEqual(opened(answered(stamped, voyage("visitor", all, quiz(4)))).tests, {}, "a stamp already earned needs no quiz");
+
+  // The tab closes at any moment: the next page finds the stamp all the same.
+  for (let after = 0; after < 12; after++) {
+    const d = disk(); settleLearningOwner(d, ANA); d.setItem(KEY, five); settleLearningOwner(d, VISITOR); noteGuest(d, S1, NOW); d.setItem(KEY, stamped); settleLearningOwner(d, ANA);
+    let left = after; const step = () => { if (left-- <= 0) throw Error("tab closed"); };
+    const stop: Disk = { get length() { return d.length; }, key: d.key, getItem: d.getItem, removeItem(k) { step(); d.removeItem(k); }, setItem(k, v) { step(); d.setItem(k, v); } };
+    const offer = guestOffer(d, ANA, S1, NOW)!; try { addGuestLessons(stop, ANA, offer, S1, NOW); } catch { /* The tab was closed here. */ }
+    const again = guestOffer(d, ANA, S1, NOW); if (again) addGuestLessons(d, ANA, again, S1, NOW);
+    assert.deepEqual(opened(d).seals, { 1: 1700 }, "closed after " + after);
+  }
 });
 
 test("an interrupted change is completed, and a full device never opens someone else's lessons", () => {
@@ -353,6 +443,7 @@ test("the standalone voyages run the same rules, before they read a lesson", asy
     const page = readFileSync(`public/voyages/${city}/index.html`, "utf8"), code = readFileSync(`public/voyages/${city}/voyage.js`, "utf8");
     assert.ok(page.indexOf("../owner.js") > 0 && page.indexOf("../owner.js") < page.indexOf('src="voyage.js"'));
     assert.match(code, new RegExp(`yopratiqo\\.public\\.${city}\\.1`)); assert.match("yopratiqo.public." + city + ".1", VOYAGE);
+    assert.match(code, /if\(!replay\)window\.dispatchEvent\(new Event\('yo-mission-done'\)\)/, "a finished day may bring Yoppo's offer");
     assert.equal(code.match(/localStorage\./g)?.length, code.match(/yoLearner\?\.check\(\);localStorage|yoLearner\?\.check\(\);return localStorage/g)?.length, "every read and save checks the person");
   }
   assert.deepEqual(QUESTION.fr.question, ["Continuer ton apprentissage?", "Tu as commencé un parcours sur cet appareil. Veux-tu l’ajouter à ton compte?", "Ajouter ma progression", "Continuer sans importer"]);

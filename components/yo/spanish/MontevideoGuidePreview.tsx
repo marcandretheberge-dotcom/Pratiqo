@@ -12,6 +12,7 @@ import { tapProgressKey } from "@/lib/yo/practice/tapProgress";
 import { buildYoLocaleHref, t } from "@/lib/yo/localize";
 import { cultureQuiz, practice, previewKey, recording, restorePreview, route, type Place, type Phase } from "@/lib/yo/spanish/valeriaPreview/course";
 import type { YoLocale } from "@/lib/yo/types";
+import { missionDone } from "@/lib/yo/guestVisit";
 
 export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale; learner?:boolean}) {
   const bookmark = learner ? "yo:montevideo:audio-notebook:v1" : previewKey;
@@ -81,7 +82,7 @@ export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale;
           {archive.map(s=><div key={s} className="space-y-2 border-t py-3"><p lang="es"><b>{stopCaption(s)?.speaker ?? "Yoppo"}: </b>{s}</p>{speak(s)}</div>)}</details>}
       </> : game ? <TapGame key={gameKey(phase)} gameId={gameKey(phase)} language="es" locale={locale} singleTap
         rounds={phase==="practice"?practice(stop,locale):cultureQuiz(stop)} focus={{label:stop.name,active:true,open:()=>setOpen(true),close:()=>setOpen(false),
-          speakModelAfterCue:true,audio:(s,f)=>speak(s,true,f)}} onComplete={()=>move(phase==="practice"?"fact1":"done")}/>
+          speakModelAfterCue:true,audio:(s,f)=>speak(s,true,f)}} onComplete={()=>{if(phase==="practice")return move("fact1");move("done");if(learner)missionDone();}}/>
       : phase==="fact1"||phase==="fact2" ? <section key={phase} className="space-y-5">
         <p className="inline-flex items-center gap-2 font-bold"><BookOpen size={17}/>{L("Carnet de Yoppo","Yoppo’s notebook","Cuaderno de Yoppo")} · {phase==="fact1"?1:2}/2</p>
         <p className="text-xl leading-relaxed" lang="es">{fact.es}</p>{speak(fact.es,true)}{tr(fact)}

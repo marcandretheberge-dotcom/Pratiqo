@@ -20,9 +20,9 @@ Les règles sont dans `lib/yo/learningOwner.ts`. Elles sont appliquées à deux 
 | Retour de la première personne | Elle retrouve tout |
 | Visiteur qui se connecte pendant sa visite | **Rien n’est ajouté automatiquement.** La question ci-dessous est posée avant d’ouvrir la leçon |
 | Réponse « Continuer sans importer » | Le compte ouvre ses propres leçons. Celles de la visite refusée sont **fermées pour tout le monde**, aussi après la déconnexion. La visite suivante est nouvelle : ses propres leçons peuvent être proposées normalement |
-| Réponse « Ajouter ma progression » | Les leçons rejoignent ce compte, une seule fois. Si le compte en avait déjà : Montevideo ouvre la sauvegarde la plus avancée, ailleurs celle du compte reste ouverte, et l’autre est toujours conservée à part |
+| Réponse « Ajouter ma progression » | Les leçons rejoignent ce compte, une seule fois. Si le compte en avait déjà : le carnet de Montevideo ouvre la sauvegarde la plus avancée ; les voyages de Bologne et de Montevideo **réunissent les deux**, jour par jour, et gardent tous les tampons, cartes et paires ; ailleurs, celle du compte reste ouverte. Les sauvegardes d’origine sont toujours conservées à part |
 | Question laissée sans réponse | Seul le premier compte interrogé peut encore répondre ; le compte suivant n’est pas interrogé |
-| Visite sans compte terminée : navigateur fermé, ou deux heures sans activité | Ses leçons sont **fermées pour tout le monde**. La personne suivante, avec ou sans compte, commence à zéro. Une page restée ouverte se ferme aussi |
+| Visite sans compte terminée : « Terminer ma visite », navigateur fermé, ou deux heures sans activité | Ses leçons sont **fermées pour tout le monde**. La personne suivante, avec ou sans compte, commence à zéro. Une page restée ouverte se ferme aussi |
 | Leçons d’avant la protection, sans propriétaire connu | **Cachées à tout le monde**, même à la première visite sans compte. Elles restent sur l’appareil, rien n’est effacé |
 | Hors ligne ou connexion expirée | Ce n’est pas une déconnexion : rien ne disparaît |
 | Deux onglets | L’autre onglet ferme la leçon ouverte |
@@ -46,6 +46,16 @@ Exemple : une enfant apprend sans compte sur l’iPad familial, puis un parent s
 
 Pour reconnaître la visite, un témoin nécessaire (`pratiqo_guest`) contient un numéro au hasard, sans aucune donnée sur la personne. Il disparaît normalement à la fermeture du navigateur. Certains navigateurs rouvrent leur dernière session avec ses témoins : c’est pourquoi la visite se termine aussi après deux heures sans activité. Le texte proposé pour la politique de confidentialité (section 7.1, en français, en anglais et en espagnol) est dans cette même demande : il serait publié en même temps que la protection, une fois relu. Mettre aussi à jour la date du document ce jour-là.
 
+### Sans compte : commencer tout de suite
+
+Règle approuvée le 30 décembre 2026 pour la première version Web : on apprend sans compte, et chaque nouvelle visite part de zéro. Les leçons d’une visite précédente ne sont jamais importées.
+
+1. **Avis discret avant la première leçon.** « En mode invité, tu repars à zéro à ta prochaine visite. Connecte-toi pour conserver ta progression. » Une bande en haut de la page, jamais une fenêtre. « Compris » la ferme pour toute la visite ; dans un voyage, commencer la séance la ferme aussi.
+2. **L’offre de Yoppo après la première mission réussie.** « Garder ma progression » mène à la connexion, puis à la question ci-dessus. Après « Plus tard », rien n’est redemandé pendant cette visite, même dans un autre onglet. L’offre attend la fin du film et des autres fenêtres. Elle dit « sur cet appareil » : la promesse d’un deuxième appareil attend la synchronisation.
+3. **« Terminer ma visite »**, au bas de chaque page YoPratiqo et des voyages, et dans le menu des pages qui en ont un. Après une confirmation, les leçons se ferment pour tout le monde, dans tous les onglets, et aucun compte ne peut les recevoir. Rien n’est effacé du navigateur : la page le dit, et explique comment le faire.
+
+Une « mission réussie » : une leçon ou une escale terminée, ou une séance terminée dans un voyage. Rejouer une séance ne compte pas. Les textes et le signal sont dans `lib/yo/guestVisit.ts`, l’écran dans `components/yo/GuestVisit.tsx`, et la version des voyages dans `lib/yo/learningOwner.page.ts`.
+
 ### Ce que cette règle coûte
 
 1. **Le jour de la mise en ligne**, la progression gardée seulement dans le navigateur disparaît de l’écran pour tout le monde. Ce qui est déjà enregistré dans un compte revient.
@@ -53,7 +63,9 @@ Pour reconnaître la visite, un témoin nécessaire (`pratiqo_guest`) contient u
 3. **Refuser l’ajout ferme ces leçons pour tout le monde**, y compris pour la personne qui les a faites sans compte.
 4. Les leçons fermées occupent de la place dans le navigateur. Sur un appareil très partagé, elles peuvent finir par le remplir ; la page affiche alors un message clair au lieu d’ouvrir les leçons de quelqu’un d’autre.
 
-Ces effets viennent de la règle demandée : ne jamais montrer ni donner des réponses dont on ne connaît pas l’auteur. Rien n’est supprimé, donc une récupération reste possible si une meilleure preuve d’appartenance est trouvée. Pour adoucir le point 2, on pourra inviter à créer un compte avant la fin de la visite.
+Ces effets viennent de la règle demandée : ne jamais montrer ni donner des réponses dont on ne connaît pas l’auteur. Rien n’est supprimé, donc une récupération reste possible si une meilleure preuve d’appartenance est trouvée. L’avis et l’offre de Yoppo adoucissent le point 2.
+
+**Corrigé après la quatrième relecture :** un compte et un visiteur avaient chacun terminé les cinq jours d’un voyage, et le visiteur venait de gagner son tampon. L’ajout gardait une seule des deux sauvegardes, donc le tampon pouvait disparaître. Les deux sont maintenant réunies.
 
 **Corrigé après la troisième relecture :** jusque-là, toutes les personnes sans compte partageaient les mêmes leçons. La suivante voyait donc les réponses de la précédente après un refus ou une visite terminée, et un seul refus bloquait toutes les visites suivantes.
 
@@ -65,12 +77,13 @@ La version destinée à l’App Store (branche `claude/yo-app-store-ready`) rang
 
 La bannière de témoins (en ligne depuis juin) écrivait une valeur d’essai à chaque lecture. Deux onglets Pratiqo ouverts se réveillaient donc sans fin, environ 30 000 fois par seconde, jusqu’à faire planter le navigateur d’essai. Lire le choix n’écrit plus rien. C’est un commit séparé, qui peut être repris seul.
 
-**Limite honnête :** les leçons rangées restent dans le navigateur, sans date d’expiration, jusqu’à ce que la personne efface les données du site. Le site ne les montre plus, mais une personne qui sait inspecter un navigateur pourrait les lire. Sur un ordinateur public, il faudra une option « Effacer de cet appareil », utile seulement une fois la sauvegarde dans le compte en place.
+**Limite honnête :** les leçons rangées restent dans le navigateur, sans date d’expiration, jusqu’à ce que la personne ou le navigateur les efface. La section 12 de la politique de confidentialité le précise maintenant. Le site ne les montre plus, mais une personne qui sait inspecter un navigateur pourrait les lire. Sur un ordinateur public, il faudra une option « Effacer de cet appareil », utile seulement une fois la sauvegarde dans le compte en place.
 
 ## Vérifié
 
-- `tests/yo/learningOwner.test.ts` : accord, refus, nouvelle visite après un refus, visite terminée, session de navigateur rouverte, question sans réponse, leçons sans propriétaire, interruption, appareil plein, et `owner.js` à jour.
-- `tests/yo/learningOwner.browser.mjs` : vraies pages, moteurs de Safari et de Chrome. Un visiteur et deux comptes ; carnet de Montevideo, allemand écrit, voyages de Bologne et de Montevideo ouverts directement ; plusieurs onglets ; fermeture et réouverture du navigateur ; visite terminée sur une page restée ouverte ; première visite sans compte avec d’anciennes réponses ; deuxième compte après un refus ; réponse hors ligne ; connexion expirée ; fenêtre de l’application.
+- `tests/yo/learningOwner.test.ts` : accord, refus, nouvelle visite après un refus, visite terminée, session de navigateur rouverte, question sans réponse, leçons sans propriétaire, interruption, appareil plein, tampon gagné sans compte, avis et offre dits une seule fois par visite, visite terminée par la personne, et `owner.js` à jour.
+- `tests/yo/learningOwner.browser.mjs` : vraies pages, moteurs de Safari et de Chrome. Un visiteur et deux comptes ; carnet de Montevideo, allemand écrit, voyages de Bologne et de Montevideo ouverts directement ; plusieurs onglets ; fermeture et réouverture du navigateur ; visite terminée sur une page restée ouverte ; première visite sans compte avec d’anciennes réponses ; deuxième compte après un refus ; réponse hors ligne ; connexion expirée ; fenêtre de l’application ; avis, offre de Yoppo, « Plus tard » et « Terminer ma visite » dans les leçons et les deux voyages.
+- `tests/yo/journeyReplies.test.mjs` et `tests/yo/journeyPassport.test.mjs` : sur un écran de 320 × 568, le bouton de la séance reste au-dessus de la barre du bas malgré l’avis.
 - `tests/privacy/cookieConsent.test.ts` : lire le choix des témoins n’écrit rien.
 - Reste à faire par une personne : un vrai iPhone, avec de vraies connexions Google et Apple.
 

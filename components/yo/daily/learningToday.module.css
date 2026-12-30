@@ -1,4 +1,4 @@
-.shell { height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #f5f4ec; color: #243b31; }
+.shell { height: calc(100dvh - var(--yo-guest-notice, 0px)); min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #f5f4ec; color: #243b31; }
 .shell > header { flex: 0 0 auto; }
 .page { flex: 1; min-height: 0; width: min(100%, 1200px); margin: 0 auto; padding: 24px 28px 0; display: flex; flex-direction: column; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 18px; }

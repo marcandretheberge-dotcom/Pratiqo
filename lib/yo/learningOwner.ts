@@ -104,7 +104,7 @@ function reached(key: string, raw: string): number | null {
     const save = JSON.parse(raw);
     if (key.startsWith(MONTEVIDEO.games)) return count(save.position);
     if (key === MONTEVIDEO.arrival) return count(save.step);
-    if (VOYAGE.test(key)) return Object.values<{ i: number }>(save.log).reduce((steps, day) => steps + day.i, 0);
+    if (VOYAGE.test(key)) return count(Object.values<{ i: number }>(save.log).reduce((steps, day) => steps + day.i, 0));
     if (key === MONTEVIDEO.trip) return save.visited.length + save.stamped.length;
     if (key === MONTEVIDEO.notebook) {
       const phase = NOTEBOOK_PHASES.indexOf(save.phase);
@@ -114,26 +114,49 @@ function reached(key: string, raw: string): number | null {
   } catch { return VOYAGE.test(key) || key.startsWith(MONTEVIDEO.games) || Object.values<string>(MONTEVIDEO).includes(key) ? -1 : null; }
 }
 
-/** The save that is further along, where that is certain. Otherwise null: the account's copy stays open. */
-export function furtherSave(key: string, account: string, visitor: string): string | null {
+type Step = { i: number; done?: boolean };
+type Voyage = { week: number } & Partial<Record<"log" | "tests" | "seals" | "cards" | "pairs", Record<string, unknown>>>;
+/**
+ * Two saves of one voyage become one. Each day, and each quiz, keeps the copy that goes further; every stamp
+ * stays, even when both people did the same days. Equal: the account's own words stay.
+ */
+function joinVoyages(account: string, visitor: string): string {
+  const save = JSON.parse(account) as Voyage, theirs = JSON.parse(visitor) as Voyage;
+  for (const part of ["log", "seals", "tests", "cards", "pairs"] as const) {
+    for (const [name, value] of Object.entries(theirs[part] ?? {})) {
+      const own = save[part]?.[name], steps = value as Step;
+      // A stamp ends its quiz.
+      if (part === "tests" && save.seals?.[name]) continue;
+      const further = part === "log" || part === "tests" ? steps.i > (own as Step)?.i || !!steps.done && !(own as Step)?.done : false;
+      if (own === undefined || further) (save[part] ??= {})[name] = value;
+    }
+  }
+  if (theirs.week > save.week) save.week = theirs.week;
+  const joined = JSON.stringify(save);
+  return joined === JSON.stringify(JSON.parse(account)) ? account : joined;
+}
+/** What opens when an account and a visit both have this save, where that is certain. Otherwise null: the account's copy stays open. */
+export function joinSaves(key: string, account: string, visitor: string): string | null {
   const mine = reached(key, account), theirs = reached(key, visitor);
-  return mine === null || theirs === null ? null : theirs > mine ? visitor : account;
+  if (mine === null || theirs === null) return null;
+  return VOYAGE.test(key) && mine >= 0 && theirs >= 0 ? joinVoyages(account, visitor) : theirs > mine ? visitor : account;
 }
 
 const shelfOf = (owner: string) => SHELF + owner + ".";
 const onShelf = (disk: Disk, owner: string) => names(disk).filter(name => name.startsWith(shelfOf(owner)))
   .map(name => ({ name, key: name.slice(shelfOf(owner).length), saved: disk.getItem(name) ?? "" }));
 
-/** Open one shelved save for `owner`. When both exist, the further one opens and the other is kept aside. */
+/** Open one shelved save for `owner`. When both exist, they are joined or the further one opens. A copy that doesn't open as it was is kept aside. */
 function open(disk: Disk, owner: string, { name, key, saved }: { name: string; key: string; saved: string }, mineIsShelved: boolean) {
   const current = disk.getItem(key);
   if (current === null || current === saved) return void rename(disk, name, key, saved);
   const mine = mineIsShelved ? saved : current, other = mineIsShelved ? current : saved;
-  const best = furtherSave(key, mine, other) ?? mine;
-  const spare = best === mine ? other : mine;
-  let aside = ASIDE + owner + "." + key;
-  while (![null, spare].includes(disk.getItem(aside))) aside += "+";
-  try { disk.setItem(aside, spare); } catch { return; }
+  const best = joinSaves(key, mine, other) ?? mine;
+  for (const spare of [mine, other].filter(copy => copy !== best)) {
+    let aside = ASIDE + owner + "." + key;
+    while (![null, spare].includes(disk.getItem(aside))) aside += "+";
+    try { disk.setItem(aside, spare); } catch { return; }
+  }
   rename(disk, name, key, best);
 }
 
@@ -154,14 +177,18 @@ export function settleLearningOwner(disk: Disk, owner: string): Settled {
 
 // The visit without an account that the visitor's lessons belong to: its browser session, its last
 // sign of life, and the account that was asked about them. No session: that visit is over.
-type Guest = { session: string; at: number; asked: string };
+// Also what the person was already told (./guestVisit.ts), so that it is said once per visit.
+type Told = { notice: boolean; offer: "" | "due" | "done" };
+type Guest = { session: string; at: number; asked: string } & Told;
+const newGuest = (session = "", at = 0): Guest => ({ session, at, asked: "", notice: false, offer: "" });
 const MINUTE = 60 * 1000, SESSION = 120 * MINUTE;
 function readGuest(disk: Disk): Guest {
   try {
-    const { session, at, asked } = JSON.parse(disk.getItem(GUEST) ?? "") as Record<string, unknown>;
-    if (typeof session === "string" && typeof at === "number" && typeof asked === "string") return { session, at, asked };
+    const { session, at, asked, notice, offer } = JSON.parse(disk.getItem(GUEST) ?? "") as Record<string, unknown>;
+    if (typeof session === "string" && typeof at === "number" && typeof asked === "string")
+      return { session, at, asked, notice: notice === true, offer: offer === "due" || offer === "done" ? offer : "" };
   } catch { /* Nothing noted. */ }
-  return { session: "", at: 0, asked: "" };
+  return newGuest();
 }
 const writeGuest = (disk: Disk, guest: Guest) => disk.setItem(GUEST, JSON.stringify(guest));
 const ongoing = (guest: Guest, session: string, now: number, limit = SESSION) =>
@@ -184,7 +211,7 @@ export function noteGuest(disk: Disk, session: string, now = Date.now(), limit =
   const guest = readGuest(disk);
   if (ongoing(guest, session, now, limit)) writeGuest(disk, { ...guest, at: now });
   // Only when everything is put away may the next visit begin. An interrupted change is completed by the next call.
-  else if (closeVisit(disk, now)) writeGuest(disk, { session, at: now, asked: "" });
+  else if (closeVisit(disk, now)) writeGuest(disk, newGuest(session, now));
   else return "full";
   return "ready";
 }
@@ -217,7 +244,7 @@ export function guestOffer(disk: Disk, owner: string, session: string, now = Dat
 /** No: this visit is over, and its lessons are closed for everyone. The next visit is a new one, with its own question. */
 export function declineGuest(disk: Disk, owner: string, now = Date.now()): void {
   if (disk.getItem(OWNER_KEY) !== owner) return;
-  writeGuest(disk, { session: "", at: 0, asked: "" });
+  writeGuest(disk, newGuest());
   closeVisit(disk, now);
 }
 /** The person said yes. Does nothing if the account, the visit or the lessons they were asked about changed meanwhile. */
@@ -283,6 +310,21 @@ export function answerOffer(visit: Visit, add: boolean, supabaseUrl?: string): v
     else if (!addGuestLessons(localStorage, visit.owner, visit.offer, guestSession(document.cookie))) return;
     else addGuestTab(sessionStorage, visit.owner);
   } catch { return; /* Nothing was decided: same. */ }
+  document.cookie = guestCookie("", location.protocol === "https:");
+}
+/** What this visit was already told. Without storage, every page starts over. */
+export function guestTold(): Told {
+  try { return readGuest(localStorage); } catch { return newGuest(); }
+}
+export function tellGuest(told: Partial<Told>): void {
+  try { const guest = readGuest(localStorage); if (guest.session) writeGuest(localStorage, { ...guest, ...told }); } catch { /* No storage. */ }
+}
+/** « Terminer ma visite »: closes this visit now, exactly as time would have. Nothing is sent, and nothing is deleted. */
+export function endVisit(visit: Visit, supabaseUrl?: string): void {
+  // Someone signed in meanwhile, in another tab: their lessons are not this visit's to close.
+  if (visit.owner !== VISITOR || personNow(supabaseUrl) !== visit.person) return;
+  // On a full device the rest is put away by the next page, before it opens anything.
+  for (const disk of [() => localStorage, () => sessionStorage]) try { declineGuest(disk(), VISITOR); } catch { /* No storage. */ }
   document.cookie = guestCookie("", location.protocol === "https:");
 }
 /** Calls `over` once the lessons on screen no longer belong to the person in front of it. Returns how to stop. */

@@ -209,3 +209,12 @@ button:focus-visible,summary:focus-visible{outline:3px solid #1562a0;outline-off
   .welcome .briefing .headline{font-size:26px}
 }
 .learner-question h2{font-size:24px;line-height:1.2;margin:0 0 10px}.learner-question p,.learner-question small{font-size:16px;line-height:1.45;margin:0 0 14px;display:block}.learner-question div{display:grid;gap:10px}.learner-question button{min-height:48px}
+/* Without an account: see lib/yo/guestVisit.ts. */
+.learner-question img{height:96px;display:block;margin:0 auto 8px}.learner-question a.primary,.guest-ended a.primary{display:flex;align-items:center;justify-content:center;min-height:50px;text-decoration:none;font-weight:660;color:#fff}.learner-question button.second{justify-content:center;text-align:center}
+.guest-notice{display:flex;align-items:center;gap:12px;padding:max(2px,env(safe-area-inset-top)) var(--edge) 2px;background:var(--sea);font-size:14px;line-height:1.35}.guest-notice p{flex:1;padding:6px 0}.guest-notice a,.guest-notice button{font-weight:700;color:var(--deep)}.guest-notice button{flex:none;min-height:44px}
+/* The day's button stays above the bottom bar on the smallest phones, and the passport keeps its room. */
+@media(max-height:640px) and (max-width:799px){.guest-notice~#app .trip-map .postcard{height:104px}}
+body:has(.passport)>.guest-notice{display:none}
+.guest-foot{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;padding:4px var(--edge) max(4px,env(safe-area-inset-bottom));font-size:14px}.guest-foot a,.guest-foot button{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--deep);text-decoration:underline;text-underline-offset:3px}
+.guest-ended{padding-block:64px}.guest-ended h1{outline:none}
+@media print{.guest-notice,.guest-foot{display:none}}

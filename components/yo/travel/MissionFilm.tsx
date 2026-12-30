@@ -1,4 +1,6 @@
 "use client";
+import { useEffect } from "react";
+import { missionDone } from "@/lib/yo/guestVisit";
 import type { YoLocale } from "@/lib/yo/types";
 import { filmForMission, missionSceneKey, type MissionCinemaScene } from "@/lib/yo/travelCinema";
 import { CinemaPlayer } from "./CinemaPlayer";
@@ -10,6 +12,8 @@ const labels = {
 };
 
 export function MissionFilm({ scene, locale, onContinue }: { scene: MissionCinemaScene; locale: YoLocale; onContinue: () => void }) {
+  const { kind } = scene;
+  useEffect(() => { if (kind !== "mission-start") missionDone(); }, [kind]);
   const copy = labels[locale], id = `${scene.scope ?? "mission"}:${missionSceneKey(scene)}`;
   return <CinemaPlayer key={id} id={id} film={filmForMission(scene.kind)} locale={locale} missionKind={scene.kind}
     eyebrow={copy[scene.kind]} title={scene.title} caption={scene.detail ?? copy[scene.kind === "mission-start" ? "start" : scene.kind === "mission-success" ? "success" : "souvenir"]}

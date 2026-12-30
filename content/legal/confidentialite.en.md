@@ -118,7 +118,7 @@ Pratiqo uses **cookies**, **local storage**, and similar technologies to operate
 
 These items support sign-in, security, language, and core functionality. They cannot be turned off in the preferences panel without breaking normal use of Pratiqo.
 
-**Learning on YoPratiqo without an account.** A necessary cookie, `pratiqo_guest`, holds a randomly chosen number with no information about you. Its only purpose is to recognize the current visit: your lessons stay open during that visit and, if you sign in, we may ask whether you want to add them to your account. It is not used to recognize you from one visit to the next, or for advertising. It disappears when you answer that question or, normally, when you close the browser. Some browsers, however, reopen the last session with its cookies, so the visit also ends after two hours without activity, and a new number is chosen.
+**Learning on YoPratiqo without an account.** A necessary cookie, `pratiqo_guest`, holds a randomly chosen number with no information about you. Its only purpose is to recognize the current visit: your lessons stay open during that visit and, if you sign in, we may ask whether you want to add them to your account. It is not used to recognize you from one visit to the next, or for advertising. It disappears when you answer that question, when you choose “End my visit” or, normally, when you close the browser. Some browsers, however, reopen the last session with its cookies, so the visit also ends after two hours without activity, and a new number is chosen.
 
 **Lessons saved on the device.** Your progress, your written answers and the time of your last activity are kept in your browser’s **local storage**. If you are signed in, part of your progress, such as completed modules, is also saved in your account. Without an account, your lessons open only during the current visit, and the next visit starts from zero. YoPratiqo keeps the lessons of each account and each visit separate, and does not show you other people’s. **Local storage has no expiry date**: your lessons stay on the device after you sign out or a visit ends, even when YoPratiqo no longer opens them, and someone with access to that browser could find them with technical tools. On a shared or public device, clear the site’s data in your browser to delete them.
 
@@ -225,6 +225,8 @@ We retain your personal information **only as long as reasonably necessary** for
 | Technical and security logs | 90 to 180 days | Fraud detection and debugging |
 | Identity verification data | Account duration + 1 year for status; documents deleted after verification where possible | Compliance and safety |
 | YoPratiqo progress data | Access duration + 1 year | Service delivery and improvement; user rights |
+
+The retention period shown for YoPratiqo progress applies to data kept on our servers. Local copies may remain in your browser until you or the browser erase them, even when they are no longer displayed.
 
 These periods may vary depending on applicable legal obligations, disputes, backups, and technical constraints. When retention is no longer necessary, information is **destroyed, deleted, anonymized, or de-identified**.
 

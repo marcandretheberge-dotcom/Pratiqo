@@ -24,6 +24,7 @@ import { useJapaneseActivityDrafts } from "./useJapaneseActivityDrafts";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
 import { MissionFilm } from "../travel/MissionFilm";
 import { useMissionCinema } from "../travel/useMissionCinema";
+import { missionDone } from "@/lib/yo/guestVisit";
 import { YoSpeechPractice } from "../speech/YoSpeechPractice";
 import { courseSpeechScenario } from "@/lib/yo/shared/speechLanguage";
 import { recordReviewAttempt } from "@/lib/yo/review/store";
@@ -124,6 +125,7 @@ export function JapaneseCoursePlayer({ unit, locale, sources, journeyUnits, fina
   const currentState = currentActivity ? drafts.states[currentActivity.id] ?? initialJapaneseActivityState(currentActivity) : undefined;
   const currentToken = currentActivity ? drafts.tokens[currentActivity.id] : "";
   const counts = japaneseUnitProgress(unit, progress);
+  useEffect(() => { if (counts.complete) missionDone(); }, [counts.complete]);
   const reviewStages = stages.filter((item) => item.activity && progress.results[item.id]?.needsReview);
   const uncompleted = stages.filter((item) => item.activity && !progress.results[item.id]?.passed);
   const { scene, present, finish: finishMission } = useMissionCinema("ja:foundations", { active: ready && allowed });
