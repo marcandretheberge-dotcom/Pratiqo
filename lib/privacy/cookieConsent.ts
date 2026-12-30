@@ -37,11 +37,9 @@ const ANALYTICS_STORAGE_KEYS = ["pratiqo_search_anon_id"] as const;
 function storage(): Storage | null {
   if (typeof window === "undefined") return null;
   try {
-    const s = window.localStorage;
-    const probe = "__pratiqo_cookie_consent_probe__";
-    s.setItem(probe, "1");
-    s.removeItem(probe);
-    return s;
+    // No test write here: reading the choice would wake every other open tab,
+    // which would read it too, and the tabs would answer each other forever.
+    return window.localStorage;
   } catch {
     return null;
   }
@@ -74,9 +72,11 @@ function parseConsent(raw: string | null): CookieConsent | null {
 }
 
 export function readCookieConsent(): CookieConsent | null {
-  const s = storage();
-  if (!s) return null;
-  return parseConsent(s.getItem(COOKIE_CONSENT_STORAGE_KEY));
+  try {
+    return parseConsent(storage()?.getItem(COOKIE_CONSENT_STORAGE_KEY) ?? null);
+  } catch {
+    return null;
+  }
 }
 
 export function hasRecordedCookieConsent(): boolean {
