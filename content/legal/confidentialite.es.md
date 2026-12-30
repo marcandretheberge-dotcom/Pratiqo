@@ -118,7 +118,7 @@ Pratiqo utiliza **cookies**, **almacenamiento local** y tecnologías similares p
 
 Permiten el inicio de sesión, la seguridad, el idioma y el funcionamiento básico. No pueden desactivarse en el panel de preferencias sin afectar el uso normal de Pratiqo.
 
-**Aprender sin cuenta en YoPratiqo.** Una cookie necesaria, `pratiqo_guest`, contiene un número elegido al azar, sin información sobre usted. Solo sirve para reconocer la visita en curso: sus lecciones permanecen abiertas durante esa visita y, si inicia sesión, podemos preguntarle si quiere añadirlas a su cuenta. No sirve para reconocerle de una visita a otra ni para publicidad. Desaparece cuando responde a esa pregunta o, normalmente, al cerrar el navegador. Sin embargo, algunos navegadores vuelven a abrir la última sesión con sus cookies; por eso la visita también termina tras dos horas sin actividad, y se elige un número nuevo.
+**Aprender sin cuenta en YoPratiqo.** Una cookie necesaria, `pratiqo_guest`, contiene un número elegido al azar, sin información sobre usted. Solo sirve para reconocer la visita en curso: sus lecciones permanecen abiertas durante esa visita y, si inicia sesión, podemos preguntarle si quiere añadirlas a su cuenta. No sirve para reconocerle de una visita a otra ni para publicidad. Desaparece cuando responde a esa pregunta, cuando elige «Terminar mi visita» o, normalmente, al cerrar el navegador. Sin embargo, algunos navegadores vuelven a abrir la última sesión con sus cookies; por eso la visita también termina tras dos horas sin actividad, y se elige un número nuevo.
 
 **Lecciones guardadas en el dispositivo.** Su progreso, sus respuestas escritas y la hora de su última actividad se guardan en el **almacenamiento local** de su navegador. Si ha iniciado sesión, una parte de su progreso, como los módulos terminados y las paradas de Montevideo que termine, también se guarda en su cuenta para que la encuentre en otro dispositivo; sus respuestas escritas en las lecciones de Montevideo no. Sin cuenta, sus lecciones solo se abren durante la visita en curso, y la visita siguiente empieza desde cero. YoPratiqo separa las lecciones de cada cuenta y de cada visita, y no muestra las de otras personas. **El almacenamiento local no tiene fecha de caducidad**: sus lecciones permanecen en el dispositivo después de cerrar sesión o de terminar una visita, incluso cuando YoPratiqo ya no las abre, y una persona con acceso a ese navegador podría encontrarlas con herramientas técnicas. En un dispositivo compartido o público, borre los datos del sitio en su navegador para eliminarlas.
 
@@ -225,6 +225,8 @@ Los **plazos de conservación** varían según la naturaleza de la información.
 | Registros técnicos y de seguridad | 90 a 180 días | Detección de fraude y depuración |
 | Datos de verificación de identidad | Duración de la cuenta + 1 año para el estado; documentos eliminados después de la verificación cuando sea posible | Cumplimiento y seguridad |
 | Datos de progreso YoPratiqo | Duración del acceso + 1 año | Prestación y mejora del servicio; derechos del usuario |
+
+El plazo de conservación indicado para el progreso de YoPratiqo se aplica a los datos conservados en nuestros servidores. Las copias locales pueden permanecer en su navegador hasta que usted o el navegador las borren, incluso cuando ya no se muestren.
 
 Estos plazos pueden variar según obligaciones legales aplicables, disputas, copias de seguridad y restricciones técnicas. Cuando la conservación deja de ser necesaria, la información se **destruye, elimina, anonimiza o despersonaliza**.
 

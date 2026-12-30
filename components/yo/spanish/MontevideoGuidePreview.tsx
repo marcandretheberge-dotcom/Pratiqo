@@ -13,6 +13,7 @@ import { buildYoLocaleHref, t } from "@/lib/yo/localize";
 import { cultureQuiz, practice, previewKey, recording, restorePreview, route, type Place, type Phase } from "@/lib/yo/spanish/valeriaPreview/course";
 import type { YoLocale } from "@/lib/yo/types";
 import { getSupabaseClient } from "@/lib/supabase";
+import { missionDone } from "@/lib/yo/guestVisit";
 import { MONTEVIDEO, signedInOwner, VISITOR } from "@/lib/yo/learningOwner";
 import { browserAccount, finishedStops, keepStops, rememberStops } from "@/lib/yo/montevideoAccount";
 import { montevideoStops, NOTEBOOK_COURSE } from "@/lib/yo/spanish/montevideoStops";
@@ -76,6 +77,7 @@ export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale;
     if (!learner) return;
     try { rememberStops(localStorage, NOTEBOOK_COURSE, [stopIds[place.stop]]); } catch { /* The place alone still says it. */ }
     void account.current?.run();
+    missionDone();
   }
   const gameKey = (stage:string,index=place.stop) => bookmark+":"+index+":"+stage;
   function restart() {

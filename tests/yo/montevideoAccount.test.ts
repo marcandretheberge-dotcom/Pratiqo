@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { finishedStops, rememberStops, sendStops, syncStops, waitingStops, type Account } from "../../lib/yo/montevideoAccount";
 import { montevideoStops, NOTEBOOK_COURSE, VOYAGE_COURSE, type MontevideoCourse } from "../../lib/yo/spanish/montevideoStops";
-import { isPersonalSave, MONTEVIDEO, settleLearningOwner, VISITOR, VOYAGE_SAVE, type Disk } from "../../lib/yo/learningOwner";
+import { addGuestLessons, declineGuest, guestOffer, isPersonalSave, MONTEVIDEO, noteGuest, settleLearningOwner, VISITOR, VOYAGE_SAVE, type Disk } from "../../lib/yo/learningOwner";
 import stops from "../../lib/yo/spanish/valeriaPreview/stops.json";
 
 const site = "https://project.supabase.invalid";
@@ -117,6 +117,36 @@ test("without an account nothing is sent", async () => {
   assert.deepEqual(visitor.state.sent, []);
   // Not even with a key at hand while the open lessons are a visitor's.
   visitor.state.id = ANA; assert.equal(await visitor.sync(), false); assert.deepEqual(visitor.state.sent, []);
+});
+
+test("a stamp earned as a guest joins an account whose five days were already done, on every device", async () => {
+  const five = (name: string, seals = {}) => JSON.stringify({ week: 1, muted: false, tests: {}, cards: {}, seals,
+    log: Object.fromEntries([0, 1, 2, 3, 4].map(j => ["1-" + j, { i: 11, done: true, text: { 0: name }, notes: {}, help: {}, missed: [] }])) });
+  const S = "session-0001", now = 1_800_000_000_000, days = montevideoStops[VOYAGE_COURSE].map(([id]) => id).filter(id => id !== "week-1-stamp");
+  for (const yes of [true, false]) {
+    rows.length = 0;
+    const phone = device(ANA), tablet = device(ANA);
+    for (const d of [phone, tablet]) { d.disk.setItem(VOYAGE_SAVE, five("Ana")); assert.equal(await d.sync(VOYAGE_COURSE), true); }
+    assert.deepEqual(phone.saved(ANA, VOYAGE_COURSE), days); phone.finish(salvo); assert.equal(await phone.sync(), true);
+
+    // The guest visit on the phone: the same five days and the stamp, then two stops of the audio notebook.
+    phone.state.id = null; settleLearningOwner(phone.disk, VISITOR); noteGuest(phone.disk, S, now);
+    phone.disk.setItem(VOYAGE_SAVE, five("guest", { 1: 1700 })); phone.finish(mercado, vieja);
+    assert.equal(await phone.sync(VOYAGE_COURSE), false); assert.equal(rows.length, 6, "a guest sends nothing");
+
+    phone.state.id = ANA; settleLearningOwner(phone.disk, ANA); const offer = guestOffer(phone.disk, ANA, S, now); assert.ok(offer);
+    if (yes) assert.ok(addGuestLessons(phone.disk, ANA, offer, S, now)); else declineGuest(phone.disk, ANA, now);
+    assert.deepEqual(waitingStops(phone.disk, ANA, VOYAGE_COURSE), yes ? ["week-1-stamp"] : []);
+    assert.deepEqual(finishedStops(phone.disk, NOTEBOOK_COURSE), yes ? [salvo, mercado, vieja] : [salvo], "finished stops add up");
+    for (const course of [VOYAGE_COURSE, NOTEBOOK_COURSE] as const) assert.equal(await phone.sync(course), true);
+    assert.deepEqual(phone.saved(ANA, VOYAGE_COURSE), yes ? [...days, "week-1-stamp"] : days);
+
+    // The second device had the five days: only the stamp is news.
+    const news: string[][] = []; assert.equal(await tablet.sync(VOYAGE_COURSE, ids => { news.push(ids); return true; }), true);
+    assert.deepEqual(news, yes ? [["week-1-stamp"]] : []);
+    assert.equal(await tablet.sync(), true); assert.deepEqual(finishedStops(tablet.disk, NOTEBOOK_COURSE), yes ? [salvo, mercado, vieja] : [salvo]);
+    assert.match(phone.disk.getItem(VOYAGE_SAVE)!, /"0":"Ana"/); assert.doesNotMatch(phone.disk.getItem(VOYAGE_SAVE)!, /"0":"guest"/);
+  }
 });
 
 test("only the name of the finished stop leaves the device", async () => {

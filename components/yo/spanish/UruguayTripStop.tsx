@@ -16,6 +16,7 @@ import {
   hasVisited, isStamped, montevideoStops, stamp, stopById, stopPath, pilotDoneMessage, travel, travelBlocker, tripHomeAction, type StopId,
 } from "@/lib/yo/spanish/uruguayTrip";
 import type { YoLocale } from "@/lib/yo/types";
+import { missionDone } from "@/lib/yo/guestVisit";
 
 /** One stop: the core Spanish game stamps it; interests are optional. */
 export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: YoLocale }) {
@@ -77,7 +78,7 @@ export function UruguayTripStop({ stopId, locale }: { stopId: StopId; locale: Yo
       onComplete={() => setFinishedListening(stopId)} /> :
     <FocusedTapGame singleTap key={stopId} gameId={`uruguay-trip:${stopId}:core`} rounds={stop.core} language="es" locale={locale} cheers={destinationCheers.uruguay}
       exerciseId="core" focusTitle={t(stop.title, locale)} speakModelAfterCue audio={recordedAudio}
-      onComplete={() => { setRetryTarget(null); update(state => stamp(state, stopId)); }} />}
+      onComplete={() => { setRetryTarget(null); update(state => stamp(state, stopId)); missionDone(); }} />}
     {stopListening(stopId).length > 0 && <details className="es-disclosure">
       <summary>{label("Réécouter les voix de l’escale","Listen to the stop again","Volver a escuchar la escala")}</summary>
       {stopListening(stopId).map(({ cue }) => {

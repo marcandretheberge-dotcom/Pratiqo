@@ -469,6 +469,8 @@ function endDay(){
 function finishPage(){
   mode='summary';const last=next(w)<0;
   if(last&&w.project&&!db.seals[w.week])return seal();
+  // Without an account, ../owner.js may now offer to keep this progress. Once per visit.
+  if(!replay)window.dispatchEvent(new Event('yo-mission-done'));
   const d=w.days[day],k=d.facts?.[0],culture=w.culture?.[k];
   frame('<main class="stack pad">'+p(w.city+' · '+done(w)+'/5 séances','k')+'<h1>'+esc(d.name||d.title)+'</h1>'+
     p(replay?'Révision terminée. Tes messages d’origine sont conservés.':'Séance terminée. Tes messages sont dans le Carnet.')+(culture?photo(w)+fact(w,k):'')+

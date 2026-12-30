@@ -12,8 +12,9 @@ const port = 55641, base = "http://127.0.0.1:" + port, url = "https://project.su
 const server = spawn(process.execPath, [createRequire(import.meta.url).resolve("next/dist/bin/next"), "start", "-p", String(port), "-H", "127.0.0.1"],
   { env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-only" }, stdio: "ignore" });
 const ANA = "aaaaaaaa-0000-4000-8000-000000000001", BEN = "bbbbbbbb-0000-4000-8000-000000000002";
-const german = "/yo/langues/allemand/parcours/u01", notebook = "/yo/langues/espagnol/cours/uruguay/carnet-audio", course = "/yo/langues/italien/parcours?vue=classique&lang=fr";
+const german = "/yo/langues/allemand/parcours/u01", japanese = "/yo/langues/japonais/parcours/module-1", notebook = "/yo/langues/espagnol/cours/uruguay/carnet-audio", course = "/yo/langues/italien/parcours?vue=classique&lang=fr";
 const bookmark = "yo:montevideo:audio-notebook:v1", answer = "Ich heiße Ana und wohne in der Goethestraße 12.";
+const quizzes = JSON.parse(readFileSync(new URL("../../lib/yo/spanish/valeriaPreview/stops.json", import.meta.url), "utf8"));
 const b64 = v => Buffer.from(JSON.stringify(v)).toString("base64url");
 function session(id, expired) {
   const exp = Math.floor(Date.now() / 1000) + (expired ? -7200 : 3600), user = { id, aud: "authenticated", email: id.slice(0, 3) + "@example.invalid", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01" };
@@ -67,6 +68,35 @@ async function device(context) {
     async walk(p = page) {
       await p.evaluate(() => { document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button")?.click(); document.querySelector('[data-act="start:0"]').click(); });
       await p.waitForFunction(() => Object.keys(localStorage).some(k => /^yopratiqo\.public\./.test(k)));
+    },
+    /** Answers the culture quiz of a Montevideo stop, as a person would, from its last page. */
+    async finishStop(stop, p = page) {
+      // The title is there before the page is awake. A save written that early has no known owner, and is hidden.
+      await this.travel(p); await p.locator("main button:enabled").first().waitFor();
+      await p.evaluate(([k, stop]) => localStorage.setItem(k, JSON.stringify({ stop, phase: "quiz" })), [bookmark, stop]); await this.travel(p);
+      await p.getByRole("button", { name: "Reprendre l’escale" }).click();
+      for (const { answer } of quizzes[stop].quiz) {
+        // Right after a new question, taps are ignored on purpose (a double tap must not answer it).
+        await p.waitForTimeout(400); await p.locator(".yt-options button", { hasText: answer }).click();
+        await p.waitForFunction(a => ![...document.querySelectorAll(".yt-options button")].some(b => b.textContent.includes(a)), answer, { timeout: 15000 });
+      }
+      await p.getByText(stop === 4 ? "Les cinq escales sont terminées" : "Escale terminée").waitFor();
+    },
+    /** The last activity of a voyage's day, its message written with the words offered. */
+    async finishDay(city, day, p = page) {
+      const key = "yopratiqo.public." + city + ".1"; await this.voyage(city, p);
+      await p.evaluate(([k, day]) => {
+        const save = JSON.parse(localStorage.getItem(k)) ?? { week: 1, log: {}, seals: {}, tests: {}, cards: {}, muted: true };
+        save.log["1-" + day] = { i: window.weekData.sessions[day].length - 1, notes: {}, text: { 0: "Mi mensaje" }, help: {}, missed: [], done: false };
+        localStorage.setItem(k, JSON.stringify(save));
+      }, [key, day]);
+      await this.voyage(city, p);
+      await p.evaluate(day => { document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button")?.click(); document.querySelector('[data-act="start:' + day + '"]').click(); }, day);
+      const { example, words } = await p.evaluate(day => window.weekData.sessions[day].at(-1), day);
+      if (await p.locator("textarea").isVisible()) await p.locator("textarea").fill(example);
+      else for (const word of words) await p.locator(".bank").getByRole("button", { name: word, exact: true, disabled: false }).first().click();
+      await p.locator('[data-act="check"]').click(); await p.locator('[data-act="accept"]').click();
+      await p.getByText("Séance terminée").waitFor();
     },
     walked: (city, p = page) => p.evaluate(c => localStorage.getItem("yopratiqo.public." + c + ".1"), city),
     /** Leaves a name in the voyage's first message, to tell people apart. */
@@ -230,7 +260,8 @@ async function restart(engine, name) {
     assert.equal(await d.walked("bologne"), walked);
     assert.ok(!(await d.opened()).includes("Goethestraße"));
     // Offline, an open page notices a sign-out and shows nothing of Ben's.
-    await d.travel(); await context.setOffline(true); await d.signIn(null);
+    await d.travel(); await d.page.locator("main button:enabled").first().waitFor(); // Awake: a page that is still loading cannot notice anything.
+    await context.setOffline(true); await d.signIn(null);
     await d.page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await d.page.waitForFunction(() => localStorage.getItem("yopratiqo.public.bologne.1") === null);
     assert.deepEqual(d.errors, []);
@@ -298,8 +329,6 @@ async function until(check, what) {
   for (let i = 0; i < 80; i++) { if (await check()) return; await new Promise(r => setTimeout(r, 100)); }
   assert.fail(what);
 }
-const quizzes = JSON.parse(readFileSync(new URL("../../lib/yo/spanish/valeriaPreview/stops.json", import.meta.url), "utf8"));
-
 /** Ana's phone and tablet: a stop finished on one is finished on the other. */
 async function twoDevices(engine, name) {
   const browser = await engine.launch(), account = savedStops();
@@ -307,22 +336,8 @@ async function twoDevices(engine, name) {
     const own = async () => { const d = await device(await browser.newContext(phone)); await account.join(d.context); return d; };
     const mobile = await own(), tablet = await own(), voyageKey = "yopratiqo.public.montevideo.1";
     const heading = d => d.page.locator("h1").first().innerText();
-    /** Answers the culture quiz of a stop, as a person would, from its last page. */
-    const finishStop = async (d, stop) => {
-      // The title is there before the page is awake. A save written that early has no known owner, and is hidden.
-      await d.travel(); await d.page.locator("main button:enabled").first().waitFor();
-      await d.page.evaluate(([k, stop]) => localStorage.setItem(k, JSON.stringify({ stop, phase: "quiz" })), [bookmark, stop]); await d.travel();
-      await d.page.getByRole("button", { name: "Reprendre l’escale" }).click();
-      for (const { answer } of quizzes[stop].quiz) {
-        // Right after a new question, taps are ignored on purpose (a double tap must not answer it).
-        await d.page.waitForTimeout(400); await d.page.locator(".yt-options button", { hasText: answer }).click();
-        await d.page.waitForFunction(a => ![...document.querySelectorAll(".yt-options button")].some(b => b.textContent.includes(a)), answer, { timeout: 15000 });
-      }
-      await d.page.getByText(stop === 4 ? "Les cinq escales sont terminées" : "Escale terminée").waitFor();
-    };
-
     // 1. The audio notebook: finished on the phone, the tablet starts at the next stop.
-    await mobile.signIn(ANA); await finishStop(mobile, 0);
+    await mobile.signIn(ANA); await mobile.finishStop(0);
     await until(() => account.of(ANA).length === 1, "saved in Ana's account");
     assert.deepEqual(account.of(ANA), ["notebook/palacio-salvo"]);
     await tablet.signIn(ANA); await tablet.travel();
@@ -331,7 +346,7 @@ async function twoDevices(engine, name) {
 
     // 2. Without a network the stop waits on the phone, then leaves by itself.
     await mobile.travel(); account.down = true; await mobile.context.setOffline(true).then(() => mobile.context.setOffline(false));
-    await finishStop(mobile, 1); await mobile.page.waitForTimeout(300); assert.equal(account.of(ANA).length, 1, "nothing could leave");
+    await mobile.finishStop(1); await mobile.page.waitForTimeout(300); assert.equal(account.of(ANA).length, 1, "nothing could leave");
     account.down = false; await mobile.page.evaluate(() => window.dispatchEvent(new Event("online")));
     await until(() => account.of(ANA).length === 2, "sent once back online");
 
@@ -343,24 +358,8 @@ async function twoDevices(engine, name) {
     await tablet.travel(); await until(async () => await heading(tablet) === "Ciudad Vieja", "the next visit is up to date");
 
     // 4. The French voyage: the last activity of a day, its message written with the words offered.
-    const finishDay = async (d, day) => {
-      await d.voyage("montevideo");
-      await d.page.evaluate(([k, day]) => {
-        const save = JSON.parse(localStorage.getItem(k)) ?? { week: 1, log: {}, seals: {}, tests: {}, cards: {}, muted: true };
-        save.log["1-" + day] = { i: window.weekData.sessions[day].length - 1, notes: {}, text: { 0: "Mi mensaje" }, help: {}, missed: [], done: false };
-        localStorage.setItem(k, JSON.stringify(save));
-      }, [voyageKey, day]);
-      await d.voyage("montevideo");
-      await d.page.evaluate(day => { document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button")?.click(); document.querySelector('[data-act="start:' + day + '"]').click(); }, day);
-      const example = await d.page.evaluate(day => window.weekData.sessions[day].at(-1).example, day);
-      const words = await d.page.evaluate(day => window.weekData.sessions[day].at(-1).words ?? null, day);
-      if (await d.page.locator("textarea").isVisible()) await d.page.locator("textarea").fill(example);
-      else for (const word of words) await d.page.locator(".bank").getByRole("button", { name: word, exact: true, disabled: false }).first().click();
-      await d.page.locator('[data-act="check"]').click(); await d.page.locator('[data-act="accept"]').click();
-      await d.page.getByText("Séance terminée").waitFor();
-    };
     const days = d => d.page.evaluate(k => Object.entries(JSON.parse(localStorage.getItem(k))?.log ?? {}).filter(([, r]) => r.done).map(([k]) => k).sort(), voyageKey);
-    await finishDay(mobile, 0);
+    await mobile.finishDay("montevideo", 0);
     await until(() => account.of(ANA).includes("voyage/week-1-day-1"), "the first day is saved");
     await tablet.voyage("montevideo"); await until(async () => (await days(tablet)).join() === "1-0", "the tablet has the first day");
     await tablet.page.locator('[data-act="start:1"]').first().waitFor();
@@ -370,7 +369,7 @@ async function twoDevices(engine, name) {
     assert.equal(await tablet.page.getByText("Ta progression ne peut pas").count(), 0);
 
     // 5. An old sign-in on the voyage page: the day waits, and leaves from the next YoPratiqo page.
-    await tablet.signIn(ANA, true); await finishDay(tablet, 1); await tablet.page.waitForTimeout(300);
+    await tablet.signIn(ANA, true); await tablet.finishDay("montevideo", 1); await tablet.page.waitForTimeout(300);
     assert.ok(!account.of(ANA).includes("voyage/week-1-day-2")); assert.deepEqual(await days(tablet), ["1-0", "1-1"]);
     await tablet.signIn(ANA); await tablet.page.goto(base + course);
     await until(() => account.of(ANA).includes("voyage/week-1-day-2"), "sent from another page");
@@ -383,7 +382,7 @@ async function twoDevices(engine, name) {
     await mobile.page.locator('[data-act="exit"]').click(); await until(async () => (await days(mobile)).join() === "1-0,1-1", "back on the map, the second day is there");
 
     // 7. The last days, the challenge and its stamp.
-    for (const day of [2, 3, 4]) await finishDay(mobile, day);
+    for (const day of [2, 3, 4]) await mobile.finishDay("montevideo", day);
     await mobile.page.locator('[data-act="culture"]').click(); await mobile.page.locator('[data-act="quiz"]').click();
     for (const [, , right] of await mobile.page.evaluate(() => window.weekData.weeks[0].quiz)) await mobile.page.locator(".options").getByText(right, { exact: true }).click();
     await mobile.page.getByText("Ton tampon est dans le Passeport.").waitFor();
@@ -406,12 +405,157 @@ async function twoDevices(engine, name) {
   } finally { await browser.close(); }
 }
 
+const OFFER = "Première mission réussie!", END = "Terminer ma visite";
+const notice = p => p.locator(".yo-guest-notice, .guest-notice"), sheet = (p, title) => p.getByRole("dialog", { name: title, exact: true });
+const tap = (box, label) => box.getByText(label, { exact: true }).click();
+// Long enough for an offer that should not come: it waits 0.7 s for a quiet moment.
+const quiet = async (p, why) => { await p.waitForTimeout(1600); assert.equal(await p.locator("dialog[open]").count(), 0, why); };
+/** Opens a voyage and skips its departure film, shown the first time. */
+const land = async (d, city) => {
+  await d.voyage(city);
+  await d.page.evaluate(async () => { for (let i = 0; i < 12; i++) { const skip = document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button"); if (skip) return skip.click(); await new Promise(r => setTimeout(r, 60)); } });
+};
+const leave = p => p.locator(".yo-guest-footer, .guest-foot").getByText(END).click();
+
+/** Ana had finished the five days. A guest did too, and earned the stamp: after a yes it is Ana's, on both devices. */
+async function stampImport(engine, name) {
+  const browser = await engine.launch(), account = savedStops(), key = "yopratiqo.public.montevideo.1";
+  try {
+    const own = async () => { const d = await device(await browser.newContext(phone)); await account.join(d.context); return d; };
+    const mobile = await own(), tablet = await own();
+    /** Five finished days, signed by whoever did them. The real quiz comes after, on the screen. */
+    const fiveDays = async (d, who) => {
+      await d.voyage("montevideo");
+      await d.page.evaluate(([k, who]) => {
+        const log = Object.fromEntries(window.weekData.sessions.map((steps, j) => ["1-" + j, { i: steps.length, notes: {}, text: { 0: who + " " + j }, help: {}, missed: [], done: true }]));
+        localStorage.setItem(k, JSON.stringify({ week: 1, log, seals: {}, tests: {}, cards: {}, muted: true }));
+      }, [key, who]);
+      await d.voyage("montevideo");
+      await d.page.evaluate(() => document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button")?.click());
+    };
+    const saved = d => d.page.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); return s && { days: Object.values(s.log).filter(r => r.done).length, stamp: !!s.seals[1], words: Object.values(s.log).map(r => r.text?.[0] ?? "").join() }; }, key);
+    await mobile.signIn(ANA); await fiveDays(mobile, "Ana");
+    await until(() => account.of(ANA).length === 5, "Ana's five days are in her account");
+    await tablet.signIn(ANA); await tablet.voyage("montevideo"); await until(async () => (await saved(tablet))?.days === 5, "and on her tablet");
+    assert.equal((await saved(tablet)).stamp, false);
+
+    // The guest visit on the phone: five days, then the quiz and its stamp.
+    await mobile.signIn(null); await fiveDays(mobile, "Zoé"); const { page } = mobile;
+    await page.locator('[data-act="culture"]').click(); await page.locator('[data-act="quiz"]').click();
+    for (const [, , right] of await page.evaluate(() => window.weekData.weeks[0].quiz)) await page.locator(".options").getByText(right, { exact: true }).click();
+    await page.getByText("Ton tampon est dans le Passeport.").waitFor(); assert.equal(account.of(ANA).length, 5, "a guest sends nothing");
+
+    await mobile.signIn(ANA); await mobile.voyage("montevideo"); await mobile.question().waitFor();
+    assert.equal((await saved(mobile)).stamp, false, "nothing before the answer"); await mobile.reply(YES);
+    await until(async () => (await saved(mobile).catch(() => null))?.stamp, "the stamp is Ana's");
+    assert.equal((await saved(mobile)).words, "Ana 0,Ana 1,Ana 2,Ana 3,Ana 4", "her own messages stay");
+    await until(() => account.of(ANA).includes("voyage/week-1-stamp"), "and in her account"); assert.equal(account.of(ANA).length, 6);
+    await tablet.voyage("montevideo"); await until(async () => (await saved(tablet))?.stamp, "it appears on the second device");
+    assert.equal((await saved(tablet)).days, 5); await tablet.page.reload();
+    await tablet.page.getByRole("button", { name: "Voir mon passeport" }).click(); await tablet.page.locator(".passport-slots .finished").nth(4).waitFor();
+    assert.equal(await tablet.page.locator(".passport-award").count(), 1, "the passport shows it");
+    await tablet.page.screenshot({ path: ".next/stamp-import-" + name + ".png" });
+
+    assert.deepEqual([...mobile.errors, ...tablet.errors], []);
+    console.log("PASS " + name + ": a stamp earned as a guest joins an account with five finished days, on both devices.");
+  } finally { await browser.close(); }
+}
+
+/** Without an account: one notice before the first lesson, one offer after the first mission. */
+async function guests(engine, name) {
+  const browser = await engine.launch();
+  const shot = (p, what) => p.screenshot({ path: ".next/guest-" + what + "-" + name + ".png" });
+  try {
+    // 1. The notice comes before the first lesson. Read once, it is gone for this visit, on the voyages too.
+    let d = await device(await browser.newContext(phone)), { page } = d;
+    await page.goto(base + german + "?lang=fr"); await notice(page).waitFor();
+    assert.equal((await notice(page).locator("p").innerText()).trim(), "En mode invité, tu repars à zéro à ta prochaine visite. Connecte-toi pour conserver ta progression.");
+    assert.match(await notice(page).locator("a").getAttribute("href"), /^\/login\?next=%2Fyo%2Flangues%2Fallemand/); await shot(page, "notice");
+    // This lesson goes straight to its current step, below the top of the page: the notice follows until it is read.
+    await page.evaluate(() => scrollTo(0, 700)); await page.waitForFunction(() => scrollY > 300);
+    assert.equal(await page.evaluate(() => Math.round(document.querySelector(".yo-guest-notice").getBoundingClientRect().top)), 0, "the notice stays in view");
+    // A lesson that fills the screen keeps its own buttons on it.
+    await page.goto(base + japanese + "?lang=fr"); await notice(page).waitFor();
+    const following = page.locator("footer button", { hasText: "Suivant" }); await following.waitFor();
+    const { y, height } = await following.boundingBox(), room = [await page.evaluate(() => innerHeight), y + height];
+    assert.ok(room[1] <= room[0] + 1, "the lesson's buttons stay on the screen: " + room); await shot(page, "full-screen");
+    await land(d, "montevideo"); await notice(page).waitFor(); await shot(page, "voyage");
+    await tap(notice(page), "Compris"); assert.equal(await notice(page).count(), 0);
+    await d.voyage("bologne"); assert.equal(await notice(page).count(), 0);
+    await d.travel(); await page.locator(".yo-guest-footer").waitFor(); assert.equal(await notice(page).count(), 0, "read once");
+
+    // 2. Yoppo's offer after the first finished stop. « Plus tard »: the lesson goes on, and nothing asks again.
+    await quiet(page, "no offer before a mission is finished");
+    await d.finishStop(0); await sheet(page, OFFER).waitFor(); await shot(page, "offer");
+    await tap(sheet(page, OFFER), "Plus tard"); await sheet(page, OFFER).waitFor({ state: "detached" });
+    await page.getByRole("button", { name: "Mercado del Puerto" }).click(); assert.equal(await page.locator("h1").first().innerText(), "Mercado del Puerto", "the next stop opens");
+    await d.finishStop(1); await quiet(page, "a second stop"); await d.finishDay("montevideo", 0); await quiet(page, "a voyage"); await page.reload(); await quiet(page, "a reload");
+    assert.deepEqual(d.errors, []); await d.context.close();
+
+    // 3. The same on a voyage first. The offer waits through a reload, and leads to signing in, then to the usual question.
+    for (const city of ["bologne", "montevideo"]) {
+      d = await device(await browser.newContext(phone)); ({ page } = d);
+      await d.finishDay(city, 0); await page.reload(); await sheet(page, OFFER).waitFor(); assert.equal(await notice(page).count(), 0, "seen before the lesson"); await shot(page, "voyage-offer");
+      await tap(sheet(page, OFFER), "Garder ma progression"); await page.waitForURL(/\/login\?next=%2Fyo%2Flangues%2F/);
+      await d.voyage(city); await quiet(page, "coming back without signing in"); assert.equal(await notice(page).count(), 0);
+      await d.signIn(ANA); await d.voyage(city); await d.question().waitFor(); await d.reply(YES);
+      await page.waitForFunction(c => localStorage.getItem("yopratiqo.public." + c + ".1")?.includes("Mi mensaje"), city);
+      // Signed in: no notice, no offer, no visit to end.
+      await page.waitForLoadState(); assert.equal(await page.locator(".guest-notice, .guest-foot").count(), 0);
+      await d.travel(); await page.locator("main button:enabled").first().waitFor(); assert.equal(await page.locator(".yo-guest-notice, .yo-guest-footer").count(), 0);
+      assert.deepEqual(d.errors, []); await d.context.close();
+    }
+    console.log("PASS " + name + ": notice once, offer once, later means later, signing in from the offer.");
+  } finally { await browser.close(); }
+}
+
+/** « Terminer ma visite »: nothing of it is left for the next person, in any tab, or for an account. */
+async function leaving(engine, name) {
+  const browser = await engine.launch();
+  const shot = (p, what) => p.screenshot({ path: ".next/guest-" + what + "-" + name + ".png" });
+  try {
+    // 1. « Terminer ma visite » from the lesson, with a written answer on the screen and the same lesson in another tab.
+    let d = await device(await browser.newContext(phone)), { page } = d;
+    const mine = "Ich bin Lia und wohne am Marktplatz."; await d.write(); await page.locator("#german-draft").fill(mine);
+    await page.waitForFunction(a => Object.values(localStorage).includes(a), mine);
+    const other = await d.tab(); assert.equal(await d.write(other), mine);
+    await page.locator(`[data-testid="cookie-consent-banner"] button`).nth(1).click();
+    await leave(page); await shot(page, "end"); await tap(sheet(page, "Terminer ta visite?"), "Continuer d’apprendre");
+    assert.equal(await page.locator("#german-draft").inputValue(), mine, "nothing is closed by looking");
+    await leave(page); await tap(sheet(page, "Terminer ta visite?"), END); await page.getByRole("heading", { name: "Visite terminée" }).waitFor(); await shot(page, "ended");
+    assert.ok(!(await page.locator("body").innerHTML()).includes("Marktplatz")); assert.ok(!(await d.opened()).includes("Marktplatz"));
+    await other.waitForFunction(() => !document.documentElement.innerHTML.includes("Marktplatz") && !(document.querySelector("#german-draft")?.value ?? "").includes("Marktplatz")); await other.close();
+    // The next person: an empty lesson, and their own notice.
+    await page.getByText("Commencer une nouvelle visite").click(); await page.waitForURL(/\/yo\?lang=fr/); await notice(page).waitFor();
+    assert.equal(await d.write(), "", "the next person starts empty"); assert.equal(await d.place(), null);
+    // Nothing of the ended visit is offered to an account.
+    await d.signIn(ANA); await d.travel(); assert.equal(await d.question().count(), 0); await d.signIn(null);
+    assert.deepEqual(d.errors, []); await d.context.close();
+
+    // 2. From the voyage pages themselves.
+    for (const city of ["bologne", "montevideo"]) {
+      d = await device(await browser.newContext(phone)); ({ page } = d);
+      await land(d, city); await tap(notice(page), "Compris"); await d.walk(); await d.sign(city, "Max"); await land(d, city);
+      await leave(page); await tap(sheet(page, "Terminer ta visite?"), END); await page.getByRole("heading", { name: "Visite terminée" }).waitFor(); await shot(page, "voyage-ended");
+      assert.equal(await d.walked(city), null); await d.voyage(city); assert.equal(await d.walked(city), null, "the next person starts empty"); await notice(page).waitFor();
+      assert.deepEqual(d.errors, []); await d.context.close();
+    }
+
+    // 3. The page menu has it too, in the language of the lesson.
+    d = await device(await browser.newContext(phone)); ({ page } = d);
+    await page.goto(base + "/yo/langues/espagnol/voyage?lang=en"); await notice(page).waitFor(); await page.locator(".product-menu-trigger").first().click();
+    await shot(page, "menu"); await page.locator(".yo-guest-menu:visible").click(); await sheet(page, "End your visit?").waitFor(); await page.keyboard.press("Escape"); await sheet(page, "End your visit?").waitFor({ state: "detached" });
+    assert.deepEqual(d.errors, []);
+    console.log("PASS " + name + ": end of visit in lessons and voyages, two tabs, the page menu.");
+  } finally { await browser.close(); }
+}
+
 try {
   for (let i = 0; i < 100; i++) { if (await fetch(base + german).then(r => r.ok, () => false)) break; await new Promise(r => setTimeout(r, 200)); }
-  const only = process.argv[2];
+  const only = process.argv[2]?.split(",");
   // Three or four browsers at a time: more of them run out of memory on a laptop.
-  for (const wave of [{ twoDevices }, { voyages, visits }, { restart, app: engine => engine === webkit && twoPeople(webkit, "app", true) }, { twoPeople }]) {
-    const jobs = Object.entries(wave).filter(([job]) => !only || job === only).flatMap(([, job]) => [job(webkit, "iphone"), job(chromium, "android")]);
+  for (const wave of [{ twoDevices, stampImport }, { guests, leaving }, { voyages, visits }, { restart, app: engine => engine === webkit && twoPeople(webkit, "app", true) }, { twoPeople }]) {
+    const jobs = Object.entries(wave).filter(([job]) => !only || only.includes(job)).flatMap(([, job]) => [job(webkit, "iphone"), job(chromium, "android")]);
     for (const r of await Promise.allSettled(jobs)) if (r.status === "rejected") { console.error(r.reason); process.exitCode = 1; }
   }
 } finally { server.kill(); }
