@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TeacherLearningInsightCard } from "@/components/yo/TeacherLearningInsightCard";
+import { YoBookingTeacherBridgeConsent } from "@/components/yo/YoBookingTeacherBridgeConsent";
 import type { BookingBridgeSummaryJson } from "@/lib/yopratiqo/teacherBridgeBookingPersistence";
 import { PGlite } from "@electric-sql/pglite";
 import { GET, POST } from "@/app/api/bookings/[id]/yopratiqo-bridge/route";
@@ -134,6 +135,10 @@ async function checkRoutes() {
       },
     }));
     assert.ok(rendered.includes(trial.module_title));
+    // Only what the learner saw first: the language and these names. Never when.
+    assert.deepEqual(Object.keys(summary).sort(), ["companion", "completedModules", "courseTitle", "currentLevel", "difficultyTags", "discipline", "product", "strengths", "suggestedTeacherFocus"]);
+    assert.deepEqual([summary.product, summary.discipline, summary.courseTitle, summary.companion], ["YoPratiqo", "es", "Espagnol", null]);
+    for (const text of [JSON.stringify(summary), rendered]) assert.doesNotMatch(text, /2026|T01:00|activity/i);
     assert.match(rendered, /restent à évaluer/);
     assert.doesNotMatch(rendered, /Forces|À pratiquer|developing|not enough signal|A1/);
     const oldGrant = { ...records.get(spanish)!, booking_id: japanese, shared_language: null, summary_version: "v1" };
@@ -146,7 +151,13 @@ async function checkRoutes() {
     snapshots.push({ ...first, module_id: "module-3", module_title: "Old free-form title" });
     const shared = await (await GET(request(), ctx(spanish))).json();
     assert.equal(shared.shared, true);
+    assert.equal(shared.confirmed, true);
     assert.deepEqual(shared.modules, es.modules);
+    // Agreed before paying: the learner is told the teacher doesn't see it yet.
+    bookings[0].status = "pending_payment";
+    const waiting = await (await GET(request(), ctx(spanish))).json();
+    assert.deepEqual([waiting.shared, waiting.confirmed], [true, false]);
+    bookings[0].status = "confirmed";
     assert.equal((await POST(request({ consent_granted: false }), ctx(spanish))).status, 200);
     assert.equal(records.get(spanish)?.summary, null);
     const newPreview = await (await GET(request(), ctx(spanish))).json();
@@ -190,6 +201,8 @@ async function checkDatabase() {
     ]) {
       await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
     }
+    // As before this change: a date in some rows, one booking still waiting for payment.
+    const CONFIRMED_ONLY = "supabase/migrations/20261230120000_yopratiqo_teacher_summary_confirmed_only.sql";
     await db.query("INSERT INTO auth.users VALUES ($1),($2),($3)", [learner, teacher, otherTeacher]);
     // Exercise the actual migration with INSERT ... ON CONFLICT, the same
     // primitive used by the progress route. No application-level pre-read.
@@ -238,6 +251,22 @@ async function checkDatabase() {
     assert.deepEqual(await visible(teacher), [spanish]);
     assert.deepEqual(await visible(learner), [spanish, historic]);
     assert.deepEqual(await visible(otherTeacher), []);
+    // The proposed migration, exactly as written. Before it, a teacher could read before payment, and read the date.
+    const summaryOf = async (id: string) => (await db.query<{ summary: Record<string, unknown> }>("SELECT summary FROM booking_yopratiqo_learning_summaries WHERE booking_id=$1", [id])).rows[0].summary;
+    const setStatus = (status: string) => db.query("UPDATE bookings SET status=$2 WHERE id=$1", [spanish, status]);
+    await db.query("UPDATE booking_yopratiqo_learning_summaries SET summary = summary || '{\"lastActivityDate\":\"2026-11-01T01:00:00Z\"}' WHERE booking_id=$1", [spanish]);
+    const stored = await summaryOf(spanish);
+    await setStatus("pending_payment"); assert.deepEqual(await visible(teacher), [spanish], "what the migration changes");
+    const sql = await readFile(CONFIRMED_ONLY, "utf8");
+    await db.exec(sql); await db.exec(sql); // Running it twice changes nothing more.
+    const { lastActivityDate, ...kept } = stored; assert.ok(lastActivityDate);
+    assert.deepEqual(await summaryOf(spanish), kept, "only the date is removed");
+    for (const status of ["pending_payment", "cancelled", "refunded", "declined", "completed"]) { await setStatus(status); assert.deepEqual(await visible(teacher), [], status); }
+    assert.deepEqual(await visible(learner), [spanish, historic], "the learner still sees and can withdraw their own");
+    await setStatus("confirmed"); assert.deepEqual(await visible(teacher), [spanish]); assert.deepEqual(await visible(otherTeacher), []);
+    // A summary written by older code, with the date, stays hidden.
+    await db.query("UPDATE booking_yopratiqo_learning_summaries SET summary = $2 WHERE booking_id=$1", [spanish, stored]); assert.deepEqual(await visible(teacher), []);
+    await db.query("UPDATE booking_yopratiqo_learning_summaries SET summary = $2 WHERE booking_id=$1", [spanish, kept]); assert.deepEqual(await visible(teacher), [spanish]);
     await db.query("UPDATE bookings SET status='cancelled' WHERE id=$1", [spanish]);
     assert.deepEqual(await visible(teacher), []);
     await db.query("UPDATE bookings SET status='confirmed' WHERE id=$1", [spanish]);
@@ -246,7 +275,28 @@ async function checkDatabase() {
   } finally { await db.close(); }
 }
 
+/** The card before booking, as the learner reads it. */
+function checkCard() {
+  const card = (over: object = {}) => renderToStaticMarkup(createElement(YoBookingTeacherBridgeConsent, {
+    locale: "fr", checked: false, onCheckedChange: () => {}, hasYoPratiqoProgress: true, language: "es", teacherName: "Francis T.",
+    completedModules: ["Montevideo · Palacio Salvo", "Montevideo · Mercado del Puerto", "Montevideo · Ciudad Vieja", "À l’hôtel"], ...over,
+  }));
+  const text = (html: string) => html.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|").replaceAll("&#x27;", "'");
+  const fr = card();
+  assert.match(text(fr), /Aide ton professeur à préparer ton cours\|Partager mes progrès YoPratiqo avec Francis T\. pour cette réservation\.\|/);
+  assert.match(text(fr), /Espagnol · Montevideo\|Palacio Salvo\|Mercado del Puerto\|Ciudad Vieja\|Espagnol\|À l’hôtel\|Tes réponses personnelles et tes résultats restent privés\./);
+  assert.match(text(fr), /facultatif.*une fois la réservation confirmée.*retirer ton accord/);
+  assert.doesNotMatch(fr, /checked=""/, "unchecked until the learner ticks it");
+  assert.match(card({ checked: true }), /checked=""/);
+  assert.doesNotMatch(fr, /étape|compagnon/i, "nothing is promised that the teacher does not receive");
+  assert.match(text(card({ teacherName: " " })), /avec ce professeur pour/);
+  assert.match(text(card({ locale: "en" })), /with Francis T\. for this booking\..*Spanish · Montevideo\|Palacio Salvo/);
+  assert.match(text(card({ locale: "es" })), /con Francis T\. para esta reserva\..*Español · Montevideo\|Palacio Salvo/);
+  for (const none of [{ completedModules: [] }, { hasYoPratiqoProgress: false }]) assert.doesNotMatch(card(none), /type="checkbox"/);
+}
+
 async function main() {
+  checkCard();
   const dashboard = await readFile("components/StudentDashboard.tsx", "utf8");
   assert.match(dashboard, /<BookingSummarySharing\b[^>]*bookingId=\{nextLesson\.bookingId\}/, "The next appointment must offer consent controls");
   assert.match(dashboard, /<BookingSummarySharing\b[^>]*bookingId=\{b\.bookingId\}/, "Each later appointment must offer its own consent controls");

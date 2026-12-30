@@ -6,6 +6,7 @@ import type { CourseCatalog } from "@/lib/yo/italian/course/courseTypes";
 import { DOMINICAN_MODULES, DOMINICAN_RD_COURSE_ID } from "@/lib/yo/dominicanRepublicProgressPayloads";
 import { montevideoStops } from "@/lib/yo/spanish/montevideoStops";
 import { bridgeCourseIds } from "./bookingBridgeLanguage";
+import { MAX_SHARED_MODULES } from "./teacherBridgeBookingPersistence";
 import { summarizeSnapshotsForBridge, type ProgressSnapshotRow } from "./progressSnapshotPersistence";
 
 type Unit = { id: string; title: YoLocalizedString };
@@ -133,5 +134,9 @@ export async function loadBookingProgressSummary(db: SupabaseClient, userId: str
     seen.add(row.canonicalTitle);
     return true;
   });
-  return summarizeSnapshotsForBridge(distinct, language);
+  // The latest ones when there are too many for one summary, then in course order:
+  // neither the learner's list nor the teacher's says when each was done.
+  const order = Array.from(catalog, ([course, modules]) => Array.from(modules.keys(), id => course + " " + id)).flat();
+  const place = (row: Snapshot) => order.indexOf(row.course_id + " " + row.module_id);
+  return summarizeSnapshotsForBridge(distinct.slice(0, MAX_SHARED_MODULES).sort((a, b) => place(a) - place(b)), language);
 }

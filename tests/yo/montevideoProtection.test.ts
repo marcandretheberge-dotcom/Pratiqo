@@ -87,7 +87,9 @@ test("no code that sells, checks or opens paid content reads finished stops", ()
   const files = ["app", "lib", "components"].flatMap(root => (readdirSync(root, { recursive: true }) as string[]).map(name => join(root, name).replace(/\\/g, "/"))).filter(name => /\.tsx?$/.test(name));
   const readers = files.filter(name => /yopratiqo_progress_snapshots|yopratiqo:es:montevideo|montevideoAccount|spanish\/montevideoStops/.test(readFileSync(name, "utf8"))).sort();
   assert.deepEqual(readers, [
-    "app/api/yo/progress/route.ts", "components/yo/LearningOwner.tsx", "components/yo/YoMarkModuleCompletedButton.tsx", "components/yo/spanish/MontevideoGuidePreview.tsx",
+    "app/api/yo/progress/route.ts", "components/yo/LearningOwner.tsx",
+    // The learner's own card before booking: it only groups the names under their city.
+    "components/yo/YoBookingTeacherBridgeConsent.tsx", "components/yo/YoMarkModuleCompletedButton.tsx", "components/yo/spanish/MontevideoGuidePreview.tsx",
     "lib/yo/learningOwner.page.ts", "lib/yo/montevideoAccount.ts", "lib/yo/spanish/montevideoStops.ts",
     "lib/yopratiqo/bookingBridgeLanguage.ts", "lib/yopratiqo/bookingBridgeProgress.ts", "lib/yopratiqo/progressSnapshotPersistence.ts", "lib/yopratiqo/studentCompanionState.ts",
   ], "a new reader of saved stops: check first that it opens nothing paid and shows nothing to a teacher");

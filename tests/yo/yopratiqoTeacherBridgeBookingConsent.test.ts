@@ -102,10 +102,10 @@ assert.match(
   /import\s+\{\s*YoBookingTeacherBridgeConsent\s*\}\s+from\s+["']@\/components\/yo\/YoBookingTeacherBridgeConsent["']/,
 );
 assert.match(bookingModal, /<YoBookingTeacherBridgeConsent\b/);
-// The wrapper itself renders the actual YoTeacherBridgeConsentCard when
-// the student has YoPratiqo progress, and renders the empty state
-// otherwise. Both code paths must be present in the wrapper source.
-assert.match(consentWrapper, /YoTeacherBridgeConsentCard/);
+// The wrapper renders the consent card when the student has YoPratiqo
+// progress, and the empty state otherwise. Rendered for real in
+// yopratiqoScopedBookingSummary.test.ts.
+assert.match(consentWrapper, /data-testid="yo-booking-teacher-bridge-card"/);
 assert.match(consentWrapper, /data-testid="yo-booking-teacher-bridge-empty"/);
 ok("1) BookingModal includes the YoPratiqo bridge consent card via the booking wrapper");
 
@@ -171,9 +171,10 @@ const safeSummary = buildSafeBookingSummary({
   strengths: ["greetings", "vocabulary"],
   difficultyTags: ["needs_listening_repetition"],
   suggestedTeacherFocus: ["Hotel check-in roleplay"],
-  lastActivityDate: null,
+  lastActivityDate: "2026-11-01T01:00:00Z",
   companion: null,
 });
+assert.doesNotMatch(JSON.stringify(safeSummary), /\d{4}-\d{2}-\d{2}|activity/i, "a teacher never learns when the learner was active");
 // buildSafeBookingSummary internally calls assertSafeTeacherBridgeSummary;
 // re-asserting here proves the contract for the test reader.
 assertSafeTeacherBridgeSummary(safeSummary);
@@ -298,10 +299,17 @@ assert.match(consentWrapper, /Llevar mi progreso de YoPratiqo a esta clase/);
 assert.match(consentWrapper, /Aucun module terminé dans la langue de ce cours/);
 assert.match(consentWrapper, /You have no completed modules in the language of this lesson/);
 assert.match(consentWrapper, /Aún no has completado módulos en el idioma de esta clase/);
-// Checked-state recap: explicit "what your teacher will see" sentence.
-assert.match(consentWrapper, /Ce que ton professeur verra pour ce cours/);
-assert.match(consentWrapper, /What your teacher will see for this lesson/);
-assert.match(consentWrapper, /Lo que tu profesor verá para esta clase/);
+// Wording approved December 30, 2026: names the teacher and this booking, lists what
+// would be shared, and says what stays private.
+assert.match(consentWrapper, /Aide ton professeur à préparer ton cours/);
+assert.match(consentWrapper, /Help your teacher prepare your lesson/);
+assert.match(consentWrapper, /Ayuda a tu profesor a preparar tu clase/);
+assert.match(consentWrapper, /Partager mes progrès YoPratiqo avec \$\{teacher\} pour cette réservation\./);
+assert.match(consentWrapper, /Share my YoPratiqo progress with \$\{teacher\} for this booking\./);
+assert.match(consentWrapper, /Compartir mi progreso de YoPratiqo con \$\{teacher\} para esta reserva\./);
+assert.match(consentWrapper, /Tes réponses personnelles et tes résultats restent privés\./);
+assert.match(consentWrapper, /Your personal answers and your results stay private\./);
+assert.match(consentWrapper, /Tus respuestas personales y tus resultados siguen siendo privados\./);
 ok("11) FR / EN / ES copy exists for the booking-time consent wrapper");
 
 // ─────────────────────────────────────────────────────────────────────────

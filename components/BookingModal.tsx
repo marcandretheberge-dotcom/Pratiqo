@@ -2247,7 +2247,8 @@ export function BookingModal({
                 onCheckedChange={setYoBridgeConsent}
                 disabled={isSubmitting}
                 hasYoPratiqoProgress={hasYoPratiqoProgress}
-                completedModulesCount={bridgeModules.length}
+                language={bridgeLanguage}
+                teacherName={formatPublicTeacherDisplayName(teacher.name)}
                 completedModules={bridgeModules}
               />}
               <BookingLegalAcceptanceLine />

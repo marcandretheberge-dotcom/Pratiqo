@@ -19,7 +19,6 @@ export type BookingBridgeSummaryJson = {
   strengths: LearningSkillTag[];
   difficultyTags: LearningDifficultyTag[];
   suggestedTeacherFocus: string[];
-  lastActivityDate: string | null;
   companion: CompanionBridgeSummary | null;
 };
 
@@ -44,6 +43,9 @@ export type BookingTeacherBridgeRow = {
  */
 export const BOOKING_BRIDGE_SUMMARY_VERSION = "v2";
 
+/** The most module titles one summary holds. */
+export const MAX_SHARED_MODULES = 32;
+
 /**
  * Top-level keys allowed inside the storable summary. Anything else is
  * stripped by `buildSafeBookingSummary` and rejected by the parser.
@@ -57,7 +59,6 @@ export const ALLOWED_BOOKING_BRIDGE_SUMMARY_KEYS = [
   "strengths",
   "difficultyTags",
   "suggestedTeacherFocus",
-  "lastActivityDate",
   "companion",
 ] as const satisfies readonly (keyof BookingBridgeSummaryJson)[];
 
@@ -179,12 +180,11 @@ export function buildSafeBookingSummary(
     product: "YoPratiqo",
     discipline: asString(src.discipline, 80) ?? "Languages",
     courseTitle: asString(src.courseTitle, 120) ?? "YoPratiqo course",
-    completedModules: asStringArray(src.completedModules, 32, 120),
+    completedModules: asStringArray(src.completedModules, MAX_SHARED_MODULES, 120),
     currentLevel: asString(src.currentLevel, 32),
     strengths: asSkillTagArray(src.strengths),
     difficultyTags: asDifficultyTagArray(src.difficultyTags),
     suggestedTeacherFocus: asStringArray(src.suggestedTeacherFocus, 5, 160),
-    lastActivityDate: asString(src.lastActivityDate, 64),
     companion: asCompanion(src.companion),
   };
 

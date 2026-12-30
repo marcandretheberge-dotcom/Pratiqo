@@ -256,15 +256,14 @@ export function buildSnapshotInsert(
   };
 }
 
-/** Lifecycle snapshots record activity. Even older scored-looking rows are self-reports. */
+/** Lifecycle snapshots record activity. Even older scored-looking rows are self-reports. Keeps the order given: never when. */
 export function summarizeSnapshotsForBridge(
-  rows: readonly Pick<ProgressSnapshotRow, "last_activity_at" | "module_title" | "progress_state" | "course_id">[],
+  rows: readonly Pick<ProgressSnapshotRow, "module_title" | "progress_state" | "course_id">[],
   language: YoLearningLanguage,
 ): BookingBridgeSummaryJson | null {
   const courses = bridgeCourseIds[language];
   const completed = rows
-    .filter(row => courses.includes(row.course_id) && (row.progress_state === "completed" || row.progress_state === "reviewed"))
-    .sort((a, b) => b.last_activity_at.localeCompare(a.last_activity_at));
+    .filter(row => courses.includes(row.course_id) && (row.progress_state === "completed" || row.progress_state === "reviewed"));
   if (!completed.length) return null;
 
   return buildSafeBookingSummary({
@@ -275,7 +274,6 @@ export function summarizeSnapshotsForBridge(
     strengths: [],
     difficultyTags: ["not_enough_signal"],
     suggestedTeacherFocus: [],
-    lastActivityDate: completed[0].last_activity_at,
     companion: null,
   });
 }

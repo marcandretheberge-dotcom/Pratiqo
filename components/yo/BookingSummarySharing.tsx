@@ -6,12 +6,12 @@ import type { YoLocale } from "@/lib/yo/types";
 import { learningLanguages, type YoLearningLanguage } from "@/lib/yo/config/languages";
 
 const copy = {
-  fr: { label: "Fiche YoPratiqo", share: "Partager ces modules", revoke: "Retirer mon consentement", shared: "Fiche partagée pour ce rendez-vous.", legacy: "L’ancienne fiche est masquée. Tu peux revoir son contenu avant de le partager.", empty: "Aucun module terminé à partager pour ce rendez-vous.", loading: "Chargement…", retry: "Réessayer", failed: "Impossible de confirmer le partage pour le moment." },
-  en: { label: "YoPratiqo summary", share: "Share these modules", revoke: "Withdraw consent", shared: "Summary shared for this appointment.", legacy: "The old summary is hidden. Review the content before sharing it again.", empty: "No completed modules to share for this appointment.", loading: "Loading…", retry: "Try again", failed: "Sharing status is unavailable right now." },
-  es: { label: "Resumen YoPratiqo", share: "Compartir estos módulos", revoke: "Retirar mi consentimiento", shared: "Resumen compartido para esta cita.", legacy: "El resumen anterior está oculto. Revisa el contenido antes de volver a compartirlo.", empty: "No hay módulos completados para compartir en esta cita.", loading: "Cargando…", retry: "Reintentar", failed: "No se pudo confirmar el estado del resumen." },
+  fr: { label: "Fiche YoPratiqo", share: "Partager ces modules", revoke: "Retirer mon consentement", shared: "Fiche partagée pour ce rendez-vous.", waiting: "Partage accepté. Ton professeur verra cette liste une fois la réservation confirmée.", legacy: "L’ancienne fiche est masquée. Tu peux revoir son contenu avant de le partager.", empty: "Aucun module terminé à partager pour ce rendez-vous.", loading: "Chargement…", retry: "Réessayer", failed: "Impossible de confirmer le partage pour le moment." },
+  en: { label: "YoPratiqo summary", share: "Share these modules", revoke: "Withdraw consent", shared: "Summary shared for this appointment.", waiting: "Sharing accepted. Your teacher will see this list once the booking is confirmed.", legacy: "The old summary is hidden. Review the content before sharing it again.", empty: "No completed modules to share for this appointment.", loading: "Loading…", retry: "Try again", failed: "Sharing status is unavailable right now." },
+  es: { label: "Resumen YoPratiqo", share: "Compartir estos módulos", revoke: "Retirar mi consentimiento", shared: "Resumen compartido para esta cita.", waiting: "Has aceptado compartirlo. Tu profesor verá esta lista cuando la reserva esté confirmada.", legacy: "El resumen anterior está oculto. Revisa el contenido antes de volver a compartirlo.", empty: "No hay módulos completados para compartir en esta cita.", loading: "Cargando…", retry: "Reintentar", failed: "No se pudo confirmar el estado del resumen." },
 };
 
-type Preview = { language: YoLearningLanguage | null; modules: string[]; shared: boolean; consentGranted: boolean; revision: string | null; consentRevision: string | null };
+type Preview = { language: YoLearningLanguage | null; modules: string[]; shared: boolean; confirmed?: boolean; consentGranted: boolean; revision: string | null; consentRevision: string | null };
 
 export function BookingSummarySharing({ bookingId, locale }: { bookingId: string; locale: YoLocale }) {
   const [open, setOpen] = useState(false);
@@ -69,7 +69,7 @@ export function BookingSummarySharing({ bookingId, locale }: { bookingId: string
       {open && <div className="space-y-2 py-2" aria-live="polite">
         {failed ? <p>{t.failed} <button type="button" className="underline" onClick={reload}>{t.retry}</button></p> : !preview && <p>{t.loading}</p>}
         {preview && <>
-          {preview.shared ? <p>{t.shared}</p> : preview.consentGranted && <p>{t.legacy}</p>}
+          {preview.shared ? <p>{preview.confirmed === false ? t.waiting : t.shared}</p> : preview.consentGranted && <p>{t.legacy}</p>}
           {preview.language && <p>{learningLanguages[preview.language].name[locale]}</p>}
           {preview.modules.length > 0 ? <ul className="list-inside list-disc">{preview.modules.map(title => <li key={title}>{title}</li>)}</ul> : <p>{t.empty}</p>}
           {!preview.shared && preview.modules.length > 0 && <button type="button" className="ds-btn-primary" disabled={busy} onClick={() => void save(true)}>{t.share}</button>}

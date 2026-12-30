@@ -51,7 +51,6 @@ export type YoPratiqoProgressSummary = {
   strengths: LearningSkillTag[];
   difficultyTags: LearningDifficultyTag[];
   suggestedTeacherFocus: string[];
-  lastActivityDate: string | null;
   companion: CompanionBridgeSummary | null;
   consentState: LearningShareConsentState;
 };

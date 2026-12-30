@@ -108,6 +108,8 @@ export async function GET(req: Request, ctx: RouteParams): Promise<Response> {
     const modules: string[] = shared ? consent.summary.completedModules : preview?.completedModules ?? [];
     return NextResponse.json({
       language: shared ? consent.shared_language : language, modules, shared,
+      // The teacher reads it only from then on.
+      confirmed: booking.status === "confirmed",
       consentGranted: consent?.consent_granted === true, consentRevision: consent?.updated_at ?? null,
       revision: language ? modulePreviewRevision(language, modules) : null,
     }, { headers: { "Cache-Control": "private, no-store" } });
