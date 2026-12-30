@@ -98,7 +98,7 @@ export default function StudentSearchPage() {
   const { t, locale } = useLocale();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCat, setActiveCat] = useState<string>("All");
-  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [listings, setTeachers] = useState<Teacher[]>([]);
   const [loadingTeachers, setLoadingTeachers] = useState(true);
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
   const [geoLoading, setGeoLoading] = useState(false);
@@ -115,7 +115,9 @@ export default function StudentSearchPage() {
   const [landingLocQuery, setLandingLocQuery] = useState("");
   const [requestedCity, setRequestedCity] = useState<City | null>(null);
   const searchParams = useSearchParams();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const teachers = useMemo(() => user?.id
+    ? listings.filter(teacher => teacher.userId !== user.id) : listings, [listings, user?.id]);
   const [studentPrefs, setStudentPrefs] = useState<StudentLocationPrefs | null>(null);
   const [studentLocation, setStudentLocation] = useState<StudentSavedLocation | null>(null);
   const [locationEditing, setLocationEditing] = useState(false);
@@ -525,7 +527,7 @@ export default function StudentSearchPage() {
     <>
       <div className="min-h-[100dvh] bg-[#F3FAF6]">
         <div className="mx-auto max-w-6xl px-4 pt-4">
-          <StudentLearningProject onSearchPage hidden={Boolean(searchParams.get("openTeacher")) || Boolean(selectedTeacherProfile) || Boolean(bookingTeacher)} />
+          {profile?.role === "student" && <StudentLearningProject onSearchPage hidden={Boolean(searchParams.get("openTeacher")) || Boolean(selectedTeacherProfile) || Boolean(bookingTeacher)} />}
         </div>
         <LandingSearchHero
           query={searchQuery}

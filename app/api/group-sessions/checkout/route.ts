@@ -109,11 +109,14 @@ export async function POST(req: Request) {
 
     const { data: teacher, error: teacherError } = await admin
       .from("teachers")
-      .select("stripe_account_id, stripe_connect_onboarding_complete, stripe_connect_charges_enabled, stripe_connect_payouts_enabled, stripe_connect_requirements_due, stripe_connect_disabled_reason")
+      .select("user_id, stripe_account_id, stripe_connect_onboarding_complete, stripe_connect_charges_enabled, stripe_connect_payouts_enabled, stripe_connect_requirements_due, stripe_connect_disabled_reason")
       .eq("id", gs.teacher_id)
       .maybeSingle();
 
     if (teacherError) throw teacherError;
+    if (teacher?.user_id === user.id) {
+      return NextResponse.json({ code: "own_session", error: "Tu ne peux pas t'inscrire à ta propre séance." }, { status: 400 });
+    }
     const destination = teacher?.stripe_account_id?.trim();
     if (!teacher || !destination || !isTeacherPayoutReadyForCheckout(teacher)) {
       return NextResponse.json({ code: "teacher_payout_not_ready", error: "Ce professeur ne peut pas encore recevoir de paiements." }, { status: 409 });

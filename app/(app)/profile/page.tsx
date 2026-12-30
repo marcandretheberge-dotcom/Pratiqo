@@ -12,6 +12,7 @@ import { authDisplayName } from "../../../lib/authDisplay";
 import { useLocale } from "../../../lib/locale-context";
 import type { CompanionType } from "../../../lib/companions";
 import { LocaleSwitcher } from "../../../components/LocaleSwitcher";
+import { BecomeTeacherLink } from "@/components/BecomeTeacherLink";
 import { AccountDeletionSection } from "../../../components/account/AccountDeletionSection";
 import { CompanionCard } from "../../../components/companion/CompanionCard";
 import { AvatarUpload } from "../../../components/profile/AvatarUpload";
@@ -365,6 +366,8 @@ export default function StudentProfilePage() {
           </div>
           <ChevronRight size={18} className="text-slate-600" />
         </Link>
+
+        <BecomeTeacherLink />
 
         <AccountDeletionSection />
 

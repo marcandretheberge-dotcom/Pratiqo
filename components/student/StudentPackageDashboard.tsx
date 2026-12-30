@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { learnerReady } from "@/lib/auth/workspaces";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useLocale } from "@/lib/locale-context";
 import {
@@ -36,10 +37,10 @@ export function StudentPackageDashboard() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (profile?.role === "teacher") {
-      router.replace("/dashboard");
+    if (profile?.role === "teacher" && !learnerReady(profile)) {
+      router.replace("/learn");
     }
-  }, [profile?.role, router]);
+  }, [profile, router]);
 
   const load = useCallback(async () => {
     if (!uiEnabled || !user) {
@@ -172,7 +173,7 @@ export function StudentPackageDashboard() {
     <div className="mx-auto max-w-3xl overflow-x-hidden px-4 py-6 sm:py-8" data-testid="student-packages-dashboard">
       <div className="mb-6 flex items-center gap-3">
         <Link
-          href="/dashboard"
+          href={profile?.role === "teacher" ? "/learn" : "/dashboard"}
           className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50"
           aria-label={t("back")}
         >

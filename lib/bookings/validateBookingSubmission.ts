@@ -21,6 +21,7 @@ export async function validateBookingSubmission(admin: SupabaseClient, studentId
   if (publicResult.error) return fail("server_error", 503);
   if (!publicResult.data || !isLaunchEligibleTeacherRow(publicResult.data)) return fail("invalid_teacher", 404);
   const teacher = publicResult.data;
+  if (teacher.user_id === studentId) return fail("invalid_teacher", 400);
   const mode = teacher.teaching_mode;
   if ((request.teachingMode === "online" && !["online", "both", "all"].includes(mode)) ||
       (request.teachingMode === "person" && !["person", "both", "all"].includes(mode)) ||

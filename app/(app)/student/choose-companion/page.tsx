@@ -38,7 +38,7 @@ export default function ChooseCompanionPage() {
   useEffect(() => {
     if (loading || !profileHydrated) return;
     if (profile?.companion_chosen === true) {
-      router.replace(hasStudentOnboardingConsent(profile) ? "/dashboard" : "/student/consent");
+      router.replace(profile.role === "teacher" ? "/learn" : hasStudentOnboardingConsent(profile) ? "/dashboard" : "/student/consent");
     }
   }, [
     loading,
@@ -147,9 +147,10 @@ export default function ChooseCompanionPage() {
           <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-slate-950/45 px-4 py-6 backdrop-blur-sm">
             <StudentOnboardingConsentGate
               companionType={selected}
+              product={profile?.role === "teacher" ? "learn" : undefined}
               framed={false}
               onBack={() => setShowConsentGate(false)}
-              onSuccess={() => router.replace("/dashboard")}
+              onSuccess={() => router.replace(profile?.role === "teacher" ? "/learn" : "/dashboard")}
             />
           </div>
         ) : null}

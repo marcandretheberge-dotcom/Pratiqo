@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "./AuthProvider";
 import { AppShell } from "./AppShell";
+import { teacherLearningPage, workspaceRedirect } from "@/lib/auth/workspaces";
 import {
   isOnboardingRoleChoicePath,
   needsOnboardingRoleChoice,
@@ -32,7 +33,7 @@ function studentForbiddenPath(pathname: string) {
 }
 
 function teacherForbiddenPath(pathname: string) {
-  if (pathname.startsWith("/student")) return true;
+  if (pathname.startsWith("/student") && !teacherLearningPage(pathname)) return true;
   if (pathname === "/profile" || pathname.startsWith("/profile/")) return true;
   return false;
 }
@@ -95,6 +96,13 @@ export function AuthenticatedShell({ children }: { children: React.ReactNode }) 
       return;
     }
 
+    if (profile && profileHydrated) {
+      const redirect = workspaceRedirect(profile, pathname);
+      if (redirect) {
+        router.replace(redirect);
+        return;
+      }
+    }
     if (role === "student") {
       const needsRoleChoice = needsOnboardingRoleChoice({
         role,
@@ -182,5 +190,12 @@ export function AuthenticatedShell({ children }: { children: React.ReactNode }) 
     return <AppShellLoadingSkeleton className="min-h-[60vh]" />;
   }
 
+  // Don't mount a workspace or fetch its data while a guard is redirecting.
+  if ((pathname === "/teach" || teacherLearningPage(pathname)) &&
+      (!profileHydrated || !profile || !isResolvedRole(role) ||
+       workspaceRedirect(profile, pathname) ||
+       (pathname === "/teach" && (!profile.companion_chosen || !hasStudentOnboardingConsent(profile))))) {
+    return <AppShellLoadingSkeleton className="min-h-[60vh]" />;
+  }
   return <AppShell>{children}</AppShell>;
 }

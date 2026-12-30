@@ -5,9 +5,10 @@ import {
   isTeacherMarketSupported,
   marketNotSupportedPayload,
 } from "@/lib/config/markets";
-import { ensureTeacherProfileRow } from "@/lib/teachers/ensureTeacherProfileRow";
+import { DRAFT_TEACHER_ROW_INSERT, ensureTeacherProfileRow } from "@/lib/teachers/ensureTeacherProfileRow";
 import { MIN_LESSON_PRICE_DOLLARS } from "@/lib/pricing/constants";
 import { buildTeacherOnboardingUpdate } from "@/lib/teachers/onboardingCompletePayload";
+import { mayEnrollTeacher } from "@/lib/auth/workspaces";
 
 export const runtime = "nodejs";
 
@@ -29,6 +30,10 @@ function trimStr(v: unknown): string | null {
 type ProfileMeta = {
   role?: string | null;
   dashboard?: unknown;
+  country_code?: string | null;
+  companion_chosen?: boolean | null;
+  student_onboarding_consent_completed_at?: string | null;
+  student_onboarding_consent_version?: string | null;
 } | null;
 
 export async function POST(req: Request) {
@@ -94,9 +99,12 @@ async function handlePost(req: Request, setStage: (stage: string) => void) {
   const admin = getSupabaseAdmin();
 
   // Block admin profiles
+  const addingTeaching = body.addTeaching === true;
   const { data: profileMetaRow, error: profileMetaErr } = await admin
     .from("profiles")
-    .select("role, dashboard")
+    .select(addingTeaching
+      ? "role, dashboard, country_code, companion_chosen, student_onboarding_consent_version, student_onboarding_consent_completed_at"
+      : "role, dashboard")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -109,6 +117,9 @@ async function handlePost(req: Request, setStage: (stage: string) => void) {
     return NextResponse.json({ error: "teacher_onboarding_profile_load_failed" }, { status: 500 });
   }
   let profileMeta = profileMetaRow as ProfileMeta;
+  if (addingTeaching && (user.is_anonymous || !mayEnrollTeacher(profileMeta, body))) {
+    return NextResponse.json({ error: "teacher_registration_unavailable" }, { status: 403 });
+  }
 
   if (!profileMeta) {
     setStage("teacher_onboarding_profile_repair_failed");
@@ -147,12 +158,12 @@ async function handlePost(req: Request, setStage: (stage: string) => void) {
   if (profileRole === "admin") {
     return NextResponse.json({ error: "Admin profiles cannot complete teacher onboarding here." }, { status: 403 });
   }
-  if (profileRole !== "teacher") {
+  if (profileRole !== "teacher" && !addingTeaching) {
     return NextResponse.json({ error: "teacher_onboarding_requires_teacher_role" }, { status: 403 });
   }
 
   // Market check
-  const teacherCountryCode = trimStr(body.country_code);
+  const teacherCountryCode = trimStr(addingTeaching ? profileMeta?.country_code : body.country_code);
   if (teacherCountryCode && !isTeacherMarketSupported(teacherCountryCode)) {
     return NextResponse.json(marketNotSupportedPayload(teacherCountryCode), { status: 403 });
   }
@@ -163,6 +174,7 @@ async function handlePost(req: Request, setStage: (stage: string) => void) {
   const ensured = await ensureTeacherProfileRow(admin, user.id, {
     name: nameHint,
     photo_url: null,
+    ...(addingTeaching ? { country_code: teacherCountryCode } : {}),
   });
   if (ensured.error || !ensured.result) {
     console.error("[api/teacher/onboarding/complete] ensureTeacherProfileRow failed", {
@@ -172,9 +184,26 @@ async function handlePost(req: Request, setStage: (stage: string) => void) {
     return NextResponse.json({ error: "teacher_profile_ensure_failed" }, { status: 500 });
   }
   const teacherId = ensured.result.teacherId;
+  if (addingTeaching && !ensured.result.created) {
+    // A previous request may have created the draft but failed at profile
+    // completion. Never use this path to restore an old professional listing.
+    const { data: draft, error } = await admin
+      .from("teachers")
+      .select("id, is_public, is_verified, discipline, category, bio, country_code")
+      .eq("user_id", user.id)
+      .eq("id", teacherId)
+      .maybeSingle();
+    if (error || !draft || draft.id !== user.id || draft.is_public !== false ||
+        draft.is_verified !== false || draft.discipline !== DRAFT_TEACHER_ROW_INSERT.discipline ||
+        draft.category !== "" || draft.bio !== "" || !isTeacherMarketSupported(draft.country_code)) {
+      return NextResponse.json({ error: "teacher_registration_unavailable" }, { status: 409 });
+    }
+  }
 
   setStage("teacher_onboarding_update_failed");
-  const teacherUpdate = buildTeacherOnboardingUpdate(body);
+  // New registrations can only create a private draft via ensureTeacherProfileRow.
+  // Never pass user-supplied offer, listing or pricing fields to an existing row.
+  const teacherUpdate = addingTeaching ? {} : buildTeacherOnboardingUpdate(body);
 
   if (Object.keys(teacherUpdate).length > 0) {
     const { error: teacherUpdateErr } = await admin
@@ -206,7 +235,7 @@ async function handlePost(req: Request, setStage: (stage: string) => void) {
   const currentDashboard = asObject(profileMeta?.dashboard);
   const nextDashboard = { ...currentDashboard, teacher_onboarding_complete: true };
 
-  const { data: updatedRows, error: updateErr } = await admin
+  const completion = admin
     .from("profiles")
     .update({
       role: "teacher",
@@ -215,10 +244,13 @@ async function handlePost(req: Request, setStage: (stage: string) => void) {
       tax_status_acknowledged_at: now,
       no_exclusivity_acknowledged: true,
       no_income_guarantee_acknowledged: true,
-      dashboard: nextDashboard,
+      ...(!addingTeaching ? { dashboard: nextDashboard } : {}),
     })
-    .eq("id", user.id)
-    .select("id");
+    .eq("id", user.id);
+  if (addingTeaching) completion.eq("role", "student").eq("companion_chosen", true)
+    .eq("student_onboarding_consent_version", profileMeta?.student_onboarding_consent_version)
+    .eq("student_onboarding_consent_completed_at", profileMeta?.student_onboarding_consent_completed_at);
+  const { data: updatedRows, error: updateErr } = await completion.select("id");
 
   if (updateErr) {
     console.error("[api/teacher/onboarding/complete] profile completion update failed", {

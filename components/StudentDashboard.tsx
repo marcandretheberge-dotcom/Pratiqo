@@ -9,6 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { StudentLearningProject } from "@/components/student/StudentLearningProject";
 import { authDisplayName } from "@/lib/authDisplay";
 import { getSupabaseClient } from "@/lib/supabase";
+import { BecomeTeacherLink } from "@/components/BecomeTeacherLink";
 import { useLocale } from "@/lib/locale-context";
 import { cn } from "@/lib/utils";
 import { CreditsWidget } from "@/components/CreditsWidget";
@@ -411,7 +412,7 @@ export function StudentDashboard() {
       ) : null}
 
       {/* NEXT CLASS — hero */}
-      <StudentLearningProject />
+      {profile?.role === "student" && <StudentLearningProject />}
       <section
         className="rounded-[1.75rem] p-5 text-white shadow-[0_18px_50px_rgba(15,110,86,0.18)] sm:rounded-3xl sm:p-6 sm:shadow-[0_24px_80px_rgba(15,110,86,0.22)]"
         style={{ background: "var(--palette-teal-700)" }}
@@ -765,6 +766,8 @@ export function StudentDashboard() {
           </ul>
         )}
       </section>
+
+      <BecomeTeacherLink />
 
       {studentReschedulePayload ? (
         <RescheduleModal

@@ -72,7 +72,7 @@ export default async function PlannedPackageSuccessPage({ searchParams }: PagePr
         <p className="mt-4 text-sm text-slate-600">{t.plannedPackageTeacherTransferAfterSessions}</p>
       ) : null}
       <Link
-        href="/student/bookings"
+        href="/learn"
         className="mt-8 inline-flex min-h-10 items-center justify-center rounded-full bg-teal-600 px-6 text-sm font-semibold text-white"
       >
         {t.bookingSuccessBackToBooking}

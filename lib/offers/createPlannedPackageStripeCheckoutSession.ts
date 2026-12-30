@@ -201,7 +201,7 @@ export async function createPlannedPackageStripeCheckoutSession(args: {
   const { data: teacher } = await admin
     .from("teachers")
     .select(
-      "id, stripe_account_id, stripe_connect_onboarding_complete, stripe_connect_charges_enabled, stripe_connect_requirements_due, stripe_connect_disabled_reason",
+      "id, user_id, stripe_account_id, stripe_connect_onboarding_complete, stripe_connect_charges_enabled, stripe_connect_requirements_due, stripe_connect_disabled_reason",
     )
     .eq("id", order.teacher_id)
     .maybeSingle();
@@ -213,6 +213,10 @@ export async function createPlannedPackageStripeCheckoutSession(args: {
     ).length > 0
   ) {
     return { ok: false, status: 409, error: "teacher_payment_not_ready" };
+  }
+  // Also covers an order started before the account could learn and teach.
+  if (teacher.user_id === args.studentId) {
+    return { ok: false, status: 400, error: "own_package" };
   }
 
   if (order.stripe_checkout_session_id) {
