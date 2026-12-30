@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { addedToLesson } from "./yoLessonScope";
 
-// Two files of the teacher summary live in places the legal tests keep closed. Each is allowed by its
-// exact name, and only while its content stays what was reviewed. Any other file keeps being refused.
+// Saving Montevideo stops to an account, and sharing them with a teacher, needs four files in places the
+// legal tests keep closed. Each is allowed by its exact name, and only while it does what was reviewed.
+// Any other file keeps being refused.
 export const TEACHER_SUMMARY_MIGRATION = "supabase/migrations/20261230120000_yopratiqo_teacher_summary_confirmed_only.sql";
 export const LEARNER_SHARING_CONTROLS = "components/yo/BookingSummarySharing.tsx";
+/** Whose lessons are open, and the audio notebook that saves finished stops for that person. */
+export const SIGNED_IN_LESSONS = ["components/yo/LearningOwner.tsx", "components/yo/spanish/MontevideoGuidePreview.tsx"];
 
 /**
  * The migration may only narrow what a teacher reads: one table, one policy replaced by a stricter one,
@@ -25,18 +28,28 @@ function migration(sql: string): void {
     + "AND b.student_id = booking_yopratiqo_learning_summaries.student_id AND b.status = 'confirmed' ) ) )");
 }
 
-/** The learner's own yes or no. It knows who is signed in, and talks to one address. */
-function controls(source: string): void {
-  assert.deepEqual(addedToLesson("components/yo/reviewed.tsx", "", source), ["a call to a paid, booking or administration service: /api/bookings", "a reserved module: lib/supabase"]);
-  assert.deepEqual(source.match(/\/api\/[^`"']+/g), ["/api/bookings/${bookingId}/yopratiqo-bridge"]);
-  assert.ok((source.match(/getSupabaseClient\(\)/g) ?? []).length > 0);
-  assert.doesNotMatch(source, /getSupabaseClient\(\)(?!\.auth\.getSession\(\))|\.from\(|\.rpc\(|\.storage\b/, "it reads and writes no table by itself");
+/** A lesson file that only asks who is signed in. It reads and writes no table by itself. */
+function signedIn(file: string, source: string, ...services: string[]): void {
+  assert.deepEqual(addedToLesson(file, "", source), [...services, "a reserved module: lib/supabase"], file);
+  const uses = source.match(/getSupabaseClient\b.*/g) ?? [];
+  assert.equal(uses.shift(), 'getSupabaseClient } from "@/lib/supabase";', file);
+  assert.ok(uses.length > 0 && uses.every(use => use.startsWith("getSupabaseClient().auth.getSession()")), file);
+  assert.doesNotMatch(source, /\.from\(|\.rpc\(|\.storage\b|\bcreateClient\b/, file);
 }
 
-const reviewed = new Map([[TEACHER_SUMMARY_MIGRATION, migration], [LEARNER_SHARING_CONTROLS, controls]]);
+/** The learner's own yes or no, sent to one address. */
+function controls(source: string): void {
+  signedIn(LEARNER_SHARING_CONTROLS, source, "a call to a paid, booking or administration service: /api/bookings");
+  assert.deepEqual(source.match(/\/api\/[^`"']+/g), ["/api/bookings/${bookingId}/yopratiqo-bridge"]);
+}
 
-/** True for one of the two files, after checking it. False for any other: the ban applies. */
-export function isReviewedTeacherSummaryChange(file: string, source: string): boolean {
+const reviewed = new Map<string, (source: string) => void>([
+  [TEACHER_SUMMARY_MIGRATION, migration], [LEARNER_SHARING_CONTROLS, controls],
+  ...SIGNED_IN_LESSONS.map(file => [file, (source: string) => signedIn(file, source)] as const),
+]);
+
+/** True for one of the four files, after checking it. False for any other: the ban applies. */
+export function isReviewedAccountChange(file: string, source: string): boolean {
   const check = reviewed.get(file);
   check?.(source);
   return check !== undefined;

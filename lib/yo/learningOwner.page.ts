@@ -91,6 +91,7 @@ if (!window.semesterHost) {
       whenCalm(() => {
         if (guestTold().offer === "done") return;
         const [title, text, keep, later] = words.offer, box = sheet(title, text, "../yoppo.png"), answers = add(box, "div", "");
+        box.classList.add("guest-offer");
         const answered = () => { tellGuest({ offer: "done" }); noticed(); };
         signIn(answers, keep, "primary").addEventListener("click", answered);
         press(answers, later, () => box.close(), "second");
@@ -99,6 +100,12 @@ if (!window.semesterHost) {
       });
     };
     window.addEventListener(MISSION_DONE, offer);
+    // Read or answered in another tab: this one follows.
+    window.addEventListener("storage", () => {
+      const told = guestTold();
+      if (told.notice) { notice?.remove(); notice = null; }
+      if (told.offer === "done") document.querySelector<HTMLDialogElement>("dialog.guest-offer")?.close();
+    });
     if (guestTold().offer === "due") offer();
 
     const foot = add(document.body, "footer", "", "guest-foot");

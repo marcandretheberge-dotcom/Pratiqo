@@ -14,6 +14,7 @@ import { interestAudioPath } from "@/lib/yo/interests/audio";
 import { IntroAudio } from "../shared/IntroAudio";
 import { InterestChoices } from "./InterestChoices";
 import { primary, secondary } from "../italian/guided/copy";
+import { useLeaveLabel } from "../guestContext";
 import { useMissionCinema } from "../travel/useMissionCinema";
 import { MissionFilm } from "../travel/MissionFilm";
 
@@ -25,6 +26,7 @@ export function InterestPracticeCard(props: Props) {
 }
 function InterestPractice({ language, locale, interests, city }: Omit<Props, "language"> & { language: InterestLanguage }) {
   const say = (fr: string, en: string, es: string) => ({ fr, en, es })[locale];
+  const closeLabel = useLeaveLabel(locale, "close", say("Fermer et garder ma place", "Close and save my place", "Cerrar y guardar mi lugar"));
   const [preferences, setPreferences] = useState(() => parseInterests(interests));
   const [progress, setProgress] = useState<InterestProgress>(emptyInterestProgress);
   const latest = useRef(progress);
@@ -144,7 +146,7 @@ function InterestPractice({ language, locale, interests, city }: Omit<Props, "la
     {(!saved || review.ready && !review.persistent) && <p role="status" className="mt-3 text-sm text-amber-900">{say("La sauvegarde est indisponible. Garde cette page ouverte pour continuer.", "Saving is unavailable. Keep this page open to continue.", "No se puede guardar. Mantén esta página abierta para continuar.")}</p>}
     <Dialog.Root open={open && !scene} onOpenChange={close}><Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/50"/>
       <Dialog.Content aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); if (!open && !scene && returnFocus.current?.isConnected) returnFocus.current.focus(); }} className="fixed inset-x-0 bottom-0 top-0 z-50 min-w-0 max-w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-[#fbf9f3] p-4 sm:inset-6 sm:mx-auto sm:max-w-2xl sm:rounded-3xl sm:p-7" onKeyDown={event => event.stopPropagation()}>
-        <div className="flex items-center justify-between gap-3"><Dialog.Title className="text-sm font-bold text-emerald-800">Yoppo · {session ? interestLabels[session.interest][locale] : ""}</Dialog.Title><Dialog.Close className={secondary} aria-label={say("Fermer et garder ma place", "Close and save my place", "Cerrar y guardar mi lugar")}><X size={22}/></Dialog.Close></div>
+        <div className="flex items-center justify-between gap-3"><Dialog.Title className="text-sm font-bold text-emerald-800">Yoppo · {session ? interestLabels[session.interest][locale] : ""}</Dialog.Title><Dialog.Close className={secondary} aria-label={closeLabel}><X size={22}/></Dialog.Close></div>
         {session && <div className="mx-auto mt-3 min-w-0 max-w-xl" data-interest-step={session.step}>
           <p className="text-xs font-semibold text-stone-500">{Math.min(session.step + 1, 6)} / 6 · {say("Pratique libre", "Open practice", "Práctica libre")}</p>
           <h2 ref={heading} tabIndex={-1} className="mb-5 mt-3 text-2xl font-bold leading-snug outline-none">{

@@ -327,8 +327,12 @@ export function answerOffer(visit: Visit, add: boolean, supabaseUrl?: string): v
 export function guestTold(): Told {
   try { return readGuest(localStorage); } catch { return newGuest(); }
 }
+/** What was said stays said until the visit ends. Another tab, still showing an earlier page, can't take back an answer. */
 export function tellGuest(told: Partial<Told>): void {
-  try { const guest = readGuest(localStorage); if (guest.session) writeGuest(localStorage, { ...guest, ...told }); } catch { /* No storage. */ }
+  try {
+    const guest = readGuest(localStorage);
+    if (guest.session) writeGuest(localStorage, { ...guest, notice: guest.notice || told.notice === true, offer: guest.offer === "done" ? "done" : told.offer || guest.offer });
+  } catch { /* No storage. */ }
 }
 /** « Terminer ma visite »: closes this visit now, exactly as time would have. Nothing is sent, and nothing is deleted. */
 export function endVisit(visit: Visit, supabaseUrl?: string): void {

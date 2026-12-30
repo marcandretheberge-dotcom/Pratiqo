@@ -3,6 +3,8 @@ import { hasOnlyGuidedStripeReturnChange } from "../helpers/guidedStripeReturnSc
 import { assertItalianLearningSurface, italianLearningFiles } from "../helpers/italianLearningScope";
 import { assertJourneyLearningSurface, journeyLearningFiles } from "../helpers/italianLearningScope";
 import { assertYoPublicSeoSurface, yoPublicSeoFiles } from "../helpers/yoPublicSeoScope";
+import { lessonChangeAgainstMain } from "../helpers/yoLessonScope";
+import { isReviewedAccountChange } from "../helpers/reviewedAccountScope";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -1706,6 +1708,14 @@ test("safe-disclosure branch did not touch restricted systems", () => {
       assert.match(migration, /marketing_consent boolean NOT NULL DEFAULT false/);
       assert.match(migration, /REVOKE ALL ON public\.learner_unmet_demand_summary FROM PUBLIC, anon, authenticated/);
       assert.doesNotMatch(migration, /DISABLE ROW LEVEL SECURITY|CREATE POLICY|\b(?:bookings|booking_payments|teachers|profiles)\b/);
+      continue;
+    }
+    // Four files that need the account, by exact name and content (tests/legal/reviewedAccountScope.test.ts).
+    if (isReviewedAccountChange(file, read(file))) continue;
+    // Lesson files may change next to a legal text, but only as lessons (tests/legal/yoLessonScope.test.ts).
+    const added = lessonChangeAgainstMain(file);
+    if (added) {
+      violations.push(...added.map(use => `${file} adds ${use}`));
       continue;
     }
     for (const rule of restrictedRules) {

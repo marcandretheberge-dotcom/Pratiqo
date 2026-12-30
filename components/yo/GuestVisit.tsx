@@ -1,22 +1,32 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { GUEST_WORDS, MISSION_DONE, whenCalm } from "@/lib/yo/guestVisit";
 import { guestTold, tellGuest } from "@/lib/yo/learningOwner";
 import { stopLessonAudio } from "@/lib/yo/audio/stopLessonAudio";
 import type { YoLocale } from "@/lib/yo/types";
+import { GuestContext } from "./guestContext";
 import { YoCourseSignInLink } from "./YoCourseSignInLink";
 
 type Words = (typeof GUEST_WORDS)[YoLocale];
-/** Opens « Terminer ma visite », for a guest only. */
-const EndVisit = createContext<{ words: Words; ask: () => void } | null>(null);
 
 /** Around every lesson; adds something only without an account (`guest`). See lib/yo/guestVisit.ts for what is said, and when. */
 export function GuestVisit({ guest, locale, onEnd, children }: { guest: boolean; locale: YoLocale; onEnd: () => void; children: ReactNode }) {
   const words = GUEST_WORDS[locale];
   const [told, setTold] = useState(guestTold);
   const [open, setOpen] = useState<"offer" | "end" | null>(null);
+  // Read or answered in another tab: this one follows.
+  useEffect(() => {
+    if (!guest) return;
+    const follow = () => {
+      const { notice, offer } = guestTold(), answered = offer === "done";
+      if (notice || answered) setTold(now => ({ notice: now.notice || notice, offer: answered ? "done" : now.offer }));
+      if (answered) setOpen(now => now === "offer" ? null : now);
+    };
+    window.addEventListener("storage", follow);
+    return () => window.removeEventListener("storage", follow);
+  }, [guest]);
   const tell = (change: Partial<typeof told>) => { tellGuest(change); setTold(now => ({ ...now, ...change })); };
 
   useEffect(() => {
@@ -37,7 +47,7 @@ export function GuestVisit({ guest, locale, onEnd, children }: { guest: boolean;
   const later = () => { tell({ offer: "done", notice: true }); setOpen(null); };
   const [title, text, keep, notNow] = words.offer, [question, warning, yes, no] = words.ask;
   // The lessons keep their place in here: finding out who is learning must not start them again.
-  return <EndVisit value={guest ? { words, ask: () => setOpen("end") } : null}>
+  return <GuestContext value={guest ? { words, ask: () => setOpen("end") } : null}>
     {guest && !told.notice && <Notice words={words} onClose={() => tell({ notice: true })} />}
     {children}
     {guest && <footer className="yo-guest-footer">
@@ -55,7 +65,7 @@ export function GuestVisit({ guest, locale, onEnd, children }: { guest: boolean;
       <button type="button" className="yo-guest-main" onClick={onEnd}>{yes}</button>
       <button type="button" onClick={() => setOpen(null)}>{no}</button>
     </Sheet>}
-  </EndVisit>;
+  </GuestContext>;
 }
 
 function Notice({ words, onClose }: { words: Words; onClose: () => void }) {
@@ -88,7 +98,7 @@ function Sheet({ title, picture, onClose, children }: { title: string; picture?:
 
 /** The same choice in the page menus. Nothing for someone signed in. */
 export function EndVisitMenuItem() {
-  const visit = useContext(EndVisit);
+  const visit = useContext(GuestContext);
   return visit && <button type="button" className="yo-guest-menu" onClick={event => {
     event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover?.();
     visit.ask();

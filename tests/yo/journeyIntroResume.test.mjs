@@ -134,7 +134,7 @@ test("Mobile introduction, recording and saved answer on the real course route",
       const selected = question.locator('[data-answer-id][aria-pressed="true"]');
       assert.equal(await selected.getAttribute("data-answer-id"), answer);
       await checkLayout(page);
-      await frame.getByRole("button", { name: "Quitter et garder ma place", exact: true }).tap();
+      await frame.getByRole("button", { name: "Retour au parcours", exact: true }).tap();
       await map.waitFor();
       const progress = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
       const saved = await progress();

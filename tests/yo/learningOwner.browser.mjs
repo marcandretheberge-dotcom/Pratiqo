@@ -69,12 +69,16 @@ async function device(context) {
       await p.evaluate(() => { document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button")?.click(); document.querySelector('[data-act="start:0"]').click(); });
       await p.waitForFunction(() => Object.keys(localStorage).some(k => /^yopratiqo\.public\./.test(k)));
     },
-    /** Answers the culture quiz of a Montevideo stop, as a person would, from its last page. */
-    async finishStop(stop, p = page) {
+    /** Opens the culture quiz of a Montevideo stop, its last page. */
+    async quizOf(stop, p = page) {
       // The title is there before the page is awake. A save written that early has no known owner, and is hidden.
       await this.travel(p); await p.locator("main button:enabled").first().waitFor();
       await p.evaluate(([k, stop]) => localStorage.setItem(k, JSON.stringify({ stop, phase: "quiz" })), [bookmark, stop]); await this.travel(p);
-      await p.getByRole("button", { name: "Reprendre l’escale" }).click();
+      await p.getByRole("button", { name: "Reprendre l’escale" }).click(); await p.locator(".yt-options button").first().waitFor();
+    },
+    /** Answers it, as a person would. */
+    async finishStop(stop, p = page, open = true) {
+      if (open) await this.quizOf(stop, p);
       for (const { answer } of quizzes[stop].quiz) {
         // Right after a new question, taps are ignored on purpose (a double tap must not answer it).
         await p.waitForTimeout(400); await p.locator(".yt-options button", { hasText: answer }).click();
@@ -411,9 +415,9 @@ const tap = (box, label) => box.getByText(label, { exact: true }).click();
 // Long enough for an offer that should not come: it waits 0.7 s for a quiet moment.
 const quiet = async (p, why) => { await p.waitForTimeout(1600); assert.equal(await p.locator("dialog[open]").count(), 0, why); };
 /** Opens a voyage and skips its departure film, shown the first time. */
-const land = async (d, city) => {
-  await d.voyage(city);
-  await d.page.evaluate(async () => { for (let i = 0; i < 12; i++) { const skip = document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button"); if (skip) return skip.click(); await new Promise(r => setTimeout(r, 60)); } });
+const land = async (d, city, p = d.page) => {
+  await d.voyage(city, p);
+  await p.evaluate(async () => { for (let i = 0; i < 12; i++) { const skip = document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button"); if (skip) return skip.click(); await new Promise(r => setTimeout(r, 60)); } });
 };
 const leave = p => p.locator(".yo-guest-footer, .guest-foot").getByText(END).click();
 
@@ -550,11 +554,67 @@ async function leaving(engine, name) {
   } finally { await browser.close(); }
 }
 
+/** Two lessons open at once: an answer in one tab counts for the whole visit. */
+async function tabs(engine, name) {
+  const browser = await engine.launch();
+  try {
+    // The case found in review: both lessons were open before the first mission ended.
+    let d = await device(await browser.newContext(phone)), { page } = d, other = await d.tab();
+    await d.quizOf(1, other); await d.quizOf(0);
+    await d.finishStop(0, page, false); await sheet(page, OFFER).waitFor(); await tap(sheet(page, OFFER), "Plus tard"); await sheet(page, OFFER).waitFor({ state: "detached" });
+    await d.finishStop(1, other, false); await quiet(other, "« Plus tard » holds in the other tab"); await quiet(page, "and in the first one");
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("pratiqo.learning-guest.v1")).offer), "done");
+    // A voyage, a lesson opened later, a reload: still nothing.
+    await d.finishDay("bologne", 0, other); await quiet(other, "a voyage"); await other.reload(); await quiet(other, "a reload"); await d.travel(); await quiet(page, "a new page");
+    assert.deepEqual(d.errors, []); await d.context.close();
+
+    // The offer is on screen in both tabs, a lesson and a voyage: one answer closes both, whichever tab it comes from.
+    for (const from of ["lesson", "voyage"]) {
+      d = await device(await browser.newContext(phone)); ({ page } = d); other = await d.tab();
+      await d.travel(); await notice(page).waitFor(); await land(d, "montevideo", other); await notice(other).waitFor();
+      await tap(notice(from === "lesson" ? page : other), "Compris"); for (const p of [page, other]) await notice(p).waitFor({ state: "detached" });
+      await d.finishStop(0); await sheet(page, OFFER).waitFor(); await land(d, "montevideo", other); await sheet(other, OFFER).waitFor();
+      await tap(sheet(from === "lesson" ? page : other, OFFER), "Plus tard"); for (const p of [page, other]) await sheet(p, OFFER).waitFor({ state: "detached" });
+      for (const p of [page, other]) { await p.reload(); await quiet(p, "answered from the " + from); }
+      assert.deepEqual(d.errors, []); await d.context.close();
+    }
+    console.log("PASS " + name + ": « Plus tard » and « Compris » hold in every tab of the visit.");
+  } finally { await browser.close(); }
+}
+
+/** What leaving a lesson says, and the course that signing in comes back to. */
+async function courses(engine, name) {
+  const browser = await engine.launch(), KEEP = "Quitter et garder ma place", BACK = "Retour au carnet";
+  try {
+    const d = await device(await browser.newContext(phone)), { page } = d, open = async () => { await d.travel(); await page.locator("main button:enabled").first().waitFor(); await page.getByRole("button", { name: /Partir avec Yoppo|Reprendre l’escale/ }).click(); };
+    // The cookie banner covers part of a phone screen until it is answered, for everyone.
+    await d.travel(); await page.getByRole("button", { name: /^(?:Necessary only|Nécessaires seulement)$/ }).click();
+    await open(); assert.equal(await page.getByText(KEEP).count(), 0, "a guest's place is not kept"); await page.getByRole("button", { name: BACK, exact: true }).click();
+    await page.getByRole("button", { name: /Partir avec Yoppo|Reprendre l’escale/ }).waitFor(); await page.screenshot({ path: ".next/guest-back-" + name + ".png" });
+
+    const map = "/yo/langues/espagnol/cours/", seen = () => page.evaluate(() => document.querySelector("#app nav") ? "voyage" : document.querySelector("[data-map-design], .es-course-start, .es-map-heading") ? "map" : "course");
+    for (const [path, what] of [["/yo/langues/italien/parcours?vue=classique&lang=fr", "course"], [map + "uruguay?vue=carnet&lang=fr", "map"], [map + "uruguay?niveau=A2&lang=fr", "map"], [map + "republique-dominicaine?niveau=A2&lang=fr", "map"]]) {
+      await d.signIn(null); await page.goto(base + path); const link = page.locator(".yo-guest-footer a"); await link.waitFor(); const title = await page.locator("h1").first().textContent(), next = page.locator(".es-next-lesson"), lesson = await next.count() && await next.textContent();
+      assert.equal(await seen(), what, path); await link.click(); await page.waitForURL(/\/login\?/);
+      const back = new URL(page.url()).searchParams.get("next"); assert.equal(back, path, "kept while signing in");
+      await d.signIn(ANA); await page.goto(base + back); await page.locator("h1").first().waitFor();
+      // The account is asked, once, about what the guest did just before: answered here, then the course is behind.
+      await page.waitForTimeout(700); if (await d.question().count()) await d.reply(NO);
+      assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, path, "no detour to another entrance");
+      assert.deepEqual([await seen(), await page.locator("h1").first().textContent(), await next.count() && await next.textContent()], [what, title, lesson], path);
+    }
+    // An account keeps its place, and is told so.
+    await open(); await page.getByRole("button", { name: KEEP, exact: true }).waitFor(); assert.equal(await page.getByRole("button", { name: BACK, exact: true }).count(), 0);
+    assert.deepEqual(d.errors, []);
+    console.log("PASS " + name + ": a guest goes back to the notebook, and signing in comes back to the same course and level.");
+  } finally { await browser.close(); }
+}
+
 try {
   for (let i = 0; i < 100; i++) { if (await fetch(base + german).then(r => r.ok, () => false)) break; await new Promise(r => setTimeout(r, 200)); }
   const only = process.argv[2]?.split(",");
   // Three or four browsers at a time: more of them run out of memory on a laptop.
-  for (const wave of [{ twoDevices, stampImport }, { guests, leaving }, { voyages, visits }, { restart, app: engine => engine === webkit && twoPeople(webkit, "app", true) }, { twoPeople }]) {
+  for (const wave of [{ twoDevices, stampImport }, { tabs, courses }, { guests, leaving }, { voyages, visits }, { restart, app: engine => engine === webkit && twoPeople(webkit, "app", true) }, { twoPeople }]) {
     const jobs = Object.entries(wave).filter(([job]) => !only || only.includes(job)).flatMap(([, job]) => [job(webkit, "iphone"), job(chromium, "android")]);
     for (const r of await Promise.allSettled(jobs)) if (r.status === "rejected") { console.error(r.reason); process.exitCode = 1; }
   }

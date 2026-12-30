@@ -224,6 +224,9 @@ test("the notice and Yoppo's offer are said once per visit, and again to the nex
   b.open(); assert.deepEqual(said(), [false, ""]);
   tellGuest({ notice: true }); tellGuest({ offer: "due" }); b.clock.now += 30 * MINUTE; b.open("second"); assert.deepEqual(said(), [true, "due"], "the offer waits through a reload, in any tab");
   tellGuest({ offer: "done" }); b.clock.now += 100 * MINUTE; b.open(); assert.deepEqual(said(), [true, "done"], "« Plus tard » lasts the whole visit");
+  // A second tab, opened before the answer, ends a mission too: it can't take the answer back. Nor what was read.
+  for (const late of [{ offer: "due" }, { offer: "" }, { notice: false }, {}] as const) { tellGuest(late); assert.deepEqual(said(), [true, "done"], JSON.stringify(late)); }
+  b.open("second"); assert.deepEqual(said(), [true, "done"]);
   b.clock.now += 121 * MINUTE; b.open(); assert.deepEqual(said(), [false, ""], "the next visit is someone else");
   tellGuest({ notice: true, offer: "done" }); endVisit(b.open()); b.open(); assert.deepEqual(said(), [false, ""]);
   // Being told something is not a sign of life, and says nothing once the visit is over.
