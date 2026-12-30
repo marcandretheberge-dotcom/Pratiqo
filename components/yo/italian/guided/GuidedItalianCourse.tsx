@@ -46,6 +46,7 @@ import { VocabularyStudy } from "../../personalized/VocabularyStudy";
 import { VisualVocabulary } from "../../personalized/VisualVocabulary";
 import { LearningAudio } from "../../personalized/LearningAudio";
 import { guidedCopy, primary, secondary } from "./copy";
+import { useLeaveLabel } from "../../guestContext";
 import { LanguageExplanation } from "../../learning/LanguageExplanation";
 import {pilotPath,showPassPilot,storeRound} from "@/lib/yo/passPilot/proof.client";
 import {tokenPool} from "@/lib/yo/italian/course/guidedItalian";
@@ -68,7 +69,8 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
   const minimumScore = Math.ceil(unit.quiz.questions.length * unit.quiz.passPercent / 100);
   const stampRule = unit.quiz.questions.length === 5 ? guidedCopy[locale].stampRule
     : t(`Réussis au moins ${minimumScore} questions sur ${unit.quiz.questions.length} sans indice pour gagner ton tampon.`, `Answer at least ${minimumScore} of ${unit.quiz.questions.length} correctly without hints to earn your stamp.`, `Acierta al menos ${minimumScore} de ${unit.quiz.questions.length} sin pistas para ganar tu sello.`)[locale];
-  const c = { ...guidedCopy[locale], stamp, stampRule }, learning = useItalianCourseProgress(catalog, progressKey, progressSeed, reviewOwner), { progress, ready, recordActivity, recordAssessment, setResume } = learning;
+  const leaveLabel = useLeaveLabel(locale, "course", guidedCopy[locale].leave);
+  const c = { ...guidedCopy[locale], leave: leaveLabel, stamp, stampRule }, learning = useItalianCourseProgress(catalog, progressKey, progressSeed, reviewOwner), { progress, ready, recordActivity, recordAssessment, setResume } = learning;
   useLayoutEffect(() => {
     if (ready) onProgressSnapshot?.(progress);
   }, [ready, progress, onProgressSnapshot]);

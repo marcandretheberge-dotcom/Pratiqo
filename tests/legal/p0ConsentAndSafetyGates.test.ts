@@ -46,6 +46,7 @@
  */
 
 import assert from "node:assert/strict";
+import { lessonChangeAgainstMain } from "../helpers/yoLessonScope";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -193,24 +194,51 @@ test("A5: /upgrade POSTs renewalAccepted in the JSON body to the Pro checkout ro
   assert.match(src, /renewalAccepted:\s*true/);
 });
 
-test("A6: Stripe Pro checkout route rejects requests with renewalAccepted=false", () => {
+test("A6: Stripe Pro checkout route starts only after both explicit acceptances", async () => {
   const src = read("app/api/stripe/pro/checkout/route.ts");
   // Body must be parsed and the consent flag extracted.
   assert.match(src, /readConsentBody/);
   assert.match(src, /renewalAccepted/);
 
-  // Explicit early-return on a literal false.
-  assert.match(
-    src,
-    /renewalAccepted\s*===\s*false/,
-    "route must explicitly reject `renewalAccepted: false`",
-  );
+  // Anything but a literal true is refused: false, missing, or a value that only looks like a yes.
+  for (const flag of ["renewalAccepted", "legalAccepted"]) {
+    assert.match(src, new RegExp(`if\\s*\\(\\s*${flag}\\s*!==\\s*true\\s*\\)\\s*\\{\\s*return`), `route must refuse unless \`${flag}\` is exactly true`);
+  }
 
   // The error response must surface a stable code.
   assert.match(src, /renewal_consent_required/);
 
   // The 400 status code is returned (never a silent 200/redirect).
   assert.match(src, /status:\s*400/);
+
+  // The real route, asked every wrong way. It answers before reading a price, an account or Stripe.
+  const previousFetch = globalThis.fetch, previousPrice = process.env.STRIPE_PRO_MONTHLY_PRICE_ID;
+  let contacted = 0;
+  globalThis.fetch = async () => { contacted++; throw new Error("nothing may be contacted"); };
+  delete process.env.STRIPE_PRO_MONTHLY_PRICE_ID;
+  try {
+    const { POST } = await import("../../app/api/stripe/pro/checkout/route");
+    const ask = async (body: string, type = "application/json") => {
+      const answer = await POST(new Request("https://pratiqo.invalid/api/stripe/pro/checkout", { method: "POST", headers: { "Content-Type": type }, body }));
+      return [answer.status, ((await answer.json()) as { code?: string }).code];
+    };
+    const refused = (flag: string) => [400, flag === "renewalAccepted" ? "renewal_consent_required" : "legal_acceptance_required"];
+    for (const flag of ["renewalAccepted", "legalAccepted"]) {
+      for (const value of [false, undefined, null, "true", "false", "", 0, 1, [], [true], {}]) {
+        assert.deepEqual(await ask(JSON.stringify({ renewalAccepted: true, legalAccepted: true, [flag]: value })), refused(flag), `${flag}: ${JSON.stringify(value)}`);
+      }
+    }
+    const yes = JSON.stringify({ renewalAccepted: true, legalAccepted: true });
+    for (const [body, type] of [["", undefined], ["{", undefined], ["null", undefined], ["true", undefined], ["[true,true]", undefined], [yes, "text/plain"], ["renewalAccepted=true&legalAccepted=true", "application/x-www-form-urlencoded"]] as const) {
+      assert.deepEqual(await ask(body, type), refused("renewalAccepted"), body);
+    }
+    // With both, it goes on to the next check (no price is set here), so the refusals above are the consent's own.
+    assert.deepEqual(await ask(yes), [500, undefined]);
+    assert.equal(contacted, 0);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousPrice !== undefined) process.env.STRIPE_PRO_MONTHLY_PRICE_ID = previousPrice;
+  }
 });
 
 test("A7: Stripe Pro checkout route still uses STRIPE_PRO_MONTHLY_PRICE_ID (no Stripe ID renames)", () => {
@@ -337,39 +365,22 @@ test("C1: Minor safety disclosure i18n keys exist in FR/EN/ES with the V9 wordin
     assert.equal(typeof dict.bookingHomeMinorSafetyBody, "string");
   }
 
-  // FR cautious wording — must use "peuvent" / "peuvent être" framing,
-  // never claim a check has been completed.
-  assert.match(fr.bookingHomeMinorSafetyBody, /mineurs/i);
-  assert.match(
-    fr.bookingHomeMinorSafetyBody,
-    /exigences\s+supplémentaires\s+de\s+sécurité\s+ou\s+de\s+vérification/i,
-  );
-  assert.match(
-    fr.bookingHomeMinorSafetyBody,
-    /peuvent\s+s['’]appliquer/i,
-  );
-
-  // EN cautious wording.
-  assert.match(en.bookingHomeMinorSafetyBody, /minors/i);
-  assert.match(
-    en.bookingHomeMinorSafetyBody,
-    /additional\s+safety\s+or\s+verification\s+requirements/i,
-  );
-  assert.match(
-    en.bookingHomeMinorSafetyBody,
-    /may\s+apply|may\s+be\s+limited/i,
-  );
-
-  // ES cautious wording.
-  assert.match(es.bookingHomeMinorSafetyBody, /menores/i);
-  assert.match(
-    es.bookingHomeMinorSafetyBody,
-    /requisitos\s+adicionales\s+de\s+seguridad\s+o\s+(?:de\s+)?verificación/i,
-  );
-  assert.match(
-    es.bookingHomeMinorSafetyBody,
-    /pueden\s+aplicarse|pueden\s+limitarse/i,
-  );
+  // The wording was strengthened when at-home lessons with minors became gated (#141): it now says
+  // what the parent must ensure, and that Pratiqo MAY ask for more. Every part is required.
+  const required = {
+    fr: [/élèves\s+mineurs/i, /parent\s+ou\s+tuteur\s+doit\s+s['’]assurer/i, /lieu\s+est\s+approprié/i, /adulte\s+responsable\s+est\s+présent/i, /peuvent\s+être\s+soumis\s+à\s+des\s+validations\s+supplémentaires/i],
+    en: [/minor\s+students/i, /parent\s+or\s+guardian\s+must\s+ensure/i, /location\s+is\s+appropriate/i, /responsible\s+adult\s+is\s+present/i, /may\s+be\s+subject\s+to\s+additional\s+validation/i],
+    es: [/estudiantes\s+menores/i, /padre,\s+madre\s+o\s+tutor\s+debe\s+asegurarse/i, /lugar\s+sea\s+adecuado/i, /adulto\s+responsable\s+esté\s+presente/i, /pueden\s+estar\s+sujetas\s+a\s+validaciones\s+adicionales/i],
+  };
+  for (const [locale, dict] of Object.entries({ fr, en, es })) {
+    for (const part of required[locale as keyof typeof required]) assert.match(dict.bookingHomeMinorSafetyBody, part, locale);
+    // Cautious: never that a check was done, or that safety is guaranteed.
+    assert.doesNotMatch(dict.bookingHomeMinorSafetyBody, /\b(?:garanti\w*|guarantee\w*|garantiza\w*|(?:été|est|sont)\s+(?:vérifié|validé|contrôlé)\w*|(?:has|have)\s+been\s+\w+ed|(?:is|are)\s+(?:verified|checked|validated)|(?:ha|han)\s+sido|está\w*\s+verificad\w*)/i, locale);
+  }
+  // And the teacher's side: never switched on by itself, validated by Pratiqo first.
+  assert.match(fr.homeLessonsMinorGateDescription, /validation\s+préalable\s+par\s+Pratiqo.*n['’]est\s+pas\s+activée\s+automatiquement/i);
+  assert.match(en.homeLessonsMinorGateDescription, /prior\s+validation\s+by\s+Pratiqo.*not\s+activated\s+automatically/i);
+  assert.match(es.homeLessonsMinorGateDescription, /validación\s+previa\s+(?:de|por)(?:\s+parte\s+de)?\s+Pratiqo.*no\s+se\s+activa\s+automáticamente/i);
 });
 
 test("C2: BookingModal renders the minor safety disclosure block when at-home is selected", () => {
@@ -455,6 +466,12 @@ test("D1: P0 branch did not touch Stripe IDs / payment math / tax / RLS / migrat
   const violations: string[] = [];
   for (const file of changed) {
     if (allowedConsentGateFiles.has(file)) continue;
+    // Lesson files may change next to a legal text, but only as lessons (tests/legal/yoLessonScope.test.ts).
+    const added = lessonChangeAgainstMain(file);
+    if (added) {
+      violations.push(...added.map(use => `${file} adds ${use}`));
+      continue;
+    }
     for (const rule of restrictedRules) {
       if (rule.re.test(file)) {
         violations.push(`${file} (${rule.label})`);

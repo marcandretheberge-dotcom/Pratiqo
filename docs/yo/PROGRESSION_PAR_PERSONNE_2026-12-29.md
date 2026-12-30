@@ -51,7 +51,7 @@ Pour reconnaître la visite, un témoin nécessaire (`pratiqo_guest`) contient u
 Règle approuvée le 30 décembre 2026 pour la première version Web : on apprend sans compte, et chaque nouvelle visite part de zéro. Les leçons d’une visite précédente ne sont jamais importées.
 
 1. **Avis discret avant la première leçon.** « En mode invité, tu repars à zéro à ta prochaine visite. Connecte-toi pour conserver ta progression. » Une bande en haut de la page, jamais une fenêtre. « Compris » la ferme pour toute la visite ; dans un voyage, commencer la séance la ferme aussi.
-2. **L’offre de Yoppo après la première mission réussie.** « Garder ma progression » mène à la connexion, puis à la question ci-dessus. Après « Plus tard », rien n’est redemandé pendant cette visite, même dans un autre onglet. L’offre attend la fin du film et des autres fenêtres. Elle dit « sur cet appareil » : la promesse d’un deuxième appareil attend la synchronisation.
+2. **L’offre de Yoppo après la première mission réussie.** « Garder ma progression » mène à la connexion, puis à la question ci-dessus. Après « Plus tard », rien n’est redemandé pendant cette visite, dans aucun onglet, même déjà ouvert. L’offre attend la fin du film et des autres fenêtres. Elle dit « sur cet appareil » : la promesse d’un deuxième appareil attend la synchronisation.
 3. **« Terminer ma visite »**, au bas de chaque page YoPratiqo et des voyages, et dans le menu des pages qui en ont un. Après une confirmation, les leçons se ferment pour tout le monde, dans tous les onglets, et aucun compte ne peut les recevoir. Rien n’est effacé du navigateur : la page le dit, et explique comment le faire.
 
 Une « mission réussie » : une leçon ou une escale terminée, ou une séance terminée dans un voyage. Rejouer une séance ne compte pas. Les textes et le signal sont dans `lib/yo/guestVisit.ts`, l’écran dans `components/yo/GuestVisit.tsx`, et la version des voyages dans `lib/yo/learningOwner.page.ts`.
@@ -64,6 +64,12 @@ Une « mission réussie » : une leçon ou une escale terminée, ou une séance 
 4. Les leçons fermées occupent de la place dans le navigateur. Sur un appareil très partagé, elles peuvent finir par le remplir ; la page affiche alors un message clair au lieu d’ouvrir les leçons de quelqu’un d’autre.
 
 Ces effets viennent de la règle demandée : ne jamais montrer ni donner des réponses dont on ne connaît pas l’auteur. Rien n’est supprimé, donc une récupération reste possible si une meilleure preuve d’appartenance est trouvée. L’avis et l’offre de Yoppo adoucissent le point 2.
+
+**Corrigé après la cinquième relecture :**
+
+- *« Plus tard ».* Avec deux leçons déjà ouvertes, finir une mission dans le deuxième onglet rouvrait l’offre refusée dans le premier. Une réponse ne peut plus être reprise par un autre onglet, et les onglets ouverts suivent aussitôt.
+- *La connexion ramène au même cours.* `vue`, `niveau` et `scene` sont gardés dans l’adresse de retour (`lib/auth/productReturn.ts`), seulement avec les valeurs que les pages connaissent.
+- *Le bouton de sortie.* Un visiteur ne lit plus « Quitter et garder ma place », puisque sa place ne dure qu’une visite. Il lit « Retour au carnet » à Montevideo, et « Retour au parcours » dans les cours, où le bouton mène à la page du cours. Une personne connectée garde les mots d’origine (`components/yo/guestContext.ts`).
 
 **Corrigé après la quatrième relecture :** un compte et un visiteur avaient chacun terminé les cinq jours d’un voyage, et le visiteur venait de gagner son tampon. L’ajout gardait une seule des deux sauvegardes, donc le tampon pouvait disparaître. Les deux sont maintenant réunies.
 
@@ -81,9 +87,11 @@ La bannière de témoins (en ligne depuis juin) écrivait une valeur d’essai �
 
 ## Vérifié
 
-- `tests/yo/learningOwner.test.ts` : accord, refus, nouvelle visite après un refus, visite terminée, session de navigateur rouverte, question sans réponse, leçons sans propriétaire, interruption, appareil plein, tampon gagné sans compte, avis et offre dits une seule fois par visite, visite terminée par la personne, et `owner.js` à jour.
-- `tests/yo/learningOwner.browser.mjs` : vraies pages, moteurs de Safari et de Chrome. Un visiteur et deux comptes ; carnet de Montevideo, allemand écrit, voyages de Bologne et de Montevideo ouverts directement ; plusieurs onglets ; fermeture et réouverture du navigateur ; visite terminée sur une page restée ouverte ; première visite sans compte avec d’anciennes réponses ; deuxième compte après un refus ; réponse hors ligne ; connexion expirée ; fenêtre de l’application ; avis, offre de Yoppo, « Plus tard » et « Terminer ma visite » dans les leçons et les deux voyages.
+- `tests/yo/learningOwner.test.ts` : accord, refus, nouvelle visite après un refus, visite terminée, session de navigateur rouverte, question sans réponse, leçons sans propriétaire, interruption, appareil plein, tampon gagné sans compte, avis et offre dits une seule fois par visite, « Plus tard » qui tient avec deux onglets, visite terminée par la personne, et `owner.js` à jour.
+- `tests/yo/learningOwner.browser.mjs` : vraies pages, moteurs de Safari et de Chrome. Un visiteur et deux comptes ; carnet de Montevideo, allemand écrit, voyages de Bologne et de Montevideo ouverts directement ; plusieurs onglets ; fermeture et réouverture du navigateur ; visite terminée sur une page restée ouverte ; première visite sans compte avec d’anciennes réponses ; deuxième compte après un refus ; réponse hors ligne ; connexion expirée ; fenêtre de l’application ; avis, offre de Yoppo, « Plus tard » et « Terminer ma visite » dans les leçons et les deux voyages ; retour au même cours et au même niveau après la connexion.
 - `tests/yo/journeyReplies.test.mjs` et `tests/yo/journeyPassport.test.mjs` : sur un écran de 320 × 568, le bouton de la séance reste au-dessus de la barre du bas malgré l’avis.
+- `tests/auth/productSignIn.test.ts` : le cours, la vue et le niveau traversent les deux façons de se connecter ; toute valeur inconnue est retirée.
+- `tests/legal/*.test.ts` : les huit fichiers passent. Une leçon peut changer en même temps qu’un texte légal, mais seulement comme leçon : la règle est dans `tests/helpers/yoLessonScope.ts`.
 - `tests/privacy/cookieConsent.test.ts` : lire le choix des témoins n’écrit rien.
 - Reste à faire par une personne : un vrai iPhone, avec de vraies connexions Google et Apple.
 

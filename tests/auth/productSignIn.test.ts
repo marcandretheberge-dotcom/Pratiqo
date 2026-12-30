@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { productArrivalPath, productLoginHref, productReturnPath, YO_ACCOUNT_PATH } from "@/lib/auth/productReturn";
+import { studyScenes } from "@/lib/yo/study/navigation";
 import { clearProductAttempt, rememberProductAttempt, resumeOAuthCallback } from "@/lib/auth/productOAuthAttempt";
 import { resolveAuthCallbackParams } from "@/lib/auth/pendingOnboardingIntent";
 import { resolvePostLoginDestination } from "@/lib/auth/authenticatedLoginDestination";
@@ -34,6 +35,35 @@ test("courses using English lesson and activity keys resume the selected exercis
   assert.equal(next, path);
   const destination = resolvePostLoginDestination({ nextPath: next, profile: { role: "teacher" } });
   assert.equal(new URL(destination, origin).searchParams.get("reprendre"), path);
+});
+
+test("signing in comes back to the same course: Italian classic, the Montevideo notebook, level A2", () => {
+  const map = "/yo/langues/espagnol/cours/";
+  for (const path of [
+    "/yo/langues/italien/parcours?vue=classique&lang=fr", map + "uruguay?vue=carnet&lang=fr", map + "uruguay?niveau=A2&lang=fr", map + "republique-dominicaine?niveau=A2",
+    map + "uruguay?vue=carte-postale&lang=en", map + "uruguay?vue=fenetre", "/yo/langues/espagnol/parcours?vue=carte#carte",
+    ...studyScenes.map(scene => "/yo/pratique/it/travel?scene=" + scene),
+  ]) {
+    // The link, then either way of signing in, then the personal hub that asks for consent first.
+    assert.equal(new URL(productLoginHref(path), origin).searchParams.get("next"), path);
+    for (const cookies of [teacherCookie, { get: () => undefined }]) {
+      const back = resolveAuthCallbackParams(new URL("/auth/callback?" + new URLSearchParams({ next: path }), origin), cookies).next;
+      for (const next of [path, back]) for (const role of ["student", "teacher"]) {
+        const arrival = new URL(resolvePostLoginDestination({ nextPath: next, preAuthIntent: "teacher", profile: { role } }), origin);
+        assert.equal(arrival.pathname, YO_ACCOUNT_PATH); assert.equal(arrival.searchParams.get("reprendre"), path);
+        assert.equal(productReturnPath(arrival.searchParams.get("reprendre")), path, "and the hub opens it");
+      }
+    }
+    // From Café des langues, back to the course as well.
+    const cafe = productReturnPath("/cafe?" + new URLSearchParams({ yoReturn: path }));
+    assert.equal(new URL(cafe!, origin).searchParams.get("yoReturn"), path);
+  }
+  // Only what the pages know: never free text, twice the same option, or another spelling.
+  const plain = map + "uruguay";
+  for (const query of ["vue=admin", "vue=", "vue=carnet%0A", "vue=https%3A%2F%2Fexample.org", "vue=CARNET", "vue=carnet&vue=carte", "niveau=D1", "niveau=A2%20x", "niveau=A2&niveau=B1", "scene=other"]) {
+    assert.equal(productReturnPath(plain + "?" + query), plain, query);
+    assert.equal(productReturnPath(plain + "?" + query + "&lang=es"), plain + "?lang=es", query);
+  }
 });
 
 test("old personal hub bookmarks keep their state outside the marketplace", () => {

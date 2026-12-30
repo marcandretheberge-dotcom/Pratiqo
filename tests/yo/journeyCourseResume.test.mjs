@@ -115,7 +115,7 @@ async function italian(page, path) {
   assert.equal(await expression.innerText(), current);
   // The film control must not close the lesson. The normal exit gestures still do.
   for (const leave of [
-    () => page.getByRole("button", { name: "Quitter et garder ma place" }).tap(),
+    () => page.getByRole("button", { name: "Retour au parcours" }).tap(),
     () => page.keyboard.press("Escape"),
     async () => {
       // Phones use a full-screen lesson. Only wider touch screens expose the backdrop.

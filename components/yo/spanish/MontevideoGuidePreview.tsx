@@ -13,6 +13,7 @@ import { buildYoLocaleHref, t } from "@/lib/yo/localize";
 import { cultureQuiz, practice, previewKey, recording, restorePreview, route, type Place, type Phase } from "@/lib/yo/spanish/valeriaPreview/course";
 import type { YoLocale } from "@/lib/yo/types";
 import { missionDone } from "@/lib/yo/guestVisit";
+import { useLeaveLabel } from "../guestContext";
 
 export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale; learner?:boolean}) {
   const bookmark = learner ? "yo:montevideo:audio-notebook:v1" : previewKey;
@@ -37,6 +38,7 @@ export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale;
     try { localStorage.setItem(bookmark+":read",String(value)); } catch { /* Session only. */ }
   }
   const L = (fr:string,en:string,es:string) => ({fr,en,es})[locale];
+  const leaveLabel = useLeaveLabel(locale,"notebook",L("Quitter et garder ma place","Save my place and leave","Salir y guardar mi lugar"));
   const stop = route[place.stop], phase = place.phase;
   function move(phase:Phase, index=place.stop) {
     const next = {phase,stop:index}; setPlace(next);
@@ -90,7 +92,7 @@ export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale;
       </section> : <section className="space-y-4"><h2 className="text-xl font-semibold">{place.stop===4?L("Les cinq escales sont terminées","All five stops complete","Terminaste las cinco paradas"):L("Escale terminée","Stop complete","Parada terminada")}</h2>
         {place.stop<4?next(route[place.stop+1].name,()=>move("guide",place.stop+1)):next(L("Retour au carnet","Back to the notebook","Volver al cuaderno"),()=>setOpen(false))}
         <button className="min-h-11 underline" onClick={restart}>{L("Rejouer cette escale","Play this stop again","Volver a jugar esta parada")}</button></section>}
-      {open && !game && phase!=="done" && <button className="inline-flex min-h-11 items-center gap-2 self-start text-sm underline" onClick={()=>setOpen(false)}><ArrowLeft size={16}/>{L("Quitter et garder ma place","Save my place and leave","Salir y guardar mi lugar")}</button>}
+      {open && !game && phase!=="done" && <button className="inline-flex min-h-11 items-center gap-2 self-start text-sm underline" onClick={()=>setOpen(false)}><ArrowLeft size={16}/>{leaveLabel}</button>}
     </div>
   </main>;
 }
