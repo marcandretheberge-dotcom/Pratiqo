@@ -19,10 +19,10 @@ Les règles sont dans `lib/yo/learningOwner.ts`. Elles sont appliquées à deux 
 | Autre compte sur l’appareil | Il commence à zéro ou retrouve les siennes |
 | Retour de la première personne | Elle retrouve tout |
 | Visiteur qui se connecte pendant sa visite | **Rien n’est ajouté automatiquement.** La question ci-dessous est posée avant d’ouvrir la leçon |
-| Réponse « Continuer sans importer » | Le compte ouvre ses propres leçons. Celles du visiteur restent à part, reviennent après la déconnexion, et ne seront **plus jamais proposées à un compte**, ni au même ni à un autre |
+| Réponse « Continuer sans importer » | Le compte ouvre ses propres leçons. Celles de la visite refusée sont **fermées pour tout le monde**, aussi après la déconnexion. La visite suivante est nouvelle : ses propres leçons peuvent être proposées normalement |
 | Réponse « Ajouter ma progression » | Les leçons rejoignent ce compte, une seule fois. Si le compte en avait déjà : Montevideo ouvre la sauvegarde la plus avancée, ailleurs celle du compte reste ouverte, et l’autre est toujours conservée à part |
 | Question laissée sans réponse | Seul le premier compte interrogé peut encore répondre ; le compte suivant n’est pas interrogé |
-| Leçons d’un visiteur, plus de deux heures après sa dernière page ou après la fermeture du navigateur | Elles restent au visiteur. **Aucun compte ne peut les prendre** |
+| Visite sans compte terminée : navigateur fermé, ou deux heures sans activité | Ses leçons sont **fermées pour tout le monde**. La personne suivante, avec ou sans compte, commence à zéro. Une page restée ouverte se ferme aussi |
 | Leçons d’avant la protection, sans propriétaire connu | **Cachées à tout le monde**, même à la première visite sans compte. Elles restent sur l’appareil, rien n’est effacé |
 | Hors ligne ou connexion expirée | Ce n’est pas une déconnexion : rien ne disparaît |
 | Deux onglets | L’autre onglet ferme la leçon ouverte |
@@ -38,21 +38,24 @@ Le son, la vibration et le confort de lecture restent des réglages de l’appar
 
 - Elle montre l’adresse du compte, quand la page la connaît, et précise que la progression reste sur l’appareil.
 - Les deux boutons ont la même importance. Recharger la page n’est pas une réponse.
-- Elle est posée seulement si les leçons ont été faites dans **la même session du navigateur**, avec une page ouverte il y a moins de deux heures. Sinon, elle n’est pas posée du tout : un « oui » ne prouve pas à qui sont des réponses écrites.
-- Continuer d’anciennes leçons ne les rajeunit pas : une fois la visite terminée, elles restent au visiteur.
+- Elle porte seulement sur **la visite en cours** : la même session du navigateur, sans pause de deux heures. Un « oui » ne prouve pas à qui sont des réponses plus anciennes.
+- Un refus ferme seulement les leçons proposées. Il ne bloque pas les visites suivantes.
 - Regarder une page sans répondre à rien ne compte pas comme une progression : aucune question.
 
-Exemple : une enfant apprend sans compte sur l’iPad familial, puis un parent se connecte. Le parent choisit « Continuer sans importer » et l’enfant retrouve ses leçons après la déconnexion.
+Exemple : une enfant apprend sans compte sur l’iPad familial, puis un parent se connecte et choisit « Continuer sans importer ». Les réponses de l’enfant ne s’ouvrent plus pour personne. Pour garder ses leçons d’une visite à l’autre, il lui faut un compte.
 
-Pour reconnaître la session, un témoin nécessaire (`pratiqo_guest`) est gardé jusqu’à la fermeture du navigateur. Il contient un numéro au hasard, sans aucune donnée sur la personne. Le texte proposé pour la politique de confidentialité (section 7.1, en français, en anglais et en espagnol) est dans cette même demande : il serait publié en même temps que la protection, une fois relu. Mettre aussi à jour la date du document ce jour-là.
+Pour reconnaître la visite, un témoin nécessaire (`pratiqo_guest`) contient un numéro au hasard, sans aucune donnée sur la personne. Il disparaît normalement à la fermeture du navigateur. Certains navigateurs rouvrent leur dernière session avec ses témoins : c’est pourquoi la visite se termine aussi après deux heures sans activité. Le texte proposé pour la politique de confidentialité (section 7.1, en français, en anglais et en espagnol) est dans cette même demande : il serait publié en même temps que la protection, une fois relu. Mettre aussi à jour la date du document ce jour-là.
 
 ### Ce que cette règle coûte
 
 1. **Le jour de la mise en ligne**, la progression gardée seulement dans le navigateur disparaît de l’écran pour tout le monde. Ce qui est déjà enregistré dans un compte revient.
-2. **Quelqu’un qui essaie sans compte pendant plusieurs jours, puis s’inscrit**, recommence à zéro dans son compte. Ses anciennes leçons restent visibles seulement hors connexion à un compte.
-3. Après un refus, les prochaines leçons sans compte sur cet appareil ne sont plus proposées non plus, parce qu’elles se mélangent à celles qui ont été refusées.
+2. **Sans compte, les leçons durent une visite.** Quelqu’un qui revient le lendemain sans compte recommence à zéro, et ne peut pas ajouter les leçons de la veille en s’inscrivant.
+3. **Refuser l’ajout ferme ces leçons pour tout le monde**, y compris pour la personne qui les a faites sans compte.
+4. Les leçons fermées occupent de la place dans le navigateur. Sur un appareil très partagé, elles peuvent finir par le remplir ; la page affiche alors un message clair au lieu d’ouvrir les leçons de quelqu’un d’autre.
 
-Ces trois effets viennent de la règle demandée : ne jamais donner à un compte des réponses dont on ne connaît pas l’auteur. Rien n’est supprimé, donc une récupération reste possible si une meilleure preuve d’appartenance est trouvée.
+Ces effets viennent de la règle demandée : ne jamais montrer ni donner des réponses dont on ne connaît pas l’auteur. Rien n’est supprimé, donc une récupération reste possible si une meilleure preuve d’appartenance est trouvée. Pour adoucir le point 2, on pourra inviter à créer un compte avant la fin de la visite.
+
+**Corrigé après la troisième relecture :** jusque-là, toutes les personnes sans compte partageaient les mêmes leçons. La suivante voyait donc les réponses de la précédente après un refus ou une visite terminée, et un seul refus bloquait toutes les visites suivantes.
 
 ### L’application
 
@@ -62,12 +65,12 @@ La version destinée à l’App Store (branche `claude/yo-app-store-ready`) rang
 
 La bannière de témoins (en ligne depuis juin) écrivait une valeur d’essai à chaque lecture. Deux onglets Pratiqo ouverts se réveillaient donc sans fin, environ 30 000 fois par seconde, jusqu’à faire planter le navigateur d’essai. Lire le choix n’écrit plus rien. C’est un commit séparé, qui peut être repris seul.
 
-**Limite honnête :** les leçons rangées restent dans le navigateur. Le site ne les montre plus, mais une personne qui sait inspecter un navigateur pourrait les lire. Sur un ordinateur public, il faudra une option « Effacer de cet appareil », utile seulement une fois la sauvegarde dans le compte en place.
+**Limite honnête :** les leçons rangées restent dans le navigateur, sans date d’expiration, jusqu’à ce que la personne efface les données du site. Le site ne les montre plus, mais une personne qui sait inspecter un navigateur pourrait les lire. Sur un ordinateur public, il faudra une option « Effacer de cet appareil », utile seulement une fois la sauvegarde dans le compte en place.
 
 ## Vérifié
 
-- `tests/yo/learningOwner.test.ts` : accord, refus définitif, visite terminée, question sans réponse, leçons sans propriétaire, interruption, appareil plein, et `owner.js` à jour.
-- `tests/yo/learningOwner.browser.mjs` : vraies pages, moteurs de Safari et de Chrome. Un visiteur et deux comptes ; carnet de Montevideo, allemand écrit, voyages de Bologne et de Montevideo ouverts directement ; plusieurs onglets ; fermeture et réouverture du navigateur ; première visite sans compte avec d’anciennes réponses ; deuxième compte après un refus ; réponse hors ligne ; connexion expirée ; fenêtre de l’application.
+- `tests/yo/learningOwner.test.ts` : accord, refus, nouvelle visite après un refus, visite terminée, session de navigateur rouverte, question sans réponse, leçons sans propriétaire, interruption, appareil plein, et `owner.js` à jour.
+- `tests/yo/learningOwner.browser.mjs` : vraies pages, moteurs de Safari et de Chrome. Un visiteur et deux comptes ; carnet de Montevideo, allemand écrit, voyages de Bologne et de Montevideo ouverts directement ; plusieurs onglets ; fermeture et réouverture du navigateur ; visite terminée sur une page restée ouverte ; première visite sans compte avec d’anciennes réponses ; deuxième compte après un refus ; réponse hors ligne ; connexion expirée ; fenêtre de l’application.
 - `tests/privacy/cookieConsent.test.ts` : lire le choix des témoins n’écrit rien.
 - Reste à faire par une personne : un vrai iPhone, avec de vraies connexions Google et Apple.
 

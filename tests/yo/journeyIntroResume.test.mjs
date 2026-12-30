@@ -72,7 +72,7 @@ test("Mobile introduction, recording and saved answer on the real course route",
         // No system voices on a clean CI machine. Exercise the assisted route deterministically.
         Object.defineProperty(window, "speechSynthesis", { configurable: true, value: undefined });
         if (localStorage.getItem(key) === null) {
-          localStorage["pratiqo.learning-owner.v1"] ||= "visitor";
+          localStorage["pratiqo.learning-owner.v1"] ||= "visitor"; if(!/pratiqo_guest=/.test(document.cookie)) document.cookie="pratiqo_guest=planted-visit; path=/"; localStorage["pratiqo.learning-guest.v1"] ||= JSON.stringify({session:/pratiqo_guest=([^;]+)/.exec(document.cookie)[1],at:Date.now(),asked:""});
           localStorage.setItem(key, JSON.stringify(state));
           localStorage.setItem("yo.travel.last-place.v1", JSON.stringify(place));
         }

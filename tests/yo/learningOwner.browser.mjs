@@ -69,6 +69,10 @@ async function device(context) {
       await p.waitForFunction(() => Object.keys(localStorage).some(k => /^yopratiqo\.public\./.test(k)));
     },
     walked: (city, p = page) => p.evaluate(c => localStorage.getItem("yopratiqo.public." + c + ".1"), city),
+    /** Leaves a name in the voyage's first message, to tell people apart. */
+    sign: (city, name, p = page) => p.evaluate(([k, name]) => { const save = JSON.parse(localStorage.getItem(k)); save.log["1-0"].text[0] = name; localStorage.setItem(k, JSON.stringify(save)); }, ["yopratiqo.public." + city + ".1", name]),
+    /** As if nobody had touched the device for this long. */
+    leave: (minutes, p = page) => p.evaluate(ms => { const k = "pratiqo.learning-guest.v1", note = JSON.parse(localStorage.getItem(k)); note.at = Date.now() - ms; localStorage.setItem(k, JSON.stringify(note)); }, minutes * 60000),
   };
 }
 const phone = { ...devices["iPhone 14"], serviceWorkers: "block" };
@@ -140,28 +144,29 @@ async function voyages(engine, name) {
   try {
     for (const [city, other] of [["bologne", "montevideo"], ["montevideo", "bologne"]]) {
       const d = await device(await browser.newContext(phone)), { page } = d;
-      await d.signIn(null); await d.voyage(city); await d.walk();
-      const child = await d.walked(city); assert.match(child, /"1-0"/);
+      await d.signIn(null); await d.voyage(city); await d.walk(); await d.sign(city, "Lia");
+      assert.match(await d.walked(city), /"1-0".*Lia/);
       // The page opened directly, without passing by YoPratiqo first.
       await d.signIn(ANA); await d.voyage(city); await d.question().waitFor();
       if (city === "bologne") await page.screenshot({ path: ".next/learning-voyage-" + name + ".png" });
       assert.equal(await d.walked(city), null); assert.equal(await page.locator("yo-departure").evaluate(e => !!e.shadowRoot), false, "no film over the question");
-      // No: the child's voyage stays out, and comes back once signed out.
+      // No: this voyage closes for everyone, also once signed out.
       await d.reply(NO); assert.equal(await d.walked(city), null);
       await d.voyage(city); assert.equal(await d.question().count(), 0, "asked once");
       await page.waitForTimeout(150); assert.equal(await d.walked(city), null);
-      await d.signIn(null); await d.voyage(city); assert.equal(await d.walked(city), child, "the child continues");
+      await d.signIn(null); await d.voyage(city); assert.equal(await d.walked(city), null, "the next person doesn't see Lia's words");
       await d.voyage(other); assert.equal(await d.question().count(), 0);
-      // Refused lessons can't be taken by the next account either.
-      await d.signIn(BEN); await d.voyage(city);
-      assert.equal(await d.question().count(), 0); assert.equal(await d.walked(city), null, "Ben is offered nothing");
-      await d.walk(); const bens = await d.walked(city); assert.match(bens, /"1-0"/);
+      // The next person's own voyage is a new question, about their lessons only.
+      await d.voyage(city); await d.walk(); await d.sign(city, "Max");
+      await d.signIn(BEN); await d.voyage(city); await d.question().waitFor(); assert.equal(await d.walked(city), null);
+      await d.reply(YES); await page.waitForFunction(c => localStorage.getItem("yopratiqo.public." + c + ".1")?.includes("Max"), city);
+      await page.waitForLoadState(); const bens = await d.walked(city); assert.doesNotMatch(bens, /Lia/);
       // Ana signs in from another tab while Ben's voyage is open here: it closes, and saves nothing for her.
       const tab = await d.tab(); await d.signIn(ANA); await d.voyage(city, tab);
       await page.waitForFunction(c => !document.documentElement.hidden && document.readyState === "complete" && localStorage.getItem("yopratiqo.public." + c + ".1") === null, city);
       await page.waitForLoadState(); await tab.close();
       await d.signIn(BEN); await d.voyage(city); assert.equal(await d.walked(city), bens, "Ben's voyage is intact");
-      await d.signIn(null); await d.voyage(city); assert.equal(await d.walked(city), child, "signed out: the child's again");
+      await d.signIn(null); await d.voyage(city); assert.equal(await d.walked(city), null, "signed out: an empty voyage");
       // The Italian course page and the voyage follow the same person.
       await d.signIn(ANA); await page.goto(base + course); await page.locator("h1").first().waitFor();
       assert.equal(await d.walked(city), null); assert.equal(await d.question().count(), 0);
@@ -183,11 +188,12 @@ async function restart(engine, name) {
     const visited = await d.place();
     await context.close(); context = await open(); d = await device(context);
     assert.equal(await d.write(), "", "after a restart, still signed out: nothing of Ana's");
-    await d.travel(); assert.equal(await d.place(), visited, "the visitor continues");
-    // After a restart nobody can say whose lessons these are: they are offered to no account.
+    // Whoever opens the browser next starts empty, and is offered nothing of the earlier visit.
+    await d.travel(); assert.equal(await d.place(), null, "a new visit");
     for (const id of [ANA, BEN]) { await d.signIn(id); await d.travel(); assert.equal(await d.question().count(), 0); assert.equal(await d.place(), null); }
     await d.signIn(ANA); assert.equal(await d.write(), answer, "Ana's own answer is there");
-    await d.signIn(null); await d.travel(); assert.equal(await d.place(), visited, "and the visitor's lessons are theirs");
+    await d.signIn(null); await d.travel(); assert.equal(await d.place(), null);
+    assert.ok(await d.page.evaluate(v => Object.values(localStorage).includes(v), visited), "kept on the device");
 
     // A new device, as it was before this protection: written answers of an unknown person.
     await d.page.evaluate(() => { const saves = [["yopratiqo:german-draft:u01:v1", "Von früher."], ["yo:montevideo:audio-notebook:v1", '{"phase":"quiz","stop":3}']]; localStorage.clear(); for (const [k, v] of saves) localStorage.setItem(k, v); });
@@ -214,7 +220,6 @@ async function restart(engine, name) {
     assert.equal(await d.write(), answer, "and so does her sign-in");
 
     // Saying yes on a voyage without a network: kept, and opened once back online.
-    await d.page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("pratiqo.learning-shelf.v1.visitor.")) localStorage.removeItem(k); });
     await d.signIn(null); await d.voyage("bologne"); await d.walk(); const walked = await d.walked("bologne");
     await d.signIn(BEN); await d.voyage("bologne"); await d.question().waitFor();
     await context.setOffline(true);
@@ -233,11 +238,48 @@ async function restart(engine, name) {
   } finally { await context.close().catch(() => {}); }
 }
 
+/** Nobody signs in: one visit ends, and the next person starts empty, on pages left open too. */
+async function visits(engine, name) {
+  const browser = await engine.launch(), d = await device(await browser.newContext(phone)), { page } = d;
+  const mine = "Ich bin Lia und wohne am Marktplatz.", words = p => p.evaluate(() => document.querySelector("#german-draft")?.value ?? "");
+  try {
+    // A written answer stays through the visit, page after page, and touching the page keeps the visit going.
+    await d.write(); await page.locator("#german-draft").fill(mine); await page.waitForFunction(a => Object.values(localStorage).includes(a), mine);
+    await d.leave(90); await page.locator("#german-draft").press("End");
+    assert.ok(await page.evaluate(() => Date.now() - JSON.parse(localStorage.getItem("pratiqo.learning-guest.v1")).at < 60000), "typing is a sign of life");
+    assert.equal(await d.write(), mine);
+    // Two hours later, on the page left open: the first touch closes it instead of showing or changing it.
+    await d.leave(121); await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await page.waitForFunction(() => !document.documentElement.innerHTML.includes("Marktplatz") && !(document.querySelector("#german-draft")?.value ?? "").includes("Marktplatz"));
+    assert.equal(await d.write(), "", "the next person starts empty"); assert.ok(!(await d.opened()).includes("Marktplatz"));
+    assert.ok(await page.evaluate(a => Object.values(localStorage).includes(a), mine), "kept on the device, closed");
+    // What they write is theirs, and is the only thing an account is asked about.
+    await page.locator("#german-draft").fill("Ich bin Max."); await page.waitForFunction(() => Object.values(localStorage).includes("Ich bin Max."));
+
+    // Two tabs: the visit ends, a new one begins in the second tab, and the first one lets go.
+    await d.voyage("montevideo"); await d.walk(); await d.sign("montevideo", "Max");
+    const other = await d.tab(); await d.leave(121); await d.voyage("montevideo", other);
+    assert.equal(await d.walked("montevideo", other), null, "a new visit in the second tab");
+    await page.waitForFunction(() => !document.documentElement.hidden && document.readyState === "complete" && document.querySelector("#app nav")); await page.waitForTimeout(300);
+    assert.equal(await d.walked("montevideo", other), null, "the first tab put nothing back"); await other.close();
+    // The same on one open voyage: a tap after two hours starts it again from the beginning.
+    await d.voyage("montevideo"); await d.walk(); await d.sign("montevideo", "Zoé"); await d.leave(121);
+    await page.locator("body").dispatchEvent("pointerdown"); await page.waitForFunction(() => localStorage.getItem("yopratiqo.public.montevideo.1") === null);
+    await page.waitForLoadState(); await page.locator("#app nav").waitFor(); assert.ok(!(await d.opened()).includes("Zoé"));
+
+    // Ana signs in now: nothing of Lia, Max or Zoé is hers to add.
+    await d.signIn(ANA); assert.equal(await d.write(), ""); assert.equal(await d.question().count(), 0); assert.equal(await words(page), "");
+    for (const text of ["Marktplatz", "Max", "Zoé"]) assert.ok(!(await d.opened()).includes(text), text);
+    assert.deepEqual(d.errors, []);
+    console.log("PASS " + name + ": visits without an account end, on open pages and in two tabs, and the next one starts empty.");
+  } finally { await browser.close(); }
+}
+
 try {
   for (let i = 0; i < 100; i++) { if (await fetch(base + german).then(r => r.ok, () => false)) break; await new Promise(r => setTimeout(r, 200)); }
   const only = process.argv[2];
   // Three or four browsers at a time: more of them run out of memory on a laptop.
-  for (const wave of [{ voyages }, { restart, app: engine => engine === webkit && twoPeople(webkit, "app", true) }, { twoPeople }]) {
+  for (const wave of [{ voyages, visits }, { restart, app: engine => engine === webkit && twoPeople(webkit, "app", true) }, { twoPeople }]) {
     const jobs = Object.entries(wave).filter(([job]) => !only || job === only).flatMap(([, job]) => [job(webkit, "iphone"), job(chromium, "android")]);
     for (const r of await Promise.allSettled(jobs)) if (r.status === "rejected") { console.error(r.reason); process.exitCode = 1; }
   }

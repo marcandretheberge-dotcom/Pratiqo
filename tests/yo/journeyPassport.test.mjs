@@ -52,7 +52,7 @@ test("shared passport shows real sessions, responses and earned stamps", async t
         const saved = progress(city, days, stamped);
         const previousStamps=width===375?["Palacio Salvo","Mercado del Puerto","Teatro Solís"]:[];
         await page.addInitScript(([k, value, stamps]) => {
-          localStorage["pratiqo.learning-owner.v1"] ||= "visitor";
+          localStorage["pratiqo.learning-owner.v1"] ||= "visitor"; if(!/pratiqo_guest=/.test(document.cookie)) document.cookie="pratiqo_guest=planted-visit; path=/"; localStorage["pratiqo.learning-guest.v1"] ||= JSON.stringify({session:/pratiqo_guest=([^;]+)/.exec(document.cookie)[1],at:Date.now(),asked:""});
           localStorage.setItem(k, JSON.stringify(value));
           if(stamps.length)window.semesterHost={
             previousStamps:stamps,

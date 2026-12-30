@@ -48,7 +48,7 @@ test("first exchanges in both journeys", async t => {
       page.setDefaultTimeout(5000);
       page.on("pageerror", e => errors.push(e.message));
       await page.addInitScript(([key, i]) => {
-        localStorage["pratiqo.learning-owner.v1"] ||= "visitor";
+        localStorage["pratiqo.learning-owner.v1"] ||= "visitor"; if(!/pratiqo_guest=/.test(document.cookie)) document.cookie="pratiqo_guest=planted-visit; path=/"; localStorage["pratiqo.learning-guest.v1"] ||= JSON.stringify({session:/pratiqo_guest=([^;]+)/.exec(document.cookie)[1],at:Date.now(),asked:""});
         if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
           week: 1, muted: true, cards: {}, tests: {}, seals: {},
           log: { "1-0": { i, notes: {}, text: {}, help: {}, missed: [], done: false } },

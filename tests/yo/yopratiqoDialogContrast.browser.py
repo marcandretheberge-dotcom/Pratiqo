@@ -50,7 +50,7 @@ with sync_playwright() as pw:
                     name = f'{engine}-{theme}-{locale}-{unit}'
                     context = browser.new_context(viewport={'width':390,'height':844}, has_touch=True, is_mobile=True, color_scheme=theme, reduced_motion='reduce')
                     # Only a local manual starting-point preference; no fabricated progress/achievements.
-                    context.add_init_script(f"""localStorage['pratiqo.learning-owner.v1'] ||= 'visitor';if(!localStorage.getItem('yo.learning-profile.v1.it')){{localStorage.setItem('yo.learning-profile.v1.it',JSON.stringify({{version:1,language:'it',experience:'rusty',goal:'conversation',weeklyMinutes:60,startUnitId:'{unit}',placement:'manual',reviewUnitIds:[],updatedAt:Date.now()}}));localStorage.setItem('yo.italian.guided.tour.v1','seen');}}""")
+                    context.add_init_script(f"""localStorage['pratiqo.learning-owner.v1'] ||= 'visitor'; if(!/pratiqo_guest=/.test(document.cookie)) document.cookie='pratiqo_guest=planted-visit; path=/'; localStorage['pratiqo.learning-guest.v1'] ||= JSON.stringify({{session:/pratiqo_guest=([^;]+)/.exec(document.cookie)[1],at:Date.now(),asked:''}});if(!localStorage.getItem('yo.learning-profile.v1.it')){{localStorage.setItem('yo.learning-profile.v1.it',JSON.stringify({{version:1,language:'it',experience:'rusty',goal:'conversation',weeklyMinutes:60,startUnitId:'{unit}',placement:'manual',reviewUnitIds:[],updatedAt:Date.now()}}));localStorage.setItem('yo.italian.guided.tour.v1','seen');}}""")
                     page = context.new_page(); page.set_default_timeout(20000)
                     errors = []; page.on('pageerror', lambda error: errors.append(str(error)))
                     notebook, tools, close, start = copy[locale]

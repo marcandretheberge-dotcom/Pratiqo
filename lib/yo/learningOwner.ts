@@ -4,10 +4,12 @@
  * open names always belong to one person: when the signed-in account changes,
  * that person's saves are put on their own shelf and the next person's come back.
  *
- * Lessons made without an account never join one by themselves. Only those of the
- * visit going on now can be added, by the first account that signs in, if the person
- * agrees. Saying yes can't prove whose older answers are, so those are never offered.
- * Nothing here is sent to a server, and nothing is deleted.
+ * Without an account, lessons belong to one visit: the same browser session, never two hours
+ * without a sign of life. The next visit starts empty, whoever it is. Only the visit going on
+ * now can join an account: the first one that signs in, if the person agrees. After a no, that
+ * visit is closed and the next one may be offered again. Saying yes can't prove whose older
+ * answers are. Nothing here is sent to a server, and nothing is deleted: closed lessons stay
+ * on the device, opened for no one.
  *
  * No imports: the standalone voyages run this same file, see scripts/build-learning-owner.mjs.
  */
@@ -150,10 +152,10 @@ export function settleLearningOwner(disk: Disk, owner: string): Settled {
   return "ready";
 }
 
-// Which browser session a visitor's lessons were made in, when it last opened a page, and the account
-// that was asked about them. No session: they can't be told apart any more, and stay the visitor's.
+// The visit without an account that the visitor's lessons belong to: its browser session, its last
+// sign of life, and the account that was asked about them. No session: that visit is over.
 type Guest = { session: string; at: number; asked: string };
-const SESSION = 2 * 60 * 60 * 1000;
+const MINUTE = 60 * 1000, SESSION = 120 * MINUTE;
 function readGuest(disk: Disk): Guest {
   try {
     const { session, at, asked } = JSON.parse(disk.getItem(GUEST) ?? "") as Record<string, unknown>;
@@ -162,12 +164,36 @@ function readGuest(disk: Disk): Guest {
   return { session: "", at: 0, asked: "" };
 }
 const writeGuest = (disk: Disk, guest: Guest) => disk.setItem(GUEST, JSON.stringify(guest));
-const ongoing = (guest: Guest, session: string, now: number) => session !== "" && guest.session === session && now >= guest.at && now - guest.at < SESSION;
+const ongoing = (guest: Guest, session: string, now: number, limit = SESSION) =>
+  session !== "" && guest.session === session && now >= guest.at && now - guest.at < limit;
 
-/** A visitor opened a page. Lessons continued in a later visit can no longer join an account. */
-export function noteGuest(disk: Disk, session: string, now = Date.now()): void {
-  const begun = names(disk).some(key => isPersonalSave(key) && isProgress(key, disk.getItem(key) ?? "")), guest = readGuest(disk);
-  writeGuest(disk, begun ? { ...guest, session: ongoing(guest, session, now) ? session : "", at: now } : { session, at: now, asked: "" });
+/** Put a visit that is over on a shelf of its own, which nobody opens. False when the device is too full. */
+function closeVisit(disk: Disk, now: number): boolean {
+  const shelf = shelfOf(VISITOR), visible = disk.getItem(OWNER_KEY) === VISITOR;
+  for (const name of names(disk)) {
+    const key = name.startsWith(shelf) ? name.slice(shelf.length) : visible && isPersonalSave(name) ? name : null;
+    if (key === null) continue;
+    let to = shelfOf("closed-" + now.toString(36)) + key;
+    while (disk.getItem(to) !== null) to += "+";
+    if (!rename(disk, name, to, disk.getItem(name) ?? "")) return false;
+  }
+  return true;
+}
+/** Someone without an account opens a page: the visit goes on, or the previous one closes and a new one begins empty. */
+export function noteGuest(disk: Disk, session: string, now = Date.now(), limit = SESSION): Settled {
+  const guest = readGuest(disk);
+  if (ongoing(guest, session, now, limit)) writeGuest(disk, { ...guest, at: now });
+  // Only when everything is put away may the next visit begin. An interrupted change is completed by the next call.
+  else if (closeVisit(disk, now)) writeGuest(disk, { session, at: now, asked: "" });
+  else return "full";
+  return "ready";
+}
+/** Is the visit still going on? `here`: the person just did something, so it goes on from now. */
+export function stillVisiting(disk: Disk, session: string, here: boolean, now = Date.now()): boolean {
+  const guest = readGuest(disk);
+  if (!ongoing(guest, session, now)) return false;
+  if (here && now - guest.at >= MINUTE) writeGuest(disk, { ...guest, at: now });
+  return true;
 }
 
 function sealOf(disk: Disk): string {
@@ -183,21 +209,23 @@ export function guestOffer(disk: Disk, owner: string, session: string, now = Dat
   const guest = readGuest(disk);
   if (!ongoing(guest, session, now) || guest.asked && guest.asked !== owner) return null;
   const seal = sealOf(disk);
-  // The next account to sign in on this device is not asked.
+  // The next account to sign in during this visit is not asked.
   if (seal && !guest.asked) writeGuest(disk, { ...guest, asked: owner });
   return seal || null;
 }
 
-/** Keep these lessons with the visitor, closed for every account. */
-export function declineGuest(disk: Disk, owner: string): void {
-  if (disk.getItem(OWNER_KEY) === owner) writeGuest(disk, { session: "", at: 0, asked: "" });
+/** No: this visit is over, and its lessons are closed for everyone. The next visit is a new one, with its own question. */
+export function declineGuest(disk: Disk, owner: string, now = Date.now()): void {
+  if (disk.getItem(OWNER_KEY) !== owner) return;
+  writeGuest(disk, { session: "", at: 0, asked: "" });
+  closeVisit(disk, now);
 }
 /** The person said yes. Does nothing if the account, the visit or the lessons they were asked about changed meanwhile. */
 export function addGuestLessons(disk: Disk, owner: string, offer: string, session: string, now = Date.now()): boolean {
   if (guestOffer(disk, owner, session, now) !== offer) return false;
   for (const save of onShelf(disk, VISITOR)) open(disk, owner, save, false);
-  // A full device can leave some behind: they stay the visitor's.
-  declineGuest(disk, owner);
+  // A full device can leave some behind: they close with the visit.
+  declineGuest(disk, owner, now);
   return true;
 }
 /** Films, map position and unfinished tests are kept by this tab alone, and follow the same answer. */
@@ -205,41 +233,81 @@ export function addGuestTab(tab: Disk, owner: string): void {
   if (tab.getItem(OWNER_KEY) === owner) for (const save of onShelf(tab, VISITOR)) open(tab, owner, save, false);
 }
 
-/** The browser session a visitor is in. It ends when the browser closes, or once they answer. */
+/** The browser session a visitor is in. It ends with the browser, unless that one reopens its last session, or once they answer. */
 export const GUEST_COOKIE = "pratiqo_guest";
 export const guestSession = (cookies: string) => new RegExp("(?:^|;\\s*)" + GUEST_COOKIE + "=([\\w-]{8,64})").exec(cookies)?.[1] ?? "";
 export const guestCookie = (session: string, secure: boolean) =>
   GUEST_COOKIE + "=" + session + "; Path=/; SameSite=Lax" + (secure ? "; Secure" : "") + (session ? "" : "; Max-Age=0");
 
-export type Visit = { owner: string; saves: Settled; offer: string | null };
+const personOf = (owner: string) => owner === VISITOR ? VISITOR + " " + guestSession(document.cookie) : owner;
+/** Whose lessons may be open now: an account, or one visit without an account. Null when the sign-in cannot be read. */
+export function personNow(supabaseUrl?: string): string | null {
+  const owner = signedInOwner(document.cookie, supabaseUrl);
+  return owner && personOf(owner);
+}
+
+export type Visit = { owner: string; person: string; saves: Settled; offer: string | null };
 /** Everything a page does before it reads a lesson. */
 export function openLessons(supabaseUrl?: string): Visit {
   // An unreadable sign-in counts as signed out: the account's lessons wait on its shelf.
-  const owner = signedInOwner(document.cookie, supabaseUrl) ?? VISITOR;
+  const owner = signedInOwner(document.cookie, supabaseUrl) ?? VISITOR, now = Date.now();
   let saves: Settled = "ready", offer: string | null = null;
-  try {
-    saves = settleLearningOwner(localStorage, owner);
-    let session = guestSession(document.cookie);
-    if (owner !== VISITOR) offer = saves === "ready" ? guestOffer(localStorage, owner, session) : null;
-    else {
-      if (!session) {
-        session = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+  const attempt = (work: () => void) => {
+    // Without any storage there is nothing to separate. With some, nobody's lessons open half sorted.
+    try { work(); } catch { try { if (localStorage.length) saves = "full"; } catch { /* No storage. */ } }
+  };
+  attempt(() => {
+    if (owner === VISITOR) {
+      if (!stillVisiting(localStorage, guestSession(document.cookie), true, now)) {
+        // Only chance: it says nothing about the person or the time.
+        const session = crypto.getRandomValues(new Uint32Array(4)).join("-");
         document.cookie = guestCookie(session, location.protocol === "https:");
       }
-      noteGuest(localStorage, guestSession(document.cookie));
+      saves = noteGuest(localStorage, guestSession(document.cookie), now);
     }
-  } catch { /* No storage on this device: nothing to separate. */ }
-  try { settleLearningOwner(sessionStorage, owner); } catch { /* Same. */ }
-  return { owner, saves, offer };
+    if (saves === "ready") saves = settleLearningOwner(localStorage, owner);
+    if (saves === "ready") offer = guestOffer(localStorage, owner, guestSession(document.cookie), now);
+  });
+  attempt(() => {
+    // What this tab keeps follows its own visit, even if another tab began a new one meanwhile.
+    if (noteGuest(sessionStorage, guestSession(document.cookie), now, Infinity) === "full" || settleLearningOwner(sessionStorage, owner) === "full") saves = "full";
+  });
+  return { owner, person: personOf(owner), saves, offer };
 }
 export function answerOffer(visit: Visit, add: boolean, supabaseUrl?: string): void {
   // The account may have changed in another tab while the question was open.
   if (!visit.offer || signedInOwner(document.cookie, supabaseUrl) !== visit.owner) return;
   try {
     if (!add) declineGuest(localStorage, visit.owner);
-    else if (addGuestLessons(localStorage, visit.owner, visit.offer, guestSession(document.cookie))) addGuestTab(sessionStorage, visit.owner);
-  } catch { /* Nothing was changed; the question comes back on the next visit. */ }
+    // The lessons changed after the question: it is asked again.
+    else if (!addGuestLessons(localStorage, visit.owner, visit.offer, guestSession(document.cookie))) return;
+    else addGuestTab(sessionStorage, visit.owner);
+  } catch { return; /* Nothing was decided: same. */ }
   document.cookie = guestCookie("", location.protocol === "https:");
+}
+/** Calls `over` once the lessons on screen no longer belong to the person in front of it. Returns how to stop. */
+export function watchPerson(visit: Visit, supabaseUrl: string | undefined, over: () => void): () => void {
+  // Empty for an account, and where cookies are refused: that visit lasts as long as the page.
+  const session = visit.owner === VISITOR && visit.saves === "ready" ? visit.person.slice(VISITOR.length + 1) : "";
+  const check = (here: boolean) => {
+    const now = personNow(supabaseUrl);
+    if (now && now !== visit.person) return over();
+    try { if (session && localStorage.length && !stillVisiting(localStorage, session, here)) over(); } catch { /* No storage. */ }
+  };
+  const look = () => check(false), act = () => check(true);
+  // Another tab moving the saves away: check before a lesson here reacts to it.
+  window.addEventListener("storage", look, true);
+  // Coming back, or touching the page: check first, then count it as a sign of life.
+  const signs = [[window, "pageshow"], [window, "focus"], [document, "visibilitychange"], [window, "pointerdown"], [window, "keydown"]] as const;
+  for (const [target, name] of signs) target.addEventListener(name, act, true);
+  // A page left open closes by itself.
+  const clock = setInterval(look, MINUTE);
+  look();
+  return () => {
+    window.removeEventListener("storage", look, true);
+    for (const [target, name] of signs) target.removeEventListener(name, act, true);
+    clearInterval(clock);
+  };
 }
 
 export const QUESTION = {

@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useAuth } from "@/components/AuthProvider";
-import { answerOffer, guestOffer, guestSession, openLessons, QUESTION, signedInOwner, type Visit } from "@/lib/yo/learningOwner";
+import { answerOffer, guestOffer, guestSession, openLessons, QUESTION, watchPerson, type Visit } from "@/lib/yo/learningOwner";
 import { useLocale } from "@/lib/locale-context";
 import { getYoLocale } from "@/lib/yo/localize";
 
@@ -12,7 +12,8 @@ const never = () => () => {};
 /**
  * Every YoPratiqo page is drawn inside this guard. It runs before the lessons
  * read their saves, and closes them when the account changes in this tab,
- * in another one, or when the browser brings back a page from its history.
+ * in another one, or when the browser brings back a page from its history,
+ * and when a visit without an account ends.
  * Lessons made without an account join one only after the question below.
  */
 export function LearningOwner({ children }: { children: ReactNode }) {
@@ -20,32 +21,20 @@ export function LearningOwner({ children }: { children: ReactNode }) {
   const { locale } = useLocale();
   // Runs while the page starts, ahead of every lesson. Repeating it changes nothing.
   const [visit, setVisit] = useState<Visit | null>(() => typeof window === "undefined"
-    ? { owner: "", saves: "ready", offer: null } : openLessons(site));
+    ? { owner: "", person: "", saves: "ready", offer: null } : openLessons(site));
   const [round, setRound] = useState(0);
   // The server cannot know about the question: ask it once the page is awake.
   const awake = useSyncExternalStore(never, () => true, () => false);
 
   useEffect(() => {
     if (!visit) return;
-    const check = () => {
-      const now = signedInOwner(document.cookie, site);
-      // Close the lessons first, so their last save still belongs to the previous person.
-      if (now && now !== visit.owner) return setVisit(null);
-      // Answered in another tab.
-      try { if (visit.offer && !guestOffer(localStorage, visit.owner, guestSession(document.cookie))) setVisit(null); } catch { /* No storage. */ }
-    };
-    check();
-    // Another tab moving the saves away: check before a lesson here reacts to it.
-    window.addEventListener("storage", check, true);
-    window.addEventListener("pageshow", check);
-    window.addEventListener("focus", check);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      window.removeEventListener("storage", check, true);
-      window.removeEventListener("pageshow", check);
-      window.removeEventListener("focus", check);
-      document.removeEventListener("visibilitychange", check);
-    };
+    // Close the lessons first, so their last save still belongs to the previous person.
+    const stop = watchPerson(visit, site, () => setVisit(null));
+    if (!visit.offer) return stop;
+    // The question was answered in another tab.
+    const answered = () => { try { if (!guestOffer(localStorage, visit.owner, guestSession(document.cookie))) setVisit(null); } catch { /* No storage. */ } };
+    window.addEventListener("storage", answered); window.addEventListener("focus", answered);
+    return () => { stop(); window.removeEventListener("storage", answered); window.removeEventListener("focus", answered); };
   }, [visit, user?.id]);
 
   useEffect(() => {

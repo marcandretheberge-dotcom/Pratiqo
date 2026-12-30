@@ -1,7 +1,7 @@
 // Runs in the standalone voyages (public/voyages/*/index.html) before they read a lesson.
 // Same rules and same question as components/yo/LearningOwner.tsx. After a change here or in
 // learningOwner.ts: node scripts/build-learning-owner.mjs
-import { answerOffer, openLessons, QUESTION, signedInOwner } from "./learningOwner";
+import { answerOffer, openLessons, personNow, QUESTION, watchPerson } from "./learningOwner";
 
 declare global {
   interface Window { semesterHost?: unknown; yoLearner?: { asking: boolean; check(): void } }
@@ -10,14 +10,10 @@ declare global {
 // The app keeps these pages offline with its own storage for each account.
 if (!window.semesterHost) {
   const visit = openLessons(), full = visit.saves === "full", asking = full || !!visit.offer;
-  const changed = () => (signedInOwner(document.cookie) ?? visit.owner) !== visit.owner;
+  const changed = () => (personNow() ?? visit.person) !== visit.person;
   window.yoLearner = { asking, check() { if (full || changed()) throw Error("These lessons belong to someone else"); } };
   // Closes the page at once: the next person's lessons open after the reload.
-  const check = () => { if (changed()) { document.documentElement.hidden = true; location.reload(); } };
-  window.addEventListener("storage", check, true);
-  window.addEventListener("pageshow", check);
-  window.addEventListener("focus", check);
-  document.addEventListener("visibilitychange", check);
+  watchPerson(visit, undefined, () => { document.documentElement.hidden = true; location.reload(); });
 
   if (asking) document.addEventListener("DOMContentLoaded", () => {
     const wanted = new URLSearchParams(location.search).get("lang"), words = QUESTION[wanted === "en" || wanted === "es" ? wanted : "fr"];

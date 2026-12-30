@@ -1,9 +1,9 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { addGuestLessons, addGuestTab, declineGuest, furtherSave, guestCookie, guestOffer, guestSession, isPersonalSave, isProgress, MONTEVIDEO, noteGuest, NOTEBOOK_PHASES,
-  OWNER_KEY, QUESTION, settleLearningOwner, signedInOwner, VISITOR, VOYAGE, type Disk } from "../../lib/yo/learningOwner";
+import { addGuestLessons, addGuestTab, answerOffer, declineGuest, furtherSave, guestCookie, guestOffer, guestSession, isPersonalSave, isProgress, MONTEVIDEO, noteGuest, NOTEBOOK_PHASES, openLessons,
+  OWNER_KEY, QUESTION, settleLearningOwner, signedInOwner, stillVisiting, VISITOR, VOYAGE, type Disk } from "../../lib/yo/learningOwner";
 import { learningOwnerScript, target } from "../../scripts/build-learning-owner.mjs";
 import { phases } from "../../lib/yo/spanish/valeriaPreview/course";
 import { arrivalKey } from "../../lib/yo/spanish/montevideoArrival";
@@ -66,52 +66,156 @@ test("signing in never takes a visitor's lessons: the person is asked, and only 
   settleLearningOwner(d, ANA); assert.deepEqual(d.open(), lia);
 });
 
-test("after a no, the lessons stay the child's: no account can take them, now or later", () => {
+const closed = (d: ReturnType<typeof disk>) => Object.entries(d.all()).filter(([name]) => name.startsWith("pratiqo.learning-shelf.v1.closed-")).map(([, value]) => value);
+
+test("after a no, the refused lessons open for no one, and the next visit is a new one", () => {
   const d = visitor();
-  settleLearningOwner(d, ANA);
-  assert.ok(guestOffer(d, ANA, S1, NOW));
-  declineGuest(d, ANA);
-  d.setItem(german, "Ana");
-  // The same browser session, a new one, more lessons, and another account.
-  let session = S1;
-  for (const minutes of [1, 2, 3]) {
-    const now = NOW + minutes * MINUTE;
+  settleLearningOwner(d, ANA); assert.ok(guestOffer(d, ANA, S1, NOW));
+  declineGuest(d, ANA, NOW); d.setItem(german, "Ana");
+  // The next person without an account, even in the same browser session, sees nothing of Lia's.
+  for (const [session, minutes] of [[S1, 1], [S2, 2]] as const) {
+    settleLearningOwner(d, VISITOR); assert.deepEqual(d.open(), {}, "closed as soon as the answer is given");
+    assert.equal(noteGuest(d, session, NOW + minutes * MINUTE), "ready"); assert.deepEqual(d.open(), {});
     for (const account of [ANA, BEN]) {
       settleLearningOwner(d, account);
-      assert.equal(guestOffer(d, account, session, now), null, account);
-      assert.equal(addGuestLessons(d, account, "any mark", session, now), false);
+      assert.equal(guestOffer(d, account, session, NOW + minutes * MINUTE), null, "nothing new to offer");
+      assert.equal(addGuestLessons(d, account, "any mark", session, NOW + minutes * MINUTE), false);
       assert.deepEqual(d.open(), account === ANA ? { [german]: "Ana" } : {});
     }
-    settleLearningOwner(d, VISITOR); noteGuest(d, session, now);
-    assert.equal(d.open()[answer], lia[answer], "signed out: the child continues");
-    d.setItem(place, at(minutes, "quiz"));
-    session = S2;
   }
+  assert.deepEqual(closed(d).sort(), Object.values(lia).sort(), "kept on the device, not deleted");
 });
 
-test("lessons are offered only during the visit they were made in; later they stay closed for every account", () => {
+test("a no counts for the lessons offered, not for what the next person does", () => {
+  const d = visitor();
+  settleLearningOwner(d, ANA); guestOffer(d, ANA, S1, NOW); declineGuest(d, ANA, NOW);
+  settleLearningOwner(d, VISITOR); noteGuest(d, S2, NOW + MINUTE); d.setItem(answer, "Sono Max"); d.setItem(german, "Ich bin Max");
+  // Ana can be asked again, about these lessons only; so could another account.
+  for (const account of [ANA, BEN]) {
+    const copy = disk(Infinity, d.all()); settleLearningOwner(copy, account);
+    const offer = guestOffer(copy, account, S2, NOW + 2 * MINUTE); assert.ok(offer, account);
+    assert.equal(addGuestLessons(copy, account, offer, S2, NOW + 2 * MINUTE), true);
+    assert.deepEqual(copy.open(), { [answer]: "Sono Max", [german]: "Ich bin Max" }, "nothing of Lia's comes along");
+    settleLearningOwner(copy, VISITOR); noteGuest(copy, "session-0003", NOW + 3 * MINUTE); assert.deepEqual(copy.open(), {});
+  }
+  // A second no closes these too, beside the first ones.
+  settleLearningOwner(d, ANA); guestOffer(d, ANA, S2, NOW); declineGuest(d, ANA, NOW);
+  assert.deepEqual(closed(d).sort(), [...Object.values(lia), "Sono Max", "Ich bin Max"].sort());
+});
+
+test("a visit ends with its browser session or after two hours, and the next one starts empty", () => {
+  // The visit goes on: everything is there.
+  for (const minutes of [0, 1, 119]) { const d = visitor(); noteGuest(d, S1, NOW + minutes * MINUTE); assert.deepEqual(d.open(), lia); }
+  const over = { "two hours later": [S1, NOW + 120 * MINUTE], "the browser was closed": [S2, NOW + MINUTE], "the clock moved back": [S1, NOW - MINUTE], "no cookie": ["", NOW] } as const;
+  for (const [why, [session, now]] of Object.entries(over)) {
+    const d = visitor();
+    assert.equal(stillVisiting(d, session, true, now), false, why); assert.equal(noteGuest(d, session, now), "ready");
+    assert.deepEqual(d.open(), {}, why); assert.deepEqual(closed(d).sort(), Object.values(lia).sort());
+    // Whoever signs in next is offered nothing of theirs, only what the new visit adds.
+    settleLearningOwner(d, ANA); assert.equal(guestOffer(d, ANA, session, now), null, why);
+    settleLearningOwner(d, VISITOR); assert.deepEqual(d.open(), {}); d.setItem(answer, "Sono Max"); settleLearningOwner(d, ANA);
+    const offer = guestOffer(d, ANA, session, now); assert.equal(!!offer, session !== "", why);
+    if (offer) { addGuestLessons(d, ANA, offer, session, now); assert.deepEqual(d.open(), { [answer]: "Sono Max" }); }
+  }
+  // It also ends while an account is open: the visitor's side is closed before anyone looks at it.
+  const d = visitor(); settleLearningOwner(d, ANA); noteGuest(d, S2, NOW + MINUTE); settleLearningOwner(d, VISITOR); assert.deepEqual(d.open(), {});
+  // Two hours count from the last sign of life, not from the start.
+  const long = visitor();
+  for (let minutes = 50; minutes <= 500; minutes += 50) assert.equal(stillVisiting(long, S1, true, NOW + minutes * MINUTE), true);
+  noteGuest(long, S1, NOW + 610 * MINUTE); assert.deepEqual(long.open(), lia);
+  assert.equal(stillVisiting(long, S1, false, NOW + 700 * MINUTE), true); assert.equal(stillVisiting(long, S1, false, NOW + 730 * MINUTE), false, "looking is not a sign of life");
+});
+
+test("lessons are offered only during the visit they were made in, to the first account that signs in", () => {
   const offered = (session: string, now: number, d = visitor()) => [ANA, BEN].map(account => { settleLearningOwner(d, account); return !!guestOffer(d, account, session, now); });
   assert.deepEqual(offered(S1, NOW + 119 * MINUTE), [true, false], "and only to the first account that signs in");
-  const none = [false, false];
-  assert.deepEqual(offered(S1, NOW + 120 * MINUTE), none, "two hours later");
-  assert.deepEqual(offered(S1, NOW - MINUTE), none, "the clock moved");
-  assert.deepEqual(offered("", NOW), none, "the browser was closed");
-  assert.deepEqual(offered(S2, NOW), none, "another browser session");
-  // Opening the page again, or doing more, doesn't make old lessons claimable.
-  for (const [session, now] of [[S1, NOW + 121 * MINUTE], [S2, NOW + MINUTE], [S1, NOW - MINUTE]] as const) {
-    const d = visitor(); noteGuest(d, session, now); d.setItem(place, at(4, "quiz")); noteGuest(d, session, now + MINUTE);
-    assert.deepEqual(offered(session, now + 2 * MINUTE, d), none);
-    settleLearningOwner(d, VISITOR); assert.equal(d.open()[answer], lia[answer], "still there for the visitor");
-  }
-  // A long visit counts from the last page opened.
-  const long = visitor(); noteGuest(long, S1, NOW + 100 * MINUTE); assert.deepEqual(offered(S1, NOW + 200 * MINUTE, long), [true, false]);
-  // Someone who only looked around has not begun anything: the next session is a fresh one.
+  for (const [session, now] of [[S1, NOW + 120 * MINUTE], [S1, NOW - MINUTE], ["", NOW], [S2, NOW]] as const) assert.deepEqual(offered(session, now), [false, false]);
+  // Someone who only looked around has nothing to add.
   const looked = disk(); settleLearningOwner(looked, VISITOR); noteGuest(looked, S1, NOW); looked.setItem("yo:departure:v1:bologne", "seen");
-  noteGuest(looked, S2, NOW); looked.setItem(answer, "Ciao");
-  assert.deepEqual(offered(S2, NOW, looked), [true, false]);
+  assert.deepEqual(offered(S1, NOW, disk(Infinity, looked.all())), [false, false]);
+  looked.setItem(answer, "Ciao"); assert.deepEqual(offered(S1, NOW, looked), [true, false]);
   assert.equal(guestSession("a=1; " + guestCookie(S1, true).split(";")[0] + "; b=2"), S1);
-  assert.doesNotMatch(guestCookie(S1, true), /Max-Age|Expires/i, "gone when the browser closes");
+  assert.doesNotMatch(guestCookie(S1, true), /Max-Age|Expires/i, "ends with the browser session");
   assert.match(guestCookie("", false), /Max-Age=0/);
+});
+
+test("closing a visit survives an interruption and a full device, and shows nothing meanwhile", () => {
+  for (let steps = 0; steps < 8; steps++) {
+    const d = visitor(); d.setItem(german, "Lia"); let left = steps;
+    const step = () => { if (left-- <= 0) throw Error("tab closed"); };
+    const stop: Disk = { get length() { return d.length; }, key: d.key, getItem: d.getItem, removeItem(k) { step(); d.removeItem(k); }, setItem(k, v) { step(); d.setItem(k, v); } };
+    try { noteGuest(stop, S2, NOW + MINUTE); } catch { /* The tab was closed here. */ }
+    noteGuest(d, S2, NOW + 2 * MINUTE);
+    assert.deepEqual(d.open(), {}, "step " + steps); for (const value of [...Object.values(lia), "Lia"]) assert.ok(closed(d).includes(value), value);
+  }
+  // No room to put them away: the page says so instead of opening them.
+  const tight = disk(4600); settleLearningOwner(tight, VISITOR); noteGuest(tight, S1, NOW); tight.setItem(answer, "A".repeat(4440));
+  assert.equal(noteGuest(tight, S2, NOW), "full"); assert.equal(tight.getItem(answer)?.length, 4440, "nothing lost");
+  assert.equal(noteGuest(tight, S2, NOW + MINUTE), "full", "and it says so again");
+});
+
+/** A browser just big enough for a page to start in. */
+function browser(t: TestContext) {
+  const jar = new Map<string, string>(), local = disk(), tabs = new Map<string, ReturnType<typeof disk>>(), clock = { now: NOW };
+  t.mock.method(Date, "now", () => clock.now);
+  const page = { get cookie() { return [...jar].map(([k, v]) => k + "=" + v).join("; "); },
+    set cookie(line: string) { const [k, v] = line.split(";")[0].split("="); if (/Max-Age=0/.test(line)) jar.delete(k); else jar.set(k, v); } };
+  const b64 = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const fake = { document: page, location: { protocol: "https:" }, localStorage: local, sessionStorage: undefined as unknown };
+  const before = Object.fromEntries(Object.keys(fake).map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+  for (const [name, value] of Object.entries(fake)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  t.after(() => { for (const [name, was] of Object.entries(before)) { if (was) Object.defineProperty(globalThis, name, was); else Reflect.deleteProperty(globalThis, name); } });
+  return { local, clock, jar,
+    signIn(id: string | null) { if (id) jar.set("sb-x-auth-token", "base64-" + b64({ access_token: ["h", b64({ sub: id }), "s"].join(".") })); else jar.delete("sb-x-auth-token"); },
+    /** Closing the browser ends session cookies and empties every tab; reopening its last session keeps them. */
+    restart(restored = false) { if (!restored) { jar.delete("pratiqo_guest"); tabs.clear(); } },
+    open(tab = "first") { if (!tabs.has(tab)) tabs.set(tab, disk()); Object.defineProperty(globalThis, "sessionStorage", { value: tabs.get(tab), configurable: true, writable: true }); return Object.assign(openLessons(), { tab: tabs.get(tab)! }); } };
+}
+
+test("on a shared device: one page after another, tab by tab", t => {
+  const b = browser(t);
+  let visit = b.open(); b.local.setItem(answer, "Ciao, sono Lia"); visit.tab.setItem("yo.test-pass.x", "Lia, half done");
+  b.clock.now += 100 * MINUTE; visit = b.open(); assert.equal(b.local.getItem(answer), "Ciao, sono Lia", "the same visit"); assert.equal(visit.tab.getItem("yo.test-pass.x"), "Lia, half done");
+  // The browser reopens its last session: within two hours it is the same visit, after that it is not.
+  b.restart(true); b.clock.now += 119 * MINUTE; b.open(); assert.equal(b.local.getItem(answer), "Ciao, sono Lia");
+  const first = b.jar.get("pratiqo_guest"); assert.match(first ?? "", /^\d+-\d+-\d+-\d+$/, "a number and nothing else, as the privacy policy says");
+  b.restart(true); b.clock.now += 121 * MINUTE; visit = b.open();
+  assert.notEqual(b.jar.get("pratiqo_guest"), first, "a new visit has a new number"); assert.deepEqual(b.local.open(), {}); assert.deepEqual(visit.tab.open(), {}, "unfinished tests kept by the tab too");
+  // A second tab still holds something of Max's; his visit is refused in the first one.
+  b.local.setItem(answer, "Sono Max"); visit.tab.setItem("yo.test-pass.x", "Max"); const second = b.open("second"); second.tab.setItem("yo.test-pass.y", "Max, second tab");
+  b.signIn(ANA); visit = b.open(); assert.ok(visit.offer); assert.deepEqual([b.local.open(), visit.tab.open()], [{}, {}]);
+  answerOffer(visit, false); assert.equal(b.jar.has("pratiqo_guest"), false);
+  b.signIn(null);
+  for (const tab of ["first", "second"]) { visit = b.open(tab); assert.equal(visit.offer, null); assert.deepEqual([b.local.open(), visit.tab.open()], [{}, {}], tab); }
+  // Someone new does a lesson, and Ana may add it: hers, and only that.
+  b.local.setItem(answer, "Sono Zoé"); visit.tab.setItem("yo.test-pass.x", "Zoé");
+  b.signIn(ANA); visit = b.open("second"); assert.ok(visit.offer);
+  // More is written in another tab while the question is open: it is asked again rather than half answered.
+  const other = { ...visit, offer: "older mark" }; answerOffer(other, true); assert.deepEqual(b.local.open(), {}); assert.equal(b.jar.has("pratiqo_guest"), true);
+  answerOffer(visit, true); assert.deepEqual([b.local.open(), visit.tab.open()], [{ [answer]: "Sono Zoé" }, { "yo.test-pass.x": "Zoé" }]);
+  b.signIn(null); visit = b.open("second"); assert.deepEqual([b.local.open(), visit.tab.open()], [{}, {}]);
+  for (const kept of ["Ciao, sono Lia", "Sono Max"]) assert.ok(closed(b.local).includes(kept), "kept on the device");
+});
+
+test("on a device used before this protection, no page opens the older lessons", t => {
+  const b = browser(t); b.local.setItem(answer, "Von früher."); b.local.setItem(german, "Von früher.");
+  for (const who of [null, ANA, null, BEN]) {
+    b.signIn(who); const visit = b.open("first");
+    assert.deepEqual([visit.saves, visit.offer, b.local.open()], ["ready", null, {}], who ?? "signed out");
+  }
+  assert.equal(Object.values(b.local.all()).filter(value => value === "Von früher.").length, 2, "kept on the device");
+});
+
+test("without cookies or without storage the page still opens, and shows no one else's lessons", t => {
+  const b = browser(t); b.open(); b.local.setItem(answer, "Lia");
+  Object.defineProperty(globalThis, "document", { value: { get cookie() { return ""; }, set cookie(_: string) { /* Refused. */ } }, configurable: true, writable: true });
+  assert.equal(b.open().saves, "ready"); assert.deepEqual(b.local.open(), {});
+  Object.defineProperty(globalThis, "localStorage", { get() { throw Error("denied"); }, configurable: true });
+  assert.deepEqual([b.open().saves, b.open().offer], ["ready", null]);
+  // Storage that stopped accepting anything: a clear message, not the last person's lessons.
+  const stuck = { ...disk(), length: 1, key: () => "yo.x", getItem: () => "Lia", setItem() { throw Error("full"); }, removeItem() { throw Error("full"); } };
+  Object.defineProperty(globalThis, "localStorage", { value: stuck, configurable: true });
+  assert.equal(b.open().saves, "full");
 });
 
 test("a question left unanswered is never put to someone else", () => {

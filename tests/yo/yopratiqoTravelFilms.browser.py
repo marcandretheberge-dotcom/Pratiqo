@@ -12,7 +12,7 @@ italy = "/yo/langues/italien/parcours?lang=fr&vue=classique"
 
 def seed(page, data):
     page.goto(base + "/companion/travel/films/departure.webp")
-    page.evaluate("(data) => {localStorage.clear(); localStorage['pratiqo.learning-owner.v1'] ||= 'visitor'; localStorage.setItem('yo.italian.guided.tour.v1','seen'); for (const [k,v] of Object.entries(data)) localStorage.setItem(k,JSON.stringify(v));}", data)
+    page.evaluate("(data) => {localStorage.clear(); localStorage['pratiqo.learning-owner.v1'] ||= 'visitor'; if(!/pratiqo_guest=/.test(document.cookie)) document.cookie='pratiqo_guest=planted-visit; path=/'; localStorage['pratiqo.learning-guest.v1'] ||= JSON.stringify({session:/pratiqo_guest=([^;]+)/.exec(document.cookie)[1],at:Date.now(),asked:''}); localStorage.setItem('yo.italian.guided.tour.v1','seen'); for (const [k,v] of Object.entries(data)) localStorage.setItem(k,JSON.stringify(v));}", data)
 
 
 def italian_profile(unit="u01"):
