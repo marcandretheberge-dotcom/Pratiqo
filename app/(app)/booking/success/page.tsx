@@ -23,6 +23,8 @@ import { resolveEmailLocaleForUser } from "@/lib/email/locale";
 import { formatEmailLessonScheduleLabels } from "@/lib/email/formatSchedule";
 import { formatEmailTeachingLocation } from "@/lib/email/messages/booking";
 import { SuccessCleaner } from "./SuccessCleaner";
+import { BookingSummarySharing } from "@/components/yo/BookingSummarySharing";
+import { formatPublicTeacherDisplayName } from "@/lib/identity/displayName";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import type { Dictionary, Locale } from "@/lib/i18n/types";
 import { localeToBcp47 } from "@/lib/i18n/types";
@@ -678,6 +680,14 @@ export default async function BookingSuccessPage({
             </Link>
           </div>
         </div>
+
+        {/* Whether the choice made while booking reached the server. The booking never depends on it. */}
+        <BookingSummarySharing
+          bookingId={booking.bookingId}
+          teacherName={formatPublicTeacherDisplayName(booking.teacherName)}
+          locale={locale}
+          afterBooking
+        />
 
         <p className="text-center text-xs text-[var(--p-text-muted)] px-4">
           {dict.bookingSuccessFooterProblem}{" "}

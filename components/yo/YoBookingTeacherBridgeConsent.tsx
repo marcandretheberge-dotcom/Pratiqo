@@ -3,24 +3,26 @@
 /**
  * YoBookingTeacherBridgeConsent
  *
- * Before booking, a learner can choose to show this teacher what they worked on
- * in YoPratiqo. The card shows the exact list first: the teacher receives these
- * words and the language, and nothing else.
+ * Before booking, a learner can tell this teacher what they want to practise: goals, expressions
+ * from their lessons, and the lessons they finished if they wish.
  *
  *   • Optional: it never blocks the booking and never touches checkout or prices.
- *   • Unchecked by default (`checked` is owned by BookingModal, which starts at false).
- *   • For this booking and this teacher only, readable once the booking is
- *     confirmed, and withdrawn from the learner's lessons (`BookingSummarySharing`).
+ *   • Every box starts empty. Ticking shares nothing: only « Partager pour ce cours » agrees, and the
+ *     card then shows the exact list. Changing it needs a new yes (`checked`, owned by BookingModal,
+ *     starts at false).
+ *   • For this booking and this teacher only, readable once the booking is confirmed, and withdrawn
+ *     from the learner's booking (`BookingSummarySharing`).
  *   • With no finished module, it says so instead of suggesting something would be shared.
  */
 
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ShieldCheck, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { learningLanguages, type YoLearningLanguage } from "@/lib/yo/config/languages";
 import type { YoLocale } from "@/lib/yo/types";
-import { SharedLessons } from "./SharedLessons";
+import { isNothing, practiceToShare, type PracticeChoice, type PracticeOffer } from "@/lib/yopratiqo/practiceChoices";
+import { PRACTICE_COPY, practiceTeacher } from "./practiceCopy";
+import { PracticeChooser, PracticeList } from "./PracticeChoices";
 
 const EMPTY_STATE_COPY: Record<YoLocale, { title: string; body: string; status: string }> = {
   fr: {
@@ -40,35 +42,9 @@ const EMPTY_STATE_COPY: Record<YoLocale, { title: string; body: string; status: 
   },
 };
 
-const SHARE_COPY: Record<YoLocale, { title: string; label: (teacher: string) => string; anyone: string; list: string; privacy: string; terms: string }> = {
-  fr: {
-    title: "Aide ton professeur à préparer ton cours",
-    label: teacher => `Partager mes progrès YoPratiqo avec ${teacher} pour cette réservation.`,
-    anyone: "ce professeur",
-    list: "Ce que ton professeur verra : tes dernières leçons terminées",
-    privacy: "Tes réponses personnelles et tes résultats restent privés.",
-    terms: "C’est facultatif. Ton professeur verra cette liste une fois la réservation confirmée, et tu peux retirer ton accord en tout temps.",
-  },
-  en: {
-    title: "Help your teacher prepare your lesson",
-    label: teacher => `Share my YoPratiqo progress with ${teacher} for this booking.`,
-    anyone: "this teacher",
-    list: "What your teacher will see: your latest finished lessons",
-    privacy: "Your personal answers and your results stay private.",
-    terms: "This is optional. Your teacher will see this list once the booking is confirmed, and you can withdraw your consent at any time.",
-  },
-  es: {
-    title: "Ayuda a tu profesor a preparar tu clase",
-    label: teacher => `Compartir mi progreso de YoPratiqo con ${teacher} para esta reserva.`,
-    anyone: "este profesor",
-    list: "Lo que verá tu profesor: tus últimas lecciones terminadas",
-    privacy: "Tus respuestas personales y tus resultados siguen siendo privados.",
-    terms: "Es opcional. Tu profesor verá esta lista cuando la reserva esté confirmada, y puedes retirar tu consentimiento en cualquier momento.",
-  },
-};
-
 export type YoBookingTeacherBridgeConsentProps = {
   locale: YoLocale;
+  /** The learner's yes to the list below, for this booking. */
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
@@ -77,12 +53,14 @@ export type YoBookingTeacherBridgeConsentProps = {
    * When false, the soft empty state is shown instead of the consent card.
    */
   hasYoPratiqoProgress?: boolean;
-  /** The language of this lesson: only its modules are listed and shared. */
-  language: YoLearningLanguage;
   /** As shown publicly on Pratiqo. */
   teacherName?: string | null;
-  /** The exact text the server will share: one finished lesson each, its details on the following lines. */
-  completedModules?: readonly string[];
+  /** What can be ticked, from the server. */
+  offer: PracticeOffer;
+  /** Expressions of these lessons to show first, chosen on the learner's device. */
+  suggestions: readonly string[];
+  choice: PracticeChoice;
+  onChoiceChange: (choice: PracticeChoice) => void;
   className?: string;
 };
 
@@ -90,10 +68,13 @@ export function YoBookingTeacherBridgeConsent(
   props: YoBookingTeacherBridgeConsentProps,
 ): React.JSX.Element {
   const locale: YoLocale = (["fr", "en", "es"] as const).includes(props.locale) ? props.locale : "fr";
-  const checkboxId = useId(), titleId = useId(), detailsId = useId();
-  const modules = props.completedModules ?? [];
+  const titleId = useId(), title = useRef<HTMLHeadingElement>(null), moved = useRef(false);
+  const [declined, setDeclined] = useState(false);
+  const step = props.checked ? "share" : declined ? "none" : "choose";
+  // The button just pressed is gone: keep the reader's place in the card.
+  useEffect(() => { if (moved.current) title.current?.focus(); moved.current = false; }, [step]);
 
-  if (props.hasYoPratiqoProgress !== true || !modules.length) {
+  if (props.hasYoPratiqoProgress !== true) {
     const copy = EMPTY_STATE_COPY[locale];
     return (
       <section
@@ -118,8 +99,8 @@ export function YoBookingTeacherBridgeConsent(
     );
   }
 
-  const copy = SHARE_COPY[locale];
-  const language = learningLanguages[props.language].name[locale];
+  const copy = PRACTICE_COPY[locale], teacher = practiceTeacher(props.teacherName, locale);
+  const decide = (share: boolean, none: boolean) => { moved.current = true; setDeclined(none); props.onCheckedChange(share); };
   return (
     <section
       aria-labelledby={titleId}
@@ -128,32 +109,26 @@ export function YoBookingTeacherBridgeConsent(
       data-yo-teacher-bridge-share={props.checked ? "true" : "false"}
       className={cn("rounded-2xl border border-[#DDF4F1] bg-[#FAFCFB] p-4 text-sm leading-relaxed text-[#0F4F3F]", props.className)}
     >
-      <h4 id={titleId} className="text-base font-semibold text-[#0F4F3F]">{copy.title}</h4>
-      <label
-        htmlFor={checkboxId}
-        className="mt-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-[#BFE3DC] bg-white px-3 py-3"
-      >
-        <input
-          id={checkboxId}
-          data-testid="yo-booking-teacher-bridge-checkbox"
-          type="checkbox"
-          checked={props.checked}
-          disabled={props.disabled}
-          onChange={event => props.onCheckedChange(event.target.checked)}
-          aria-describedby={detailsId}
-          className="mt-0.5 size-5 shrink-0 accent-[#0F6E56]"
-        />
-        <span>{copy.label(props.teacherName?.trim() || copy.anyone)}</span>
-      </label>
-      <div id={detailsId}>
-        <p className="mt-4 text-xs font-semibold text-[#0F4F3F]/80">{copy.list}</p>
-        <p className="mb-3 mt-1 font-semibold">{language}</p>
-        <SharedLessons lessons={modules} />
-        <p className="mt-4 flex items-start gap-2 font-medium">
+      <h4 id={titleId} ref={title} tabIndex={-1} className="text-base font-semibold text-[#0F4F3F] outline-none">
+        {step === "share" ? copy.willSee(teacher) : copy.title(teacher)}
+      </h4>
+      {step === "none" ? <p className="mt-1">{copy.nothing}</p> : step === "share" ? <>
+        <div className="mt-3"><PracticeList practice={practiceToShare(props.choice, props.offer)} locale={locale} reader="learner" /></div>
+        <p className="mt-4">{copy.withBooking(teacher)}</p>
+      </> : <>
+        <p className="mb-4 mt-1">{copy.intro}</p>
+        <PracticeChooser offer={props.offer} suggestions={props.suggestions} value={props.choice} onChange={props.onChoiceChange} locale={locale} disabled={props.disabled} />
+        <p className="mt-5 flex items-start gap-2">
           <ShieldCheck className="mt-1 size-4 shrink-0 text-[#1D9E75]" aria-hidden />
-          <span>{copy.privacy}</span>
+          <span>{copy.privacy(teacher)}</span>
         </p>
-        <p className="mt-2 text-xs text-[#0F4F3F]/80">{copy.terms}</p>
+        <p className="mt-2 text-xs text-[#0F4F3F]/80">{copy.when(teacher)}</p>
+      </>}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {step === "choose" ? <>
+          <button type="button" className="ds-btn-primary min-h-11 disabled:opacity-50" disabled={props.disabled || isNothing(props.choice)} onClick={() => decide(true, false)}>{copy.share}</button>
+          <button type="button" className="min-h-11 rounded-xl px-3 font-semibold underline underline-offset-4" disabled={props.disabled} onClick={() => decide(false, true)}>{copy.without}</button>
+        </> : <button type="button" className="min-h-11 rounded-xl font-semibold underline underline-offset-4" disabled={props.disabled} onClick={() => decide(false, false)}>{step === "share" ? copy.change : copy.choose}</button>}
       </div>
     </section>
   );

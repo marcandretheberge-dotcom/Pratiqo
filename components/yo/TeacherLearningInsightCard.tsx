@@ -13,6 +13,9 @@ import {
   getInsightCardCopy,
 } from "@/lib/yopratiqo/teacherBridgeCopy";
 import { CompanionBridgeCard } from "@/components/companion/CompanionBridgeCard";
+import { isGoal } from "@/lib/yopratiqo/practiceChoices";
+import { openingActivity } from "@/lib/yopratiqo/openingActivity";
+import { PracticeList } from "./PracticeChoices";
 import { SharedLessons } from "./SharedLessons";
 
 const COPY = {
@@ -40,6 +43,21 @@ const COPY = {
     fr: "L’élève a indiqué avoir terminé ces leçons. Ses compétences restent à évaluer.",
     en: "The learner marked these lessons complete. Their skills have yet to be assessed.",
     es: "El estudiante indicó que terminó estas lecciones. Sus competencias aún están por evaluar.",
+  },
+  opening: {
+    fr: "Pour commencer le cours",
+    en: "To start the lesson",
+    es: "Para empezar la clase",
+  },
+  chosen: {
+    fr: "L’élève a choisi ce qui suit pour ce cours. Ce n’est ni une évaluation ni une liste d’erreurs.",
+    en: "The learner chose the following for this lesson. It is neither an assessment nor a list of mistakes.",
+    es: "El estudiante eligió lo siguiente para esta clase. No es una evaluación ni una lista de errores.",
+  },
+  activity: {
+    fr: "Jeu de rôle suggéré · 2 minutes",
+    en: "Suggested role-play · 2 minutes",
+    es: "Juego de rol sugerido · 2 minutos",
   },
   strengths: {
     fr: "Forces",
@@ -118,6 +136,9 @@ export function TeacherLearningInsightCard({
 
   const difficulties = summary.difficultyTags.filter(tag => tag !== "not_enough_signal");
   const insufficientEvidence = summary.difficultyTags.includes("not_enough_signal");
+  const practice = { goals: (summary.goals ?? []).filter(isGoal), phrases: summary.phrases ?? [], modules: [] };
+  const chosen = practice.goals.length + practice.phrases.length > 0;
+  const activity = openingActivity({ ...practice, modules: summary.completedModules });
   return (
     <article
       data-testid="teacher-learning-insight-card-unlocked"
@@ -145,10 +166,21 @@ export function TeacherLearningInsightCard({
       </header>
 
       <div className="grid gap-4 p-5 md:grid-cols-2">
-        <InsightSection icon="completed" title={t(COPY.completed, locale)} wide>
+        {(chosen || activity) && <InsightSection icon="practice" title={t(COPY.opening, locale)} wide>
+          {chosen && <>
+            <p className="mb-3 text-xs">{t(COPY.chosen, locale)}</p>
+            <PracticeList practice={practice} locale={locale} reader="teacher" />
+          </>}
+          {activity && <div className={`rounded-xl border border-[#BFE3DC] bg-white p-4 ${chosen ? "mt-4" : ""}`}>
+            <p className="font-semibold">{t(COPY.activity, locale)}</p>
+            <p className="mt-1 leading-relaxed">{t(activity.play, locale)}</p>
+            {activity.ways.map(way => <p key={way.fr} className="mt-2 leading-relaxed">{t(way, locale)}</p>)}
+          </div>}
+        </InsightSection>}
+        {summary.completedModules.length > 0 && <InsightSection icon="completed" title={t(COPY.completed, locale)} wide>
           <SharedLessons lessons={summary.completedModules} />
-        </InsightSection>
-        {insufficientEvidence ? (
+        </InsightSection>}
+        {insufficientEvidence && summary.completedModules.length > 0 ? (
           <p className="self-center text-sm text-slate-600 md:col-span-2">{t(COPY.unassessed, locale)}</p>
         ) : null}
         {summary.strengths.length > 0 && <InsightList icon="strengths" title={t(COPY.strengths, locale)} items={summary.strengths.map(humanizeTag)} />}

@@ -3,28 +3,38 @@
 import { useEffect, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { YoLocale } from "@/lib/yo/types";
-import { learningLanguages, type YoLearningLanguage } from "@/lib/yo/config/languages";
-import { SharedLessons } from "./SharedLessons";
+import type { YoLearningLanguage } from "@/lib/yo/config/languages";
+import { suggestPhrases } from "@/lib/yopratiqo/deviceSuggestions";
+import { choiceOf, isNothing, NOTHING_CHOSEN, practiceToShare, samePractice, type PracticeChoice, type PracticeOffer, type SharedPractice } from "@/lib/yopratiqo/practiceChoices";
+import { forgetPendingShare, isShareWaiting, pendingShare, rememberShare } from "@/lib/yopratiqo/practiceShare";
+import { PRACTICE_COPY, practiceTeacher } from "./practiceCopy";
+import { PracticeChooser, PracticeList } from "./PracticeChoices";
 
-const copy = {
-  fr: { label: "Fiche YoPratiqo", share: "Partager cette liste", revoke: "Retirer mon consentement", shared: "Fiche partagée pour ce rendez-vous.", waiting: "Partage accepté. Ton professeur verra cette liste une fois la réservation confirmée.", legacy: "L’ancienne fiche est masquée. Tu peux revoir son contenu avant de le partager.", empty: "Aucune leçon terminée à partager pour ce rendez-vous.", loading: "Chargement…", retry: "Réessayer", failed: "Impossible de confirmer le partage pour le moment." },
-  en: { label: "YoPratiqo summary", share: "Share this list", revoke: "Withdraw consent", shared: "Summary shared for this appointment.", waiting: "Sharing accepted. Your teacher will see this list once the booking is confirmed.", legacy: "The old summary is hidden. Review the content before sharing it again.", empty: "No finished lessons to share for this appointment.", loading: "Loading…", retry: "Try again", failed: "Sharing status is unavailable right now." },
-  es: { label: "Resumen YoPratiqo", share: "Compartir esta lista", revoke: "Retirar mi consentimiento", shared: "Resumen compartido para esta cita.", waiting: "Has aceptado compartirlo. Tu profesor verá esta lista cuando la reserva esté confirmada.", legacy: "El resumen anterior está oculto. Revisa el contenido antes de volver a compartirlo.", empty: "No hay lecciones terminadas para compartir en esta cita.", loading: "Cargando…", retry: "Reintentar", failed: "No se pudo confirmar el estado del resumen." },
-};
+/** What the server says is shared, never what this page hopes. */
+type State = { language: YoLearningLanguage | null; shared: SharedPractice | null; offer: PracticeOffer | null; confirmed: boolean; consentGranted: boolean; consentRevision: string | null };
+type Notice = "not-sent" | "still-shared" | "withdrawn" | null;
 
-type Preview = { language: YoLearningLanguage | null; modules: string[]; shared: boolean; confirmed?: boolean; consentGranted: boolean; revision: string | null; consentRevision: string | null };
-
-export function BookingSummarySharing({ bookingId, locale }: { bookingId: string; locale: YoLocale }) {
+/**
+ * The learner's own control of what one booking shares: see it, share it, change it, withdraw it.
+ * On the confirmation page (`afterBooking`), it says whether the choice made while booking really
+ * reached the server, and offers to try again. The booking itself never depends on it.
+ */
+export function BookingSummarySharing({ bookingId, locale, teacherName, afterBooking = false }: { bookingId: string; locale: YoLocale; teacherName?: string | null; afterBooking?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const [revision, refresh] = useState(0);
+  const active = open || afterBooking;
+  const [state, setState] = useState<State | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [choice, setChoice] = useState<PracticeChoice>(NOTHING_CHOSEN);
+  const [choosing, setChoosing] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
+  const [round, refresh] = useState(0);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const url = `/api/bookings/${bookingId}/yopratiqo-bridge`;
-  const t = copy[locale] ?? copy.fr;
+  const t = PRACTICE_COPY[locale] ?? PRACTICE_COPY.fr, teacher = practiceTeacher(teacherName, locale);
 
   useEffect(() => {
-    if (!open) return;
+    if (!active) return;
     const controller = new AbortController();
     void (async () => {
       try {
@@ -32,51 +42,99 @@ export function BookingSummarySharing({ bookingId, locale }: { bookingId: string
         if (!session) throw new Error();
         const result = await fetch(url + "?locale=" + locale, { headers: { Authorization: `Bearer ${session.access_token}` }, cache: "no-store", signal: controller.signal });
         if (!result.ok) throw new Error();
-        const state: Preview = await result.json();
-        if (!controller.signal.aborted) setPreview(state);
+        const current: State = await result.json();
+        if (controller.signal.aborted) return;
+        // A choice made while booking that the server did not confirm. Only for the person who made it.
+        const pending = pendingShare(bookingId, session.user.id);
+        if (current.shared) forgetPendingShare();
+        // There is something to say about this booking: say it without a tap.
+        if (current.shared || pending) setOpen(true);
+        if (!current.shared && pending && current.offer) {
+          setChoice(pending);
+          setNotice("not-sent");
+        }
+        if (current.offer && current.language) setSuggestions(suggestPhrases(current.language, session.user.id, current.offer.choices));
+        setState(current);
       } catch {
-        if (!controller.signal.aborted) setFailed(true);
+        if (controller.signal.aborted) return;
+        if (isShareWaiting(bookingId)) setOpen(true);
+        setFailed(true);
       }
     })();
     return () => controller.abort();
-  }, [open, revision, url, locale]);
+  }, [active, round, url, locale, bookingId]);
 
-  function reload() {
+  function reload(next: Notice = null) {
     setFailed(false);
-    setPreview(null);
+    setState(null);
+    setNotice(next);
     refresh(n => n + 1);
   }
 
   async function save(granted: boolean) {
-    if (busy || !preview) return;
+    if (busy || !state) return;
+    // What is on screen, word for word: an expression that is no longer offered was not listed.
+    const chosen = { ...choice, phrases: toShare?.phrases ?? [] };
     setBusy(true);
-    setFailed(false);
+    let saved = false;
     try {
       const { data: { session } } = await getSupabaseClient().auth.getSession();
       if (!session) throw new Error();
+      if (granted) rememberShare({ bookingId, owner: session.user.id, choice: chosen });
       const result = await fetch(url, {
         method: "POST", headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ consent_granted: granted, language: preview.language, locale, revision: preview.revision, consentRevision: preview.consentRevision }),
+        body: JSON.stringify({ consent_granted: granted, language: state.language, locale, revision: state.offer?.revision, consentRevision: state.consentRevision, ...(granted && chosen) }),
       });
-      if (!result.ok) throw new Error();
-      reload();
-    } catch { setFailed(true); }
-    finally { setBusy(false); }
+      saved = result.ok;
+    } catch { /* The state read again below says what really happened. */ }
+    if (saved || !granted) forgetPendingShare();
+    if (saved && !granted) setChoice(NOTHING_CHOSEN);
+    setChoosing(false);
+    setBusy(false);
+    reload(saved ? granted ? null : "withdrawn" : granted ? "not-sent" : "still-shared");
   }
 
+  const offer = state?.offer?.modules.length ? state.offer : null, shared = state?.shared ?? null;
+  const toShare = offer && practiceToShare(choice, offer);
+  // A failed sharing keeps the exact choice on screen, ready to send again.
+  const retrying = !shared && notice === "not-sent" && toShare !== null && !choosing && (toShare.goals.length + toShare.phrases.length + toShare.modules.length > 0);
+  // An edit that failed leaves the earlier list shared: say so, unless the answer was only lost on the way back.
+  const unchanged = shared !== null && notice === "not-sent" && toShare !== null && !samePractice(shared, toShare);
+  // After booking, nothing to say to someone who has nothing to share and shared nothing.
+  if (afterBooking && !open && !shared && !offer) return null;
+
+  const button = "min-h-11 rounded-xl font-semibold underline underline-offset-4 disabled:opacity-50";
+  const body = <div className="space-y-3 py-2" aria-live="polite">
+    {failed ? <p>{t.unknown} <button type="button" className={button} onClick={() => reload()}>{t.retry}</button></p> : !state && <p>{t.loading}</p>}
+    {state && <>
+      {shared && notice === "still-shared" ? <p role="alert">{t.stillShared(teacher)}</p>
+        : unchanged ? <p role="alert">{t.unchanged(teacher)}</p>
+        : shared ? <p className="font-medium">{state.confirmed ? t.shared(teacher) : t.waiting(teacher)}</p>
+          : retrying ? <p role="alert" className="font-medium">{t.notSent(teacher)}</p>
+            : notice === "withdrawn" ? <p>{t.withdrawn}</p> : state.consentGranted && <p>{t.legacy}</p>}
+      {(shared || retrying) && !choosing ? <>
+        <PracticeList practice={shared ?? toShare!} locale={locale} reader="learner" />
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {retrying && <button type="button" className="ds-btn-primary min-h-11" disabled={busy} onClick={() => void save(true)}>{t.retry}</button>}
+          {offer && <button type="button" className={button} disabled={busy} onClick={() => { if (shared) setChoice(choiceOf(shared)); setChoosing(true); }}>{t.change}</button>}
+        </div>
+      </> : offer ? <>
+        <p>{t.intro}</p>
+        <PracticeChooser key={round} offer={offer} suggestions={suggestions} value={choice} onChange={setChoice} locale={locale} disabled={busy} />
+        <p>{t.privacy(teacher)}</p>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <button type="button" className="ds-btn-primary min-h-11 disabled:opacity-50" disabled={busy || !toShare || isNothing({ ...choice, phrases: toShare.phrases })} onClick={() => void save(true)}>{t.share}</button>
+          {choosing && <button type="button" className={button} disabled={busy} onClick={() => setChoosing(false)}>{t.cancel}</button>}
+        </div>
+      </> : <p>{t.empty}</p>}
+      {state.consentGranted && !choosing && <button type="button" className={button} disabled={busy} onClick={() => void save(false)}>{t.withdraw}</button>}
+    </>}
+  </div>;
+
   return (
-    <details className="text-sm" onToggle={e => { setOpen(e.currentTarget.open); if (e.currentTarget.open) reload(); }}>
-      <summary className="cursor-pointer font-medium">{t.label}</summary>
-      {open && <div className="space-y-2 py-2" aria-live="polite">
-        {failed ? <p>{t.failed} <button type="button" className="underline" onClick={reload}>{t.retry}</button></p> : !preview && <p>{t.loading}</p>}
-        {preview && <>
-          {preview.shared ? <p>{preview.confirmed === false ? t.waiting : t.shared}</p> : preview.consentGranted && <p>{t.legacy}</p>}
-          {preview.language && <p className="font-semibold">{learningLanguages[preview.language].name[locale]}</p>}
-          {preview.modules.length > 0 ? <SharedLessons lessons={preview.modules} /> : <p>{t.empty}</p>}
-          {!preview.shared && preview.modules.length > 0 && <button type="button" className="ds-btn-primary" disabled={busy} onClick={() => void save(true)}>{t.share}</button>}
-          {preview.consentGranted && <button type="button" className="underline" disabled={busy} onClick={() => void save(false)}>{t.revoke}</button>}
-        </>}
-      </div>}
+    <details className={afterBooking ? "ds-card border border-[var(--p-light-teal-bg)] px-6 py-3 text-sm" : "text-sm"} open={open} onToggle={event => { const now = event.currentTarget.open; if (now !== open) { setOpen(now); if (now) reload(); } }}>
+      <summary className="flex min-h-11 cursor-pointer items-center font-medium">{t.title(teacher)}</summary>
+      {open && body}
     </details>
   );
 }

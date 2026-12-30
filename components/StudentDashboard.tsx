@@ -1,6 +1,7 @@
 "use client";
 
 import { BookingSummarySharing } from "@/components/yo/BookingSummarySharing";
+import { formatPublicTeacherDisplayName } from "@/lib/identity/displayName";
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -530,6 +531,7 @@ export function StudentDashboard() {
                 <BookingSummarySharing
                   key={nextLesson.bookingId}
                   bookingId={nextLesson.bookingId}
+                  teacherName={formatPublicTeacherDisplayName(nextLesson.teacherName)}
                   locale={locale}
                 />
               </div>
@@ -681,7 +683,7 @@ export function StudentDashboard() {
                           >
                             {t("viewCancellationPolicy")}
                           </Link>
-                          <BookingSummarySharing bookingId={b.bookingId} locale={locale} />
+                          <BookingSummarySharing bookingId={b.bookingId} teacherName={formatPublicTeacherDisplayName(b.teacherName)} locale={locale} />
                           {canStudentCancelBooking(b.status) ? (
                             <button
                               type="button"

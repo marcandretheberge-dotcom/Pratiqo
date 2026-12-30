@@ -84,6 +84,8 @@ for (const file of [
 
 const bookingModal = read(bookingModalPath);
 const consentWrapper = read(consentWrapperPath);
+const practiceCopy = read("components/yo/practiceCopy.ts");
+const practiceShare = read("lib/yopratiqo/practiceShare.ts");
 const consentCard = read(consentCardPath);
 const insightCard = read(insightCardPath);
 const persistenceLib = read(persistenceLibPath);
@@ -129,14 +131,14 @@ ok("2) booking-time consent checkbox defaults to unchecked");
 // The booking flow must POST the consent flag to the new endpoint AFTER
 // the booking row is inserted (so the API can validate ownership) and
 // with the controlled `yoBridgeConsent` value — never a hardcoded `true`.
-assert.match(
-  bookingModal,
-  /fetch\(`\/api\/bookings\/\$\{bookingId\}\/yopratiqo-bridge`/,
-);
-assert.match(bookingModal, /consent_granted:\s*yoBridgeConsent/);
+assert.match(practiceShare, /fetch\(`\/api\/bookings\/\$\{bookingId\}\/yopratiqo-bridge`/);
+assert.match(bookingModal, /sharePractice\(\{ consentGranted: yoBridgeConsent, bookingId,/);
+assert.match(practiceShare, /if \(!consentGranted\) return;[\s\S]*consent_granted:\s*consentGranted/);
+assert.equal(bookingModal.match(/await shareChosenPractice\(/g)?.length, 2, "paid and prepaid bookings");
 // And it must NOT smuggle a raw summary from the client.
 assert.doesNotMatch(bookingModal, /summary:\s*\{/);
 assert.doesNotMatch(bookingModal, /summary_version:/);
+assert.doesNotMatch(practiceShare, /summary/);
 ok("3) booking payload only sends the explicit consent flag and no client-built summary");
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -299,17 +301,15 @@ assert.match(consentWrapper, /Llevar mi progreso de YoPratiqo a esta clase/);
 assert.match(consentWrapper, /Aucun module terminé dans la langue de ce cours/);
 assert.match(consentWrapper, /You have no completed modules in the language of this lesson/);
 assert.match(consentWrapper, /Aún no has completado módulos en el idioma de esta clase/);
-// Wording approved December 30, 2026: names the teacher and this booking, lists what
-// would be shared, and says what stays private.
-assert.match(consentWrapper, /Aide ton professeur à préparer ton cours/);
-assert.match(consentWrapper, /Help your teacher prepare your lesson/);
-assert.match(consentWrapper, /Ayuda a tu profesor a preparar tu clase/);
-assert.match(consentWrapper, /Partager mes progrès YoPratiqo avec \$\{teacher\} pour cette réservation\./);
-assert.match(consentWrapper, /Share my YoPratiqo progress with \$\{teacher\} for this booking\./);
-assert.match(consentWrapper, /Compartir mi progreso de YoPratiqo con \$\{teacher\} para esta reserva\./);
-assert.match(consentWrapper, /Tes réponses personnelles et tes résultats restent privés\./);
-assert.match(consentWrapper, /Your personal answers and your results stay private\./);
-assert.match(consentWrapper, /Tus respuestas personales y tus resultados siguen siendo privados\./);
+// Wording of the December 30, 2026 review: names the teacher and this lesson, promises that only what is
+// ticked is seen, says what stays private, and how to take it back.
+assert.match(practiceCopy, /Ce que je veux pratiquer avec \$\{teacher\}/);
+assert.match(practiceCopy, /What I want to practise with \$\{teacher\}/);
+assert.match(practiceCopy, /Lo que quiero practicar con \$\{teacher\}/);
+assert.match(practiceCopy, /Pour ce cours, \$\{teacher\} verra seulement ce que tu coches\. Tes réponses et tes résultats restent privés\. Tu peux retirer le partage dans ta réservation\./);
+assert.match(practiceCopy, /For this lesson, \$\{teacher\} will only see what you tick\. Your answers and results stay private\. You can stop sharing from your booking\./);
+assert.match(practiceCopy, /Para esta clase, \$\{teacher\} solo verá lo que marques\. Tus respuestas y tus resultados siguen siendo privados\. Puedes dejar de compartir desde tu reserva\./);
+for (const answer of ["Partager pour ce cours", "Continuer sans partager", "Share for this lesson", "Continue without sharing", "Compartir para esta clase", "Continuar sin compartir"]) assert.ok(practiceCopy.includes(answer), answer);
 ok("11) FR / EN / ES copy exists for the booking-time consent wrapper");
 
 // ─────────────────────────────────────────────────────────────────────────

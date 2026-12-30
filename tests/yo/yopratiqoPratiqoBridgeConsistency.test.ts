@@ -395,10 +395,11 @@ assert.match(
   "YoBookingTeacherBridgeConsent must still render the soft empty state when no progress exists",
 );
 // Booking modal still POSTs with the consent flag.
+assert.match(bookingModalSrc, /sharePractice\(\{ consentGranted: yoBridgeConsent,/, "BookingModal must still send the learner's own yes");
 assert.match(
-  bookingModalSrc,
-  /consent_granted:\s*yoBridgeConsent/,
-  "BookingModal must still POST `consent_granted: yoBridgeConsent` to the bridge route",
+  read("lib/yopratiqo/practiceShare.ts"),
+  /if \(!consentGranted\) return;[\s\S]*\/yopratiqo-bridge[\s\S]*consent_granted:\s*consentGranted/,
+  "the learner's consent must still reach the bridge route, and nothing without it",
 );
 ok("13) booking-level consent default + empty state + POST contract are unchanged");
 

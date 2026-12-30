@@ -386,7 +386,7 @@ ok("11) booking bridge summary is built from snapshots only after explicit conse
 const emptySummary = summarizeSnapshotsForBridge([], "es");
 assert.equal(emptySummary, null, "empty snapshot list must yield null summary");
 assert.match(bridgeApiRoute, /let summary: BookingBridgeSummaryJson \| null = null/);
-assert.match(bridgeApiRoute, /if \(!summary \|\|/);
+assert.match(bridgeApiRoute, /if \(isNothing\(choice\)\) return [\s\S]*body\.revision === current\.offer\.revision[\s\S]*if \(!summary\) \{/);
 ok("12) absence of completed work cannot create a teacher summary");
 
 // ─────────────────────────────────────────────────────────────────────────
