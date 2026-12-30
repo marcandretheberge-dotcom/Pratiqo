@@ -14,6 +14,7 @@ export type BookingBridgeSummaryJson = {
   product: "YoPratiqo";
   discipline: string;
   courseTitle: string;
+  /** What each finished lesson works on: a first line, then its details, one per line. */
   completedModules: string[];
   currentLevel: string | null;
   strengths: LearningSkillTag[];
@@ -43,8 +44,12 @@ export type BookingTeacherBridgeRow = {
  */
 export const BOOKING_BRIDGE_SUMMARY_VERSION = "v2";
 
-/** The most module titles one summary holds. */
-export const MAX_SHARED_MODULES = 32;
+/**
+ * The latest finished lessons one summary holds: enough to prepare a class, and short enough
+ * for the learner to read before agreeing. Each holds what was worked on and a few details.
+ */
+export const MAX_SHARED_MODULES = 6;
+export const MAX_SHARED_MODULE_LENGTH = 640;
 
 /**
  * Top-level keys allowed inside the storable summary. Anything else is
@@ -180,7 +185,7 @@ export function buildSafeBookingSummary(
     product: "YoPratiqo",
     discipline: asString(src.discipline, 80) ?? "Languages",
     courseTitle: asString(src.courseTitle, 120) ?? "YoPratiqo course",
-    completedModules: asStringArray(src.completedModules, MAX_SHARED_MODULES, 120),
+    completedModules: asStringArray(src.completedModules, MAX_SHARED_MODULES, MAX_SHARED_MODULE_LENGTH),
     currentLevel: asString(src.currentLevel, 32),
     strengths: asSkillTagArray(src.strengths),
     difficultyTags: asDifficultyTagArray(src.difficultyTags),

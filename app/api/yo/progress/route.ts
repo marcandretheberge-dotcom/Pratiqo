@@ -1,4 +1,5 @@
 import { learningLanguageId } from "@/lib/yo/config/languages";
+import { getYoLocale } from "@/lib/yo/localize";
 import { loadBookingProgressSummary, loadOwnerProgressSnapshots, modulePreviewRevision, resolveSnapshotModuleTitle } from "@/lib/yopratiqo/bookingBridgeProgress";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
@@ -149,9 +150,10 @@ export async function GET(req: Request): Promise<Response> {
   const requestedLanguage = new URL(req.url).searchParams.get("bridgeLanguage");
   if (requestedLanguage !== null) {
     const language = learningLanguageId(requestedLanguage);
+    const locale = getYoLocale(new URL(req.url).searchParams.get("locale"));
     if (!language) return NextResponse.json({ error: "Unknown course language" }, { status: 400 });
     try {
-      const summary = await loadBookingProgressSummary(admin, auth.user.id, language);
+      const summary = await loadBookingProgressSummary(admin, auth.user.id, language, locale);
       const modules = summary?.completedModules ?? [];
       return NextResponse.json({ modules, revision: modulePreviewRevision(language, modules) }, { headers: { "Cache-Control": "private, no-store" } });
     } catch {

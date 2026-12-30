@@ -3,9 +3,9 @@
 /**
  * YoBookingTeacherBridgeConsent
  *
- * Before booking, a learner can choose to show this teacher what they finished
+ * Before booking, a learner can choose to show this teacher what they worked on
  * in YoPratiqo. The card shows the exact list first: the teacher receives these
- * names and the language, and nothing else.
+ * words and the language, and nothing else.
  *
  *   • Optional: it never blocks the booking and never touches checkout or prices.
  *   • Unchecked by default (`checked` is owned by BookingModal, which starts at false).
@@ -15,12 +15,12 @@
  */
 
 import { useId } from "react";
-import { Check, ShieldCheck, Sparkles } from "lucide-react";
+import { ShieldCheck, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { learningLanguages, type YoLearningLanguage } from "@/lib/yo/config/languages";
-import { groupStops } from "@/lib/yo/spanish/montevideoStops";
 import type { YoLocale } from "@/lib/yo/types";
+import { SharedLessons } from "./SharedLessons";
 
 const EMPTY_STATE_COPY: Record<YoLocale, { title: string; body: string; status: string }> = {
   fr: {
@@ -45,7 +45,7 @@ const SHARE_COPY: Record<YoLocale, { title: string; label: (teacher: string) => 
     title: "Aide ton professeur à préparer ton cours",
     label: teacher => `Partager mes progrès YoPratiqo avec ${teacher} pour cette réservation.`,
     anyone: "ce professeur",
-    list: "Ce que tu partagerais",
+    list: "Ce que ton professeur verra : tes dernières leçons terminées",
     privacy: "Tes réponses personnelles et tes résultats restent privés.",
     terms: "C’est facultatif. Ton professeur verra cette liste une fois la réservation confirmée, et tu peux retirer ton accord en tout temps.",
   },
@@ -53,7 +53,7 @@ const SHARE_COPY: Record<YoLocale, { title: string; label: (teacher: string) => 
     title: "Help your teacher prepare your lesson",
     label: teacher => `Share my YoPratiqo progress with ${teacher} for this booking.`,
     anyone: "this teacher",
-    list: "What you would share",
+    list: "What your teacher will see: your latest finished lessons",
     privacy: "Your personal answers and your results stay private.",
     terms: "This is optional. Your teacher will see this list once the booking is confirmed, and you can withdraw your consent at any time.",
   },
@@ -61,7 +61,7 @@ const SHARE_COPY: Record<YoLocale, { title: string; label: (teacher: string) => 
     title: "Ayuda a tu profesor a preparar tu clase",
     label: teacher => `Compartir mi progreso de YoPratiqo con ${teacher} para esta reserva.`,
     anyone: "este profesor",
-    list: "Lo que compartirías",
+    list: "Lo que verá tu profesor: tus últimas lecciones terminadas",
     privacy: "Tus respuestas personales y tus resultados siguen siendo privados.",
     terms: "Es opcional. Tu profesor verá esta lista cuando la reserva esté confirmada, y puedes retirar tu consentimiento en cualquier momento.",
   },
@@ -81,7 +81,7 @@ export type YoBookingTeacherBridgeConsentProps = {
   language: YoLearningLanguage;
   /** As shown publicly on Pratiqo. */
   teacherName?: string | null;
-  /** The exact titles the server will share. */
+  /** The exact text the server will share: one finished lesson each, its details on the following lines. */
   completedModules?: readonly string[];
   className?: string;
 };
@@ -147,19 +147,8 @@ export function YoBookingTeacherBridgeConsent(
       </label>
       <div id={detailsId}>
         <p className="mt-4 text-xs font-semibold text-[#0F4F3F]/80">{copy.list}</p>
-        {groupStops(modules).map(({ place, names }) => (
-          <div key={place} className="mt-2">
-            <p className="font-semibold">{place ? language + " · " + place : language}</p>
-            <ul className="mt-1 space-y-1">
-              {names.map(name => (
-                <li key={name} className="flex items-start gap-2">
-                  <Check className="mt-1 size-4 shrink-0 text-[#1D9E75]" aria-hidden />
-                  <span>{name}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <p className="mb-3 mt-1 font-semibold">{language}</p>
+        <SharedLessons lessons={modules} />
         <p className="mt-4 flex items-start gap-2 font-medium">
           <ShieldCheck className="mt-1 size-4 shrink-0 text-[#1D9E75]" aria-hidden />
           <span>{copy.privacy}</span>

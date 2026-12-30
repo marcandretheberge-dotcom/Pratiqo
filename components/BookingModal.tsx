@@ -750,7 +750,7 @@ export function BookingModal({
     teacher.discipline,
     teacher.disciplineDisplay?.map(row => ({ discipline: row.disciplineId, specialty: row.specialite })),
   );
-  const bookingScope = JSON.stringify([user?.id, teacher.id, selectedLearnerId, bridgeOffer?.id, selectedDate, selectedSlot, bridgeLanguage]);
+  const bookingScope = JSON.stringify([user?.id, teacher.id, selectedLearnerId, bridgeOffer?.id, selectedDate, selectedSlot, bridgeLanguage, locale]);
   const bridgeModules = bridgePreview?.scope === bookingScope ? bridgePreview.modules : [];
   const hasYoPratiqoProgress = bridgeModules.length > 0;
 
@@ -759,11 +759,11 @@ export function BookingModal({
     setBridgePreview(null);
     if (step !== "confirm" || !user?.id || !bridgeLanguage) return;
     const controller = new AbortController();
-    void fetchBookingModulePreview(bridgeLanguage, controller.signal).then(preview => {
+    void fetchBookingModulePreview(bridgeLanguage, locale, controller.signal).then(preview => {
       if (preview && !controller.signal.aborted) setBridgePreview({ scope: bookingScope, ...preview });
     }).catch(() => { /* Sharing is optional when the preview is unavailable. */ });
     return () => controller.abort();
-  }, [user?.id, bridgeLanguage, bookingScope, step]);
+  }, [user?.id, bridgeLanguage, bookingScope, step, locale]);
 
   const calendarCells = useMemo(() => {
     const availableFrom = normalizeAvailableFromDate(teacher.availableFromDate);
@@ -1020,7 +1020,7 @@ export function BookingModal({
               "Content-Type": "application/json",
               Authorization: `Bearer ${accessToken}`,
             },
-            body: JSON.stringify({ consent_granted: yoBridgeConsent, language: bridgeLanguage, revision: bridgePreview?.revision }),
+            body: JSON.stringify({ consent_granted: yoBridgeConsent, language: bridgeLanguage, locale, revision: bridgePreview?.revision }),
           });
         } catch {
           // Bridge consent is not on the critical path.
@@ -1144,6 +1144,7 @@ export function BookingModal({
           body: JSON.stringify({
             consent_granted: yoBridgeConsent,
             language: bridgeLanguage,
+            locale,
             revision: bridgePreview?.revision,
           }),
         });

@@ -308,7 +308,7 @@ assert.match(
   /status:\s*403/,
   "bridge route must respond 403 for non-owner callers",
 );
-assert.match(bridgeRouteSrc, /loadBookingProgressSummary\(admin, user.id, language\)/);
+assert.match(bridgeRouteSrc, /loadBookingProgressSummary\(admin, user.id, language, getYoLocale\(body\.locale\)\)/);
 assert.match(read("lib/yopratiqo/bookingBridgeProgress.ts"), /\.eq\("user_id", userId\)/);
 ok("10) bridge route enforces student-owns-booking and only reads the caller's own snapshots");
 

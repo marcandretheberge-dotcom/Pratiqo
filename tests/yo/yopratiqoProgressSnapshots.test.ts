@@ -340,7 +340,7 @@ ok("10) progress API upserts only allow-listed snapshot fields");
 // ─────────────────────────────────────────────────────────────────────────
 
 const projectionSource = read("lib/yopratiqo/bookingBridgeProgress.ts");
-assert.match(bridgeApiRoute, /if \(parsed.value.consentGranted\)[\s\S]*?loadBookingProgressSummary\(admin, user.id, language\)/);
+assert.match(bridgeApiRoute, /if \(parsed.value.consentGranted\)[\s\S]*?loadBookingProgressSummary\(admin, user.id, language, getYoLocale\(body\.locale\)\)/);
 assert.match(projectionSource, /\.eq\("user_id", userId\)\.eq\("course_id", course\)/);
 // Behavioural unit test of the projector: a populated snapshot list
 // produces a safe BookingBridgeSummaryJson, and an empty list yields null.

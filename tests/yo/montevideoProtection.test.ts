@@ -9,6 +9,7 @@ import { POST as passPilot } from "../../app/api/yo/pass-pilot/route";
 import { YOPRATIQO_PAID_CHECKOUT_ENABLED } from "../../lib/config/yopratiqoPaidGate";
 import { OWNER_KEY, type Disk } from "../../lib/yo/learningOwner";
 import { syncStops, type Account } from "../../lib/yo/montevideoAccount";
+import { lessonsForTeacher } from "../../lib/yopratiqo/bookingBridgeProgress";
 import { montevideoStops, NOTEBOOK_COURSE, VOYAGE_COURSE } from "../../lib/yo/spanish/montevideoStops";
 
 const site = "https://project.supabase.invalid";
@@ -88,8 +89,7 @@ test("no code that sells, checks or opens paid content reads finished stops", ()
   const readers = files.filter(name => /yopratiqo_progress_snapshots|yopratiqo:es:montevideo|montevideoAccount|spanish\/montevideoStops/.test(readFileSync(name, "utf8"))).sort();
   assert.deepEqual(readers, [
     "app/api/yo/progress/route.ts", "components/yo/LearningOwner.tsx",
-    // The learner's own card before booking: it only groups the names under their city.
-    "components/yo/YoBookingTeacherBridgeConsent.tsx", "components/yo/YoMarkModuleCompletedButton.tsx", "components/yo/spanish/MontevideoGuidePreview.tsx",
+    "components/yo/YoMarkModuleCompletedButton.tsx", "components/yo/spanish/MontevideoGuidePreview.tsx",
     "lib/yo/learningOwner.page.ts", "lib/yo/montevideoAccount.ts", "lib/yo/spanish/montevideoStops.ts",
     "lib/yopratiqo/bookingBridgeLanguage.ts", "lib/yopratiqo/bookingBridgeProgress.ts", "lib/yopratiqo/progressSnapshotPersistence.ts", "lib/yopratiqo/studentCompanionState.ts",
   ], "a new reader of saved stops: check first that it opens nothing paid and shows nothing to a teacher");
@@ -99,6 +99,7 @@ test("no code that sells, checks or opens paid content reads finished stops", ()
 test("a teacher sees finished stops only after the learner says yes, for that booking, and until they say no", async () => {
   reset();
   const [salvo, mercado] = all, day = all.find(s => s.course === VOYAGE_COURSE)!;
+  const lessons = await lessonsForTeacher("es", "fr"), useful = (...stops: (typeof salvo)[]) => stops.map(s => lessons.find(l => l.course === s.course && l.id === s.id)!.text!);
   const save = (s: typeof salvo) => saveProgress(ask(ANA, stop(s.course, s.id)));
   await save(salvo); await save(day);
   assert.deepEqual(written, Array(2).fill("yopratiqo_progress_snapshots"), "finishing a stop shares nothing"); assert.equal(shared.size, 0);
@@ -113,21 +114,27 @@ test("a teacher sees finished stops only after the learner says yes, for that bo
   // The learner reads the exact list first. Looking is not agreeing, and neither is an answer without that list.
   const look = async (id = SPANISH) => await (await readBridge(ask(ANA), booking(id))).json() as { shared: boolean; modules: string[]; revision: string; consentRevision: string | null };
   const preview = await look();
-  assert.equal(preview.shared, false); assert.deepEqual([...preview.modules].sort(), [salvo.title, day.title].sort()); assert.equal(shared.size, 0);
+  assert.equal(preview.shared, false); assert.deepEqual(preview.modules, useful(salvo, day)); assert.equal(shared.size, 0);
+  assert.match(preview.modules[0], /^Comprendre quelqu’un qui se présente[^\n]*\nPhrases\s: .*¿Y vos, cómo te llamás\?/);
   assert.deepEqual((await look(JAPANESE)).modules, [], "nothing of Montevideo in a Japanese lesson");
   assert.notEqual((await answerBridge(ask(ANA, { consent_granted: true, language: "es" }), booking(SPANISH))).status, 200); assert.equal(shared.size, 0);
   assert.equal((await answerBridge(ask(ANA, { consent_granted: false }), booking(SPANISH))).status, 200);
   assert.equal(shared.get(SPANISH)?.summary, null); assert.doesNotMatch(JSON.stringify([...shared.values()]), names, "a no shares nothing");
 
-  // Yes: the names of these two stops, and no more.
+  // Yes: what these two stops work on, word for word, and no more. A place or an episode name would not help a teacher.
   const yes = async () => { const now = await look(); return answerBridge(ask(ANA, { consent_granted: true, language: "es", revision: now.revision, consentRevision: now.consentRevision }), booking(SPANISH)); };
   assert.equal((await yes()).status, 200);
   const summary = () => shared.get(SPANISH)?.summary as { completedModules: string[] } | null;
-  assert.deepEqual([...summary()!.completedModules].sort(), [salvo.title, day.title].sort()); assert.equal(shared.size, 1, "this booking only");
+  assert.deepEqual(summary()!.completedModules, preview.modules); assert.equal(shared.size, 1, "this booking only");
+  assert.doesNotMatch(JSON.stringify(shared.get(SPANISH)), names);
   // A stop finished later is not added by itself, and an old list cannot be used to agree to a new one.
   await save(mercado); assert.equal(summary()!.completedModules.length, 2);
   assert.equal((await answerBridge(ask(ANA, { consent_granted: false }), booking(SPANISH))).status, 200); assert.equal(summary(), null, "taken back");
   const stale = await answerBridge(ask(ANA, { consent_granted: true, language: "es", revision: preview.revision, consentRevision: (await look()).consentRevision }), booking(SPANISH));
   assert.equal(stale.status, 409); assert.equal(summary(), null);
-  assert.equal((await yes()).status, 200); assert.equal(summary()!.completedModules.length, 3);
+  assert.equal((await yes()).status, 200); assert.deepEqual(summary()!.completedModules, useful(salvo, mercado, day));
+  // The voyage's stamp is a quiz about the city: finishing it adds nothing for a teacher.
+  await save(all.find(s => s.id === "week-1-stamp")!);
+  assert.equal((await answerBridge(ask(ANA, { consent_granted: false }), booking(SPANISH))).status, 200);
+  assert.deepEqual((await look()).modules, useful(salvo, mercado, day));
 });

@@ -13,6 +13,7 @@ import {
   getInsightCardCopy,
 } from "@/lib/yopratiqo/teacherBridgeCopy";
 import { CompanionBridgeCard } from "@/components/companion/CompanionBridgeCard";
+import { SharedLessons } from "./SharedLessons";
 
 const COPY = {
   // The shared title now reads from the canonical bridge copy file so the
@@ -31,14 +32,14 @@ const COPY = {
     es: "Compartido con el consentimiento del estudiante",
   },
   completed: {
-    fr: "Modules complétés",
-    en: "Completed modules",
-    es: "Módulos completados",
+    fr: "Ce que l’élève a travaillé",
+    en: "What the learner has worked on",
+    es: "Lo que el estudiante ha trabajado",
   },
   unassessed: {
-    fr: "L’élève a indiqué avoir terminé ces modules. Ses compétences restent à évaluer.",
-    en: "The learner marked these modules complete. Their skills have yet to be assessed.",
-    es: "El estudiante indicó que terminó estos módulos. Sus competencias aún están por evaluar.",
+    fr: "L’élève a indiqué avoir terminé ces leçons. Ses compétences restent à évaluer.",
+    en: "The learner marked these lessons complete. Their skills have yet to be assessed.",
+    es: "El estudiante indicó que terminó estas lecciones. Sus competencias aún están por evaluar.",
   },
   strengths: {
     fr: "Forces",
@@ -144,9 +145,11 @@ export function TeacherLearningInsightCard({
       </header>
 
       <div className="grid gap-4 p-5 md:grid-cols-2">
-        <InsightList icon="completed" title={t(COPY.completed, locale)} items={summary.completedModules} />
+        <InsightSection icon="completed" title={t(COPY.completed, locale)} wide>
+          <SharedLessons lessons={summary.completedModules} />
+        </InsightSection>
         {insufficientEvidence ? (
-          <p className="self-center text-sm text-slate-600">{t(COPY.unassessed, locale)}</p>
+          <p className="self-center text-sm text-slate-600 md:col-span-2">{t(COPY.unassessed, locale)}</p>
         ) : null}
         {summary.strengths.length > 0 && <InsightList icon="strengths" title={t(COPY.strengths, locale)} items={summary.strengths.map(humanizeTag)} />}
         {difficulties.length > 0 && <InsightList icon="practice" title={t(COPY.practice, locale)} items={difficulties.map(humanizeTag)} />}
@@ -188,15 +191,23 @@ export function TeacherLearningInsightCard({
   );
 }
 
-function InsightList({
-  icon,
-  title,
-  items,
-}: {
-  icon: "completed" | "strengths" | "practice" | "focus";
-  title: string;
-  items: string[];
-}) {
+type InsightIcon = "completed" | "strengths" | "practice" | "focus";
+
+function InsightList({ icon, title, items }: { icon: InsightIcon; title: string; items: string[] }) {
+  return (
+    <InsightSection icon={icon} title={title}>
+      <ul className="space-y-2">
+        {items.map((item) => (
+          <li key={item} className="leading-relaxed">
+            {item}
+          </li>
+        ))}
+      </ul>
+    </InsightSection>
+  );
+}
+
+function InsightSection({ icon, title, wide = false, children }: { icon: InsightIcon; title: string; wide?: boolean; children: React.ReactNode }) {
   const Icon =
     icon === "completed"
       ? BookOpenCheck
@@ -205,20 +216,14 @@ function InsightList({
         : GraduationCap;
 
   return (
-    <section className="rounded-2xl border border-[#DDF4F1] bg-[#FAFCFB] p-4">
+    <section className={`rounded-2xl border border-[#DDF4F1] bg-[#FAFCFB] p-4 ${wide ? "md:col-span-2" : ""}`}>
       <div className="mb-3 flex items-center gap-2">
         <span className="inline-flex size-8 items-center justify-center rounded-xl bg-[#DDF4F1] text-[#0F6E56]">
           <Icon className="size-4" aria-hidden />
         </span>
         <h3 className="text-sm font-bold text-[#0F6E56]">{title}</h3>
       </div>
-      <ul className="space-y-2">
-        {items.map((item) => (
-          <li key={item} className="text-sm leading-relaxed text-[#0F6E56]/74">
-            {item}
-          </li>
-        ))}
-      </ul>
+      <div className="text-sm text-[#0F4F3F]">{children}</div>
     </section>
   );
 }

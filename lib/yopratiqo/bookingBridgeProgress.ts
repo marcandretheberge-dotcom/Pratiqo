@@ -1,15 +1,19 @@
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { YO_LANGUAGE_IDS, type YoLearningLanguage } from "@/lib/yo/config/languages";
-import type { YoLocalizedString } from "@/lib/yo/types";
+import type { YoLocale, YoLocalizedString } from "@/lib/yo/types";
 import type { CourseCatalog } from "@/lib/yo/italian/course/courseTypes";
 import { DOMINICAN_MODULES, DOMINICAN_RD_COURSE_ID } from "@/lib/yo/dominicanRepublicProgressPayloads";
 import { montevideoStops } from "@/lib/yo/spanish/montevideoStops";
 import { bridgeCourseIds } from "./bookingBridgeLanguage";
 import { MAX_SHARED_MODULES } from "./teacherBridgeBookingPersistence";
+import { dominicanNotes, montevideoNotes, noteLines, type TeacherNote } from "./teacherLessonNotes";
 import { summarizeSnapshotsForBridge, type ProgressSnapshotRow } from "./progressSnapshotPersistence";
 
-type Unit = { id: string; title: YoLocalizedString };
+/** What the lesson works on, as written in its course. Shared with a teacher after its title. */
+type Unit = { id: string; title: YoLocalizedString; objectives?: readonly YoLocalizedString[]; goals?: readonly YoLocalizedString[] };
+type Lesson = { title: YoLocalizedString; goals?: readonly YoLocalizedString[]; note?: TeacherNote };
+type Lessons = Map<string, Lesson>;
 type Snapshot = Pick<ProgressSnapshotRow, "course_id" | "module_id" | "module_title" | "last_activity_at" | "progress_state">;
 
 const textCatalogs = {
@@ -23,7 +27,7 @@ const textCatalogs = {
 
 /** Titles always come from authored content, including for older self-reports. */
 async function catalogForBooking(language: YoLearningLanguage) {
-  if (language === "ko") return new Map<string, Map<string, YoLocalizedString>>();
+  if (language === "ko") return new Map<string, Lessons>();
   let units: Unit[];
   if (language === "ja") {
     const { japaneseCourseUnits } = await import("@/lib/yo/japaneseCourse");
@@ -36,24 +40,29 @@ async function catalogForBooking(language: YoLearningLanguage) {
     const catalog: CourseCatalog = await textCatalogs[language]();
     units = [...catalog.units, ...(catalog.retainedUnits ?? [])];
   }
-  const standard = new Map(units.map(unit => [unit.id, unit.title]));
+  const lessons = (list: readonly Unit[]): Lessons => new Map(list.map(unit => [unit.id, { title: unit.title, goals: unit.objectives ?? unit.goals }]));
+  const standard = lessons(units);
   const courses = new Map(bridgeCourseIds[language].map(course => [course, standard]));
   if (language === "es") {
-    const travel = new Map<string, YoLocalizedString>(Object.entries(DOMINICAN_MODULES).map(([id, meta]) => [id, meta.titles]));
+    const travel: Lessons = new Map(Object.entries(DOMINICAN_MODULES).map(([id, meta]) => [id, { title: meta.titles, note: dominicanNotes[id] }]));
     const { dominicanRepublicA1 } = await import("@/lib/yo/dominicanRepublicA1");
-    travel.set("module-1", dominicanRepublicA1.module.heroTitle);
+    travel.set("module-1", { title: dominicanRepublicA1.module.heroTitle, note: dominicanNotes["module-1"] });
     courses.set(DOMINICAN_RD_COURSE_ID, travel);
     courses.set("yopratiqo:es:dr", travel);
-    for (const [course, stops] of Object.entries(montevideoStops)) courses.set(course, new Map(stops));
+    for (const [course, stops] of Object.entries(montevideoStops)) courses.set(course, new Map(stops.map(([id, title]) => [id, { title, note: montevideoNotes[id] }])));
   }
   if (language === "fr") {
     const { frQuebecWorkplaceSurvivalModule: unit } = await import("@/lib/yo/frQuebecWorkplaceSurvivalModule");
-    const title = { fr: unit.titleFr, en: unit.titleEn, es: unit.titleEs };
-    courses.set("yopratiqo:fr:quebec", new Map([["module-1", title], [unit.id, title]]));
+    const lesson: Lesson = {
+      title: { fr: unit.titleFr, en: unit.titleEn, es: unit.titleEs },
+      // Its last lesson prepares a first class with a teacher: it is not a skill.
+      goals: unit.lessons.slice(0, -1).map(part => ({ fr: part.titleFr, en: part.titleEn, es: part.titleEs })),
+    };
+    courses.set("yopratiqo:fr:quebec", new Map([["module-1", lesson], [unit.id, lesson]]));
   }
   if (language === "it") {
     const { italianCourseCatalog } = await import("@/lib/yo/italian/course/courseData");
-    courses.set("italian-course-a1", new Map(italianCourseCatalog.units.map(unit => [unit.id, unit.title])));
+    courses.set("italian-course-a1", lessons(italianCourseCatalog.units));
   }
   return courses;
 }
@@ -62,11 +71,28 @@ function authoredTitle(title: YoLocalizedString, proposed: string): string {
   return Object.values(title).includes(proposed) ? proposed : title.fr;
 }
 
+/**
+ * One finished lesson as the learner reads it before agreeing, and as the teacher then
+ * receives it: what it works on, then the details, one per line. Null when the lesson has
+ * nothing a teacher could use, like a quiz about a city: it is then neither listed nor shared.
+ */
+function lessonForTeacher({ title, goals, note }: Lesson, locale: YoLocale): string | null {
+  if (note) return noteLines(note, locale).join("\n");
+  if (!goals?.length) return null;
+  return [title, ...goals].map(text => text[locale] ?? text.fr).join("\n");
+}
+
+/** Every lesson of a language that can be shared, by course and module. */
+export async function lessonsForTeacher(language: YoLearningLanguage, locale: YoLocale) {
+  return Array.from(await catalogForBooking(language), ([course, lessons]) =>
+    Array.from(lessons, ([id, lesson]) => ({ course, id, title: lesson.title.fr, text: lessonForTeacher(lesson, locale) }))).flat();
+}
+
 /** Use the same authored current/legacy catalog for writes and teacher reads. */
 export async function resolveSnapshotModuleTitle(courseId: string, moduleId: string, proposed: string): Promise<string | null> {
   const language = YO_LANGUAGE_IDS.find(id => bridgeCourseIds[id].includes(courseId));
   if (!language) return null;
-  const title = (await catalogForBooking(language)).get(courseId)?.get(moduleId);
+  const title = (await catalogForBooking(language)).get(courseId)?.get(moduleId)?.title;
   return title ? authoredTitle(title, proposed).slice(0, 160) : null;
 }
 
@@ -88,7 +114,7 @@ export async function loadOwnerProgressSnapshots(db: SupabaseClient, userId: str
       .in("module_id", [...modules.keys()]).limit(modules.size);
     if (error) throw new Error("Progress lookup unavailable");
     return ((data ?? []) as StoredSnapshot[]).flatMap(row => {
-      const title = modules.get(row.module_id);
+      const title = modules.get(row.module_id)?.title;
       if (row.user_id !== userId || row.course_id !== course || !title) return [];
       const snapshot: ProgressSnapshotRow = {
         ...row,
@@ -111,7 +137,11 @@ export function modulePreviewRevision(language: YoLearningLanguage, modules: rea
   return createHash("sha256").update(JSON.stringify([language, [...modules].sort()])).digest("hex");
 }
 
-export async function loadBookingProgressSummary(db: SupabaseClient, userId: string, language: YoLearningLanguage) {
+/**
+ * What the learner finished in this language, written in the language they read Pratiqo in:
+ * they agree to these exact words, and the teacher receives them.
+ */
+export async function loadBookingProgressSummary(db: SupabaseClient, userId: string, language: YoLearningLanguage, locale: YoLocale) {
   const catalog = await catalogForBooking(language);
   // Filter each course against its own module IDs before limiting or counting.
   // This also handles legacy rows whose stored title or assessment tags cannot be trusted.
@@ -122,9 +152,9 @@ export async function loadBookingProgressSummary(db: SupabaseClient, userId: str
       .in("module_id", [...modules.keys()]);
     if (error) throw new Error("Booking progress unavailable");
     return ((data ?? []) as Snapshot[]).flatMap(row => {
-      const title = modules.get(row.module_id);
-      if (!title || row.course_id !== course) return [];
-      return [{ ...row, canonicalTitle: title.fr, module_title: authoredTitle(title, row.module_title) }];
+      const lesson = modules.get(row.module_id), text = lesson && lessonForTeacher(lesson, locale);
+      if (!text || row.course_id !== course) return [];
+      return [{ ...row, canonicalTitle: lesson.title.fr, module_title: text }];
     });
   }));
   const latest = rows.flat().sort((a, b) => b.last_activity_at.localeCompare(a.last_activity_at) || a.course_id.localeCompare(b.course_id));

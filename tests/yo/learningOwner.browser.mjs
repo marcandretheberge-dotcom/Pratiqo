@@ -597,7 +597,10 @@ async function courses(engine, name) {
       await d.signIn(null); await page.goto(base + path); const link = page.locator(".yo-guest-footer a"); await link.waitFor(); const title = await page.locator("h1").first().textContent(), next = page.locator(".es-next-lesson"), lesson = await next.count() && await next.textContent();
       assert.equal(await seen(), what, path); await link.click(); await page.waitForURL(/\/login\?/);
       const back = new URL(page.url()).searchParams.get("next"); assert.equal(back, path, "kept while signing in");
-      await d.signIn(ANA); await page.goto(base + back); await page.locator("h1").first().waitFor();
+      // Someone signed in doesn't stay on the sign-in page: it goes to the account page, which opens this course once consent is known.
+      // The page is left while the sign-in is planted: planted under an open page, it is noticed or not depending on the moment.
+      const login = page.url(); await page.goto("about:blank"); await d.signIn(ANA); await page.goto(login).catch(() => {}); await page.waitForURL(/\/yo\/mon-parcours\?/); assert.equal(new URL(page.url()).searchParams.get("reprendre"), path, "kept after signing in");
+      await page.goto(base + back); await page.locator("h1").first().waitFor();
       // The account is asked, once, about what the guest did just before: answered here, then the course is behind.
       await page.waitForTimeout(700); if (await d.question().count()) await d.reply(NO);
       assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, path, "no detour to another entrance");
