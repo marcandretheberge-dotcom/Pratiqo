@@ -33,9 +33,7 @@ function studentForbiddenPath(pathname: string) {
 }
 
 function teacherForbiddenPath(pathname: string) {
-  if (pathname.startsWith("/student") && !teacherLearningPage(pathname)) return true;
-  if (pathname === "/profile" || pathname.startsWith("/profile/")) return true;
-  return false;
+  return /^\/(?:student|profile)/.test(pathname) && !teacherLearningPage(pathname);
 }
 
 function shouldDeferShellForRoleHydration(

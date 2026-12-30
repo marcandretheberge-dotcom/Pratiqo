@@ -142,7 +142,8 @@ export async function sendBookingConfirmedStudent(
         <p style="font-size:14px;color:#6B6A65;">${copy.confirmedStudent.thanks}</p>
       `,
       ctaText: copy.confirmedStudent.cta,
-      ctaUrl: `${base}/dashboard`,
+      // Opens the lesson on the learning side, even when this person also teaches.
+      ctaUrl: `${base}/learn`,
     }),
   });
 }
@@ -268,7 +269,8 @@ export async function sendLessonReminderStudent(
         ])}
       `,
       ctaText: copy.reminderStudent.cta,
-      ctaUrl: `${base}/dashboard`,
+      // Opens the lesson on the learning side, even when this person also teaches.
+      ctaUrl: `${base}/learn`,
     }),
   });
 }

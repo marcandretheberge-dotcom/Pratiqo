@@ -14,7 +14,7 @@ import { useLocale } from "../lib/locale-context";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { TeacherTopNav } from "./TeacherTopNav";
 import { WorkspaceSwitch } from "./WorkspaceSwitch";
-import { teacherLearningPage } from "@/lib/auth/workspaces";
+import { useWorkspaceSide } from "./useWorkspaceSide";
 import { TeacherSidebarNav } from "@/components/teacher/TeacherSidebarNav";
 import { yoLanguageHome } from "@/lib/yo/localize";
 import { YoNavButton } from "@/components/yo/YoNavButton";
@@ -55,13 +55,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, locale } = useLocale();
   const { user, profile } = useAuth();
   const role = profile?.role as Role | undefined;
-  const learningAsTeacher = role === "teacher" && teacherLearningPage(pathname);
+  const side = useWorkspaceSide(pathname);
+  const learningAsTeacher = role === "teacher" && side === "learn";
   const isTeacher = role === "teacher" && !learningAsTeacher;
   const isStudent = role === "student" || (!isTeacher && isStudentShellRoute(pathname));
   const learnerShell = isStudent || learningAsTeacher;
-  const switcher = <WorkspaceSwitch role={role} path={pathname} />;
+  const switcher = <WorkspaceSwitch role={role} side={side} />;
   const lessons = learningAsTeacher ? "/learn" : "/dashboard";
-  const account = learningAsTeacher ? "/student/learners" : "/profile";
 
   const [unreadMessages, setUnreadMessages] = useState(0);
   useEffect(() => {
@@ -135,7 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       : []),
     { href: "/messages", labelKey: "messages" },
     { href: "/resolution", labelKey: "resolutionCenterTitle" },
-    ...(!learningAsTeacher ? [{ href: "/profile", labelKey: "studentTabProfile" as const }] : []),
+    { href: "/profile", labelKey: "studentTabProfile" },
   ];
 
   const STUDENT_MOBILE_BOTTOM_NAV: Array<{
@@ -334,7 +334,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <LocaleSwitcher variant="light" />
                 </div>
                 <Link
-                  href={account}
+                  href="/profile"
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-xs font-bold text-teal-800"
                   aria-label={t("studentTabProfile")}
                 >
@@ -477,7 +477,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }}
         >
           {STUDENT_MOBILE_BOTTOM_NAV.map((tab) => {
-            const href = tab.href === "/dashboard" ? lessons : tab.href === "/profile" ? account : tab.href;
+            const href = tab.href === "/dashboard" ? lessons : tab.href;
             const active = isStudentNavActive(pathname, href);
             const text = t(tab.labelKey);
             return (

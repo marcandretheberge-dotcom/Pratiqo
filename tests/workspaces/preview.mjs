@@ -47,7 +47,7 @@ if (process.argv.includes("--build")) {
       try { const data=await readFile(file); res.writeHead(200,{"Content-Type":type}); return res.end(data); }
       catch { return res.writeHead(404).end(); }
     }
-    if (!["/","/dashboard","/learn","/teach","/cafe","/student/choose-companion"].includes(pathname)) return res.writeHead(404).end();
+    if (!["/","/dashboard","/learn","/teach","/cafe","/student/choose-companion","/profile","/messages","/teacher/profile/language"].includes(pathname)) return res.writeHead(404).end();
     res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});
     res.end(`<!doctype html><html lang="fr"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pratiqo · Aperçu privé</title>
     <link rel="stylesheet" href="/app.css"><style>body{--p-text-muted:#505d59;--p-text:#172f2a;--p-border-light:#dde7e5;font-family:system-ui,sans-serif;background:white;color:#153f38}button,a{touch-action:manipulation}button{cursor:pointer}body{padding-top:40px}#root>div{max-height:calc(100dvh - 40px)}.teacher-bottom-nav,.student-bottom-nav{background:white}</style>

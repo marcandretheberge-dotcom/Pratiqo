@@ -527,7 +527,7 @@ export default function StudentSearchPage() {
     <>
       <div className="min-h-[100dvh] bg-[#F3FAF6]">
         <div className="mx-auto max-w-6xl px-4 pt-4">
-          {profile?.role === "student" && <StudentLearningProject onSearchPage hidden={Boolean(searchParams.get("openTeacher")) || Boolean(selectedTeacherProfile) || Boolean(bookingTeacher)} />}
+          <StudentLearningProject onSearchPage hidden={Boolean(searchParams.get("openTeacher")) || Boolean(selectedTeacherProfile) || Boolean(bookingTeacher)} />
         </div>
         <LandingSearchHero
           query={searchQuery}

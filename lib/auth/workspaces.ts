@@ -9,7 +9,7 @@ type Profile = Parameters<typeof hasStudentOnboardingConsent>[0] & {
 // by the participants on the booking, not by this selection.
 const learnerPages = new Set([
   "/student/search", "/student/progress", "/student/learners", "/student/payments",
-  "/student/packages", "/student/group-sessions",
+  "/student/packages", "/student/group-sessions", "/profile",
 ]);
 
 export function learnerReady(profile: Profile | null | undefined) {
@@ -32,9 +32,29 @@ export function teacherLearningPage(path: string | null) {
   return path === "/learn" || learnerReceipts.has(path ?? "") || path === "/student/choose-companion" || learnerPages.has(path ?? "");
 }
 
+/**
+ * Messages, help and a teacher's public page serve both sides, so they stay on
+ * the side the person was already using. Every other page belongs to one side.
+ */
+export type Side = "learn" | "teach";
+export function sideOf(path: string | null): Side | null {
+  if (teacherLearningPage(path)) return "learn";
+  if (/^\/(?:dashboard|teach|onboarding|loyalty|upgrade)(?:\/|$)/.test(path ?? "")) return "teach";
+  return /^\/teacher\/(?!profile\/)/.test(path ?? "") ? "teach" : null;
+}
+
+/** The learning page a person who also teaches asked for before signing in. */
+export function learnerReturn(profile: Profile, next: string | null) {
+  const path = next?.split(/[?#]/)[0] ?? null;
+  if (!teacherLearningPage(path) || !learnerReady(profile)) return null;
+  return path === "/student/choose-companion" ? "/learn" : next;
+}
+
 export function workspaceRedirect(profile: Profile, path: string) {
   if (profile.role === "teacher") {
     if (path === "/teach") return "/dashboard";
+    // Someone who only teaches has no learner profile to open.
+    if (path === "/profile" && !learnerReady(profile)) return "/dashboard";
     if (path === "/student/choose-companion" && profile.companion_chosen) return "/learn";
     if (learnerPages.has(path) && !learnerReady(profile)) return "/learn";
     if (path.startsWith("/student") && !teacherLearningPage(path)) return "/dashboard";
@@ -46,8 +66,8 @@ export function workspaceRedirect(profile: Profile, path: string) {
   return null;
 }
 
-export function workspaceLinks(role: string | null | undefined, path: string | null) {
+export function workspaceLinks(role: string | null | undefined, side: Side) {
   // Learners keep their usual menu and get the discreet BecomeTeacherLink.
   if (role !== "teacher") return null;
-  return { learning: teacherLearningPage(path), learn: "/learn", teach: "/dashboard" };
+  return { learning: side === "learn", learn: "/learn", teach: "/dashboard" };
 }

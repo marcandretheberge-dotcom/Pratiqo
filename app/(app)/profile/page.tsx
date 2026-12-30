@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Bell, ChevronRight, CreditCard, GraduationCap, Loader2, MapPin, Sparkles, TrendingUp } from "lucide-react";
 import { useAuth } from "../../../components/AuthProvider";
 import { StudentLearningProject } from "@/components/student/StudentLearningProject";
@@ -42,7 +41,6 @@ function coerceLearningFormatPref(v: string | null | undefined): LearningFormatP
 export default function StudentProfilePage() {
   const { user, profile } = useAuth();
   const { t } = useLocale();
-  const router = useRouter();
   const userId = user?.id;
   const userCreatedAt = user?.created_at ?? null;
   const [loading, setLoading] = useState(true);
@@ -59,12 +57,6 @@ export default function StudentProfilePage() {
   const [locFormat, setLocFormat] = useState<LearningFormatPref>("no_preference");
   const [locSaving, setLocSaving] = useState(false);
   const [locMsg, setLocMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (profile?.role === "teacher") {
-      router.replace("/dashboard");
-    }
-  }, [profile?.role, router]);
 
   useEffect(() => {
     if (!userId) return;

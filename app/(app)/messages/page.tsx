@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Send, ChevronLeft } from "lucide-react";
 import { useAuth } from "../../../components/AuthProvider";
+import { useWorkspaceSide } from "@/components/useWorkspaceSide";
 import { getSupabaseClient } from "../../../lib/supabase";
 import {
   fetchTeacherNameByUserId,
@@ -47,7 +48,9 @@ function initials(name: string) {
 export default function MessagesPage() {
   const { user, profile } = useAuth();
   const { t, locale } = useLocale();
-  const isTeacher = profile?.role === "teacher";
+  // The empty page suggests what fits the side in use: find a teacher, or see your lessons.
+  const teaching = useWorkspaceSide("/messages") === "teach";
+  const isTeacher = profile?.role === "teacher" && teaching;
   const router = useRouter();
   const searchParams = useSearchParams();
   const bottomRef = useRef<HTMLDivElement>(null);

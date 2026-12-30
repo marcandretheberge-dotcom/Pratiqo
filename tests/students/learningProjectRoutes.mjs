@@ -29,6 +29,8 @@ function loadRoute(file, dependencies) {
 
 (async () => {
   let role = "student",
+    learner = {},
+    databaseAllows,
     authenticated = true,
     readError = false,
     writeError = false,
@@ -55,7 +57,7 @@ function loadRoute(file, dependencies) {
         },
         async maybeSingle() {
           return {
-            data: table === "profiles" ? { role } : saved,
+            data: table === "profiles" ? { role, ...learner } : saved,
             error:
               readError && table !== "profiles"
                 ? { code: "unavailable" }
@@ -69,6 +71,9 @@ function loadRoute(file, dependencies) {
       return query;
     },
     async rpc(name, args) {
+      // Before the migration the database doesn't know this question.
+      if (name === "teaches_and_learns")
+        return databaseAllows === undefined ? { data: null, error: { code: "PGRST202" } } : { data: databaseAllows, error: null };
       calls.push({ name, args });
       if (writeError) return { error: { code: "unavailable" } };
       if (limited) return { error: { code: "PT429" } };
@@ -102,6 +107,7 @@ function loadRoute(file, dependencies) {
     "@/lib/studentLearningProject": load(
       path.resolve("lib/studentLearningProject.ts"),
     ),
+    "@/lib/auth/workspaces": load(path.resolve("lib/auth/workspaces.ts")),
   });
   const request = (body, token = "Bearer fixture") =>
     new Request("https://example.test/api/student/learning-project", {
@@ -122,6 +128,32 @@ function loadRoute(file, dependencies) {
   authenticated = true;
   role = "teacher";
   assert.equal((await route.GET(request())).status, 403);
+  // Someone who learned here before teaching: closed until the database rule is applied, then theirs.
+  const { STUDENT_ONBOARDING_CONSENT_VERSION } = load(path.resolve("lib/auth/studentOnboardingConsent.ts"));
+  const ready = {
+    companion_chosen: true,
+    student_onboarding_consent_completed_at: "2026-12-01",
+    student_onboarding_consent_version: STUDENT_ONBOARDING_CONSENT_VERSION,
+  };
+  learner = ready;
+  const theirs = { action: "save", subject: "Piano", audience: "self", format: "online", city: "" };
+  for (const answer of [undefined, false, null]) {
+    databaseAllows = answer;
+    assert.equal((await route.GET(request())).status, 403);
+    assert.equal((await route.PUT(request(theirs))).status, 403);
+  }
+  assert.equal(calls.length, 0, "nothing is written before the rule");
+  databaseAllows = true;
+  assert.equal((await route.GET(request())).status, 200);
+  assert.equal((await (await route.PUT(request(theirs))).json()).project.subject, "Piano");
+  for (const missing of [{ companion_chosen: false }, { student_onboarding_consent_version: "old" }]) {
+    learner = { ...ready, ...missing };
+    assert.equal((await route.GET(request())).status, 403, "only teaches");
+  }
+  role = "admin";
+  learner = ready;
+  assert.equal((await route.GET(request())).status, 403);
+  [learner, databaseAllows, saved, calls, filters] = [{}, undefined, null, [], []];
   role = "student";
   const empty = await route.GET(request());
   assert.equal(empty.status, 200);

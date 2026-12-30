@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ClipboardList, Loader2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { useWorkspaceSide } from "@/components/useWorkspaceSide";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useLocale } from "@/lib/locale-context";
 import {
@@ -34,7 +35,9 @@ type BookingSummary = {
 };
 
 export default function ResolutionCenterPage() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const learning = useWorkspaceSide("/resolution") === "learn";
+  const lessons = profile?.role === "teacher" && learning ? "/learn" : "/dashboard";
   const { t } = useLocale();
   const [loading, setLoading] = useState(true);
   const [cases, setCases] = useState<SupportCaseRow[]>([]);
@@ -113,7 +116,7 @@ export default function ResolutionCenterPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 pb-10">
       <header className="rounded-3xl bg-teal-700 p-6 text-white shadow-[0_18px_60px_rgba(15,110,86,0.20)]">
-        <Link href="/dashboard" className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-white/85 hover:text-white">
+        <Link href={lessons} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-white/85 hover:text-white">
           <ArrowLeft size={16} />
           {t("dashboard")}
         </Link>
@@ -130,7 +133,7 @@ export default function ResolutionCenterPage() {
         <div className="rounded-3xl border border-dashed border-[#DCEAE3] bg-white p-10 text-center">
           <ClipboardList className="mx-auto h-8 w-8 text-teal-700" />
           <p className="mt-3 text-sm font-semibold text-slate-700">{t("supportCaseNoCases")}</p>
-          <Link href="/dashboard" className="mt-5 inline-flex h-11 items-center rounded-full bg-teal-700 px-5 text-sm font-bold text-white">
+          <Link href={lessons} className="mt-5 inline-flex h-11 items-center rounded-full bg-teal-700 px-5 text-sm font-bold text-white">
             {t("dashboard")}
           </Link>
         </div>

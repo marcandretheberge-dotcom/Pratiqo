@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { BookOpen, Presentation } from "lucide-react";
-import { workspaceLinks } from "@/lib/auth/workspaces";
+import { workspaceLinks, type Side } from "@/lib/auth/workspaces";
 import { useLocale } from "@/lib/locale-context";
 
-export function WorkspaceSwitch({ role, path }: { role?: string; path: string | null }) {
+export function WorkspaceSwitch({ role, side }: { role?: string; side: Side }) {
   const { locale } = useLocale();
-  const links = workspaceLinks(role, path);
+  const links = workspaceLinks(role, side);
   if (!links) return null;
   const labels = locale === "fr" ? ["Mes espaces", "Apprendre", "Enseigner"]
     : locale === "es" ? ["Mis espacios", "Aprender", "Enseñar"] : ["My workspaces", "Learn", "Teach"];

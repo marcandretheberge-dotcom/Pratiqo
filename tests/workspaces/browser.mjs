@@ -13,6 +13,7 @@ try {
   });
   await page.route("**/*", route =>
     route.request().url().startsWith(base + "/") ? route.continue() : route.abort());
+  page.setDefaultTimeout(9000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
@@ -45,6 +46,33 @@ try {
   await switchTo("/dashboard");
   await teach();
 
+  // Messages, Profile and a teacher's page keep the side in use; the learning project stays.
+  const side = () => tabs.locator('[aria-current="page"]').innerText();
+  const visit = async path => { await page.locator(`a[href="${path}"]:visible`).last().click(); await page.waitForURL(base + path); };
+  for (const [home, label] of [["/learn", "Apprendre"], ["/dashboard", "Enseigner"]]) {
+    await page.goto(base + home);
+    await visit("/messages");
+    await page.getByTestId("shared").waitFor();
+    assert.equal((await side()).trim(), label, "messages from " + home);
+    await page.reload(); assert.equal((await side()).trim(), label, "after a reload");
+    await page.goto(base + "/teacher/profile/language");
+    assert.equal((await side()).trim(), label, "a teacher's page from " + home);
+  }
+  await page.goto(base + "/learn");
+  await check("Italien");
+  await visit("/profile");
+  await check("Italien");
+  assert.equal((await side()).trim(), "Apprendre");
+  await page.locator('a[href="/student/learners"]:visible').first().waitFor();
+  await screenshot("profile");
+  // Until the database rule is applied, the project is simply absent: no error, no empty form.
+  await page.evaluate(() => sessionStorage.setItem("projectRule", "off"));
+  await page.reload(); await page.locator('a[href="/student/learners"]:visible').first().waitFor(); await page.waitForTimeout(300);
+  assert.equal(await page.getByText("Italien").count(), 0);
+  assert.equal(await page.getByRole("button", { name: /Réessayer|Commencer/ }).count(), 0);
+  await page.evaluate(() => sessionStorage.removeItem("projectRule"));
+  await page.goto(base + "/dashboard"); await teach();
+
   const scenario = page.getByLabel("Scenario");
   await scenario.selectOption("student");
   await learn();
@@ -67,6 +95,8 @@ try {
   await switchTo("/dashboard");
   await teach();
 
+  await page.goto(base + "/profile");
+  await page.waitForURL(base + "/dashboard");
   await scenario.selectOption("both");
   await page.waitForLoadState("load");
   await page.setViewportSize({width: 1366, height: 866});
