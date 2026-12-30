@@ -28,6 +28,7 @@
 
 import assert from "node:assert/strict";
 import { lessonChangeAgainstMain } from "../helpers/yoLessonScope";
+import { isReviewedAccountChange } from "../helpers/reviewedAccountScope";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -357,6 +358,8 @@ test("V9 branch did not touch Stripe/payments/tax/Supabase/RLS/migrations/YoPrat
   const violations: string[] = [];
   for (const file of changed) {
     if (allowedPostV9StripeEdits.has(file)) continue;
+    // Four files that need the account, by exact name and content (tests/legal/reviewedAccountScope.test.ts).
+    if (isReviewedAccountChange(file, read(file))) continue;
     // Lesson files may change next to a legal text, but only as lessons (tests/legal/yoLessonScope.test.ts).
     const added = lessonChangeAgainstMain(file);
     if (added) {

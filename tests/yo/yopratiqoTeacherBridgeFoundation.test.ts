@@ -38,7 +38,8 @@ assert.match(bridgeTypes, /currentLevel:\s*string/);
 assert.match(bridgeTypes, /strengths:\s*LearningSkillTag\[\]/);
 assert.match(bridgeTypes, /difficultyTags:\s*LearningDifficultyTag\[\]/);
 assert.match(bridgeTypes, /suggestedTeacherFocus:\s*string\[\]/);
-assert.match(bridgeTypes, /lastActivityDate:\s*string \| null/);
+// When the learner was active is not shown to them before sharing, so it is not shared (approved December 30, 2026).
+assert.doesNotMatch(bridgeTypes, /lastActivity|last_activity|completedAt|completed_at/);
 assert.match(bridgeTypes, /companion:\s*CompanionBridgeSummary \| null/);
 assert.match(bridgeTypes, /consentState:\s*LearningShareConsentState/);
 ok("bridge types exist with the required summary fields");

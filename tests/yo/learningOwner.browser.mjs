@@ -310,6 +310,105 @@ async function visits(engine, name) {
   } finally { await browser.close(); }
 }
 
+/** A stand-in for the learner's account: finished stops by person, as /api/yo/progress keeps them. */
+function savedStops() {
+  const rows = [], asked = [], state = { rows, asked, down: false, wait: null };
+  state.join = context => context.route("**/api/yo/progress", async route => {
+    const request = route.request(), claims = JSON.parse(Buffer.from(((await request.headerValue("authorization")) ?? "").split(".")[1] ?? "", "base64url").toString() || "null");
+    if (state.down) return route.abort();
+    asked.push(request.method() + " " + (claims?.sub ?? "nobody"));
+    if (!claims || claims.exp * 1000 < Date.now()) return route.fulfill({ status: 401, json: { error: "Unauthorized" } });
+    if (request.method() === "GET") {
+      if (state.wait) await state.wait;
+      return route.fulfill({ json: { snapshots: rows.filter(r => r.user_id === claims.sub) } }).catch(() => { /* The page is gone. */ });
+    }
+    const row = { user_id: claims.sub, ...request.postDataJSON() };
+    if (!rows.some(r => ["user_id", "course_id", "module_id"].every(k => r[k] === row[k]))) rows.push(row);
+    return route.fulfill({ json: { saved: true } }).catch(() => {});
+  });
+  state.of = id => rows.filter(r => r.user_id === id).map(r => r.course_id.replace("yopratiqo:es:montevideo-", "") + "/" + r.module_id);
+  return state;
+}
+async function until(check, what) {
+  for (let i = 0; i < 80; i++) { if (await check()) return; await new Promise(r => setTimeout(r, 100)); }
+  assert.fail(what);
+}
+/** Ana's phone and tablet: a stop finished on one is finished on the other. */
+async function twoDevices(engine, name) {
+  const browser = await engine.launch(), account = savedStops();
+  try {
+    const own = async () => { const d = await device(await browser.newContext(phone)); await account.join(d.context); return d; };
+    const mobile = await own(), tablet = await own(), voyageKey = "yopratiqo.public.montevideo.1";
+    const heading = d => d.page.locator("h1").first().innerText();
+    // 1. The audio notebook: finished on the phone, the tablet starts at the next stop.
+    await mobile.signIn(ANA); await mobile.finishStop(0);
+    await until(() => account.of(ANA).length === 1, "saved in Ana's account");
+    assert.deepEqual(account.of(ANA), ["notebook/palacio-salvo"]);
+    await tablet.signIn(ANA); await tablet.travel();
+    await until(async () => await heading(tablet) === "Mercado del Puerto", "the tablet opens the second stop");
+    await tablet.page.reload(); await until(async () => await heading(tablet) === "Mercado del Puerto", "and stays there");
+
+    // 2. Without a network the stop waits on the phone, then leaves by itself.
+    await mobile.travel(); account.down = true; await mobile.context.setOffline(true).then(() => mobile.context.setOffline(false));
+    await mobile.finishStop(1); await mobile.page.waitForTimeout(300); assert.equal(account.of(ANA).length, 1, "nothing could leave");
+    account.down = false; await mobile.page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await until(() => account.of(ANA).length === 2, "sent once back online");
+
+    // 3. The account answers late: the lesson can start, and is not interrupted.
+    let answerNow; account.wait = new Promise(r => { answerNow = r; });
+    await tablet.travel(); const begin = tablet.page.getByRole("button", { name: "Partir avec Yoppo" }); await begin.click();
+    await tablet.page.getByRole("button", { name: "Jouer l’escale" }).waitFor(); answerNow(); account.wait = null;
+    await tablet.page.waitForTimeout(400); assert.equal(await heading(tablet), "Mercado del Puerto", "the open stop stays open");
+    await tablet.travel(); await until(async () => await heading(tablet) === "Ciudad Vieja", "the next visit is up to date");
+
+    // 4. The French voyage: the last activity of a day, its message written with the words offered.
+    const days = d => d.page.evaluate(k => Object.entries(JSON.parse(localStorage.getItem(k))?.log ?? {}).filter(([, r]) => r.done).map(([k]) => k).sort(), voyageKey);
+    await mobile.finishDay("montevideo", 0);
+    await until(() => account.of(ANA).includes("voyage/week-1-day-1"), "the first day is saved");
+    await tablet.voyage("montevideo"); await until(async () => (await days(tablet)).join() === "1-0", "the tablet has the first day");
+    await tablet.page.locator('[data-act="start:1"]').first().waitFor();
+    assert.equal(await tablet.page.evaluate(k => JSON.parse(localStorage.getItem(k)).log["1-0"].text[0], voyageKey), undefined, "no message is made up");
+    // The save is accepted again, and the finished day can be replayed.
+    await tablet.voyage("montevideo"); assert.deepEqual(await days(tablet), ["1-0"]);
+    assert.equal(await tablet.page.getByText("Ta progression ne peut pas").count(), 0);
+
+    // 5. An old sign-in on the voyage page: the day waits, and leaves from the next YoPratiqo page.
+    await tablet.signIn(ANA, true); await tablet.finishDay("montevideo", 1); await tablet.page.waitForTimeout(300);
+    assert.ok(!account.of(ANA).includes("voyage/week-1-day-2")); assert.deepEqual(await days(tablet), ["1-0", "1-1"]);
+    await tablet.signIn(ANA); await tablet.page.goto(base + course);
+    await until(() => account.of(ANA).includes("voyage/week-1-day-2"), "sent from another page");
+
+    // 6. A lesson in progress on the phone is not interrupted by what the tablet did.
+    account.wait = new Promise(r => { answerNow = r; });
+    await mobile.voyage("montevideo"); await mobile.page.evaluate(() => { document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button")?.click(); document.querySelector('[data-act="start:1"]').click(); });
+    const question = await mobile.page.locator(".stage h1").innerText(); answerNow(); account.wait = null; await mobile.page.waitForTimeout(400);
+    assert.equal(await mobile.page.locator(".stage h1").innerText(), question);
+    await mobile.page.locator('[data-act="exit"]').click(); await until(async () => (await days(mobile)).join() === "1-0,1-1", "back on the map, the second day is there");
+
+    // 7. The last days, the challenge and its stamp.
+    for (const day of [2, 3, 4]) await mobile.finishDay("montevideo", day);
+    await mobile.page.locator('[data-act="culture"]').click(); await mobile.page.locator('[data-act="quiz"]').click();
+    for (const [, , right] of await mobile.page.evaluate(() => window.weekData.weeks[0].quiz)) await mobile.page.locator(".options").getByText(right, { exact: true }).click();
+    await mobile.page.getByText("Ton tampon est dans le Passeport.").waitFor();
+    await until(() => account.of(ANA).length === 8, "two stops, five days and a stamp");
+    await tablet.voyage("montevideo"); await until(async () => (await days(tablet)).length === 5, "five days on the tablet");
+    assert.ok(await tablet.page.evaluate(k => !!JSON.parse(localStorage.getItem(k)).seals[1], voyageKey), "and the stamp");
+    await tablet.voyage("montevideo"); assert.equal((await days(tablet)).length, 5);
+    await tablet.page.screenshot({ path: ".next/two-devices-voyage-" + name + ".png" });
+    await tablet.travel(); await tablet.page.screenshot({ path: ".next/two-devices-notebook-" + name + ".png" });
+
+    // 8. Someone else on the tablet, then nobody: nothing of Ana's opens or leaves.
+    const hers = account.of(ANA).length; account.asked.length = 0;
+    await tablet.signIn(BEN); await tablet.travel(); await tablet.page.waitForTimeout(400); assert.equal(await heading(tablet), "Palacio Salvo");
+    await tablet.voyage("montevideo"); await tablet.page.waitForTimeout(400); assert.equal(await tablet.walked("montevideo"), null);
+    assert.ok(account.asked.length > 0 && account.asked.every(a => a === "GET " + BEN), account.asked.join()); assert.deepEqual(account.of(BEN), []);
+    account.asked.length = 0; await tablet.signIn(null); await tablet.travel(); await tablet.voyage("montevideo"); await tablet.page.waitForTimeout(400);
+    assert.deepEqual(account.asked, [], "signed out: the account is never asked"); assert.equal(account.of(ANA).length, hers);
+    assert.deepEqual([...mobile.errors, ...tablet.errors], []);
+    console.log("PASS " + name + ": two devices, no network, late answer, old sign-in, voyage days and stamp, second person, signed out.");
+  } finally { await browser.close(); }
+}
+
 const OFFER = "Première mission réussie!", END = "Terminer ma visite";
 const notice = p => p.locator(".yo-guest-notice, .guest-notice"), sheet = (p, title) => p.getByRole("dialog", { name: title, exact: true });
 const tap = (box, label) => box.getByText(label, { exact: true }).click();
@@ -321,6 +420,50 @@ const land = async (d, city, p = d.page) => {
   await p.evaluate(async () => { for (let i = 0; i < 12; i++) { const skip = document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button"); if (skip) return skip.click(); await new Promise(r => setTimeout(r, 60)); } });
 };
 const leave = p => p.locator(".yo-guest-footer, .guest-foot").getByText(END).click();
+
+/** Ana had finished the five days. A guest did too, and earned the stamp: after a yes it is Ana's, on both devices. */
+async function stampImport(engine, name) {
+  const browser = await engine.launch(), account = savedStops(), key = "yopratiqo.public.montevideo.1";
+  try {
+    const own = async () => { const d = await device(await browser.newContext(phone)); await account.join(d.context); return d; };
+    const mobile = await own(), tablet = await own();
+    /** Five finished days, signed by whoever did them. The real quiz comes after, on the screen. */
+    const fiveDays = async (d, who) => {
+      await d.voyage("montevideo");
+      await d.page.evaluate(([k, who]) => {
+        const log = Object.fromEntries(window.weekData.sessions.map((steps, j) => ["1-" + j, { i: steps.length, notes: {}, text: { 0: who + " " + j }, help: {}, missed: [], done: true }]));
+        localStorage.setItem(k, JSON.stringify({ week: 1, log, seals: {}, tests: {}, cards: {}, muted: true }));
+      }, [key, who]);
+      await d.voyage("montevideo");
+      await d.page.evaluate(() => document.querySelector("yo-departure")?.shadowRoot?.querySelector("header button")?.click());
+    };
+    const saved = d => d.page.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); return s && { days: Object.values(s.log).filter(r => r.done).length, stamp: !!s.seals[1], words: Object.values(s.log).map(r => r.text?.[0] ?? "").join() }; }, key);
+    await mobile.signIn(ANA); await fiveDays(mobile, "Ana");
+    await until(() => account.of(ANA).length === 5, "Ana's five days are in her account");
+    await tablet.signIn(ANA); await tablet.voyage("montevideo"); await until(async () => (await saved(tablet))?.days === 5, "and on her tablet");
+    assert.equal((await saved(tablet)).stamp, false);
+
+    // The guest visit on the phone: five days, then the quiz and its stamp.
+    await mobile.signIn(null); await fiveDays(mobile, "Zoé"); const { page } = mobile;
+    await page.locator('[data-act="culture"]').click(); await page.locator('[data-act="quiz"]').click();
+    for (const [, , right] of await page.evaluate(() => window.weekData.weeks[0].quiz)) await page.locator(".options").getByText(right, { exact: true }).click();
+    await page.getByText("Ton tampon est dans le Passeport.").waitFor(); assert.equal(account.of(ANA).length, 5, "a guest sends nothing");
+
+    await mobile.signIn(ANA); await mobile.voyage("montevideo"); await mobile.question().waitFor();
+    assert.equal((await saved(mobile)).stamp, false, "nothing before the answer"); await mobile.reply(YES);
+    await until(async () => (await saved(mobile).catch(() => null))?.stamp, "the stamp is Ana's");
+    assert.equal((await saved(mobile)).words, "Ana 0,Ana 1,Ana 2,Ana 3,Ana 4", "her own messages stay");
+    await until(() => account.of(ANA).includes("voyage/week-1-stamp"), "and in her account"); assert.equal(account.of(ANA).length, 6);
+    await tablet.voyage("montevideo"); await until(async () => (await saved(tablet))?.stamp, "it appears on the second device");
+    assert.equal((await saved(tablet)).days, 5); await tablet.page.reload();
+    await tablet.page.getByRole("button", { name: "Voir mon passeport" }).click(); await tablet.page.locator(".passport-slots .finished").nth(4).waitFor();
+    assert.equal(await tablet.page.locator(".passport-award").count(), 1, "the passport shows it");
+    await tablet.page.screenshot({ path: ".next/stamp-import-" + name + ".png" });
+
+    assert.deepEqual([...mobile.errors, ...tablet.errors], []);
+    console.log("PASS " + name + ": a stamp earned as a guest joins an account with five finished days, on both devices.");
+  } finally { await browser.close(); }
+}
 
 /** Without an account: one notice before the first lesson, one offer after the first mission. */
 async function guests(engine, name) {
@@ -454,7 +597,10 @@ async function courses(engine, name) {
       await d.signIn(null); await page.goto(base + path); const link = page.locator(".yo-guest-footer a"); await link.waitFor(); const title = await page.locator("h1").first().textContent(), next = page.locator(".es-next-lesson"), lesson = await next.count() && await next.textContent();
       assert.equal(await seen(), what, path); await link.click(); await page.waitForURL(/\/login\?/);
       const back = new URL(page.url()).searchParams.get("next"); assert.equal(back, path, "kept while signing in");
-      await d.signIn(ANA); await page.goto(base + back); await page.locator("h1").first().waitFor();
+      // Someone signed in doesn't stay on the sign-in page: it goes to the account page, which opens this course once consent is known.
+      // The page is left while the sign-in is planted: planted under an open page, it is noticed or not depending on the moment.
+      const login = page.url(); await page.goto("about:blank"); await d.signIn(ANA); await page.goto(login).catch(() => {}); await page.waitForURL(/\/yo\/mon-parcours\?/); assert.equal(new URL(page.url()).searchParams.get("reprendre"), path, "kept after signing in");
+      await page.goto(base + back); await page.locator("h1").first().waitFor();
       // The account is asked, once, about what the guest did just before: answered here, then the course is behind.
       await page.waitForTimeout(700); if (await d.question().count()) await d.reply(NO);
       assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, path, "no detour to another entrance");
@@ -471,7 +617,7 @@ try {
   for (let i = 0; i < 100; i++) { if (await fetch(base + german).then(r => r.ok, () => false)) break; await new Promise(r => setTimeout(r, 200)); }
   const only = process.argv[2]?.split(",");
   // Three or four browsers at a time: more of them run out of memory on a laptop.
-  for (const wave of [{ tabs, courses }, { guests, leaving }, { voyages, visits }, { restart, app: engine => engine === webkit && twoPeople(webkit, "app", true) }, { twoPeople }]) {
+  for (const wave of [{ twoDevices, stampImport }, { tabs, courses }, { guests, leaving }, { voyages, visits }, { restart, app: engine => engine === webkit && twoPeople(webkit, "app", true) }, { twoPeople }]) {
     const jobs = Object.entries(wave).filter(([job]) => !only || only.includes(job)).flatMap(([, job]) => [job(webkit, "iphone"), job(chromium, "android")]);
     for (const r of await Promise.allSettled(jobs)) if (r.status === "rejected") { console.error(r.reason); process.exitCode = 1; }
   }

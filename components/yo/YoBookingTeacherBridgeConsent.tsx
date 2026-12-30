@@ -3,32 +3,24 @@
 /**
  * YoBookingTeacherBridgeConsent
  *
- * Booking-modal-specific wrapper around `YoTeacherBridgeConsentCard`. It
- * owns three responsibilities the bare consent card does not:
+ * Before booking, a learner can choose to show this teacher what they worked on
+ * in YoPratiqo. The card shows the exact list first: the teacher receives these
+ * words and the language, and nothing else.
  *
- *   1. Render a soft "Start YoPratiqo to bring your progress to future
- *      lessons" empty-state when the student has no YoPratiqo progress
- *      yet, instead of suggesting that something useful would be shared.
- *
- *   2. Render a short, honest "what the teacher will see" recap when the
- *      checkbox is checked, so the student sees in the booking modal
- *      (PART F of the launch brief) exactly what is being shared and what
- *      is not.
- *
- *   3. Keep the consent surface fully optional inside the booking flow —
- *      it never blocks the confirm button, never affects checkout or
- *      pricing math, and never inserts fake progress.
- *
- * Locale-aware (FR / EN / ES) via the existing `teacherBridgeCopy.ts`
- * source of truth. No new i18n keys are introduced.
+ *   • Optional: it never blocks the booking and never touches checkout or prices.
+ *   • Unchecked by default (`checked` is owned by BookingModal, which starts at false).
+ *   • For this booking and this teacher only, readable once the booking is
+ *     confirmed, and withdrawn from the learner's lessons (`BookingSummarySharing`).
+ *   • With no finished module, it says so instead of suggesting something would be shared.
  */
 
-import { Sparkles } from "lucide-react";
+import { useId } from "react";
+import { ShieldCheck, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { learningLanguages, type YoLearningLanguage } from "@/lib/yo/config/languages";
 import type { YoLocale } from "@/lib/yo/types";
-import { YoTeacherBridgeConsentCard } from "@/components/yo/YoTeacherBridgeConsentCard";
-import { CompanionBridgeCard } from "@/components/companion/CompanionBridgeCard";
+import { SharedLessons } from "./SharedLessons";
 
 const EMPTY_STATE_COPY: Record<YoLocale, { title: string; body: string; status: string }> = {
   fr: {
@@ -48,27 +40,30 @@ const EMPTY_STATE_COPY: Record<YoLocale, { title: string; body: string; status: 
   },
 };
 
-const CHECKED_RECAP_COPY: Record<YoLocale, { title: string; bodyShared: string; bodyNotShared: string }> = {
+const SHARE_COPY: Record<YoLocale, { title: string; label: (teacher: string) => string; anyone: string; list: string; privacy: string; terms: string }> = {
   fr: {
-    title: "Ce que ton professeur verra pour ce cours",
-    bodyShared:
-      "Un résumé pédagogique consenti pour cette réservation. Les réponses brutes aux quiz, les notes privées et toute donnée de paiement ne sont jamais partagées.",
-    bodyNotShared:
-      "Rien ne sera partagé pour ce cours. Tu peux cocher la case ci-dessus si tu changes d'avis avant de confirmer.",
+    title: "Aide ton professeur à préparer ton cours",
+    label: teacher => `Partager mes progrès YoPratiqo avec ${teacher} pour cette réservation.`,
+    anyone: "ce professeur",
+    list: "Ce que ton professeur verra : tes dernières leçons terminées",
+    privacy: "Tes réponses personnelles et tes résultats restent privés.",
+    terms: "C’est facultatif. Ton professeur verra cette liste une fois la réservation confirmée, et tu peux retirer ton accord en tout temps.",
   },
   en: {
-    title: "What your teacher will see for this lesson",
-    bodyShared:
-      "A consent-based learning summary for this booking only. Raw quiz answers, private notes, and any payment data are never shared.",
-    bodyNotShared:
-      "Nothing will be shared for this lesson. You can tick the box above if you change your mind before confirming.",
+    title: "Help your teacher prepare your lesson",
+    label: teacher => `Share my YoPratiqo progress with ${teacher} for this booking.`,
+    anyone: "this teacher",
+    list: "What your teacher will see: your latest finished lessons",
+    privacy: "Your personal answers and your results stay private.",
+    terms: "This is optional. Your teacher will see this list once the booking is confirmed, and you can withdraw your consent at any time.",
   },
   es: {
-    title: "Lo que tu profesor verá para esta clase",
-    bodyShared:
-      "Un resumen pedagógico autorizado solo para esta reserva. Las respuestas brutas de los cuestionarios, las notas privadas y cualquier dato de pago nunca se comparten.",
-    bodyNotShared:
-      "No se compartirá nada para esta clase. Puedes marcar la casilla de arriba si cambias de opinión antes de confirmar.",
+    title: "Ayuda a tu profesor a preparar tu clase",
+    label: teacher => `Compartir mi progreso de YoPratiqo con ${teacher} para esta reserva.`,
+    anyone: "este profesor",
+    list: "Lo que verá tu profesor: tus últimas lecciones terminadas",
+    privacy: "Tus respuestas personales y tus resultados siguen siendo privados.",
+    terms: "Es opcional. Tu profesor verá esta lista cuando la reserva esté confirmada, y puedes retirar tu consentimiento en cualquier momento.",
   },
 };
 
@@ -82,27 +77,23 @@ export type YoBookingTeacherBridgeConsentProps = {
    * When false, the soft empty state is shown instead of the consent card.
    */
   hasYoPratiqoProgress?: boolean;
-  /** Optional companion name for the teaser inside the full consent card. */
-  companionName?: string | null;
-  /** Optional completed-modules count for the stats strip. */
-  completedModulesCount?: number;
+  /** The language of this lesson: only its modules are listed and shared. */
+  language: YoLearningLanguage;
+  /** As shown publicly on Pratiqo. */
+  teacherName?: string | null;
+  /** The exact text the server will share: one finished lesson each, its details on the following lines. */
   completedModules?: readonly string[];
-  /** Optional CEFR-style level label. */
-  currentLevelLabel?: string;
   className?: string;
 };
-
-function safeLocale(locale: YoLocale): YoLocale {
-  return (["fr", "en", "es"] as const).includes(locale) ? locale : "fr";
-}
 
 export function YoBookingTeacherBridgeConsent(
   props: YoBookingTeacherBridgeConsentProps,
 ): React.JSX.Element {
-  const locale = safeLocale(props.locale);
-  const hasProgress = props.hasYoPratiqoProgress === true;
+  const locale: YoLocale = (["fr", "en", "es"] as const).includes(props.locale) ? props.locale : "fr";
+  const checkboxId = useId(), titleId = useId(), detailsId = useId();
+  const modules = props.completedModules ?? [];
 
-  if (!hasProgress) {
+  if (props.hasYoPratiqoProgress !== true || !modules.length) {
     const copy = EMPTY_STATE_COPY[locale];
     return (
       <section
@@ -127,45 +118,43 @@ export function YoBookingTeacherBridgeConsent(
     );
   }
 
-  const recap = CHECKED_RECAP_COPY[locale];
-
+  const copy = SHARE_COPY[locale];
+  const language = learningLanguages[props.language].name[locale];
   return (
-    <div
-      data-testid="yo-booking-teacher-bridge-wrapper"
-      data-yo-teacher-bridge="booking-wrapper"
-      className={cn("space-y-3", props.className)}
+    <section
+      aria-labelledby={titleId}
+      data-testid="yo-booking-teacher-bridge-card"
+      data-yo-teacher-bridge="booking-card"
+      data-yo-teacher-bridge-share={props.checked ? "true" : "false"}
+      className={cn("rounded-2xl border border-[#DDF4F1] bg-[#FAFCFB] p-4 text-sm leading-relaxed text-[#0F4F3F]", props.className)}
     >
-      <CompanionBridgeCard
-        locale={locale}
-        companionName={props.companionName ?? null}
-        state="teacher_ready"
-        compact
-      />
-      <YoTeacherBridgeConsentCard
-        locale={locale}
-        checked={props.checked}
-        onCheckedChange={props.onCheckedChange}
-        disabled={props.disabled}
-        comingSoon={false}
-        companionName={props.companionName}
-        completedModulesCount={props.completedModulesCount}
-        currentLevelLabel={props.currentLevelLabel}
-      />
-      {props.completedModules?.length ? (
-        <ul className="list-inside list-disc text-sm">{props.completedModules.map(title => <li key={title}>{title}</li>)}</ul>
-      ) : null}
-      <p
-        data-testid="yo-booking-teacher-bridge-share-recap"
-        data-yo-teacher-bridge-share={props.checked ? "true" : "false"}
-        className="rounded-2xl border border-[#DDF4F1] bg-white px-4 py-3 text-xs leading-relaxed text-[#0F6E56]/80"
+      <h4 id={titleId} className="text-base font-semibold text-[#0F4F3F]">{copy.title}</h4>
+      <label
+        htmlFor={checkboxId}
+        className="mt-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-[#BFE3DC] bg-white px-3 py-3"
       >
-        <span className="block text-[11px] font-black uppercase tracking-[0.14em] text-[#0F6E56]/70">
-          {recap.title}
-        </span>
-        <span className="mt-1 block">
-          {props.checked ? recap.bodyShared : recap.bodyNotShared}
-        </span>
-      </p>
-    </div>
+        <input
+          id={checkboxId}
+          data-testid="yo-booking-teacher-bridge-checkbox"
+          type="checkbox"
+          checked={props.checked}
+          disabled={props.disabled}
+          onChange={event => props.onCheckedChange(event.target.checked)}
+          aria-describedby={detailsId}
+          className="mt-0.5 size-5 shrink-0 accent-[#0F6E56]"
+        />
+        <span>{copy.label(props.teacherName?.trim() || copy.anyone)}</span>
+      </label>
+      <div id={detailsId}>
+        <p className="mt-4 text-xs font-semibold text-[#0F4F3F]/80">{copy.list}</p>
+        <p className="mb-3 mt-1 font-semibold">{language}</p>
+        <SharedLessons lessons={modules} />
+        <p className="mt-4 flex items-start gap-2 font-medium">
+          <ShieldCheck className="mt-1 size-4 shrink-0 text-[#1D9E75]" aria-hidden />
+          <span>{copy.privacy}</span>
+        </p>
+        <p className="mt-2 text-xs text-[#0F4F3F]/80">{copy.terms}</p>
+      </div>
+    </section>
   );
 }

@@ -207,7 +207,6 @@ const ALLOWED_SUMMARY_KEYS = new Set([
   "strengths",
   "difficultyTags",
   "suggestedTeacherFocus",
-  "lastActivityDate",
   "companion",
   "consentState",
 ]);
@@ -218,6 +217,9 @@ assertSafeTeacherBridgeSummary(builtSummary);
 assert.throws(() => {
   assertSafeTeacherBridgeSummary({ ...builtSummary, rawQuiz: ["forbidden"] });
 }, /forbidden raw-data key/);
+for (const when of ["lastActivityDate", "lastActivityAt", "last_activity_at", "completedAt", "completed_at"]) {
+  assert.throws(() => assertSafeTeacherBridgeSummary({ ...builtSummary, [when]: null }), /forbidden raw-data key/, when);
+}
 ok("8) summary builder returns only safe summary fields and the runtime guard rejects forbidden keys");
 
 // ─────────────────────────────────────────────────────────────────────────

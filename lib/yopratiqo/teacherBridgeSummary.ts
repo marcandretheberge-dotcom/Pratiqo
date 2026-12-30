@@ -14,7 +14,6 @@
  *   • strengths (skill tags only)
  *   • difficulty/practice areas (difficulty tags only)
  *   • suggested teacher focus (free text strings, deterministic)
- *   • last activity date
  *   • companion bridge summary (id, name, stage, progress percent)
  *
  * What this is NOT
@@ -67,6 +66,19 @@ export const FORBIDDEN_TEACHER_BRIDGE_FIELDS: readonly string[] = [
 ];
 
 /**
+ * When a learner was active is never part of what they are shown before sharing,
+ * so it can't be part of what a teacher receives. Kept apart from the list above,
+ * which also refuses what a learner's own app may send.
+ */
+export const FORBIDDEN_TEACHER_ACTIVITY_FIELDS: readonly string[] = [
+  "lastActivityDate",
+  "lastActivityAt",
+  "last_activity_at",
+  "completedAt",
+  "completed_at",
+];
+
+/**
  * Throws if `value` (or any nested object) contains a forbidden key.
  * Intentionally simple — the summary builder produces a known-shape object
  * so a shallow-walk recursive scan is enough.
@@ -81,7 +93,7 @@ export function assertSafeTeacherBridgeSummary(value: unknown, path = "summary")
 
   const record = value as Record<string, unknown>;
   for (const key of Object.keys(record)) {
-    if (FORBIDDEN_TEACHER_BRIDGE_FIELDS.includes(key)) {
+    if (FORBIDDEN_TEACHER_BRIDGE_FIELDS.includes(key) || FORBIDDEN_TEACHER_ACTIVITY_FIELDS.includes(key)) {
       throw new Error(
         `[teacherBridgeSummary] forbidden raw-data key "${key}" at ${path}. The teacher bridge surface must never expose ${key}.`,
       );
@@ -109,8 +121,6 @@ export type TeacherBridgeSummaryInput = {
   difficultyTags: LearningDifficultyTag[];
   /** Deterministic strings; the builder caps + sanitizes them. */
   suggestedTeacherFocus: string[];
-  /** ISO-8601 date string or null. */
-  lastActivityDate?: string | null;
   /** Companion bridge sub-summary, if any. */
   companion?: CompanionBridgeSummary | null;
   /** Consent state. Defaults to `not_requested` for the demo builder. */
@@ -166,7 +176,6 @@ export function buildDemoTeacherBridgeSummary(
         .map((f) => trimString(f, MAX_FOCUS_LENGTH))
         .filter((f) => f.length > 0),
     ).slice(0, MAX_FOCUS_ITEMS),
-    lastActivityDate: input.lastActivityDate ?? null,
     companion: input.companion ?? null,
     consentState: input.consentState ?? { status: "not_requested" },
   };
@@ -204,7 +213,6 @@ export function buildDominicanA1FoundationDemoSummary(): YoPratiqoProgressSummar
       "Restaurant ordering with cultural cues",
       "Open conversation about travel plans",
     ],
-    lastActivityDate: null,
     companion: {
       companionId: "companion-forest",
       companionName: "Yuca",

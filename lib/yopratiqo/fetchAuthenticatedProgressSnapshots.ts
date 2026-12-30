@@ -35,10 +35,10 @@ export async function fetchAuthenticatedProgressSnapshots(): Promise<
 }
 
 /** The booking preview uses the same server projection as the eventual share. */
-export async function fetchBookingModulePreview(language: string, signal: AbortSignal): Promise<{ modules: string[]; revision: string } | null> {
+export async function fetchBookingModulePreview(language: string, locale: string, signal: AbortSignal): Promise<{ modules: string[]; revision: string } | null> {
   const { data: { session } } = await getSupabaseClient().auth.getSession();
   if (!session?.access_token) return null;
-  const response = await fetch(`/api/yo/progress?bridgeLanguage=${encodeURIComponent(language)}`, {
+  const response = await fetch(`/api/yo/progress?bridgeLanguage=${encodeURIComponent(language)}&locale=${encodeURIComponent(locale)}`, {
     headers: { Authorization: `Bearer ${session.access_token}` }, signal, cache: "no-store",
   });
   if (!response.ok) return null;

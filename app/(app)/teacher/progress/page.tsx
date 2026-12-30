@@ -122,7 +122,8 @@ export default function TeacherProgressPage() {
         companionChosen: companionByStudent.get(studentId)?.chosen ?? false,
         lessonCount: lessonCounts.get(studentId) ?? 0,
         teacherId: tid,
-        bookings: list.filter(row => row.student_id === studentId).map(row => ({
+        // A learner's YoPratiqo summary is for a confirmed booking, not for a request waiting for payment.
+        bookings: list.filter(row => row.student_id === studentId && row.status === "confirmed").map(row => ({
           id: row.id, date: row.slot_date || row.date || "", time: row.time_slot || row.time || "",
         })).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)),
       }));

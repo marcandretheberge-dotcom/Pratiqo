@@ -8,6 +8,7 @@ import {
 } from "@/lib/yopratiqo/teacherBridgeBookingPersistence";
 import { bookingBridgeLanguage } from "@/lib/yopratiqo/bookingBridgeLanguage";
 import { loadBookingProgressSummary, modulePreviewRevision } from "@/lib/yopratiqo/bookingBridgeProgress";
+import { getYoLocale } from "@/lib/yo/localize";
 import { teacherBookingTimeZone, zonedWallTimeToUtc } from "@/lib/timezones";
 import { yoAccountRateLimit, yoIpRateLimit, type YoRateLimitRoute } from "@/lib/yopratiqo/routeRateLimits";
 
@@ -91,11 +92,12 @@ async function ownedBooking(req: Request, { params }: RouteParams, route: YoRate
   return { admin, booking, user, language, upcoming };
 }
 
-/** The learner can check the exact modules before sharing an existing booking. */
+/** The learner can check the exact list before sharing an existing booking. */
 export async function GET(req: Request, ctx: RouteParams): Promise<Response> {
   const context = await ownedBooking(req, ctx, "bridge-read");
   if (context instanceof Response) return context;
   const { admin, booking, user, language, upcoming } = context;
+  const locale = getYoLocale(new URL(req.url).searchParams.get("locale"));
   const { data: consent, error } = await admin.from("booking_yopratiqo_learning_summaries")
     .select("teacher_id,consent_granted,shared_language,summary_version,summary,updated_at").eq("booking_id", booking.id)
     .eq("student_id", user.id).maybeSingle();
@@ -104,10 +106,12 @@ export async function GET(req: Request, ctx: RouteParams): Promise<Response> {
     const active = ["confirmed", "pending_payment"].includes(booking.status);
     const shared = active && consent?.teacher_id === booking.teacher_id && consent.consent_granted === true && consent.shared_language != null
       && consent.summary_version === BOOKING_BRIDGE_SUMMARY_VERSION && consent.summary?.discipline === consent.shared_language;
-    const preview = !shared && upcoming && language ? await loadBookingProgressSummary(admin, user.id, language) : null;
+    const preview = !shared && upcoming && language ? await loadBookingProgressSummary(admin, user.id, language, locale) : null;
     const modules: string[] = shared ? consent.summary.completedModules : preview?.completedModules ?? [];
     return NextResponse.json({
       language: shared ? consent.shared_language : language, modules, shared,
+      // The teacher reads it only from then on.
+      confirmed: booking.status === "confirmed",
       consentGranted: consent?.consent_granted === true, consentRevision: consent?.updated_at ?? null,
       revision: language ? modulePreviewRevision(language, modules) : null,
     }, { headers: { "Cache-Control": "private, no-store" } });
@@ -129,7 +133,8 @@ export async function POST(req: Request, ctx: RouteParams): Promise<Response> {
       return NextResponse.json({ error: "Booking language or eligibility changed" }, { status: 409 });
     }
     try {
-      summary = await loadBookingProgressSummary(admin, user.id, language);
+      // In the words the learner read: the revision below only matches those.
+      summary = await loadBookingProgressSummary(admin, user.id, language, getYoLocale(body.locale));
     } catch {
       return NextResponse.json({ error: "Progress lookup failed" }, { status: 503 });
     }

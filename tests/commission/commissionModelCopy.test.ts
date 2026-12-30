@@ -14,6 +14,7 @@ import {
 } from "../../lib/config/membrePro";
 import { APPROVED_SECURITY_MIGRATION_EXCEPTIONS } from "../security/postgisRlsException";
 import { hasOnlyGuidedStripeReturnChange } from "../helpers/guidedStripeReturnScope";
+import { isReviewedAccountChange, TEACHER_SUMMARY_MIGRATION } from "../helpers/reviewedAccountScope";
 
 type TestFn = () => void;
 const tests: Array<{ name: string; fn: TestFn }> = [];
@@ -373,6 +374,8 @@ test("commission model branch may update canonical commission files but not rest
 
   const violations: string[] = [];
   for (const file of changed) {
+    // Teacher summaries: this one migration, by name and exact content (tests/legal/reviewedAccountScope.test.ts).
+    if (file === TEACHER_SUMMARY_MIGRATION && isReviewedAccountChange(file, readFileSync(file, "utf8"))) continue;
     if (hasOnlyGuidedStripeReturnChange(file)) continue;
     if (approvedStripeRouteExceptions.has(file)) continue;
     if (approvedPaymentHelperExceptions.has(file)) continue;

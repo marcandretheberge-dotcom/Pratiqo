@@ -3,17 +3,23 @@
 // learningOwner.ts: node scripts/build-learning-owner.mjs
 import { productLoginHref } from "../auth/productReturn";
 import { GUEST_WORDS, MISSION_DONE, whenCalm } from "./guestVisit";
-import { answerOffer, endVisit, guestTold, openLessons, personNow, QUESTION, tellGuest, VISITOR, watchPerson } from "./learningOwner";
+import { answerOffer, endVisit, guestTold, openLessons, personNow, QUESTION, readSignIn, tellGuest, VISITOR, watchPerson } from "./learningOwner";
+import { browserAccount, keepStops } from "./montevideoAccount";
+import { VOYAGE_COURSE } from "./spanish/montevideoStops";
 
 declare global {
-  interface Window { semesterHost?: unknown; yoLearner?: { asking: boolean; check(): void } }
+  interface Window { semesterHost?: unknown; yoLearner?: { asking: boolean; check(): void;
+    /** The Montevideo voyage keeps its finished days in the account. `open` adds days (0 to 4) and the stamp done elsewhere. */
+    keep(open: (days: number[], stamp: boolean) => boolean): { run(): void; retry(): void } } }
 }
 
 // The app keeps these pages offline with its own storage for each account.
 if (!window.semesterHost) {
   const visit = openLessons(), full = visit.saves === "full", asking = full || !!visit.offer;
   const changed = () => (personNow() ?? visit.person) !== visit.person;
-  window.yoLearner = { asking, check() { if (full || changed()) throw Error("These lessons belong to someone else"); } };
+  window.yoLearner = { asking, check() { if (full || changed()) throw Error("These lessons belong to someone else"); },
+    keep: open => keepStops(browserAccount(async () => full ? null : readSignIn(document.cookie)), VOYAGE_COURSE,
+      ids => open(ids.flatMap(id => /day-(\d)$/.test(id) ? [Number(id.slice(-1)) - 1] : []), ids.includes("week-1-stamp"))) };
   // Closes the page at once: the next person's lessons open after the reload.
   const unwatch = watchPerson(visit, undefined, () => { document.documentElement.hidden = true; location.reload(); });
 
