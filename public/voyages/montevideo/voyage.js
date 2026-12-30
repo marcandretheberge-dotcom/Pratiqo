@@ -167,10 +167,19 @@ function frame(body){
   const h=$('#app h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
 const journey=yoJourney.create({city:'montevideo',data:D,db,save,valid:()=>local,home,begin,done,next,B,I,esc,panel,p,img});
+// Finished days are kept in the learner's account by ../owner.js. Days done on another device open here,
+// when the map is on screen, never in the middle of a lesson. Messages already written on this device stay.
+const account=window.yoLearner?.keep?.((days,stamp)=>{
+  if(mode!=='main'||modal.open||!local||!$('[data-act=home][aria-current]'))return false;
+  for(const j of days)db.log[dayKey(1,j)]={...(record(1,j)||empty()),i:session(D,1,j).length,done:true,missed:[]};
+  if(stamp&&done(weeks[0])===5)db.seals[1]??=Date.now();
+  save();home();return local;
+});
 function main(body,page='Voyage',wide=false){
   mode='main';
   frame('<header>'+languageLink()+B('itinerary',I('Map')+' Itinéraire '+I('ChevronDown'),'itinerary')+'</header><main class="'+(wide?'welcome':'stack pad')+'">'+body+'</main><nav>'+
   [['home','Map','Voyage'],['book','BookOpen','Carnet'],['passport','Stamp','Passeport']].map(([key,icon,title])=>B(key,I(icon)+title).replace('<button','<button'+(page===title?' aria-current="page"':''))).join('')+'</nav>');
+  account?.retry();
 }
 function home(){
   w=weeks[db.week-1];
@@ -451,7 +460,7 @@ function nextStep(){
 }
 function endDay(){
   const missed=[...new Set([...log.missed,...Object.keys(log.help).map(Number)])].filter(i=>steps[i]?.keys.length&&!steps[i].identify&&['tiles','type'].includes(steps[i].kind));
-  log.done=true;save();
+  log.done=true;save();account?.run();
   if(missed.length){
     const tasks=missed.map(i=>({...steps[i],kind:'type',words:steps[i].words||(steps[i].kind==='tiles'?[...steps[i].keys[0].split(/\s+/),...(steps[i].extra||[])]:null),source:null,notice:null,learn:false,first:false,label:'Essaie encore'}));
     reviewList(tasks,'repair');
@@ -479,7 +488,7 @@ function quizResult(){
 }
 function seal(score){
   if(done(w)!==5||(!w.project&&!(score>=5)))return;
-  db.seals[w.week]??=Date.now();save();
+  db.seals[w.week]??=Date.now();save();account?.run();
   yoJourney.native?.send({type:'haptic',kind:'stamp'});mode='result';
   frame('<main class="stack pad"><div class="done"><span class="seal">'+I('Stamp')+'<strong>'+esc(w.stamp||w.endonym)+'</strong><span>'+esc(w.region||'Montevideo')+' · '+w.week+'</span></span></div>'+
     p(w.project?'Projet terminé':'Défi culturel · '+score+' / 6','k')+'<h1>'+esc(w.project?w.title:'Un souvenir de '+w.city)+'</h1>'+

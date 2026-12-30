@@ -2,7 +2,10 @@
 
 import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useAuth } from "@/components/AuthProvider";
-import { answerOffer, guestOffer, guestSession, openLessons, QUESTION, watchPerson, type Visit } from "@/lib/yo/learningOwner";
+import { getSupabaseClient } from "@/lib/supabase";
+import { answerOffer, guestOffer, guestSession, openLessons, QUESTION, VISITOR, watchPerson, type Visit } from "@/lib/yo/learningOwner";
+import { browserAccount, sendStops, waitingStops } from "@/lib/yo/montevideoAccount";
+import { NOTEBOOK_COURSE, VOYAGE_COURSE } from "@/lib/yo/spanish/montevideoStops";
 import { useLocale } from "@/lib/locale-context";
 import { getYoLocale } from "@/lib/yo/localize";
 
@@ -41,6 +44,23 @@ export function LearningOwner({ children }: { children: ReactNode }) {
     if (visit) return;
     const frame = requestAnimationFrame(() => { setVisit(openLessons(site)); setRound(value => value + 1); });
     return () => cancelAnimationFrame(frame);
+  }, [visit]);
+
+  // The French voyage is a page apart that cannot renew a sign-in: send here what it could not.
+  useEffect(() => {
+    if (!visit?.owner || visit.owner === VISITOR) return;
+    const send = () => {
+      for (const course of [NOTEBOOK_COURSE, VOYAGE_COURSE] as const) {
+        if (!waitingStops(localStorage, visit.owner, course).length) continue;
+        void sendStops(browserAccount(async () => {
+          const { data: { session } } = await getSupabaseClient().auth.getSession();
+          return session && { owner: session.user.id, token: session.access_token };
+        }, site), course).catch(() => { /* Offline: still waiting on the device. */ });
+      }
+    };
+    try { send(); } catch { /* No storage. */ }
+    window.addEventListener("online", send);
+    return () => window.removeEventListener("online", send);
   }, [visit]);
 
   if (!visit) return null;

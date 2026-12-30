@@ -22,7 +22,7 @@ const SHELF = "pratiqo.learning-shelf.v1.", ASIDE = "pratiqo.learning-aside.v1."
 const GUEST = "pratiqo.learning-guest.v1";
 const LEARNING = /^(?:yo|yopratiqo)[.:]/;
 // These names already contain the account, and check it before every use.
-const LABELLED = /^yo\.(?:srs\.pending|learning-home\.weekly-goal)\.v1\./;
+const LABELLED = /^yo\.(?:srs\.pending|learning-home\.weekly-goal|montevideo\.saved)\.v1\./;
 // Sound, vibration and reading comfort belong to the device, not to a person.
 const DEVICE = new Set(["yopratiqo.audio.muted", "yopratiqo.audio.effects-volume.v1", "yopratiqo.haptics.enabled",
   "yo.read-instead-of-listen.v1", "yo.practice.auto-next.v1", "yo.italian.ambience.v1"]);
@@ -51,13 +51,17 @@ export function isProgress(key: string, raw: string): boolean {
 const decode = (value: string) => new TextDecoder().decode(Uint8Array.from(
   atob(value.replace(/-/g, "+").replace(/_/g, "/")), char => char.charCodeAt(0)));
 
+/** Who is signed in, and the key the server accepts for them. */
+export type SignIn = { owner: string; token: string };
 /**
  * The account in the sign-in cookie, VISITOR when signed out, or null when it cannot be read.
  * The cookie answers before the first lesson is drawn, and offline too, where asking
  * Supabase to refresh an expired session would wrongly look like a sign-out.
  * Without an address (standalone voyages), any Supabase sign-in cookie of this site counts.
  */
-export function signedInOwner(cookies: string, supabaseUrl = ""): string | null {
+export const signedInOwner = (cookies: string, supabaseUrl?: string) => readSignIn(cookies, supabaseUrl)?.owner ?? null;
+export function readSignIn(cookies: string, supabaseUrl = ""): SignIn | null {
+  const visitor = { owner: VISITOR, token: "" };
   try {
     const jar = new Map(cookies.split(/;\s*/).map(pair => {
       const at = pair.indexOf("=");
@@ -65,15 +69,15 @@ export function signedInOwner(cookies: string, supabaseUrl = ""): string | null 
     }).filter(([key]) => /^sb-[\w-]+-auth-token(?:\.\d+)?$/.test(key)));
     const name = supabaseUrl ? "sb-" + new URL(supabaseUrl).hostname.split(".")[0] + "-auth-token"
       : [...jar.keys()][0]?.replace(/\.\d+$/, "");
-    if (!name) return VISITOR;
+    if (!name) return visitor;
     let raw = jar.get(name) ?? "";
     if (!raw) for (let i = 0; jar.has(name + "." + i); i++) raw += jar.get(name + "." + i);
-    if (!raw) return VISITOR;
+    if (!raw) return visitor;
     raw = decodeURIComponent(raw);
     const session = JSON.parse(raw.startsWith("base64-") ? decode(raw.slice(7)) : raw) as { access_token?: string } | null;
-    const claims = JSON.parse(decode((session?.access_token ?? "").split(".")[1])) as { sub?: unknown; is_anonymous?: unknown };
+    const token = session?.access_token ?? "", claims = JSON.parse(decode(token.split(".")[1])) as { sub?: unknown; is_anonymous?: unknown };
     if (typeof claims.sub !== "string" || !/^[\w-]{8,64}$/.test(claims.sub)) return null;
-    return claims.is_anonymous === true ? VISITOR : claims.sub;
+    return claims.is_anonymous === true ? visitor : { owner: claims.sub, token };
   } catch { return null; }
 }
 
@@ -91,8 +95,9 @@ function rename(disk: Disk, from: string, to: string, value: string): boolean {
 }
 
 // Kept here so that every YoPratiqo page doesn't load the whole course; a test compares them with it.
-export const MONTEVIDEO = { notebook: "yo:montevideo:audio-notebook:v1", arrival: "yo.es.montevideo.arrival.v1",
+export const MONTEVIDEO = { notebook: "yo:montevideo:audio-notebook:v1", finished: "yo:montevideo:finished-stops:v1", arrival: "yo.es.montevideo.arrival.v1",
   trip: "yopratiqo:uruguay-trip-pilot:v1", games: "yopratiqo:tap-game:v1:" } as const;
+export const VOYAGE_SAVE = "yopratiqo.public.montevideo.1";
 /** The standalone voyages of Bologna and Montevideo. */
 export const VOYAGE = /^yopratiqo\.public\.(?:bologne|montevideo)\.1$/;
 export const NOTEBOOK_PHASES: readonly unknown[] = ["welcome", "guide", "practice", "fact1", "fact2", "quiz", "done"];
@@ -105,6 +110,7 @@ function reached(key: string, raw: string): number | null {
     if (key.startsWith(MONTEVIDEO.games)) return count(save.position);
     if (key === MONTEVIDEO.arrival) return count(save.step);
     if (VOYAGE.test(key)) return Object.values<{ i: number }>(save.log).reduce((steps, day) => steps + day.i, 0);
+    if (key === MONTEVIDEO.finished) return count(save.length);
     if (key === MONTEVIDEO.trip) return save.visited.length + save.stamped.length;
     if (key === MONTEVIDEO.notebook) {
       const phase = NOTEBOOK_PHASES.indexOf(save.phase);
@@ -313,19 +319,19 @@ export function watchPerson(visit: Visit, supabaseUrl: string | undefined, over:
 export const QUESTION = {
   fr: {
     question: ["Continuer ton apprentissage?", "Tu as commencé un parcours sur cet appareil. Veux-tu l’ajouter à ton compte?", "Ajouter ma progression", "Continuer sans importer"],
-    account: "Compte : ", note: "Pour l’instant, ta progression reste sur cet appareil.",
+    account: "Compte : ", note: "Pour l’instant, la plus grande partie de ta progression reste sur cet appareil.",
     offline: "C’est noté. Ta progression s’ouvrira dès que tu seras de nouveau en ligne.",
     full: "Cet appareil n’a plus d’espace pour séparer tes leçons de celles de la personne précédente. Libère de l’espace, puis recharge la page.",
   },
   en: {
     question: ["Continue your learning?", "You started a course on this device. Do you want to add it to your account?", "Add my progress", "Continue without importing"],
-    account: "Account: ", note: "For now, your progress stays on this device.",
+    account: "Account: ", note: "For now, most of your progress stays on this device.",
     offline: "Got it. Your progress will open as soon as you’re back online.",
     full: "This device is out of space, so we can’t keep your lessons separate from the previous person’s. Free up some space, then reload the page.",
   },
   es: {
     question: ["¿Continuar tu aprendizaje?", "Empezaste un curso en este dispositivo. ¿Quieres añadirlo a tu cuenta?", "Añadir mi progreso", "Continuar sin importar"],
-    account: "Cuenta: ", note: "Por ahora, tu progreso se queda en este dispositivo.",
+    account: "Cuenta: ", note: "Por ahora, la mayor parte de tu progreso se queda en este dispositivo.",
     offline: "Listo. Tu progreso se abrirá en cuanto vuelvas a estar en línea.",
     full: "Este dispositivo no tiene espacio para separar tus lecciones de las de la persona anterior. Libera espacio y vuelve a cargar la página.",
   },

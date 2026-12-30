@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, MapPin, RotateCcw, Volume2 } from "lucide-react";
 import { TapGame } from "../practice/TapGame";
 import { IntroAudio } from "../shared/IntroAudio";
@@ -12,13 +12,25 @@ import { tapProgressKey } from "@/lib/yo/practice/tapProgress";
 import { buildYoLocaleHref, t } from "@/lib/yo/localize";
 import { cultureQuiz, practice, previewKey, recording, restorePreview, route, type Place, type Phase } from "@/lib/yo/spanish/valeriaPreview/course";
 import type { YoLocale } from "@/lib/yo/types";
+import { getSupabaseClient } from "@/lib/supabase";
+import { MONTEVIDEO, signedInOwner, VISITOR } from "@/lib/yo/learningOwner";
+import { browserAccount, finishedStops, keepStops, rememberStops } from "@/lib/yo/montevideoAccount";
+import { montevideoStops, NOTEBOOK_COURSE } from "@/lib/yo/spanish/montevideoStops";
+
+const site = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const stopIds = montevideoStops[NOTEBOOK_COURSE].map(([id]) => id);
+async function signIn() {
+  const { data: { session } } = await getSupabaseClient().auth.getSession();
+  return session && { owner: session.user.id, token: session.access_token };
+}
 
 export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale; learner?:boolean}) {
-  const bookmark = learner ? "yo:montevideo:audio-notebook:v1" : previewKey;
+  const bookmark = learner ? MONTEVIDEO.notebook : previewKey;
   const [place,setPlace] = useState<Place>({stop:0,phase:"welcome"});
   const [ready,setReady] = useState(false), [open,setOpen] = useState(false);
   const [quiet,setQuiet] = useState(false);
   const player = useRef<HTMLAudioElement|null>(null);
+  const account = useRef<ReturnType<typeof keepStops>|null>(null);
   const getPlayer = () => player.current ?? (player.current = new Audio());
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -27,10 +39,28 @@ export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale;
         raw = localStorage.getItem(bookmark);
         silent ||= localStorage.getItem(bookmark+":read") === "true";
       } catch { /* In-memory review is still usable. */ }
-      setPlace(restorePreview(raw)); setQuiet(silent); setReady(true);
+      setPlace(restorePreview(raw)); setQuiet(silent);
+      // On a new device, the account may know which stops are finished: ask it before the first tap.
+      if (!learner || raw || [null, VISITOR].includes(signedInOwner(document.cookie, site)) || !navigator.onLine) setReady(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, [bookmark]);
+  }, [bookmark, learner]);
+  /** Stops finished on another device. Not while a stop is open here: the next visit will do. */
+  const openStops = useEffectEvent((ids: string[]) => {
+    if (open) return false;
+    rememberStops(localStorage, NOTEBOOK_COURSE, ids);
+    const done = finishedStops(localStorage, NOTEBOOK_COURSE), next = stopIds.findIndex(id => !done.includes(id));
+    if (next < 0) move("done", stopIds.length-1); else if (next > place.stop) move("guide", next);
+    return true;
+  });
+  useEffect(() => {
+    if (!learner) return;
+    const keeper = account.current = keepStops(browserAccount(signIn, site), NOTEBOOK_COURSE, ids => openStops(ids));
+    // A slow network must not keep anyone from starting.
+    const late = setTimeout(() => setReady(true), 3000);
+    const frame = requestAnimationFrame(() => void keeper.run().then(() => setReady(true)));
+    return () => { clearTimeout(late); cancelAnimationFrame(frame); keeper.stop(); account.current = null; };
+  }, [learner]);
   function preferReading(value:boolean) {
     setQuiet(value);
     try { localStorage.setItem(bookmark+":read",String(value)); } catch { /* Session only. */ }
@@ -40,6 +70,12 @@ export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale;
   function move(phase:Phase, index=place.stop) {
     const next = {phase,stop:index}; setPlace(next);
     try { localStorage.setItem(bookmark,JSON.stringify(next)); } catch { /* In-memory reading. */ }
+  }
+  function finish() {
+    move("done");
+    if (!learner) return;
+    try { rememberStops(localStorage, NOTEBOOK_COURSE, [stopIds[place.stop]]); } catch { /* The place alone still says it. */ }
+    void account.current?.run();
   }
   const gameKey = (stage:string,index=place.stop) => bookmark+":"+index+":"+stage;
   function restart() {
@@ -81,7 +117,7 @@ export function MontevideoGuidePreview({locale, learner=false}:{locale:YoLocale;
           {archive.map(s=><div key={s} className="space-y-2 border-t py-3"><p lang="es"><b>{stopCaption(s)?.speaker ?? "Yoppo"}: </b>{s}</p>{speak(s)}</div>)}</details>}
       </> : game ? <TapGame key={gameKey(phase)} gameId={gameKey(phase)} language="es" locale={locale} singleTap
         rounds={phase==="practice"?practice(stop,locale):cultureQuiz(stop)} focus={{label:stop.name,active:true,open:()=>setOpen(true),close:()=>setOpen(false),
-          speakModelAfterCue:true,audio:(s,f)=>speak(s,true,f)}} onComplete={()=>move(phase==="practice"?"fact1":"done")}/>
+          speakModelAfterCue:true,audio:(s,f)=>speak(s,true,f)}} onComplete={()=>phase==="practice"?move("fact1"):finish()}/>
       : phase==="fact1"||phase==="fact2" ? <section key={phase} className="space-y-5">
         <p className="inline-flex items-center gap-2 font-bold"><BookOpen size={17}/>{L("Carnet de Yoppo","Yoppo’s notebook","Cuaderno de Yoppo")} · {phase==="fact1"?1:2}/2</p>
         <p className="text-xl leading-relaxed" lang="es">{fact.es}</p>{speak(fact.es,true)}{tr(fact)}

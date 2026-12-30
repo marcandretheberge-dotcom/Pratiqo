@@ -4,6 +4,7 @@ import { YO_LANGUAGE_IDS, type YoLearningLanguage } from "@/lib/yo/config/langua
 import type { YoLocalizedString } from "@/lib/yo/types";
 import type { CourseCatalog } from "@/lib/yo/italian/course/courseTypes";
 import { DOMINICAN_MODULES, DOMINICAN_RD_COURSE_ID } from "@/lib/yo/dominicanRepublicProgressPayloads";
+import { montevideoStops } from "@/lib/yo/spanish/montevideoStops";
 import { bridgeCourseIds } from "./bookingBridgeLanguage";
 import { summarizeSnapshotsForBridge, type ProgressSnapshotRow } from "./progressSnapshotPersistence";
 
@@ -42,6 +43,7 @@ async function catalogForBooking(language: YoLearningLanguage) {
     travel.set("module-1", dominicanRepublicA1.module.heroTitle);
     courses.set(DOMINICAN_RD_COURSE_ID, travel);
     courses.set("yopratiqo:es:dr", travel);
+    for (const [course, stops] of Object.entries(montevideoStops)) courses.set(course, new Map(stops));
   }
   if (language === "fr") {
     const { frQuebecWorkplaceSurvivalModule: unit } = await import("@/lib/yo/frQuebecWorkplaceSurvivalModule");

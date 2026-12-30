@@ -36,7 +36,7 @@ Le son, la vibration et le confort de lecture restent des réglages de l’appar
 > Tu as commencé un parcours sur cet appareil. Veux-tu l’ajouter à ton compte?
 > [Ajouter ma progression] [Continuer sans importer]
 
-- Elle montre l’adresse du compte, quand la page la connaît, et précise que la progression reste sur l’appareil.
+- Elle montre l’adresse du compte, quand la page la connaît, et précise que la plus grande partie de la progression reste sur l’appareil.
 - Les deux boutons ont la même importance. Recharger la page n’est pas une réponse.
 - Elle porte seulement sur **la visite en cours** : la même session du navigateur, sans pause de deux heures. Un « oui » ne prouve pas à qui sont des réponses plus anciennes.
 - Un refus ferme seulement les leçons proposées. Il ne bloque pas les visites suivantes.
@@ -76,16 +76,32 @@ La bannière de témoins (en ligne depuis juin) écrivait une valeur d’essai �
 
 ## Proposition : retrouver Montevideo sur un autre appareil
 
-### Étape A — les escales terminées, sans changer la base
+### Étape A — les escales terminées, sans changer la base (construite, branche `claude/yo-montevideo-sync`)
 
-La table `yopratiqo_progress_snapshots` existe déjà. Elle garde une ligne par personne et par module, et une règle empêche un module terminé de redevenir « commencé ».
+La table `yopratiqo_progress_snapshots` existe déjà. Elle garde une ligne par personne et par module, et une règle empêche un module terminé de redevenir « commencé ». La route existante `/api/yo/progress` sert à écrire et à lire.
 
-1. Ajouter les cinq escales au catalogue du cours, avec un identifiant stable chacune.
-2. Envoyer « commencée » et « terminée » par la route existante `/api/yo/progress`.
-3. Garder les envois en attente hors ligne, avec le compte capturé au moment de l’action, comme l’italien.
-4. Sur un nouvel appareil : reprendre au début de la première escale non terminée.
+| | Carnet audio | Voyage en français |
+|---|---|---|
+| Ce qui est gardé dans le compte | Les cinq escales | Les cinq séances et le tampon |
+| Sur un autre appareil | On reprend au début de la première escale non terminée | Les séances terminées sont cochées, la suivante est prête, le tampon est là |
+| Code | `components/yo/spanish/MontevideoGuidePreview.tsx` | `public/voyages/montevideo/voyage.js`, par `owner.js` |
 
-À savoir : les escales terminées pourraient alors apparaître dans le résumé partagé avec un prof, seulement si la personne accepte le partage pendant une réservation.
+- Règles communes : `lib/yo/montevideoAccount.ts`. Noms enregistrés : `lib/yo/spanish/montevideoStops.ts`. **Ne jamais renommer, réutiliser ou déplacer un de ces noms.**
+- **Seul le nom de l’escale terminée quitte l’appareil** : aucune réponse écrite, aucun score, aucune position dans une leçon.
+- Hors ligne, l’escale attend dans les leçons de la personne et part quand ce même compte est de nouveau en ligne. Si une autre personne se connecte entre-temps, rien ne part à son nom.
+- Sans compte, rien n’est envoyé. Si un visiteur choisit « Ajouter ma progression », ses escales terminées rejoignent aussi le compte.
+- Une leçon ouverte n’est jamais interrompue : ce qui vient d’un autre appareil s’affiche au retour sur la carte.
+- Une réponse écrite sur un autre appareil n’est pas recréée : la séance est cochée, sans message.
+- Un réseau lent n’empêche pas de commencer : après trois secondes, la page n’attend plus le compte.
+
+**À savoir**
+
+1. Les escales terminées peuvent apparaître dans le résumé partagé avec un prof, seulement si la personne accepte le partage pendant une réservation.
+2. La page du voyage français ne sait pas renouveler une connexion expirée. Dans ce cas, la séance attend sur l’appareil et part à la prochaine page YoPratiqo ouverte.
+3. Bologne et les autres cours ne sont pas inclus.
+4. Dans l’application, les voyages hors ligne gardent leur propre rangement : rien n’y change ici.
+
+Vérifié : `tests/yo/montevideoAccount.test.ts` passe par la vraie route avec une base remplacée ; `tests/yo/learningOwner.browser.mjs twoDevices` joue sur deux appareils, moteurs de Safari et de Chrome, avec coupure de réseau, réponse en retard, connexion expirée et deuxième personne. Reste à faire : un vrai iPhone et un vrai compte.
 
 ### Étape B — l’endroit exact, avec un ajout à la base (à approuver)
 

@@ -45,6 +45,7 @@
 
 import type { CompanionVisualState } from "@/lib/companion/companionVisuals";
 import type { ProgressSnapshotRow } from "@/lib/yopratiqo/progressSnapshotPersistence";
+import { montevideoStops } from "@/lib/yo/spanish/montevideoStops";
 
 /** Days since `last_activity_at` after which the companion looks inactive. */
 export const INACTIVITY_DAYS = 30;
@@ -137,6 +138,7 @@ function deriveCourseLabel(
     if (locale === "es") return "Español · República Dominicana";
     return "Espagnol · République dominicaine";
   }
+  if (id in montevideoStops) return { fr: "Espagnol · Montevideo", en: "Spanish · Montevideo", es: "Español · Montevideo" }[locale];
   // Fallback to the snapshot's own discipline (e.g. "Languages") rather
   // than exposing the raw slug.
   return snapshot.discipline ?? "YoPratiqo";

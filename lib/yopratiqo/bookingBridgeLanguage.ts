@@ -1,9 +1,10 @@
 import { getTaxonomyDisciplineById } from "@/lib/taxonomy/disciplines";
 import { learningLanguageId, learningLanguages, YO_LANGUAGE_IDS, type YoLearningLanguage } from "@/lib/yo/config/languages";
 import { DOMINICAN_RD_COURSE_ID } from "@/lib/yo/dominicanRepublicProgressPayloads";
+import { NOTEBOOK_COURSE, VOYAGE_COURSE } from "@/lib/yo/spanish/montevideoStops";
 
 export const bridgeCourseIds: Record<YoLearningLanguage, readonly string[]> = {
-  es: [DOMINICAN_RD_COURSE_ID, "yopratiqo:es:dr", "es-course"],
+  es: [DOMINICAN_RD_COURSE_ID, "yopratiqo:es:dr", "es-course", NOTEBOOK_COURSE, VOYAGE_COURSE],
   ja: ["japanese-foundations", "ja-foundations"],
   fr: ["yopratiqo:fr:quebec", "fr-course"],
   it: ["italian-course-a1", "it-course"],
