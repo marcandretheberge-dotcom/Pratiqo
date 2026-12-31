@@ -146,6 +146,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid #1562a0;outline-off
   position:absolute;width:auto;max-width:43%;height:68%;right:0;bottom:1%;
   object-fit:contain;object-position:right bottom;filter:drop-shadow(0 3px 2px #3b2a2e38);
 }
+/* The moving Yoppo of yoppo-live.js covers the still one, which stays for screen readers. */
+.postcard.live>img.guide{opacity:0}
+.postcard canvas.guide{pointer-events:none}
 .postcard figcaption{
   position:absolute;top:12px;left:0;max-width:66%;padding:4px 16px 6px;
   background-color:var(--paper);background-image:var(--grain);color:var(--ink);font:700 27px/1.12 Caveat,Georgia,serif;

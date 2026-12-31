@@ -128,7 +128,7 @@ jobs:
       - name: Postcards, listening, lesson resume and all language maps
         env:
           REPLY_BROWSER: ${{ matrix.browser }}
-        run: node --test tests/yo/journeyReplies.test.mjs tests/yo/journeyLanguageMaps.test.mjs tests/yo/journeyDominicanAudio.test.mjs
+        run: node --test tests/yo/journeyReplies.test.mjs tests/yo/journeyLanguageMaps.test.mjs tests/yo/journeyDominicanAudio.test.mjs tests/yo/yoppoLive.test.mjs
       - name: Recorded lesson audio at normal and reduced speed
         env:
           REPLY_BROWSER: ${{ matrix.browser }}

@@ -80,7 +80,8 @@
       ["Chi ha i biglietti?", "Qui a les billets ?"]
     ];
     function postcard(celebrate=false) {
-      return '<figure class="post postcard">'+img(artwork,landmark)+
+      // ../yoppo-live.js reads these two attributes. Only Montevideo loads it for now.
+      return '<figure class="post postcard" data-days="'+done(weeks[0])+'"'+(celebrate?' data-joy':'')+'>'+img(artwork,landmark)+
         img("../postcards/"+(celebrate?"joie":"carte")+".webp","Yoppo","guide")+
         '<figcaption>'+esc(place)+'</figcaption></figure>';
     }

@@ -414,6 +414,7 @@ function scheduleWord(s,helped){
 function answer(val,el){
   const s=curr,ok=solution(s,val);
   stop();
+  window.yoYoppo?.answer?.(ok);
   if(mode==='quiz'){
     if(!ok)log.errors.push(ix);
     log.i++;if(log.i===steps.length){delete db.tests[w.week];quizResult()}else{save();show()}return;
