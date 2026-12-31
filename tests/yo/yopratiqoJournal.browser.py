@@ -26,8 +26,8 @@ def dismiss_notices(page):
 
 
 def check_visible_character(page, figure):
-    # Inspect what the browser painted, including CSS and media compositing.
-    # A decoded poster or a moving timestamp alone cannot catch floating eyes.
+    # Inspect what the browser painted, still or moving. A decoded picture alone cannot catch a missing head.
+    # The regions are in the approved drawing's own space; the page shows its square VIEW (YoppoStage.tsx).
     screenshot = base64.b64encode(figure.screenshot(scale="css")).decode()
     coverage = page.evaluate("""async encoded => {
       const image = new Image();
@@ -38,34 +38,38 @@ def check_visible_character(page, figure):
       canvas.height = image.height;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(image, 0, 0);
-      const scale = Math.max(image.width/960, image.height/400);
-      const offsetX = (image.width - 960*scale)/2, offsetY = (image.height - 400*scale)/2;
+      const scale = image.height/1005, left = (image.width - image.height)/2;
       const teal = (r,g,b) => g-r > 45 && b-r > 20 && g>b;
-      const cream = (r,g,b) => r>205 && r-g>7 && r-b>21;
-      const paper = (r,g,b) => r>207 && g>160 && r-g>11 && r-b>35;
+      const cream = (r,g,b) => r>205 && r-g>7 && r-b>14;
       return Object.fromEntries([
-        ['quills',355,27,200,97,teal], ['face',375,127,175,90,cream],
-        ['paw',475,265,88,58,teal], ['book',325,278,97,57,paper]
+        ['quills',560,150,240,110,teal], ['face',490,628,200,44,cream],
+        ['belly',470,860,200,100,cream]
       ].map(([name,x,y,w,h,test]) => {
-        const {data} = ctx.getImageData(Math.round(offsetX+x*scale), Math.round(offsetY+y*scale),
+        const {data} = ctx.getImageData(Math.round(left+(x-88)*scale), Math.round(y*scale),
                                         Math.round(w*scale), Math.round(h*scale));
         let matched = 0;
         for (let i=0; i<data.length; i+=4) if (test(data[i],data[i+1],data[i+2])) matched++;
         return [name, matched/(data.length/4)];
       }));
     }""", screenshot)
-    assert all(value > .24 for value in coverage.values()), coverage
+    assert all(value > .4 for value in coverage.values()), coverage
 
 
-def playing(page, gesture):
-    canvas = page.locator(".yj-figure canvas")
-    expect(canvas).to_have_attribute("data-gesture", gesture, timeout=10000)
-    start = canvas.get_attribute("data-frame")
-    page.wait_for_function("""([gesture, start]) => {
-        const c = document.querySelector('.yj-figure canvas');
-        return c?.dataset.gesture === gesture && c.dataset.frame !== start;
-    }""", arg=[gesture, start], timeout=8000)
-    return canvas
+# Each gesture is short. Note them all, so a slow machine cannot miss one.
+WATCH = """window.moods = [];
+new MutationObserver(all => all.forEach(m => window.moods.push(m.target.dataset.mood)))
+  .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-mood'] });"""
+
+
+def reacts(page, mood):
+    page.wait_for_function("mood => window.moods.includes(mood)", arg=mood, timeout=15000)
+    page.evaluate("window.moods.length = 0")
+
+
+def moves(page, figure):
+    before = figure.screenshot()
+    page.wait_for_timeout(400)
+    return figure.screenshot() != before
 
 
 def check_journal(browser, engine, path, goal, zero, travel, width, height, reduced=False, language="it"):
@@ -75,6 +79,7 @@ def check_journal(browser, engine, path, goal, zero, travel, width, height, redu
         reduced_motion="reduce" if reduced else "no-preference",
     )
     page = context.new_page()
+    page.add_init_script(WATCH)
     try:
         page.goto(base + path, wait_until="domcontentloaded", timeout=90000)
         first = page.get_by_role("button", name=zero, exact=True)
@@ -92,21 +97,23 @@ def check_journal(browser, engine, path, goal, zero, travel, width, height, redu
             expect(figure.locator("canvas")).to_have_count(0)
             expect(pause).to_be_hidden()
         else:
-            canvas = playing(page, "listen")
+            expect(figure).to_have_attribute("data-live", "true", timeout=20000)
+            reacts(page, "greeting")
+            assert moves(page, figure)
             pause.click()
-            expect(page.get_by_role("button", name="Relancer l’animation de Yoppo")).to_be_visible()
-            stopped = canvas.get_attribute("data-frame")
-            page.wait_for_timeout(180)
-            assert canvas.get_attribute("data-frame") == stopped
-            page.get_by_role("button", name="Relancer l’animation de Yoppo").click()
-            playing(page, "listen")
+            resume = page.get_by_role("button", name="Relancer l’animation de Yoppo")
+            expect(resume).to_be_visible()
+            page.wait_for_timeout(120)
+            assert not moves(page, figure)
+            resume.click()
+            assert moves(page, figure)
         check_visible_character(page, figure)
         page.screenshot(path=str(out / f"{engine}-{path.split('/')[3]}-{width}-welcome.png"))
         first.click()
         expect(page.get_by_role("heading", name=goal)).to_be_focused()
         expect(page.locator(".yj-receipt")).to_have_text(zero)
         if not reduced:
-            playing(page, "write")
+            reacts(page, "encourage")
         check_visible_character(page, figure)
         page.screenshot(path=str(out / f"{engine}-{path.split('/')[3]}-{width}-writing.png"))
         page.get_by_role("button", name=travel, exact=True).click()
@@ -128,10 +135,10 @@ def check_journal(browser, engine, path, goal, zero, travel, width, height, redu
         expect(recommendation.get_by_role("button", name="Commencer ici", exact=True)).to_be_enabled()
         assert "30 min" in recommendation.inner_text()
         if not reduced:
-            playing(page, "celebrate")
+            reacts(page, "celebrate")
             if language == "pt-BR":
+                reacts(page, "idle")  # He settles by himself.
                 check_visible_character(page, figure)
-                playing(page, "listen")
 
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.screenshot(path=str(out / f"{engine}-{path.split('/')[3]}-{width}-recommendation.png"))
@@ -147,19 +154,47 @@ def check_journal(browser, engine, path, goal, zero, travel, width, height, redu
         context.close()
 
 
-def check_media_failure(browser):
+def check_media_failure(browser, missing):
     context = browser.new_context(viewport={"width": 393, "height": 690}, is_mobile=True, has_touch=True)
     try:
         page = context.new_page()
-        page.route("**/companion/travel/journal/yoppo-*-*.webp", lambda route: route.abort())
+        page.route("**/voyages/yoppo-live.js" if missing == "engine" else "**/postcards/yoppo-live.webp",
+                   lambda route: route.abort())
         page.goto(base + "/yo/langues/portugais-bresil/demarrer?lang=fr")
         dismiss_notices(page)
         page.get_by_role("button", name="Je pars de zéro", exact=True).click()
         figure = page.locator("[data-journal-figure]")
         expect(page.locator(".yj-receipt")).to_have_text("Je pars de zéro")
-        expect(figure.locator("canvas")).not_to_have_attribute("data-gesture", "write")
+        expect(figure).not_to_have_attribute("data-live", "true")
+        expect(page.get_by_role("button", name="Mettre Yoppo en pause")).to_have_count(0)
         check_visible_character(page, figure)
         expect(page.get_by_role("button", name="Voyager", exact=True)).to_be_enabled()
+    finally:
+        context.close()
+
+
+def check_quiz_gesture(browser):
+    """A thumb up after a wrong answer would say it was right. In the quiz he only listens."""
+    context = browser.new_context(viewport={"width": 393, "height": 844}, is_mobile=True, has_touch=True)
+    try:
+        page = context.new_page()
+        page.add_init_script(WATCH)
+        page.goto(base + "/yo/langues/portugais-bresil/demarrer?lang=fr")
+        dismiss_notices(page)
+        for name in ("Je connais quelques mots", "Voyager", "Continuer"):
+            page.get_by_role("button", name=name, exact=True).click()
+        page.locator("label").filter(has=page.get_by_role("radio", name=re.compile(r"^30 min\b"))).click()
+        page.get_by_role("button", name="Continuer", exact=True).click()
+        page.get_by_role("button", name="Trouver mon point de départ", exact=True).click()
+        page.get_by_role("button", name="Obrigada!", exact=True).click()
+        expect(page.locator("[data-journal-figure]")).to_have_attribute("data-live", "true", timeout=20000)
+        page.wait_for_function("document.querySelector('.yj-figure canvas').dataset.mood === 'idle'")
+        page.evaluate("window.moods.length = 0")
+        page.get_by_role("button", name="Continuer", exact=True).click()
+        expect(page.locator(".yj-receipt")).to_have_text("Question 1")
+        page.wait_for_function("window.moods.includes('listening')", timeout=15000)
+        page.wait_for_function("window.moods.at(-1) === 'idle'", timeout=15000)
+        assert page.evaluate("window.moods") == ["listening", "idle"]
     finally:
         context.close()
 
@@ -188,10 +223,12 @@ def record_opening(browser):
     Path(video.path()).replace(out / "Yoppo-premiers-choix.webm")
 
 
+# Test machines have no graphics card.
+webgl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
 with sync_playwright() as playwright:
     for engine in os.environ.get("YO_JOURNAL_BROWSERS", "chromium,webkit").split(","):
         executable = os.environ.get("YO_CHROMIUM") if engine == "chromium" else None
-        browser = getattr(playwright, engine).launch(executable_path=executable)
+        browser = getattr(playwright, engine).launch(executable_path=executable, args=webgl if engine == "chromium" else [])
         try:
             question = "Qu’est-ce qui te donne envie d’apprendre ?"
             italian = "/yo/langues/italien/parcours?lang=fr&vue=classique"
@@ -205,11 +242,13 @@ with sync_playwright() as playwright:
                     check_journal(browser, engine, f"/yo/langues/{slug}/demarrer?lang=fr",
                                   question, "Je pars de zéro", "Voyager", width, height,
                                   reduced=width == 320, language=language)
-            check_media_failure(browser)
+            for missing in ("engine", "drawings"):
+                check_media_failure(browser, missing)
+            check_quiz_gesture(browser)
             if engine == "chromium" and os.environ.get("YO_JOURNAL_VIDEO"):
                 record_opening(browser)
             (out / f"{engine}-eight-language-opening.json").write_text(json.dumps(
                 [row for row in evidence if row["engine"] == engine], ensure_ascii=False, indent=2))
-            print(f"PASS {engine}: eight blank-profile language entries, writing, pause, reduced motion, back, pace and recommendation", flush=True)
+            print(f"PASS {engine}: eight blank-profile language entries, reactions, pause, reduced motion, back, pace and recommendation", flush=True)
         finally:
             browser.close()

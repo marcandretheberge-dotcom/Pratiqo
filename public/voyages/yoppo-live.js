@@ -1,9 +1,10 @@
-// Yoppo comes alive on the Montevideo postcard. No library, no video: one 88 KB sheet of parts cut from the
-// approved poses (tools/yoppo-live), moved by springs. The still picture stays in the page. Screen readers name
-// it, and everyone sees it with reduced motion, data saving, no WebGL, or if anything here fails.
+// The moving Yoppo. No library, no video: one 88 KB sheet of parts cut from the approved poses
+// (tools/yoppo-live), moved by springs. Two places use it: the Montevideo postcard, at the end of this file, and
+// the welcome questions (components/yo/onboarding/YoppoStage.tsx). A still picture always stays in the page:
+// everyone sees it with reduced motion, data saving, no WebGL, or if anything here fails.
 (() => {
   "use strict";
-  const SHEET = "../postcards/yoppo-live.webp";
+  const SHEET = new URL("postcards/yoppo-live.webp", document.currentScript.src).href;
   // Printed by tools/yoppo-live/cut-poses.mjs. x,y,w,h: place in the 1254 px pose. ax,ay,sw,sh: place in the sheet.
   const PIECES = {
     "head": { x: 302, y: 90, w: 678, h: 613, ax: 2, ay: 2, sw: 407, sh: 368 },
@@ -23,7 +24,8 @@
     "shut-l": { x: 410, y: 473, w: 108, h: 36, ax: 580, ay: 521, sw: 65, sh: 22 },
   };
   const SHEET_W = 794, SHEET_H = 736;
-  // The square of pose space shown on the canvas. It gives Yoppo the size and place he has in carte.webp.
+  // The square of pose space shown on the canvas: left, top, size. On the postcard, Yoppo keeps the size and
+  // place he has in carte.webp.
   const VIEW = [-27, -11, 1275];
   const FLOOR = 1138, CENTRE = 590, NECK = [628, 676], RAD = Math.PI / 180;
 
@@ -34,7 +36,7 @@
     return [cx + dx * c - dy * s, cy + dx * s + dy * c];
   };
 
-  function createYoppo(canvas, image) {
+  function createYoppo(canvas, image, view) {
     const options = { alpha: true, premultipliedAlpha: true, antialias: true };
     const gl = canvas.getContext("webgl2", options) || canvas.getContext("webgl", options);
     if (!gl) return null;
@@ -51,7 +53,7 @@
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
     gl.useProgram(program);
-    gl.uniform3f(gl.getUniformLocation(program, "c"), VIEW[0], VIEW[1], 2 / VIEW[2]);
+    gl.uniform3f(gl.getUniformLocation(program, "c"), view[0], view[1], 2 / view[2]);
     const P = gl.getAttribLocation(program, "p"), U = gl.getAttribLocation(program, "u");
     gl.enableVertexAttribArray(P);
     gl.enableVertexAttribArray(U);
@@ -104,19 +106,19 @@
     const s = {
       left: spring(210, .62), right: spring(190, .70), hand: spring(200, .35),
       tilt: spring(120, .55), nod: spring(230, .52), lean: spring(90, .6), squash: spring(420, .42),
-      tuft: spring(150, .24), ears: spring(260, .22), brows: spring(260, .7), mouth: spring(520, .75), bag: spring(130, .3),
+      tuft: spring(150, .24), ears: spring(260, .22), brows: spring(260, .7), mouth: spring(520, .75), bag: spring(130, .3), hop: spring(1400, .8),
     };
     let t = 0, mood = "idle", since = 0, limit = Infinity, done = {}, raised = "left-wave";
     let blinkAt = 1.6, blinkStart = -9, lid = 0;
 
-    const relax = () => { for (const k of ["left", "right", "tilt", "nod", "lean", "squash", "brows", "mouth"]) s[k].to = 0; };
+    const relax = () => { for (const k of ["left", "right", "tilt", "nod", "lean", "squash", "brows", "mouth", "hop"]) s[k].to = 0; };
     function play(next, seconds = Infinity) {
       mood = next; since = t; limit = seconds; done = {};
       canvas.dataset.mood = next;
       if (next === "idle") relax();
       // The drawing of the raised hand never changes while it is in the air.
       if (s.left.x < .25) {
-        if (next === "greeting") raised = "left-wave";
+        if (next === "greeting" || next === "celebrate") raised = "left-wave";
         if (next === "encourage") raised = "left-thumb";
       }
     }
@@ -127,8 +129,9 @@
     }
     function act() {
       const e = t - since;
+      const wave = (from, to) => Math.sin((e - from) * Math.PI * 2 * 2.35) * 17 * ease((e - from) / .12) * ease((to - e) / .2);
       const at = (key, when, run) => { if (e >= when && !done[key]) { done[key] = true; run(); } };
-      s.hand.to = 0;
+      s.hand.to = s.hop.to = 0;
       if (mood === "idle") {
         s.tilt.to = Math.sin(t * .83) * 1.1 + Math.sin(t * .37 + 1) * .9;
         s.lean.to = Math.sin(t * .52) * 4;
@@ -139,7 +142,7 @@
         });
         at("land", .34, () => { s.squash.to = 0; });
         if (e > .30 && e < 1.42) {
-          s.hand.to = Math.sin((e - .30) * Math.PI * 2 * 2.35) * 17 * ease((e - .30) / .12) * ease((1.46 - e) / .2);
+          s.hand.to = wave(.30, 1.46);
           s.tilt.to = 4.2 + Math.sin((e - .36) * Math.PI * 2 * 1.17) * 1.6;
         }
         at("down", 1.48, () => { s.left.to = s.mouth.to = s.tilt.to = s.lean.to = 0; });
@@ -155,6 +158,20 @@
         at("nod4", .86, () => { s.nod.to = 0; });
         at("down", 1.30, () => { s.left.to = s.tilt.to = s.lean.to = 0; });
         at("end", 1.75, () => play("idle"));
+      } else if (mood === "celebrate") {
+        const hop = (from, to, height) => e > from && e < to ? 4 * height * (e - from) * (to - e) / (to - from) ** 2 : 0;
+        if (e < .14) { s.squash.to = -.06; s.right.to = 0; }
+        at("up", .13, () => {
+          s.squash.to = .02; s.squash.v += .3; s.left.to = s.brows.to = s.mouth.to = 1; s.tilt.to = 4; s.lean.to = 6;
+        });
+        s.hop.to = hop(.15, .55, 52) + hop(.67, .97, 30);
+        at("land1", .55, () => { s.squash.to = -.05; });
+        at("up2", .66, () => { s.squash.to = .012; s.tilt.to = -2; });
+        at("land2", .97, () => { s.squash.to = -.03; });
+        at("stand", 1.08, () => { s.squash.to = 0; s.tilt.to = 3; });
+        if (e > .4 && e < 1.8) s.hand.to = wave(.4, 1.84);
+        at("down", 1.88, () => { s.left.to = s.mouth.to = s.tilt.to = s.lean.to = 0; });
+        at("end", 2.35, () => play("idle"));
       } else if (mood === "listening") {
         if (e < .09) s.squash.to = -.025;
         at("up", .07, () => {
@@ -200,7 +217,7 @@
       y = FLOOR - height * stretch - air * 4.2 * ease((1050 - y) / 330) - (x > 800 ? s.bag.x * .8 * ease((x - 800) / 140) : 0);
       x = CENTRE + (x - CENTRE) * (1 - s.squash.x * .75 * ease(height / 260));
       x += s.lean.x * Math.pow(clamp((1090 - y) / 420), 1.5);
-      return [x, y];
+      return [x, y - s.hop.x];
     };
     const head = (x, y) => {
       const top = Math.pow(clamp((335 - y) / 240), 1.25);
@@ -272,61 +289,102 @@
       get eyesOpen() { return lid === 0; },
     };
   }
-  window.yoYoppo = { createYoppo };
+  // One Yoppo on one canvas: size, clock, visibility and rest. `hold` freezes him while something covers him.
+  function createStage(canvas, image, { view = VIEW, hold = () => false } = {}) {
+    const yoppo = createYoppo(canvas, image, view);
+    if (!yoppo) return null;
+    let next = null, visible = false, paused = false, frame = 0, last = 0, touched = 0;
+    function fit() {
+      const side = Math.min(canvas.clientWidth, canvas.clientHeight);
+      const pixels = Math.round(side * clamp(window.devicePixelRatio || 1, 2, 2.5));
+      if (pixels && pixels !== canvas.width) canvas.width = canvas.height = pixels;
+      yoppo.draw();
+    }
+    function tick(now) {
+      frame = requestAnimationFrame(tick);
+      const seconds = clamp((now - last) / 1000, 0, .05);
+      last = now;
+      if (hold()) { touched = now; return; }
+      if (next) { yoppo.play(next.mood, next.seconds); next = null; }
+      yoppo.advance(seconds);
+      yoppo.draw();
+      // Nobody has touched the page for a while: hold the pose and spare the battery.
+      if (now - touched > 30000 && yoppo.mood === "idle" && yoppo.eyesOpen) halt();
+    }
+    function halt() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    function run() {
+      if (frame || paused || !visible || !canvas.isConnected) return;
+      last = touched = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+    const wake = () => { touched = performance.now(); run(); };
+    const touches = ["pointerdown", "keydown", "scroll"];
+    for (const type of touches) window.addEventListener(type, wake, { passive: true });
+    const seen = new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (visible) run(); else halt();
+    });
+    seen.observe(canvas);
+    const sized = new ResizeObserver(() => { if (canvas.isConnected) fit(); });
+    sized.observe(canvas);
+    return {
+      play(mood, seconds) { next = { mood, seconds }; run(); },
+      // For a new screen: back to rest at once, then this mood if there is one.
+      reset(mood) {
+        yoppo.reset();
+        next = mood ? { mood } : null;
+        fit();
+        run();
+      },
+      pause(value) { paused = value; if (paused) halt(); else run(); },
+      get mood() { return next ? next.mood : yoppo.mood; },
+      get onStage() { return canvas.isConnected && visible && !paused && !hold(); },
+      halt,
+      destroy() {
+        halt();
+        seen.disconnect();
+        sized.disconnect();
+        for (const type of touches) window.removeEventListener(type, wake);
+      },
+    };
+  }
+  // The sheet waits for the page itself, and is not fetched at all when the visitor saves data.
+  let sheet;
+  function load() {
+    sheet ??= (async () => {
+      if (navigator.connection?.saveData) throw Error("Data saving");
+      if (document.readyState !== "complete") await new Promise(done => window.addEventListener("load", done, { once: true }));
+      const image = new Image();
+      image.src = SHEET;
+      await image.decode();
+      return image;
+    })().catch(error => { sheet = undefined; throw error; });
+    return sheet;
+  }
+  if (!window.IntersectionObserver || !window.ResizeObserver) return;
+  window.yoYoppo = { createYoppo, createStage, load };
 
+  // The postcard. Its pages are rebuilt with innerHTML, so one canvas moves from card to card.
   const app = document.getElementById("app"), audio = document.querySelector("audio");
+  if (!app || !audio) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (!app || !window.IntersectionObserver || !window.ResizeObserver) return;
-  // Screens are rebuilt with innerHTML. One canvas moves from card to card, so there is only ever one WebGL context.
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 2;
   canvas.className = "guide";
   canvas.setAttribute("aria-hidden", "true");
-  let yoppo, sheet, loading, card, waiting, days, fade, welcomed = false, danced = false, hearing = false;
-  let visible = false, frame = 0, last = 0, touched = 0;
+  let stage, card, image, days, fade, asked = false, unable = false, welcomed = false, danced = false, hearing = false;
 
   const covered = () => !!document.querySelector("body > dialog[open]") ||
     !!document.querySelector("yo-departure")?.shadowRoot?.querySelector("dialog")?.open;
-  const onStage = () => !!yoppo && canvas.isConnected && visible && !covered();
-
-  function fit() {
-    const side = Math.min(canvas.clientWidth, canvas.clientHeight);
-    const pixels = Math.round(side * clamp(window.devicePixelRatio || 1, 2, 2.5));
-    if (pixels && pixels !== canvas.width) canvas.width = canvas.height = pixels;
-  }
-  function tick(now) {
-    frame = requestAnimationFrame(tick);
-    const seconds = clamp((now - last) / 1000, 0, .05);
-    last = now;
-    if (covered()) { touched = now; return; }
-    if (waiting) { yoppo.play(waiting); waiting = null; }
-    yoppo.advance(seconds);
-    yoppo.draw();
-    // Nobody has touched the page for a while: hold the pose and spare the battery.
-    if (now - touched > 30000 && yoppo.mood === "idle" && yoppo.eyesOpen) halt();
-  }
-  function halt() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-  }
-  function run() {
-    if (frame || !yoppo || !canvas.isConnected || !visible) return;
-    last = touched = performance.now();
-    frame = requestAnimationFrame(tick);
-  }
   // Still pictures only: the stamped card keeps its approved joyful drawing.
   function still() {
-    halt();
+    stage?.halt();
     fade?.cancel();
     card?.classList.remove("live");
     canvas.remove();
-  }
-  async function load() {
-    if (document.readyState !== "complete") await new Promise(done => window.addEventListener("load", done, { once: true }));
-    const image = new Image();
-    image.src = SHEET;
-    await image.decode();
-    return image;
   }
   function dance(picture) {
     if (danced || covered() || reduced.matches || !picture?.animate) return;
@@ -349,67 +407,57 @@
       if (home) days = count;
       return dance(picture);
     }
-    if (navigator.connection?.saveData) return;
-    if (!sheet) {
-      loading ??= load().then(image => { sheet = image; place(); }, () => { loading = null; });
+    if (!image) {
+      if (!asked) {
+        asked = true;
+        load().then(loaded => { image = loaded; place(); }, () => { asked = false; });
+      }
       return;
     }
-    if (canvas.isConnected) return;
-    const first = !yoppo;
-    try { yoppo ??= createYoppo(canvas, sheet); } catch { yoppo = null; }
-    if (!yoppo) { sheet = null; loading = Promise.resolve(); return; } // No WebGL here: do not try again.
-    yoppo.reset();
-    hearing = false;
-    waiting = null;
+    if (canvas.isConnected || unable) return;
+    // He greets once per visit, then only a newly finished session makes him react.
+    let mood;
     if (home) {
-      // He greets once per visit, then only a newly finished session makes him react.
-      if (!welcomed) waiting = "greeting";
-      else if (count > days) waiting = "encourage";
+      if (!welcomed) mood = "greeting";
+      else if (count > days) mood = "encourage";
       welcomed = true;
       days = count;
     }
+    const first = !stage;
     picture.after(canvas);
+    try { stage ??= createStage(canvas, image, { hold: covered }); } catch { stage = null; }
+    if (!stage) { unable = true; return still(); } // No WebGL here: do not try again.
     card.classList.add("live");
     if (first) fade = picture.animate?.([{ opacity: 1 }, { opacity: 0 }], 220);
-    fit();
-    yoppo.draw();
-    run();
+    hearing = false;
+    stage.reset(mood);
   }
 
   new MutationObserver(place).observe(app, { childList: true });
-  new IntersectionObserver(entries => {
-    visible = entries[entries.length - 1].isIntersecting;
-    if (visible) run(); else halt();
-  }).observe(canvas);
-  new ResizeObserver(() => {
-    if (!yoppo || !canvas.isConnected) return;
-    fit();
-    yoppo.draw();
-  }).observe(canvas);
-  canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); yoppo = null; still(); });
+  canvas.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    still();
+    stage?.destroy();
+    stage = null;
+  });
   canvas.addEventListener("webglcontextrestored", place);
   reduced.addEventListener?.("change", place);
-  for (const type of ["pointerdown", "keydown", "scroll"])
-    window.addEventListener(type, () => { touched = performance.now(); run(); }, { passive: true });
 
   // On the map he says the phrase of the day. In a lesson he listens to the traveller with the learner.
-  audio?.addEventListener("playing", () => {
-    if (!onStage() || yoppo.mood === "encourage") return;
+  audio.addEventListener("playing", () => {
+    if (!stage?.onStage || stage.mood === "encourage") return;
     hearing = true;
-    waiting = null;
-    yoppo.play(card.closest(".trip-map") ? "speaking" : "listening");
-    run();
+    stage.play(card.closest(".trip-map") ? "speaking" : "listening");
   });
-  for (const type of ["pause", "ended", "error", "emptied"]) audio?.addEventListener(type, () => {
-    if (hearing) yoppo?.play("idle");
+  for (const type of ["pause", "ended", "error", "emptied"]) audio.addEventListener(type, () => {
+    if (hearing) stage?.play("idle");
     hearing = false;
   });
   // Right: thumb up. Wrong: he cups his ear, as if to say "let's hear it again". Never sad, never in the way.
   window.yoYoppo.answer = right => {
-    if (!onStage()) return;
+    if (!stage?.onStage) return;
     hearing = false;
-    if (right) yoppo.play("encourage"); else yoppo.play("listening", 2.4);
-    run();
+    if (right) stage.play("encourage"); else stage.play("listening", 2.4);
   };
   place();
 })();
