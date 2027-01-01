@@ -48,6 +48,62 @@ function open(city, db=saved(), options={}) {
 }
 
 for (const city of ["bologne","montevideo"]) {
+  test(city+" all closed prompts have unambiguous touch corrections and no draft text",()=>{
+    const {ctx}=open(city);
+    const {sessions}=ctx.weekData;
+    for (const day of sessions) {
+      for (const [index,step] of day.entries()) {
+        const state={i:day.length,done:true,missed:[index,index],help:{[index]:true},notes:{},text:{}};
+        const items=ctx.yoRecap.collect(city,day,state);
+        if (step.kind==="note") { assert.equal(items.length,0);continue; }
+        assert.equal(items.length,1,step.q);
+        const [{goal,cue,options,correct,wrong}]=items;
+        assert.ok(goal && cue && wrong);
+        assert.equal(new Set(options).size,3);
+        assert.ok(options.includes(correct) && !["A","2"].includes(correct));
+        const normalize=t=>t.normalize("NFD").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+        const accepted=new Set(step.keys.map(normalize));
+        for(const option of options) if(option!==correct) assert.ok(!accepted.has(normalize(option)),cue);
+      }
+    }
+  });
+
+  test(city+" a completed session opens a private recap and a failed retry can be played again",()=>{
+    const data=open(city).ctx.weekData, state=saved(), r=state.log["1-0"];
+    const day=data.sessions[0], first=day[0].keys[0];
+    r.i=day.length; r.missed=[0];r.help={0:true,1:true};
+    r.notes[day.length-1]="SECRET"; r.text[1]="<b>SECRET</b>";
+    const {html,click,db}=open(city,state);
+    click("start:0");
+    assert.match(html(),/Mes erreurs et indices/);
+    assert.doesNotMatch(html(),/SECRET/);
+    assert.equal((html().match(/class="recap-item"/g)||[]).length,2);
+    const after=db();
+    assert.deepEqual(after,{...state,log:{"1-0":{...r,done:true}}});
+    const choose=(word,ok)=>{
+      const all=Array.from(html().matchAll(/data-act="(recap-pick:\d)".*?<span[^>]*>(.*?)<\/span>/g));
+      assert.equal(all.length,3);
+      click(all.find(m=>(m[2]===word)===ok)[1]);
+      assert.ok(html().includes(word));
+      click("recap-next");
+    };
+    click("recap-play");
+    choose(first,false);
+    choose(day[1].keys[0],true);
+    click("recap-retry");
+    choose(first,true);
+    assert.doesNotMatch(html(),/recap-retry/);
+    click("recap-done");
+    assert.match(html(),/Séance suivante/);
+    assert.deepEqual(db(),after);
+    const b=open(city,after,{locked:true});
+    b.ctx.weekData.tickets[1]="u02";
+    b.click("book");
+    b.click("recap:0",true);
+    assert.doesNotMatch(b.html(),/recap-play|recap:0/);
+    assert.deepEqual(b.db(),after);
+  });
+
   test(city+" has 500 distinct entries and all dialogue models have exact tracks",()=>{
     const {ctx}=open(city);
     const d=ctx.weekData, {topics,scene}=ctx.yoPracticeData;
@@ -95,6 +151,7 @@ for (const city of ["bologne","montevideo"]) {
       go("pick"+choice[1]); go("next");
     }
     assert.match(html(),/11 \/ 12/);
+    assert.match(html(),/practice:revisit/);
     go("again"); go("scene");
     for (const {hint,you} of ctx.yoPracticeData.scene.turns) {
       assert.ok(html().includes(hint)); go("model"); assert.ok(html().includes(you)); go("next");
