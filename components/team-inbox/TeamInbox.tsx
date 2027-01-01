@@ -11,6 +11,7 @@ import { teamCopy } from "./copy";
 import { inboxChanged, inboxClient, type Target } from "./client";
 import { Compose } from "./Compose";
 import InboxAlerts from "./InboxAlerts";
+import { InboxPending } from "./InboxPending";
 import { Conversation } from "./Conversation";
 import styles from "./inbox.module.css";
 
@@ -22,7 +23,7 @@ export default function TeamInbox(props: Props) {
   const { locale } = useLocale();
   const lang = props.language ?? locale;
   const c = useMemo(() => teamCopy(lang), [lang]);
-  if (loading) return <p className={styles.state} role="status">{c.loading}</p>;
+  if (loading) return <InboxPending language={lang}><p className={styles.state} role="status">{c.loading}</p></InboxPending>;
   if (!user || user.is_anonymous) return <div className={styles.state}>
     <Link href="/login?next=%2Faccount%2Finbox">{c.login}</Link>
   </div>;

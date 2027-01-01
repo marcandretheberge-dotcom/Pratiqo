@@ -14,6 +14,7 @@ import { buildLoginHrefForProtectedReturn, hasActivePendingTeacherIntentClient }
 import { logAuthFlowDecision } from "@/lib/auth/authFlowDiagnostics";
 import { hasStudentOnboardingConsent } from "@/lib/auth/studentOnboardingConsent";
 import { AppShellLoadingSkeleton } from "@/components/loading/AppSkeletons";
+import { InboxPending } from "./team-inbox/InboxPending";
 
 const LEGAL_PREFIX = "/legal";
 
@@ -61,7 +62,7 @@ export function AuthenticatedShell({ children }: { children: React.ReactNode }) 
 
     // The session arrives before the profile on a fresh navigation. Keep the
     // requested URL (including booking context) while the shell is loading.
-    if (!profileSyncError && shouldDeferShellForRoleHydration(pathname, profileHydrated, role)) return;
+    if ((!profileSyncError || pathname === "/admin/messages") && shouldDeferShellForRoleHydration(pathname, profileHydrated, role)) return;
 
     if (!isResolvedRole(role)) {
       if (
@@ -169,9 +170,11 @@ export function AuthenticatedShell({ children }: { children: React.ReactNode }) 
     return <>{children}</>;
   }
 
-  if (loading) {
-    return <AppShellLoadingSkeleton className="min-h-[60vh]" />;
+  const skeleton = <AppShellLoadingSkeleton className="min-h-[60vh]" />;
+  if (pathname === "/admin/messages" && (loading || (user && !profileHydrated && !isResolvedRole(profile?.role ?? undefined)))) {
+    return <InboxPending failed={profileSyncError}>{skeleton}</InboxPending>;
   }
+  if (loading) return skeleton;
 
   if (!user) {
     return (
@@ -183,7 +186,7 @@ export function AuthenticatedShell({ children }: { children: React.ReactNode }) 
 
   const role = profile?.role as string | undefined;
   if (shouldDeferShellForRoleHydration(pathname, profileHydrated, role)) {
-    return <AppShellLoadingSkeleton className="min-h-[60vh]" />;
+    return skeleton;
   }
 
   return <AppShell>{children}</AppShell>;

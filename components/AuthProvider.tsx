@@ -169,7 +169,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const { row, errorCode } = await loadProfileRow(supabase, u.id, 0);
         if (backgroundSyncRef.current !== syncId) return;
         if (row) {
-          const savedLocation = await loadSavedLocation(supabase, u.id);
+          const savedLocation = row.role === "admin" ? null : await loadSavedLocation(supabase, u.id);
+          if (backgroundSyncRef.current !== syncId) return;
           setProfile(profileFromRow(row, savedLocation));
           setProfileHydrated(true);
           setProfileSyncError(false);
@@ -202,14 +203,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      const syncId = ++backgroundSyncRef.current;
       const { row: existing, errorCode } = await loadProfileRow(supabase, u.id);
+      if (backgroundSyncRef.current !== syncId) return;
 
       if (existing) {
-        const savedLocation = await loadSavedLocation(supabase, u.id);
+        const savedLocation = existing.role === "admin" ? null : await loadSavedLocation(supabase, u.id);
+        if (backgroundSyncRef.current !== syncId) return;
         setProfile(profileFromRow(existing, savedLocation));
         setProfileHydrated(true);
         setProfileSyncError(false);
-        backgroundSyncRef.current += 1;
         logAuthFlowDecision("auth-provider", {
           guard: "profile-sync",
           profileRowPresent: true,
@@ -221,8 +224,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setProfile(fallbackProfile(u));
       setProfileHydrated(false);
       setProfileSyncError(Boolean(errorCode));
-      const syncId = backgroundSyncRef.current + 1;
-      backgroundSyncRef.current = syncId;
       if (!errorCode) {
         void refreshProfileInBackground(u, syncId);
       }
@@ -235,21 +236,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     let alertSession: AlertSession | undefined;
+    let activeId: string | undefined;
     const applySession = (u: User | null, token?: string) => {
       const next = u && !u.is_anonymous && token ? { id: u.id, token } : undefined;
       if (!alertSession || next?.id !== alertSession.id) {
         void reconcileAlertOwner(next?.id ?? null, alertSession).catch(() => {});
       }
       alertSession = next;
+      if (activeId !== u?.id) {
+        setProfile(null);
+        setProfileHydrated(false);
+        setProfileSyncError(false);
+      }
+      activeId = u?.id;
       setUser(u);
       setLoading(false);
-      void syncProfile(u);
+      void syncProfile(u).catch(() => {
+        if (!disposed && activeId === u?.id) setProfileSyncError(true);
+      });
     };
 
     const signingOut = () => { void reconcileAlertOwner(null, alertSession).catch(() => {}); };
     window.addEventListener("pratiqo:signing-out", signingOut);
     let unsubAuth = () => {};
     let disposed = false;
+    let pendingSession: number | undefined;
 
     void (async () => {
       const {
@@ -258,14 +269,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (disposed) return;
       applySession(session?.user ?? null, session?.access_token);
 
-      const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-        applySession(session?.user ?? null, session?.access_token);
+      const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
+        // getSession above already started this profile read. Avoid duplicate
+        // work and keep subsequent database reads outside the auth callback.
+        if (event === "INITIAL_SESSION" && next?.user.id === activeId &&
+            next?.access_token === session?.access_token) return;
+        window.clearTimeout(pendingSession);
+        if (!next) {
+          applySession(null);
+          return;
+        }
+        pendingSession = window.setTimeout(() => {
+          if (!disposed) applySession(next.user, next.access_token);
+        }, 0);
       });
       unsubAuth = () => listener.subscription.unsubscribe();
     })();
 
     return () => {
       disposed = true;
+      backgroundSyncRef.current += 1;
+      window.clearTimeout(pendingSession);
       window.removeEventListener("pratiqo:signing-out", signingOut);
       unsubAuth();
     };
@@ -279,7 +303,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const supabase = getSupabaseClient();
       const { row, errorCode } = await loadProfileRow(supabase, user.id);
       if (row) {
-        const savedLocation = await loadSavedLocation(supabase, user.id);
+        const savedLocation = row.role === "admin" ? null : await loadSavedLocation(supabase, user.id);
+        if (userRef.current?.id !== user.id) return;
         setProfile(profileFromRow(row, savedLocation));
         setProfileHydrated(true);
         setProfileSyncError(false);
@@ -297,7 +322,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const supabase = getSupabaseClient();
     const { row, errorCode } = await loadProfileRow(supabase, u.id);
     if (row) {
-      const savedLocation = await loadSavedLocation(supabase, u.id);
+      const savedLocation = row.role === "admin" ? null : await loadSavedLocation(supabase, u.id);
+      if (userRef.current?.id !== u.id) return false;
       setProfile(profileFromRow(row, savedLocation));
       setProfileHydrated(true);
       setProfileSyncError(false);

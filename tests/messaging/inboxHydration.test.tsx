@@ -22,6 +22,7 @@ function substitute(name: string, exports: object) {
   req.cache[id] = { id, filename: id, loaded: true, exports } as NodeModule;
 }
 substitute("next/navigation", { usePathname: () => pathname, useRouter: () => router });
+substitute("./lib/locale-context", { useLocale: () => ({ locale: "en" }) });
 substitute("./components/AuthProvider", { useAuth: () => auth });
 substitute("./components/AppShell", { AppShell: ({ children }: React.PropsWithChildren) => <main>{children}</main> });
 substitute("./components/loading/AppSkeletons", { AppShellLoadingSkeleton: () => <div role="status" /> });
@@ -35,7 +36,13 @@ test("admin messages wait for role hydration and keep the existing onboarding an
   assert.deepEqual(redirects, []);
   assert.equal(ui.queryByText("Team inbox"), null);
 
-  auth = { ...auth, profile: { role: "admin" }, profileHydrated: true };
+  auth = { ...auth, profileSyncError: true };
+  ui.rerender(shell());
+  assert.deepEqual(redirects, []);
+  assert.ok(ui.getByRole("button", {name: "Try again"}));
+  assert.equal(ui.queryByText("Team inbox"), null);
+
+  auth = { ...auth, profile: { role: "admin" }, profileHydrated: true, profileSyncError: false };
   ui.rerender(shell());
   assert.deepEqual(redirects, []);
   assert.ok(ui.getByText("Team inbox"));
