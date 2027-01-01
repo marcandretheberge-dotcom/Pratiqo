@@ -13,7 +13,7 @@ const base = () => ({
 
 // Exercise the exact public scripts with only the mutable answer controls mocked.
 // No course answers or recordings from later weeks belong in this repository.
-function open(city,src=read(city+"/week.js")) {
+function open(city,src=read(city+"/week.js"),saved,storage) {
   let html="", buttons=[], nodes={}, entries=0;
   const main={
     querySelector:s=>nodes[s]??={},
@@ -21,10 +21,17 @@ function open(city,src=read(city+"/week.js")) {
   };
   const ctx=vm.createContext({window:{},document:{querySelector:s=>s==="main.production"?main:null}});
   for (const script of [src,read("journey.js"),read("production.js")]) vm.runInContext(script,ctx);
-  const data=ctx.window.weekData, db=base();
+  const data=ctx.window.weekData, db=saved||base();
+  let writes=0;
   const B=(act,body)=>'<button data-act="'+act+'">'+body+'</button>';
   const game=ctx.window.yoProduction.create({
-    city,data,db, B,lead:B,line:B,I:x=>x,p:x=>x,esc:x=>x,
+    city,data,db, B,lead:B,line:(key,icon,title,body)=>B(key,title+body),
+    save:saved ? (progress,calendar)=>{
+      assert.equal(progress,false);
+      assert.equal(calendar,false);
+      writes++;
+    } : undefined,
+    currentSave:()=>storage!=="stale" && !(storage==="unavailable" && writes),I:x=>x,p:x=>x,esc:x=>x,
     frame(value) {
       html=value;
       assert.doesNotMatch(html,/<textarea|<input|BROUILLON/);
@@ -44,7 +51,7 @@ function open(city,src=read(city+"/week.js")) {
     assert.equal(game.handle(cmd,arg,week()),true);
   }
   return {
-    data,db,game,click,week,html:()=>html,entries:()=>entries,tiles:()=>buttons,
+    data,db,game,click,week,html:()=>html,entries:()=>entries,writes:()=>writes,tiles:()=>buttons,
     answer:()=>nodes[".answer span"]?.textContent || "",
     full:()=>nodes['[data-act="prod-check"]'].disabled===false,
   };
@@ -162,6 +169,164 @@ for (const city of cities) {
     round(o);
   });
 
+  // The test shuffle keeps tiles in authored order with distractors at the end.
+  // Complete a round without reading the model or taking a hint.
+  function solve(o) {
+    for (const button of o.tiles()) {
+      if (o.full()) break;
+      if (!button.disabled) o.click(button.act);
+    }
+    const answer=o.answer();
+    o.click("prod-check");
+    assert.match(o.html(),/data-reaction="proud"/);
+    assert.ok(o.html().includes("<audio>"+answer+"</audio>"));
+    o.click("prod-next");
+    return answer;
+  }
+
+  test(city+" · recorded scenes rotate before repeating, even across page reloads",()=>{
+    const expected=city==="bologne"?24:12;
+    const db=base(), used=new Set();
+    for(let n=0;n<expected;n+=3) {
+      const o=open(city,undefined,db);
+      o.click("production");
+      for(let i=0;i<3;i++) {
+        const sentence=solve(o);
+        assert.ok(!used.has(sentence));
+        used.add(sentence);
+      }
+      assert.match(o.html(),/3 sur 3 au premier essai/);
+      assert.doesNotMatch(o.html(),/prod-retry/);
+      assert.equal(o.writes(),3);
+    }
+    assert.equal(used.size,expected);
+    assert.equal(db.production[1].length,expected);
+    assert.ok(db.production[1].every(row=>row.length===3 && row.every(Number.isInteger)));
+    const again=open(city,undefined,db);
+    again.click("production");
+    assert.equal(again.answer(),"");
+    for (let i=0;i<3;i++) solve(again);
+    assert.equal(db.production[1].length,expected);
+    const {production,...other}=db;
+    assert.deepEqual(other,base());
+  });
+
+  test(city+" · retry focuses on one missed reply, can shrink to zero and stays local",()=>{
+    const db=base(), o=open(city,undefined,db);
+    o.click("production");
+    solve(o);
+    o.click("prod-hint");
+    const trouble=solve(o);
+    solve(o);
+    assert.match(o.html(),/2 sur 3 au premier essai/);
+    assert.match(o.html(),/Reprendre ma réplique/);
+    assert.equal(o.writes(),3);
+    o.click("prod-retry");
+    assert.match(o.html(),/1 \/ 1/);
+    assert.match(o.html(),/À reprendre/);
+    assert.equal(o.answer(),"");
+    assert.equal(solve(o),trouble);
+    assert.match(o.html(),/1 sur 1 au premier essai/);
+    assert.doesNotMatch(o.html(),/data-act="prod-retry"/);
+    assert.equal(o.writes(),4);
+    const next=open(city,undefined,db);
+    next.click("production");
+    assert.doesNotMatch(next.html(),/À reprendre/);
+    assert.notEqual(solve(next),trouble);
+    assert.ok(db.production[1].every(row=>row[2]===0));
+  });
+
+  test(city+" · persist a mistake immediately, carry it across exit, reserve a fresh turn",()=>{
+    const db=base(), o=open(city,undefined,db);
+    o.click("production");
+    for(const button of [...o.tiles()].reverse()) o.click(button.act);
+    o.click("prod-check");
+    assert.equal(o.writes(),1);
+    const before=JSON.stringify(db);
+    o.game.reset();
+    o.click("prod-check");
+    assert.equal(JSON.stringify(db),before);
+    const resumed=open(city,undefined,db);
+    assert.match(resumed.game.entry(resumed.week()),/dont 1 à reprendre/);
+    resumed.click("production");
+    assert.equal(resumed.answer(),"");
+    assert.match(resumed.html(),/À reprendre/);
+    for(let n=0;n<3;n++){
+      resumed.click("prod-hint");
+      solve(resumed);
+    }
+    assert.equal(db.production[1].filter(row=>row[2]===1).length,3);
+    resumed.click("prod-again");
+    for (let i=0;i<2;i++) {
+      assert.match(resumed.html(),/À reprendre/);
+      solve(resumed);
+    }
+    assert.doesNotMatch(resumed.html(),/À reprendre/);
+    solve(resumed);
+    assert.equal(db.production[1].length,4);
+  });
+
+  test(city+" · completed lesson errors and hints return once, never notes or unrelated answers",()=>{
+    const db=base(), o=open(city,undefined,db);
+    const expected=city==="bologne"?"Sono sotto i portici.":"Estoy en la puerta del Palacio Salvo.";
+    const steps=o.data.sessions;
+    const j=steps.findIndex(steps=>steps.some(s=>s.keys?.[0]===expected));
+    assert.ok(j>=0);
+    const index=steps[j].findIndex(s=>s.keys?.[0]===expected);
+    const r=db.log["1-"+j]={done:false,i:steps[j].length,missed:[index],help:{},notes:{0:"BROUILLON"},text:{0:"BROUILLON"}};
+    o.click("production");
+    assert.doesNotMatch(o.html(),/À reprendre/);
+    o.game.reset();
+    r.done=true;
+    const original=JSON.stringify(db.log);
+    o.click("production");
+    assert.match(o.html(),/À reprendre/);
+    assert.equal(solve(o),expected);
+    assert.equal(original,JSON.stringify(db.log));
+    o.game.reset();
+    o.click("production");
+    assert.doesNotMatch(o.html(),/À reprendre/);
+    const day=(j+1)%5;
+    steps[day]=[{kind:"note",keys:["BROUILLON"]},{kind:"tiles",keys:[expected]}];
+    db.log["1-"+day]={done:true,i:2,missed:[0],help:{1:true}};
+    o.game.reset();
+    o.click("production");
+    assert.match(o.html(),/À reprendre/);
+    assert.equal(solve(o),expected);
+    assert.equal(JSON.stringify(db.production).includes(expected),false);
+  });
+
+  test(city+" · stale, full and unavailable saves keep a session-only retry without overwriting",()=>{
+    for(const kind of ["stale","full","unavailable"]) {
+      const db=base();
+      if(kind==="full") db.buffer="a".repeat(495000);
+      const original=JSON.stringify(db);
+      const o=open(city,undefined,db,kind);
+      o.click("production");
+      o.click("prod-hint");
+      solve(o);
+      solve(o);
+      solve(o);
+      assert.match(o.html(),/fermeture du voyage/);
+      assert.equal(JSON.stringify(db),original);
+      assert.equal(o.writes(),kind==="unavailable"?1:0);
+      o.game.reset();
+      o.click("production");
+      assert.match(o.html(),/À reprendre/);
+    }
+  });
+
+  test(city+" · malformed or unrelated history cannot add a model",()=>{
+    const db=base();
+    db.production={1:[[-1,0,1],[555555,0,1],["BROUILLON",0,1],null,[0,33,1],[0,0,2]],2:[[0,0,1]]};
+    const o=open(city,undefined,db);
+    o.click("production");
+    assert.doesNotMatch(o.html(),/À reprendre/);
+    solve(o);
+    assert.equal(db.production[1].length,1);
+    assert.deepEqual(db.production[2],[[0,0,1]]);
+  });
+
   if (process.env.YO_SEMESTER_ROOT) test(city+" · all 16 on-device stops",()=>{
     const o=open(city,readFileSync(join(process.env.YO_SEMESTER_ROOT,city,"native.js"),"utf8"));
     assert.equal(o.data.weeks.length,16);
@@ -208,7 +373,7 @@ if (process.env.REPLY_BROWSER) test("tap replies from home and the Carnet in bot
     const key="yopratiqo.public."+city+".1";
     await page.addInitScript(([city,key,save])=>{
       localStorage.setItem("yo:departure:v1:"+city,"seen");
-      localStorage.setItem(key,JSON.stringify(save));
+      if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify(save));
     },[city,key,base()]);
     const tap=act=>page.locator('button[data-act="'+act+'"]').first().tap();
     const fit=async()=>{
@@ -242,10 +407,21 @@ if (process.env.REPLY_BROWSER) test("tap replies from home and the Carnet in bot
       await fit();
       await tap("prod-next");
     }
-    assert.equal(await page.locator(".practice-guide").getAttribute("data-reaction"),"joy");
-    await fit();
-    await tap("prod-again");
+    assert.equal(await page.locator(".practice-guide").getAttribute("data-reaction"),"encourage");
+    await tap("prod-retry");
+    assert.equal(await page.locator(".answer span").textContent(),"");
+    assert.match(await page.locator(".production .k").textContent(),/À reprendre/);
+    await page.reload();
     await tap("book");
-    assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),base());
+    assert.match(await page.locator('[data-act="production"]').textContent(),/dont 2 à reprendre/);
+    await tap("production");
+    assert.equal(await page.locator(".answer span").textContent(),"");
+    assert.match(await page.locator(".production .k").textContent(),/À reprendre/);
+    await fit();
+    await tap("book");
+    const {production,...rest}=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+    assert.equal(production[1].length,3);
+    assert.ok(production[1].every(row=>row[2]===1));
+    assert.deepEqual(rest,base());
   });
 });

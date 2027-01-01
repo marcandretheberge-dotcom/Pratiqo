@@ -183,7 +183,7 @@ function currentSave(){
 }
 const recap=window.yoRecap?.create({city:"bologne",data:D,db,save,currentSave,frame,B,I,esc,p,line,lead,player,shuffle,
   retire:(id,word)=>reviews?.retire?.(id,word),enter:()=>{mode="recap"},book});
-const production=window.yoProduction?.create({city:"bologne",data:D,db,frame,B,I,esc,p,line,lead,player,shuffle,
+const production=window.yoProduction?.create({city:"bologne",data:D,db,save,currentSave,frame,B,I,esc,p,line,lead,player,shuffle,
   enter:()=>{mode="production"},book});
 const journey=yoJourney.create({city:'bologne',data:D,db,save,valid:currentSave,home,begin,done,next,B,I,esc,panel,p,img});
 function main(body,page='Voyage',wide=false){
