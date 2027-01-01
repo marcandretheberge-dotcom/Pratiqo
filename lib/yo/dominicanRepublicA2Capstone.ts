@@ -24,7 +24,7 @@
  */
 
 import { lstr } from "@/lib/yo/localize";
-import type { YoLocalizedString } from "@/lib/yo/types";
+import type { YoContentMeta, YoLocalizedString } from "@/lib/yo/types";
 
 // ─── Local content types ────────────────────────────────────────────────
 
@@ -38,6 +38,7 @@ export interface Dom5MissionStop {
 
 /** One of the four DELE/CEFR A2 skill cards in the dashboard. */
 export interface Dom5SkillCard {
+  meta?: YoContentMeta;
   id: string;
   /** Skill key — used by tests + dashboard ordering. */
   skill: "reading" | "listening" | "writing" | "oral";
@@ -73,6 +74,7 @@ export interface Dom5Phrase {
 
 /** Awareness card about Dominican fast / abbreviated speech. */
 export interface Dom5FastSpeechCard {
+  meta?: YoContentMeta;
   id: string;
   title: YoLocalizedString;
   description: YoLocalizedString;
@@ -98,6 +100,7 @@ export interface Dom5DialogueLine {
 
 /** A practical problem dialogue. */
 export interface Dom5Dialogue {
+  meta?: YoContentMeta;
   id: string;
   title: YoLocalizedString;
   scenario: YoLocalizedString;
@@ -106,6 +109,7 @@ export interface Dom5Dialogue {
 
 /** A short Spanish reading text with FR/EN/ES comprehension support. */
 export interface Dom5ReadingText {
+  meta?: YoContentMeta;
   id: string;
   title: YoLocalizedString;
   /** Spanish paragraphs; each is rendered with a per-paragraph audio button. */
@@ -126,6 +130,7 @@ export interface Dom5ReadingText {
 
 /** A guided A2 writing task. */
 export interface Dom5WritingTask {
+  meta?: YoContentMeta;
   id: string;
   title: YoLocalizedString;
   prompt: YoLocalizedString;
@@ -141,6 +146,7 @@ export interface Dom5WritingTask {
 
 /** An oral interaction roleplay card. */
 export interface Dom5RoleplayCard {
+  meta?: YoContentMeta;
   id: string;
   title: YoLocalizedString;
   scene: YoLocalizedString;
@@ -153,6 +159,7 @@ export interface Dom5RoleplayCard {
 
 /** An A2 grammar / language toolbox card. */
 export interface Dom5GrammarCard {
+  meta?: YoContentMeta;
   id: string;
   pattern: string;
   meaning: YoLocalizedString;
@@ -162,6 +169,7 @@ export interface Dom5GrammarCard {
 
 /** Module 5 flashcard. */
 export interface Dom5Flashcard {
+  meta?: YoContentMeta;
   id: string;
   category: YoLocalizedString;
   /** Spanish target — rendered with lang="es". */
@@ -171,6 +179,7 @@ export interface Dom5Flashcard {
 
 /** A multiple-choice quiz question. */
 export interface Dom5QuizQuestion {
+  meta?: YoContentMeta;
   id: string;
   type: YoLocalizedString;
   prompt: YoLocalizedString;
@@ -181,6 +190,7 @@ export interface Dom5QuizQuestion {
 
 /** A round in the final capstone game. */
 export interface Dom5GameRound {
+  meta?: YoContentMeta;
   id: string;
   stop: number;
   scenario: YoLocalizedString;

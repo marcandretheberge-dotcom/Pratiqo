@@ -9,6 +9,7 @@ import type { CourseCatalog, CourseSource, CourseUnit } from "./courseTypes";
 /** Imported by Server Components and offline tooling; clients receive one unit at a time. */
 export const italianCourseUnits: CourseUnit[] = [...units01to06, ...units07to12].map(unit => ({
   ...unit,
+  meta: { cefr: "A1", ...unit.meta },
   cultureStop: italianCultureStops[unit.id],
   ...(unit.id === "u01" ? { midpoint: italianFirstMidpoint, quiz: { ...unit.quiz, mission: italianFirstMission } } : {}),
 }));
