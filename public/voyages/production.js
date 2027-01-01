@@ -46,19 +46,28 @@
     ]
   };
   const size = 3;
+  // Visit transfers must use the same first-stop models as the game.
+  function modelWords(data,text,cue) {
+    if (typeof text!=="string" || typeof cue!=="string" || !cue.trim()) return null;
+    const id=data.audio?.[text];
+    if (!Number.isInteger(id) || !data.tracks?.[id]) return null;
+    const words=text.trim().split(/\s+/);
+    return words.length>=3 && words.length<=8 ? words : null;
+  }
+  function reviewTracks(city,data) {
+    return (scenes[city] || []).filter(([text,,cue])=>modelWords(data,text,cue)).map(([text])=>data.audio[text]);
+  }
   function create({city,data,db,save,currentSave,frame,B,I,esc,p,line,lead,player,shuffle,enter,book}) {
     const lang = city==="bologne" ? "it" : "es";
     const marked = text => '<span lang="'+lang+'">'+esc(text)+'</span>';
-    const recorded = text => Number.isInteger(data.audio?.[text]) && !!data.tracks?.[data.audio[text]];
     const allowed = w => !!w && w===data.weeks[db.week-1] && db.week===w.week &&
       window.yoJourney.validTicket(data,w.week) && (w.week===1 || !!db.seals[w.week-1]) &&
       (!data.tickets?.[w.week] || !!db.log[w.week+"-0"]);
     function items(w) {
       const pool = new Map();
       function add(text,setting,cue) {
-        if (typeof text!=="string" || typeof cue!=="string" || !cue.trim() || !recorded(text)) return;
-        const words = text.trim().split(/\s+/);
-        if (words.length<3 || words.length>8 || pool.has(text)) return;
+        const words = modelWords(data,text,cue);
+        if (!words || pool.has(text)) return;
         pool.set(text,{text,words,setting:setting || w.city,cue});
       }
       if (w.week===1) {
@@ -298,5 +307,5 @@
     }
     return {entry,handle,reset};
   }
-  window.yoProduction={create};
+  window.yoProduction={create,reviewTracks};
 })();

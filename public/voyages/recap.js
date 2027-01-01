@@ -194,6 +194,29 @@
         count>20?"20 cartes à la fois":"De mémoire, sans clavier") :
         p("Prochaine révision le "+stamp(rows[0].card.due),"paper");
     }
+    // Some translations are identical in both languages. Ask for the
+    // meaning in a situation instead of printing the expected word as a cue.
+    const cognates=language==="it"?{
+      "tu":"Comment désignes-tu la personne que tu tutoies ?",
+      "lui":"Quel pronom italien désigne un homme dont on parle ?",
+      "un euro":"Comment lis-tu le prix de 1 € ?",
+      "l’autobus":"Le véhicule de transport en commun qui circule sur la route.",
+      "facile":"Ça se fait sans effort. Quel adjectif emploies-tu ?",
+      "difficile":"Ça demande beaucoup d’efforts. Quel adjectif emploies-tu ?",
+      "un film":"Qu’est-ce que tu vas voir au cinéma ?",
+      "triste":"Comment te sens-tu quand tu as du chagrin ?"
+    }:{
+      "bien":"On te demande comment ça va. Tout va pour le mieux.",
+      "mal":"On te demande comment ça va. Tu ne te sens pas en forme.",
+      "un café":"Commande un espresso en deux mots.",
+      "gris":"Quelle couleur obtiens-tu en mélangeant du blanc et du noir ?",
+      "triste":"Comment te sens-tu quand tu as du chagrin ?"
+    };
+    function reviewCue({cue,correct,step}) {
+      if (!step.kind && Object.hasOwn(cognates,correct) &&
+          cue.toLowerCase().trim()===correct.toLowerCase().trim()) return cognates[correct];
+      return cue;
+    }
     function review() {
       const batch=pending().slice(0,20);
       if (!batch.length) return;
@@ -219,35 +242,137 @@
           return screen("joy",()=>'<h1>Révision terminée</h1>'+calendar()+lead("book","Retour au Carnet"));
         }
         const {item,week,id,source,card}=batch[index];
-        const stillDue=()=>currentSave() && source[id]===card && card.due<=Date.now() &&
-          access(db.week) && (!week || access(week.week));
-        if (!stillDue()) return unavailable();
-        function rate(delta) {
-          if (!stillDue()) return unavailable();
-          const box=Math.max(0,card.box+delta);
+        const {correct,step}=item;
+        const cue=reviewCue(item);
+        const active=expected=>currentSave() && (source===db.cards || source===db.reminders) &&
+          source[id]===expected && access(db.week) && (!week || access(week.week));
+        if (!active(card) || card.due>Date.now()) return unavailable();
+
+        // The first request for help commits a retry before any clue is
+        // shown. Even closing the page at that point cannot restore credit.
+        let assisted;
+        function schedule(passed) {
+          if (!active(card) || card.due>Date.now()) return;
+          const box=passed ? card.box+1 : 0;
           const next=box<intervals.length ? {...card,box,due:Date.now()+intervals[box]*DAY} : null;
+          const retired=db.reviewRetired;
           if (next) source[id]=next;
           else { retire?.(id,source===db.cards); delete source[id]; }
           save(false);
-          if (!currentSave()) {
-            source[id]=card;
-            return unavailable();
-          }
-          screen(delta>0?"proud":"encourage",()=>p("Sur cet appareil","k")+
-            '<h1>'+(next?"Prochaine révision":"Cycle terminé")+'</h1>'+
-            (next?p(stamp(next.due),"paper"):p("Tu as terminé le dernier intervalle de cette carte."))+
+          if (currentSave()) return next; // null means the last interval was earned
+          source[id]=card;
+          if (retired===undefined) delete db.reviewRetired;
+          else db.reviewRetired=retired;
+        }
+        function finish(answer) {
+          if (assisted && !active(assisted)) return unavailable();
+          const right=answer===correct, passed=right && !assisted;
+          const next=assisted || schedule(passed);
+          if (next===undefined) return unavailable();
+          const outcome=passed?"Trouvé sans aide":right?"Trouvé avec un indice":
+            answer===undefined?"Voici la réponse":"À revoir";
+          screen(passed?"proud":"encourage",()=>p(outcome,"k")+p(cue)+
+            (answer!==undefined && !right?p("Ton choix · "+answer,"muted"):"")+
+            '<h1 class="recap-answer">'+marked(item,correct)+'</h1>'+model(item)+
+            (next?p("Prochaine révision le "+stamp(next.due),"paper"):
+              p("Cycle terminé · Tu as réussi la dernière révision.","paper"))+
             lead(action("due-next",()=>{index++;ask();}),index+1===batch.length?"Terminer":"Suite"));
         }
-        function reveal() {
-          if (!stillDue()) return unavailable();
-          screen("encourage",()=>p(item.cue,"k")+'<h1 class="recap-answer">'+marked(item,item.correct)+'</h1>'+
-            model(item)+p("Tu l’avais retrouvé ?")+'<div class="options">'+
-            B(action("due-easy",()=>rate(1)),"Oui, sans aide","choice")+
-            B(action("due-hard",()=>rate(0)),"Avec hésitation","choice")+
-            B(action("due-again",()=>rate(-1)),"Pas encore","choice")+'</div>');
+
+        // Use the lesson's own contrasts first. For standalone words we
+        // draw from the course vocabulary, never the learner's saved text.
+        const words=correct.trim().split(/\s+/u);
+        function choices() {
+          if (item.options?.length>1) return shuffle([...new Set(item.options)]);
+          if (words.length>1) return null;
+          const terms=data.foundations?.flat().map(([,t,fr])=>[t,fr]) ||
+            window.yoPracticeData?.topics?.flatMap(t=>t.pairs) || [];
+          const key=t=>t.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+          const avoid=new Set([correct,...(step.keys||[])].map(key));
+          const translations=new Set([key(item.cue)]);
+          for (const [t,fr] of terms) if (avoid.has(key(t))) translations.add(key(fr));
+          const list=[correct];
+          for (const [t,fr] of shuffle(terms)) {
+            if (/\s/u.test(t) || avoid.has(key(t)) || translations.has(key(fr))) continue;
+            list.push(t);
+            avoid.add(key(t));
+            if (list.length===3) break;
+          }
+          // Older packs can predate the vocabulary list.
+          const fallback=language==="it"?["domani","treno","verde","sempre"]:["mañana","tren","verde","siempre"];
+          for (const t of fallback) {
+            if (list.length===3) break;
+            if (!avoid.has(key(t))) list.push(t);
+          }
+          return shuffle(list);
         }
-        screen("thinking",()=>p(item.goal,"k")+'<h1 class="q">'+esc(item.cue)+'</h1>'+audio(item,week)+
-          p("Pense à ta réponse ou dis-la à voix haute.")+lead(action("due-show",reveal),"Voir la réponse"));
+        const options=choices();
+        function wordBank() {
+          // Two tiles alone either show the solution or simply need reversing.
+          const extras=language==="it"?["di","la","un","con","per"]:["de","la","un","con","por"];
+          const filler=shuffle(extras.filter(t=>!words.includes(t)))[0];
+          const tiles=shuffle(words.length<=2 ? [...words,filler] : words);
+          const at=tiles.findIndex((_,i)=>words.every((word,j)=>tiles[i+j]===word));
+          if (at>=0) {
+            const other=tiles.findIndex(t=>t!==tiles[at]);
+            if (other>=0) [tiles[at],tiles[other]]=[tiles[other],tiles[at]];
+          }
+          return tiles;
+        }
+        const bank=options?[]:wordBank(), picked=[];
+        const complete=()=>picked.length===words.length;
+        const assembled=()=>picked.map(i=>bank[i]).join(" ");
+        function refresh() {
+          const reply=document.querySelector("main.recap .reply");
+          if (!reply) return;
+          reply.querySelector(".answer span").textContent=assembled();
+          reply.querySelector(".count").textContent=picked.length+" / "+words.length+" mots";
+          reply.querySelectorAll(".bank button").forEach((b,i)=>b.disabled=complete() || picked.includes(i));
+          reply.querySelector('[data-act="due-undo"]').disabled=!picked.length;
+          reply.querySelector('[data-act="due-check"]').disabled=!complete();
+        }
+        function build() {
+          return '<div class="reply"><div class="answer"><span lang="'+language+'" aria-live="polite"></span>'+
+            B(action("due-undo",()=>{ picked.pop(); refresh(); }),I("Undo2"),"","Retirer le dernier mot")+'</div>'+
+            '<div class="bank">'+bank.map((word,i)=>B(action("due-word:"+i,()=>{
+              if (complete() || picked.includes(i)) return;
+              picked.push(i);
+              refresh();
+            }),marked(item,word),"choice")).join("")+'</div><small class="count"></small>'+
+            lead(action("due-check",()=>{
+              if (!complete()) return;
+              const answer=assembled();
+              const matches=t=>t.trim().split(/\s+/u).join(" ")===answer;
+              finish(matches(correct) || step.keys?.some(matches) ? correct : answer);
+            }),"Vérifier","Check")+'</div>';
+        }
+        function hint() {
+          assisted=schedule(false);
+          if (!assisted) return unavailable();
+          question();
+        }
+        function clue() {
+          if (!options) return "Premier mot · "+words[0];
+          const other=options.filter(t=>t!==correct);
+          let start="";
+          for (const character of correct) {
+            start+=character;
+            if (!other.some(t=>t.startsWith(start))) break;
+          }
+          return start===correct ? "Cherche « "+correct+" »." : "Début de la réponse · "+start+"…";
+        }
+        function question() {
+          screen(assisted?"encourage":"thinking",()=>p(item.goal,"k")+'<h1 class="q">'+esc(cue)+'</h1>'+
+            audio(item,week)+
+            (assisted?p(clue()+" Cette carte reviendra demain.","paper"):p(options?"Choisis la réponse.":bank.length>words.length?"Forme la réponse. Un mot est en trop.":"Remets les mots dans l’ordre.","muted"))+
+            (options?'<div class="options">'+options.map((text,i)=>
+              B(action("due-pick:"+i,()=>finish(text)),marked(item,text),"choice")).join("")+'</div>':build())+
+            (assisted?"":p("Avec de l’aide, tu reverras cette carte demain.","small")+
+              B(action("due-hint",hint),"Voir un indice","second"))+
+            B(action("due-show",()=>finish()),"Voir la réponse","link"));
+          if (!options) refresh();
+        }
+        question();
       }
       ask();
     }
@@ -313,7 +438,7 @@
     function handle(cmd,arg,w) {
       if(cmd==="review") { review(); return true; }
       if(cmd.startsWith("due-")) {
-        if(arg===undefined) actions?.get(cmd)?.();
+        actions?.get(arg===undefined?cmd:cmd+":"+arg)?.();
         return true;
       }
       if(cmd==="recap") {

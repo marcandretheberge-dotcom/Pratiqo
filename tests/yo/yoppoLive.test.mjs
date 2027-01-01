@@ -6,6 +6,7 @@ import send from "next/dist/compiled/send/index.js";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
+import { guestSaveKey, seedGuestVisit } from "./journeyVisitFixture.mjs";
 
 // The moving Yoppo in both courses: when he reacts, and when the still picture must stay.
 const engine = process.env.REPLY_BROWSER === "webkit" ? webkit : chromium;
@@ -25,8 +26,10 @@ test("Yoppo reacts on postcards and in practice", async t => {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const origin = "http://127.0.0.1:" + server.address().port;
-  const browser = await engine.launch(engine === webkit ? {} : {
-    executablePath: !existsSync(engine.executablePath()) && existsSync(chrome) ? chrome : undefined,
+  const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH ||
+    (engine === chromium && !existsSync(engine.executablePath()) && existsSync(chrome) ? chrome : undefined);
+  const browser = await engine.launch(engine === webkit ? { executablePath } : {
+    executablePath,
     // Test machines have no graphics card.
     args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"],
   });
@@ -39,9 +42,10 @@ test("Yoppo reacts on postcards and in practice", async t => {
     page.on("request", r => { if (r.url().includes("yoppo-live")) sheets.push(r.url().split("/").pop()); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     page.setDefaultTimeout(15000);
-    await page.addInitScript(([city, db, film]) => {
+    await seedGuestVisit(page);
+    await page.addInitScript(([city, db, film, key]) => {
       if (!film) localStorage.setItem("yo:departure:v1:" + city, "seen");
-      if (db && !localStorage.getItem("yopratiqo.public." + city + ".1")) localStorage.setItem("yopratiqo.public." + city + ".1", JSON.stringify(db));
+      if (db && !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(db));
       window.moods = [];
       window.noted = 0;
       window.contexts = new Set();
@@ -53,7 +57,7 @@ test("Yoppo reacts on postcards and in practice", async t => {
         if (context && type.startsWith("webgl")) window.contexts.add(context);
         return context;
       };
-    }, [city, db, film]);
+    }, [city, db, film, guestSaveKey(city)]);
     if (init) await page.addInitScript(init);
     await page.goto(origin + "/voyages/" + city + "/index.html");
     return {

@@ -95,9 +95,17 @@ async function open(server, city, { owner = alice, native = false, storage = new
     assert.ok(has(act), city + " missing action " + act);
     for (const handler of events.click) handler({ target: { closest: () => ({ isConnected: true, dataset: { act } }) } });
   }
+  const first = [...context.yoPracticeData.topics[0].pairs[0]];
+  function pick(answer, correct = true) {
+    const options = [...root.innerHTML.matchAll(/<button\b[^>]*data-act="(due-pick:\d+)"[^>]*>([\s\S]*?)<\/button>/g)]
+      .map(([, act, body]) => ({ act, text: body.replace(/<[^>]+>/g, "").trim() }));
+    assert.ok(options.length >= 2);
+    assert.equal(options.filter(o => o.text === answer).length, 1);
+    click(options.find(o => (o.text === answer) === correct).act);
+    assert.ok(has("due-next") && root.innerHTML.includes(answer));
+  }
   return {
-    network, requests, has, click, data: context.weekData, html: () => root.innerHTML,
-    first: [...context.yoPracticeData.topics[0].pairs[0]],
+    network, requests, has, click, first, pick, data: context.weekData, html: () => root.innerHTML,
     state: () => JSON.parse(storage.get(key) ?? "null"),
     async reconnect() {
       network.offline = false;
@@ -112,7 +120,7 @@ async function open(server, city, { owner = alice, native = false, storage = new
       }
       await tick();
     },
-    rate(grade) { click("review"); click("due-show"); click("due-" + grade); },
+    reviewWord(correct = true) { click("review"); pick(first[0], correct); },
   };
 }
 
@@ -131,7 +139,7 @@ for (const [city, destination] of Object.entries(cities)) {
     assert.deepEqual(phone.state().cards, { [term]: { box: 0, due: NOW, fr } });
     assert.deepEqual(phone.state().log, {});
     phone.network.offline = true;
-    phone.rate("easy");
+    phone.reviewWord();
     await phone.flush();
     const due = NOW + 3 * DAY;
     assert.deepEqual(phone.state().cards[term], { box: 1, due, fr });
@@ -143,6 +151,33 @@ for (const [city, destination] of Object.entries(cities)) {
     assert.deepEqual(web.state().reviewSync.v1, [2, 1, due]);
     assert.deepEqual(web.state().log, local.log);
     assert.deepEqual(web.state().cards["local-only"], local.cards["local-only"]);
+  });
+
+  test(city + " assistance syncs tomorrow before a reply and cannot retire the card after the acknowledgement", async () => {
+    const server = endpoint(), remote = server.deck(alice, destination);
+    remote.set("v1", [8, 6, NOW]);
+    const phone = await open(server, city, { native: true });
+    const web = await open(server, city);
+    const [term, fr] = web.first;
+    web.click("review");
+    web.click("due-hint");
+    assert.ok(!web.has("due-next"));
+    const reset = { box: 0, due: NOW + DAY, fr };
+    assert.deepEqual(web.state().cards[term], reset);
+    await web.flush();
+    assert.deepEqual(web.requests.at(-1).changes, [["v1", 8, 0, NOW + DAY]]);
+    assert.deepEqual(remote.get("v1"), [9, 0, NOW + DAY]);
+    await phone.reconnect();
+    assert.deepEqual(phone.state().cards[term], reset);
+    assert.ok(!phone.has("review"));
+    const before = web.requests.length;
+    web.pick(term);
+    await web.flush();
+    assert.equal(web.requests.length, before);
+    assert.deepEqual(web.state().cards[term], reset);
+    assert.deepEqual(web.state().reviewRetired, []);
+    assert.deepEqual(web.state().log, {});
+    assert.deepEqual(remote.get("v1"), [9, 0, NOW + DAY]);
   });
 
   test(city + " a first-week edition 0 reminder can retire on a second device without awarding lesson credit", async () => {
@@ -161,9 +196,8 @@ for (const [city, destination] of Object.entries(cities)) {
     const web = await open(server, city);
     assert.deepEqual(web.state().reminders, { "1-0-0": { box: 6, due: NOW, remote: 0 } });
     web.click("review");
-    web.click("due-show");
+    web.pick(source[0].keys[0]);
     assert.ok(web.html().includes(source[0].keys[0]));
-    web.click("due-easy");
     assert.deepEqual(web.state().reviewRetired, [id]);
     await web.flush();
     assert.deepEqual(web.requests.at(-1).changes, [[id, 1, 7, 0]]);
@@ -186,10 +220,10 @@ test("server revisions settle a stale offline edit and a lost acknowledgement wi
   const web = await open(server, "bologne", { storage });
   const phone = await open(server, "bologne", { native: true });
   web.network.offline = true;
-  web.rate("again");
+  web.reviewWord(false);
   await web.flush();
   phone.network.loseReply = true;
-  phone.rate("easy");
+  phone.reviewWord();
   await phone.flush();
   const due = NOW + 7 * DAY;
   assert.deepEqual(deck.get("v1"), [5, 2, due]);
@@ -213,7 +247,8 @@ test("guest saves, account switches and the same card number in two journeys sta
   server.deck(bob, "it").set("v1", [3, 2, NOW + DAY]);
   const aliceIt = await open(server, "bologne", { storage });
   const aliceUy = await open(server, "montevideo", { storage });
-  aliceIt.rate("hard");
+  aliceIt.click("review");
+  aliceIt.click("due-show");
   aliceIt.network.owner = bob;
   await aliceIt.flush();
   const bobIt = await open(server, "bologne", { owner: bob, storage });
@@ -234,7 +269,7 @@ test("a late reply cannot overwrite work saved by another tab", async () => {
   const web = await open(server, "bologne", { storage });
   let release;
   web.network.respond = value => new Promise(resolve => { release = () => resolve(value); });
-  web.rate("easy");
+  web.reviewWord();
   const saving = web.flush();
   await tick();
   const newer = { ...web.state(), muted: false, pairs: { 1: NOW } };
@@ -286,5 +321,33 @@ for (const native of [false,true]) {
     await learner.reconnect();
     assert.deepEqual(server.deck(alice,"it").get("v1"),[1,0,NOW]);
     assert.equal(learner.state().reviewSync.v1[0],1);
+  });
+}
+
+for (const [city, destination] of Object.entries(cities)) {
+  test(city + " a simulated login changes the visible challenge history and keeps the guest's four rounds separate", async () => {
+    const server = endpoint(), storage = new Map();
+    const practice = { v: 1, sets: [0], rounds: [0, 7, 14, 30].map((d, i) => ({
+      at: NOW - (30 - d) * DAY,
+      answers: i ? [true, false] : [true, false, true, true, false, true],
+    })) };
+    const guestDb = { ...fresh(), practice };
+    const guest = await open(server, city, { owner: null, storage, seed: guestDb });
+    assert.deepEqual(guest.state().practice, practice);
+    assert.equal(guest.requests.length, 0);
+    server.deck(alice, destination).set("v1", [1, 0, NOW]);
+    const account = await open(server, city, { storage });
+    assert.equal(account.state().practice, undefined);
+    account.reviewWord();
+    await account.flush();
+    assert.deepEqual(server.deck(alice, destination).get("v1"), [2, 1, NOW + 3 * DAY]);
+    assert.equal(account.state().practice, undefined);
+    assert.ok(account.requests.every(request => !JSON.stringify(request).includes("answers")));
+    const returned = await open(server, city, { owner: null, storage });
+    assert.deepEqual(returned.state(), guestDb);
+    assert.equal(returned.requests.length, 0);
+    const sameAccount = await open(server, city, { storage });
+    assert.equal(sameAccount.state().cards[account.first[0]].box, 1);
+    assert.equal(sameAccount.state().practice, undefined);
   });
 }

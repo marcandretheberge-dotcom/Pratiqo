@@ -3,8 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { guestSaveKey, localJourneyOrigin, seedGuestVisit } from "./journeyVisitFixture.mjs";
 
-const origin = "https://pratiqo.test";
+let origin;
 const asset = path => fileURLToPath(new URL("../../public" + path, import.meta.url));
 const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
@@ -24,8 +25,9 @@ function progress(city, days, stamped) {
 }
 
 test("shared passport shows real sessions, responses and earned stamps", async t => {
+  origin = await localJourneyOrigin(t);
   const browser = await chromium.launch({
-    executablePath: !existsSync(chromium.executablePath()) && existsSync(chrome) ? chrome : undefined,
+    executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || (!existsSync(chromium.executablePath()) && existsSync(chrome) ? chrome : undefined),
   });
   t.after(() => browser.close());
   for (const [city, width, height, days, stamped] of [
@@ -48,9 +50,10 @@ test("shared passport shows real sessions, responses and earned stamps", async t
           const path = asset(url.pathname);
           return existsSync(path) ? route.fulfill({ path }) : route.abort();
         });
-        const key = "yopratiqo.public." + city + ".1";
         const saved = progress(city, days, stamped);
         const previousStamps=width===375?["Palacio Salvo","Mercado del Puerto","Teatro Solís"]:[];
+        const key = previousStamps.length ? "yopratiqo.public." + city + ".1" : guestSaveKey(city);
+        if (!previousStamps.length) await seedGuestVisit(page);
         await page.addInitScript(([k, value, stamps]) => {
           localStorage.setItem(k, JSON.stringify(value));
           if(stamps.length)window.semesterHost={

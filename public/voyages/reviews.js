@@ -31,7 +31,9 @@
         signal:controller.signal,keepalive:text.length<60000});
       if(response.status===401||response.status===403||response.status===409)throw Error("account_changed");
       if(!response.ok&&response.status!==428)throw Error("Unavailable");
-      return await response.json();
+      const reply=await response.json();
+      if(response.status===428&&reply?.consentRequired!==true)throw Error("Consent required");
+      return reply;
     } finally { clearTimeout(timer); }
   }
   function connect(destination,native) {
@@ -42,11 +44,18 @@
     }
     // A cookie name is only a hint. Never infer ownership from the previous
     // browser user, a URL, or the contents of the unscoped guest save.
-    if(!/(?:^|;\s*)sb-[^=;]+-auth-token(?:\.\d+)?=/.test(document.cookie||""))return null;
+    let cookies;
+    try { cookies=document.cookie||""; } catch { return null; }
+    if(!/(?:^|;\s*)sb-[^=;]+-auth-token(?:\.\d+)?=/.test(cookies))return null;
     return post({destination}).then(reply=>{
       const scope=reply.scope;
       check(reply,destination,scope);
-      return {destination,scope,initial:reply,send:changes=>post({destination,scope,changes})};
+      async function confirm() {
+        const current=await post({destination,scope,changes:[]});
+        check(current,destination,scope);
+        if(current.consentRequired===true)throw Error("Consent required");
+      }
+      return {destination,scope,initial:reply,confirm,send:changes=>post({destination,scope,changes})};
     }).catch(()=>({unavailable:true}));
   }
 

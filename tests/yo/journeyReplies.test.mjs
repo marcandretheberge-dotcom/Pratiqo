@@ -6,6 +6,7 @@ import send from "next/dist/compiled/send/index.js";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
+import { advancePracticeClock, guestSaveKey, seedGuestVisit } from "./journeyVisitFixture.mjs";
 
 const engine = process.env.REPLY_BROWSER === "webkit" ? webkit : chromium;
 const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
@@ -31,12 +32,13 @@ test("first exchanges in both journeys", async t => {
   t.after(() => server.close());
   const origin = "http://127.0.0.1:" + server.address().port;
   const browser = await engine.launch({
-    executablePath: engine === chromium && !existsSync(engine.executablePath()) && existsSync(chrome) ? chrome : undefined,
+    executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH ||
+      (engine === chromium && !existsSync(engine.executablePath()) && existsSync(chrome) ? chrome : undefined),
   });
   t.after(() => browser.close());
   for (const city of ["montevideo", "bologne"]) {
     const es = city === "montevideo";
-    const key = "yopratiqo.public." + city + ".1";
+    const key = guestSaveKey(city);
     const url = origin + "/voyages/" + city + "/index.html";
     async function open(t, start, width = 390) {
       const errors = [];
@@ -47,6 +49,7 @@ test("first exchanges in both journeys", async t => {
       t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
       page.setDefaultTimeout(5000);
       page.on("pageerror", e => errors.push(e.message));
+      await seedGuestVisit(page);
       await page.addInitScript(([key, i]) => {
         if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
           week: 1, muted: true, cards: {}, tests: {}, seals: {},
@@ -121,7 +124,7 @@ test("first exchanges in both journeys", async t => {
       assert.equal(await page.locator('[data-act="practice:start"]').count(),0);
       const start = await page.evaluate(k => JSON.parse(localStorage.getItem(k)).practice.rounds[0].at, key);
       const day = 86400000;
-      await page.clock.setFixedTime(new Date(start + 7*day));
+      await advancePracticeClock(page, start + 7*day);
       await page.reload();
       await act("book");
       await act("vocabulary");
