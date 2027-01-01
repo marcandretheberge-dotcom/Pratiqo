@@ -1,5 +1,5 @@
-// The still Yoppo of the welcome questions: the approved resting pose, cropped to the square his moving version
-// uses there (VIEW in components/yo/onboarding/YoppoStage.tsx). Run: node tools/yoppo-live/welcome.mjs
+// The still Yoppo of the welcome questions: the approved resting pose, at the size and place of his moving version
+// (VIEW in components/yo/onboarding/YoppoStage.tsx, which is 1.2 times wider). Run: node tools/yoppo-live/welcome.mjs
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 

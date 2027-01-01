@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
-/** What Yoppo does now. Each gesture plays once, then he returns to rest by himself. */
-export type YoppoMood = "idle" | "greeting" | "encourage" | "listening" | "celebrate";
+/** What Yoppo does now. Each gesture plays once, then he returns to rest by himself. Only "thinking" is held. */
+export type YoppoMood = "idle" | "greeting" | "encourage" | "thinking" | "joy";
 type Stage = {
   readonly mood: YoppoMood;
-  play(mood: YoppoMood, seconds?: number): void;
+  play(mood: YoppoMood): void;
   pause(value: boolean): void;
   destroy(): void;
 };
@@ -18,8 +18,9 @@ type Engine = {
 declare global { interface Window { yoYoppo?: Engine } }
 
 const ENGINE = "/voyages/yoppo-live.js";
-// The square of the drawing shown here: left, top, size. tools/yoppo-live/welcome.mjs crops the still picture alike.
-const VIEW = [88, 0, 1005];
+// The square of the drawing shown by the canvas: left, top, size. The still picture shows the middle of it, without
+// the room his raised arms need: see tools/yoppo-live/welcome.mjs and the 120% in yoppoJournal.css.
+const VIEW = [-12.5, 0, 1206];
 
 let engine: Promise<Engine> | undefined;
 /** The journeys' own engine, fetched once per visit. A failed download can be tried again on the next screen. */
@@ -83,7 +84,7 @@ export function YoppoStage({ mood, turn, animated, paused, onLive }: {
     greeted.current = true;
     // Several quick answers make one thumb up, not a restless one.
     if (next !== "idle" && yoppo.mood === next) return;
-    yoppo.play(next, next === "listening" ? 1.8 : undefined);
+    yoppo.play(next);
   }, [live, mood, turn]);
 
   return <div className="yj-figure" aria-hidden="true" data-journal-figure data-live={live || undefined}>

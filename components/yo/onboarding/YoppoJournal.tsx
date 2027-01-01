@@ -31,9 +31,8 @@ function JournalScene({ entry = blank, step, locale, interactive = false }: {
   const [live, setLive] = useState(false);
   const reduceMotion = useMapReducedMotion();
   const copy = motionLabels[locale];
-  // A thumb up after a quiz answer would say "right". There, he only listens for the next one.
-  const answered: YoppoMood = step === "check" ? "listening" : "encourage";
-  const mood: YoppoMood = step === "result" ? "celebrate" : entry.label ? answered : "greeting";
+  // A thumb up after a quiz answer would say "right". There, he thinks along with the learner instead.
+  const mood: YoppoMood = step === "result" ? "joy" : step === "check" ? "thinking" : entry.label ? "encourage" : "greeting";
 
   return <div className="yj-scene" data-paused={paused || undefined}>
     <YoppoStage mood={mood} turn={entry.number} animated={interactive && !reduceMotion} paused={paused} onLive={setLive}/>

@@ -9,21 +9,32 @@
   const PIECES = {
     "head": { x: 302, y: 90, w: 678, h: 613, ax: 2, ay: 2, sw: 407, sh: 368 },
     "body": { x: 367, y: 550, w: 673, h: 599, ax: 2, ay: 373, sw: 404, sh: 360 },
-    "right-ear": { x: 717, y: 490, w: 286, h: 313, ax: 412, ay: 2, sw: 172, sh: 188 },
-    "right-idle": { x: 728, y: 703, w: 158, h: 298, ax: 587, ay: 2, sw: 95, sh: 179 },
-    "left-idle": { x: 272, y: 707, w: 157, h: 272, ax: 685, ay: 2, sw: 95, sh: 164 },
-    "left-wave": { x: 162, y: 508, w: 280, h: 252, ax: 409, ay: 373, sw: 168, sh: 152 },
-    "left-thumb": { x: 220, y: 569, w: 223, h: 241, ax: 580, ay: 373, sw: 134, sh: 145 },
-    "eye-r": { x: 656, y: 423, w: 130, h: 141, ax: 412, ay: 193, sw: 78, sh: 85 },
-    "eye-l": { x: 403, y: 400, w: 119, h: 137, ax: 717, ay: 373, sw: 72, sh: 83 },
-    "mouth": { x: 501, y: 544, w: 143, h: 98, ax: 493, ay: 193, sw: 86, sh: 59 },
-    "smile": { x: 488, y: 540, w: 174, h: 70, ax: 409, ay: 528, sw: 105, sh: 42 },
-    "brow-r": { x: 694, y: 361, w: 76, h: 54, ax: 587, ay: 184, sw: 46, sh: 33 },
-    "brow-l": { x: 447, y: 339, w: 75, h: 48, ax: 636, ay: 184, sw: 45, sh: 29 },
-    "shut-r": { x: 664, y: 496, w: 116, h: 38, ax: 685, ay: 169, sw: 70, sh: 23 },
-    "shut-l": { x: 410, y: 473, w: 108, h: 36, ax: 580, ay: 521, sw: 65, sh: 22 },
+    "right-up": { x: 723, y: 467, w: 369, h: 378, ax: 412, ay: 2, sw: 222, sh: 227 },
+    "right-ear": { x: 717, y: 490, w: 286, h: 313, ax: 409, ay: 373, sw: 172, sh: 188 },
+    "left-up": { x: 161, y: 459, w: 292, h: 304, ax: 584, ay: 373, sw: 176, sh: 183 },
+    "right-idle": { x: 728, y: 703, w: 158, h: 298, ax: 637, ay: 2, sw: 95, sh: 179 },
+    "left-idle": { x: 272, y: 707, w: 157, h: 272, ax: 409, ay: 564, sw: 95, sh: 164 },
+    "left-wave": { x: 162, y: 508, w: 280, h: 252, ax: 584, ay: 559, sw: 168, sh: 152 },
+    "left-thumb": { x: 220, y: 569, w: 223, h: 241, ax: 2, ay: 736, sw: 134, sh: 145 },
+    "left-chin": { x: 313, y: 590, w: 201, h: 238, ax: 139, ay: 736, sw: 121, sh: 143 },
+    "right-heart": { x: 570, y: 702, w: 256, h: 185, ax: 412, ay: 232, sw: 154, sh: 111 },
+    "left-open": { x: 178, y: 659, w: 273, h: 158, ax: 263, ay: 736, sw: 164, sh: 95 },
+    "left-strap": { x: 379, y: 698, w: 103, h: 156, ax: 569, ay: 232, sw: 62, sh: 94 },
+    "look-r": { x: 652, y: 419, w: 135, h: 146, ax: 637, ay: 184, sw: 81, sh: 88 },
+    "eye-r": { x: 656, y: 423, w: 130, h: 141, ax: 430, ay: 736, sw: 78, sh: 85 },
+    "look-l": { x: 404, y: 397, w: 124, h: 140, ax: 511, ay: 736, sw: 75, sh: 84 },
+    "eye-l": { x: 403, y: 400, w: 119, h: 137, ax: 507, ay: 564, sw: 72, sh: 83 },
+    "laugh": { x: 489, y: 531, w: 178, h: 134, ax: 589, ay: 736, sw: 107, sh: 81 },
+    "mouth": { x: 501, y: 544, w: 143, h: 98, ax: 699, ay: 736, sw: 86, sh: 59 },
+    "joy-r": { x: 643, y: 443, w: 141, h: 70, ax: 263, ay: 834, sw: 85, sh: 42 },
+    "smile": { x: 488, y: 540, w: 174, h: 70, ax: 589, ay: 820, sw: 105, sh: 42 },
+    "joy-l": { x: 400, y: 428, w: 130, h: 62, ax: 637, ay: 275, sw: 78, sh: 38 },
+    "brow-r": { x: 694, y: 361, w: 76, h: 54, ax: 735, ay: 2, sw: 46, sh: 33 },
+    "brow-l": { x: 447, y: 339, w: 75, h: 48, ax: 351, ay: 834, sw: 45, sh: 29 },
+    "shut-r": { x: 664, y: 496, w: 116, h: 38, ax: 412, ay: 346, sw: 70, sh: 23 },
+    "shut-l": { x: 410, y: 473, w: 108, h: 36, ax: 485, ay: 346, sw: 65, sh: 22 },
   };
-  const SHEET_W = 794, SHEET_H = 736;
+  const SHEET_W = 794, SHEET_H = 884;
   // The square of pose space shown on the canvas: left, top, size. On the postcard, Yoppo keeps the size and
   // place he has in carte.webp.
   const VIEW = [-27, -11, 1275];
@@ -108,7 +119,11 @@
       tilt: spring(120, .55), nod: spring(230, .52), lean: spring(90, .6), squash: spring(420, .42),
       tuft: spring(150, .24), ears: spring(260, .22), brows: spring(260, .7), mouth: spring(520, .75), bag: spring(130, .3), hop: spring(1400, .8),
     };
-    let t = 0, mood = "idle", since = 0, limit = Infinity, done = {}, raised = "left-wave";
+    let t = 0, mood = "idle", since = 0, limit = Infinity, done = {};
+    // The drawing each raised hand uses, and the one the present mood asks for.
+    let left = "left-wave", right = "right-ear", nextLeft = left, nextRight = right;
+    // The eyes: open, looking up, or closed in a smile. They only change behind a blink.
+    let eyes = "open", nextEyes = eyes, grin = false;
     let blinkAt = 1.6, blinkStart = -9, lid = 0;
 
     const relax = () => { for (const k of ["left", "right", "tilt", "nod", "lean", "squash", "brows", "mouth", "hop"]) s[k].to = 0; };
@@ -116,16 +131,16 @@
       mood = next; since = t; limit = seconds; done = {};
       canvas.dataset.mood = next;
       if (next === "idle") relax();
-      // The drawing of the raised hand never changes while it is in the air.
-      if (s.left.x < .25) {
-        if (next === "greeting" || next === "celebrate") raised = "left-wave";
-        if (next === "encourage") raised = "left-thumb";
-      }
+      nextLeft = { greeting: "left-wave", celebrate: "left-wave", encourage: "left-thumb", thinking: "left-chin", joy: "left-up", retry: "left-open" }[next] || nextLeft;
+      nextRight = { listening: "right-ear", joy: "right-up", proud: "right-heart" }[next] || nextRight;
+      nextEyes = { thinking: "up", joy: "smiling", proud: "smiling" }[next] || "open";
+      if (next !== "idle") grin = next === "joy";
     }
     // Back to rest at once, for a new screen.
     function reset() {
       play("idle");
       for (const k of Object.values(s)) k.x = k.v = k.to = 0;
+      eyes = "open";
     }
     function act() {
       const e = t - since;
@@ -181,6 +196,46 @@
         const beat = e % 2.3; // Small nods: he follows what he hears.
         s.nod.to = e > .9 && beat > 1.2 && beat < 1.36 ? 11 : 0;
         if (e > limit) play("idle");
+      } else if (mood === "thinking") {
+        // A paw on the chin and a look up, for as long as the learner needs.
+        if (e < .10) { s.squash.to = -.02; s.right.to = s.mouth.to = 0; }
+        at("up", .08, () => { s.squash.to = 0; s.left.to = 1; s.brows.to = .75; s.lean.to = -5; });
+        if (e > .08) s.tilt.to = -2.6 + Math.sin(e * 1.15) * 1.7;
+        const beat = e % 3.1; // A little "hmm" now and then.
+        s.nod.to = e > 1 && beat > 1.3 && beat < 1.44 ? 7 : 0;
+        if (e > limit) play("idle");
+      } else if (mood === "joy") {
+        const hop = (from, to, height) => e > from && e < to ? 4 * height * (e - from) * (to - e) / (to - from) ** 2 : 0;
+        if (e < .15) s.squash.to = -.07;
+        at("up", .14, () => {
+          s.squash.to = .025; s.squash.v += .35; s.left.to = s.right.to = s.brows.to = s.mouth.to = 1; s.tilt.to = 2.4;
+        });
+        s.hop.to = hop(.16, .58, 62) + hop(.70, 1.04, 40);
+        at("land1", .58, () => { s.squash.to = -.055; });
+        at("up2", .69, () => { s.squash.to = .015; s.tilt.to = -2.4; });
+        at("land2", 1.04, () => { s.squash.to = -.035; });
+        at("stand", 1.16, () => { s.squash.to = 0; });
+        if (e > 1.1 && e < 2) s.tilt.to = Math.sin((e - 1.1) * 7) * 2.2;
+        if (e > .45 && e < 2) s.hand.to = (Math.sin((e - .45) * Math.PI * 2 * 2.2) - 1) * 6 * ease((e - .45) / .12) * ease((2.05 - e) / .2);
+        at("down", 2.05, () => { s.left.to = s.right.to = s.mouth.to = s.tilt.to = 0; nextEyes = "open"; });
+        at("end", 2.55, () => play("idle"));
+      } else if (mood === "proud") {
+        if (e < .10) { s.squash.to = -.025; s.left.to = s.mouth.to = 0; }
+        // The chest rises, the chin too, and he holds it for a moment.
+        at("up", .09, () => { s.squash.to = .03; s.right.to = 1; s.brows.to = .55; s.tilt.to = -3.2; s.lean.to = -5; s.nod.to = -5; });
+        at("warm", .95, () => { s.nod.to = 8; s.tilt.to = 1.6; s.squash.to = .012; });
+        at("calm", 1.25, () => { s.nod.to = 0; });
+        at("down", 1.95, () => { s.right.to = s.squash.to = s.tilt.to = s.lean.to = 0; nextEyes = "open"; });
+        at("end", 2.4, () => play("idle"));
+      } else if (mood === "retry") {
+        // An open paw: "have another go". Gentle, never sad.
+        if (e < .09) { s.squash.to = -.02; s.right.to = s.mouth.to = 0; }
+        at("up", .08, () => { s.squash.to = 0; s.left.to = 1; s.brows.to = .85; s.tilt.to = 4; s.lean.to = -7; });
+        if (e > .45 && e < 1.35) s.hand.to = -Math.abs(Math.sin((e - .45) * Math.PI * 2 * 1.11)) * 13;
+        at("nod1", .62, () => { s.nod.to = 11; });
+        at("nod2", .78, () => { s.nod.to = 0; });
+        at("down", 1.65, () => { s.left.to = s.tilt.to = s.lean.to = 0; });
+        at("end", 2.1, () => play("idle"));
       } else if (mood === "speaking") {
         // A simple mouth rhythm. It does not pretend to shape each sound.
         const syllable = Math.abs(Math.sin(e * 9.2)) * (.55 + .45 * Math.sin(e * 3.1 + 1) ** 2), pause = e % 1.7 > 1.38;
@@ -200,13 +255,18 @@
       s.tuft.to = -tilt * .055 + nod * .02;
       s.ears.to = -tilt * .05 - nod * .02;
       s.bag.to = -s.lean.v * .05 - squash * 9;
+      // A hand already up with another drawing comes down first.
+      if (s.left.x < .46) left = nextLeft;
+      if (s.right.x < .47) right = nextRight;
+      const waits = k => (k === s.left && left !== nextLeft) || (k === s.right && right !== nextRight);
       for (const k of Object.values(s)) {
-        k.v += (k.stiffness * (k.to - k.x) - 2 * k.damping * Math.sqrt(k.stiffness) * k.v) * dt;
+        k.v += (k.stiffness * ((waits(k) ? 0 : k.to) - k.x) - 2 * k.damping * Math.sqrt(k.stiffness) * k.v) * dt;
         k.x += k.v * dt;
       }
-      if (t > blinkAt) { blinkStart = t; blinkAt = t + 2.2 + Math.abs(Math.sin(t * 12.9898) * 43758.5453 % 1) * 2.6; }
+      if (t > blinkAt || (eyes !== nextEyes && t - blinkStart > .19)) { blinkStart = t; blinkAt = t + 2.2 + Math.abs(Math.sin(t * 12.9898) * 43758.5453 % 1) * 2.6; }
       const b = t - blinkStart;
       lid = b < .05 ? b / .05 : b < .10 ? 1 : b < .19 ? 1 - (b - .10) / .09 : 0;
+      if (lid === 1) eyes = nextEyes;
     }
 
     const breath = () => Math.sin(t * 1.75);
@@ -262,22 +322,52 @@
       gl.clear(gl.COLOR_BUFFER_BIT);
       const air = breath(), l = s.left.x, r = s.right.x, lv = s.left.v, rv = s.right.v;
       // The drawing of an arm changes in the middle of the gesture, when it moves fastest.
-      if (l < .46) piece("left-idle", arm([392, 718, 389, 852], 62, 404, 752, 200, air * 1.3 + l * 118, -lv * 2.4 + air * .8 - s.bag.x * .5, 0, .2));
-      else if (raised === "left-wave") piece(raised, arm([412, 668, 373, 757], 70, 398, 716, 215, (l - 1) * 88 + air, -lv * 2.2 + s.hand.x, 0, .55));
-      else piece(raised, arm([411, 671, 378, 803], 60, 398, 738, 175, (l - 1) * 84 + air, -lv * 2.2, 0, .5));
+      const low = l < .46, bag = s.bag.x * .5;
+      const reach = { "left-open": 62, "left-chin": 150 }[left] || 118;
+      if (low) piece("left-idle", arm([392, 718, 389, 852], 62, 404, 752, 200, air * 1.3 + l * reach, -lv * 2.4 + air * .8 - bag, 0, .2));
+      else if (left === "left-wave") piece(left, arm([412, 668, 373, 757], 70, 398, 716, 215, (l - 1) * 88 + air, -lv * 2.2 + s.hand.x, 0, .55));
+      else if (left === "left-thumb") piece(left, arm([411, 671, 378, 803], 60, 398, 738, 175, (l - 1) * 84 + air, -lv * 2.2, 0, .5));
+      else if (left === "left-up") piece(left, arm([424, 670, 379, 755], 70, 402, 712, 245, (l - 1) * 98 + air, -lv * 2.2 + s.hand.x, 0, .55));
+      else if (left === "left-open") piece(left, arm([420, 671, 380, 790], 60, 398, 735, 205, (l - 1) * 60 + air, -lv * 2 - s.hand.x, 0, .5));
       piece("body", body);
-      if (r < .47) piece("right-idle", arm([741, 800, 788, 716], 105, 783, 752, 240, (1 - air) * .7 - r * 128, rv * 2.2 - air * .5, clamp(1 - r * 6)));
+      if (r < .47) piece("right-idle", right === "right-heart"
+        ? arm([741, 800, 788, 716], 105, 783, 752, 240, (1 - air) * .7 + r * 85, r * 55 - rv * 1.2 - air * .5, clamp(1 - r * 6))
+        : arm([741, 800, 788, 716], 105, 783, 752, 240, (1 - air) * .7 - r * 128, rv * 2.2 - air * .5, clamp(1 - r * 6)));
       piece("head", head);
       const brow = (x, y) => head(x, y - s.brows.x * 11), open = 1 - lid;
       piece("brow-l", brow);
       piece("brow-r", brow);
-      const eye = cy => (x, y) => head(x, cy + (y - cy) * open);
-      if (open > .42) { piece("eye-l", eye(492)); piece("eye-r", eye(517)); }
-      else { piece("shut-l", head); piece("shut-r", head); }
-      const m = s.mouth.x;
+      const m = s.mouth.x, eye = cy => (x, y) => head(x, cy + (y - cy) * open);
+      if (eyes === "smiling") {
+        const smiling = (x, y) => head(x, y + 15 * (1 - clamp(m)));
+        piece("joy-l", smiling);
+        piece("joy-r", smiling);
+      } else if (open > .42) {
+        piece(eyes === "up" ? "look-l" : "eye-l", eye(492));
+        piece(eyes === "up" ? "look-r" : "eye-r", eye(517));
+      } else { piece("shut-l", head); piece("shut-r", head); }
       if (m < .13) piece("smile", head);
+      else if (grin) piece("laugh", (x, y) => head(576 + (x - 576) * (.78 + .22 * clamp(m, 0, 1.08)), 552 + (y - 552) * clamp(m, .16, 1.08)));
       else piece("mouth", (x, y) => head(573 + (x - 573) * (.80 + .20 * clamp(m, 0, 1.1)), 556 + (y - 556) * clamp(m, .16, 1.12)));
-      if (r >= .47) piece("right-ear", arm([727, 745, 757, 796], 95, 772, 752, 260, (1 - r) * 78 - air * .6, rv * 1.8 + s.nod.x * .12));
+      if (!low && left === "left-chin") {
+        // The elbow belongs to the body, the paw to the chin: it stays there when he tilts his head.
+        piece("left-strap", body);
+        piece(left, (x, y) => {
+          const along = ((x - 352) * 105 - (y - 778) * 120) / 159.5, w = ease((along - 4) / 120), held = ease(l);
+          const [bx, by] = body(x, y), [cx, cy] = body(352, 778), [hx, hy] = head(x, y);
+          const [tx, ty] = turn(bx, by, cx, cy, (l - 1) * 175 * w * RAD), k = w * clamp(held);
+          return [tx + (hx - bx) * k, ty + (hy - by) * k];
+        });
+      }
+      if (r >= .47) {
+        if (right === "right-ear") piece(right, arm([727, 745, 757, 796], 95, 772, 752, 260, (1 - r) * 78 - air * .6, rv * 1.8 + s.nod.x * .12));
+        else if (right === "right-up") piece(right, arm([742, 704, 752, 836], 95, 768, 762, 330, (1 - r) * 88 - air, rv * 1.9 - s.hand.x));
+        else piece(right, (x, y) => {
+          // Only the forearm turns, around the elbow. The paw rests on the chest and rises with it.
+          const w = ease((((786 - x) * 175 + (818 - y) * 45) / 180.7 - 28) / 95), [bx, by] = body(x, y), [cx, cy] = body(786, 818);
+          return turn(bx, by, cx, cy, ((r - 1) * 75 * w - rv * .8 * w) * RAD);
+        });
+      }
     }
     return {
       play, reset, draw,
@@ -286,7 +376,7 @@
         for (let i = 0; i < n; i++) step(seconds / n);
       },
       get mood() { return mood; },
-      get eyesOpen() { return lid === 0; },
+      get eyesOpen() { return lid === 0 && eyes === "open"; },
     };
   }
   // One Yoppo on one canvas: size, clock, visibility and rest. `hold` freezes him while something covers him.
@@ -308,8 +398,11 @@
       if (next) { yoppo.play(next.mood, next.seconds); next = null; }
       yoppo.advance(seconds);
       yoppo.draw();
-      // Nobody has touched the page for a while: hold the pose and spare the battery.
-      if (now - touched > 30000 && yoppo.mood === "idle" && yoppo.eyesOpen) halt();
+      // Nobody has touched the page for a while: stop thinking, hold the pose and spare the battery.
+      if (now - touched > 30000) {
+        if (yoppo.mood === "thinking") yoppo.play("idle");
+        else if (yoppo.mood === "idle" && yoppo.eyesOpen) halt();
+      }
     }
     function halt() {
       cancelAnimationFrame(frame);
@@ -375,7 +468,7 @@
   canvas.width = canvas.height = 2;
   canvas.className = "guide";
   canvas.setAttribute("aria-hidden", "true");
-  let stage, card, image, days, fade, asked = false, unable = false, welcomed = false, danced = false, hearing = false;
+  let stage, card, image, days, fade, asked = false, unable = false, welcomed = false, danced = false, hearing = false, searching = false;
 
   const covered = () => !!document.querySelector("body > dialog[open]") ||
     !!document.querySelector("yo-departure")?.shadowRoot?.querySelector("dialog")?.open;
@@ -398,7 +491,10 @@
   }
   function place() {
     const next = app.querySelector(".postcard"), picture = next?.querySelector("img.guide");
-    if (next !== card) still();
+    if (next !== card) {
+      still();
+      searching = !!next?.closest(".stage"); // A question waits for its answer.
+    }
     card = next;
     if (!picture || reduced.matches) return still();
     const home = !!card.closest(".trip-map"), count = Number(card.dataset.days);
@@ -415,21 +511,21 @@
       return;
     }
     if (canvas.isConnected || unable) return;
-    // He greets once per visit, then only a newly finished session makes him react.
+    // On the map he greets once per visit, then only a newly finished session makes him react.
     let mood;
     if (home) {
       if (!welcomed) mood = "greeting";
-      else if (count > days) mood = "encourage";
+      else if (count > days) mood = "proud";
       welcomed = true;
       days = count;
-    }
+    } else if (searching) mood = audio.paused ? "thinking" : "listening";
     const first = !stage;
     picture.after(canvas);
     try { stage ??= createStage(canvas, image, { hold: covered }); } catch { stage = null; }
     if (!stage) { unable = true; return still(); } // No WebGL here: do not try again.
     card.classList.add("live");
     if (first) fade = picture.animate?.([{ opacity: 1 }, { opacity: 0 }], 220);
-    hearing = false;
+    hearing = mood === "listening";
     stage.reset(mood);
   }
 
@@ -443,21 +539,24 @@
   canvas.addEventListener("webglcontextrestored", place);
   reduced.addEventListener?.("change", place);
 
-  // On the map he says the phrase of the day. In a lesson he listens to the traveller with the learner.
+  // On the map he says the phrase of the day. In a lesson he listens to the traveller with the learner, then
+  // thinks the question over until it is answered.
   audio.addEventListener("playing", () => {
     if (!stage?.onStage || stage.mood === "encourage") return;
+    const mood = card.closest(".trip-map") ? "speaking" : "listening";
     hearing = true;
-    stage.play(card.closest(".trip-map") ? "speaking" : "listening");
+    if (stage.mood !== mood) stage.play(mood);
   });
   for (const type of ["pause", "ended", "error", "emptied"]) audio.addEventListener(type, () => {
-    if (hearing) stage?.play("idle");
+    if (!hearing || !(audio.paused || audio.error)) return; // The next sound has already started.
     hearing = false;
+    stage?.play(searching ? "thinking" : "idle");
   });
-  // Right: thumb up. Wrong: he cups his ear, as if to say "let's hear it again". Never sad, never in the way.
+  // Right: thumb up. Wrong: an open paw, as if to say "have another go". Never sad, never in the way.
   window.yoYoppo.answer = right => {
-    if (!stage?.onStage) return;
     hearing = false;
-    if (right) stage.play("encourage"); else stage.play("listening", 2.4);
+    if (right) searching = false;
+    if (stage?.onStage) stage.play(right ? "encourage" : "retry");
   };
   place();
 })();

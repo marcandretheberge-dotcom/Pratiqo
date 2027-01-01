@@ -27,7 +27,7 @@ def dismiss_notices(page):
 
 def check_visible_character(page, figure):
     # Inspect what the browser painted, still or moving. A decoded picture alone cannot catch a missing head.
-    # The regions are in the approved drawing's own space; the page shows its square VIEW (YoppoStage.tsx).
+    # The regions are in the approved drawing's own space; the page shows the square of tools/yoppo-live/welcome.mjs.
     screenshot = base64.b64encode(figure.screenshot(scale="css")).decode()
     coverage = page.evaluate("""async encoded => {
       const image = new Image();
@@ -135,7 +135,7 @@ def check_journal(browser, engine, path, goal, zero, travel, width, height, redu
         expect(recommendation.get_by_role("button", name="Commencer ici", exact=True)).to_be_enabled()
         assert "30 min" in recommendation.inner_text()
         if not reduced:
-            reacts(page, "celebrate")
+            reacts(page, "joy")
             if language == "pt-BR":
                 reacts(page, "idle")  # He settles by himself.
                 check_visible_character(page, figure)
@@ -174,7 +174,7 @@ def check_media_failure(browser, missing):
 
 
 def check_quiz_gesture(browser):
-    """A thumb up after a wrong answer would say it was right. In the quiz he only listens."""
+    """A thumb up after a wrong answer would say it was right. In the quiz he only thinks along."""
     context = browser.new_context(viewport={"width": 393, "height": 844}, is_mobile=True, has_touch=True)
     try:
         page = context.new_page()
@@ -186,15 +186,17 @@ def check_quiz_gesture(browser):
         page.locator("label").filter(has=page.get_by_role("radio", name=re.compile(r"^30 min\b"))).click()
         page.get_by_role("button", name="Continuer", exact=True).click()
         page.get_by_role("button", name="Trouver mon point de départ", exact=True).click()
-        page.get_by_role("button", name="Obrigada!", exact=True).click()
-        expect(page.locator("[data-journal-figure]")).to_have_attribute("data-live", "true", timeout=20000)
-        page.wait_for_function("document.querySelector('.yj-figure canvas').dataset.mood === 'idle'")
+        figure = page.locator("[data-journal-figure]")
+        expect(figure).to_have_attribute("data-live", "true", timeout=20000)
+        expect(figure.locator("canvas")).to_have_attribute("data-mood", "thinking", timeout=15000)
         page.evaluate("window.moods.length = 0")
+        page.get_by_role("button", name="Obrigada!", exact=True).click()
         page.get_by_role("button", name="Continuer", exact=True).click()
         expect(page.locator(".yj-receipt")).to_have_text("Question 1")
-        page.wait_for_function("window.moods.includes('listening')", timeout=15000)
-        page.wait_for_function("window.moods.at(-1) === 'idle'", timeout=15000)
-        assert page.evaluate("window.moods") == ["listening", "idle"]
+        page.wait_for_timeout(600)
+        assert page.evaluate("window.moods") == []  # Right or wrong, he keeps thinking.
+        check_visible_character(page, figure)
+        page.screenshot(path=str(out / "quiz-thinking.png"))
     finally:
         context.close()
 

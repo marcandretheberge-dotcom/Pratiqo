@@ -38,11 +38,12 @@ test("Yoppo reacts on the Montevideo postcard", async t => {
     page.on("pageerror", e => errors.push(e.message));
     page.on("request", r => { if (r.url().includes("yoppo-live")) sheets.push(r.url().split("/").pop()); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
-    page.setDefaultTimeout(8000);
+    page.setDefaultTimeout(15000);
     await page.addInitScript(([city, db, film]) => {
       if (!film) localStorage.setItem("yo:departure:v1:" + city, "seen");
       if (db && !localStorage.getItem("yopratiqo.public." + city + ".1")) localStorage.setItem("yopratiqo.public." + city + ".1", JSON.stringify(db));
       window.moods = [];
+      window.noted = 0;
       window.contexts = new Set();
       new MutationObserver(all => all.forEach(m => window.moods.push(m.target.dataset.mood)))
         .observe(document, { subtree: true, attributes: true, attributeFilter: ["data-mood"] });
@@ -58,7 +59,12 @@ test("Yoppo reacts on the Montevideo postcard", async t => {
     return {
       page, sheets,
       act: key => page.locator('[data-act="' + key + '"]').first().click(),
-      mood: name => page.waitForSelector('.postcard.live canvas[data-mood="' + name + '"]'),
+      // The next time he takes this mood. Gestures are short: read the record, so that a busy machine misses none.
+      mood: name => page.waitForFunction(name => {
+        const i = window.moods.indexOf(name, window.noted);
+        if (i >= 0) window.noted = i + 1;
+        return i >= 0;
+      }, name),
       moods: () => page.evaluate(() => window.moods.filter((m, i, all) => m !== all[i - 1])),
     };
   }
@@ -78,6 +84,7 @@ test("Yoppo reacts on the Montevideo postcard", async t => {
         return [r.left, r.top, r.right, r.bottom].map(Math.round);
       }));
       assert.deepEqual(live, still);
+      assert.equal(await page.locator(".postcard.live canvas").count(), 1);
       assert.ok(live[1] >= card[1] && live[3] <= card[3] && live[2] <= card[2], "inside the scene");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       assert.equal(await page.locator("canvas").getAttribute("aria-hidden"), "true");
@@ -111,19 +118,23 @@ test("Yoppo reacts on the Montevideo postcard", async t => {
     await mood("idle");
   });
 
-  await t.test("listens, then answers without holding the lesson back", async t => {
+  const choice = (page, name) => page.locator(".options").getByText(name, { exact: true }).click();
+  await t.test("listens, thinks, then answers without holding the lesson back", async t => {
     const { page, act, mood } = await open(t);
     await page.waitForSelector(".postcard.live");
     await act("start:0");
     await mood("listening");
+    await mood("thinking");
+    await choice(page, "Luz");
+    await mood("retry");
     await mood("idle");
-    const choice = name => page.locator(".options").getByText(name, { exact: true }).click();
-    await choice("Luz");
+    await page.locator("main .voice .round").click();
     await mood("listening");
-    await mood("idle");
-    await choice("Ana");
+    await mood("thinking");
+    await choice(page, "Ana");
     await mood("encourage");
-    await act("next");
+    // The lesson also moves on by itself, so the button may already be gone.
+    await page.evaluate(() => document.querySelector('[data-act="next"]')?.click());
     assert.equal(await page.locator(".postcard").count(), 0);
     assert.match(await page.locator("header.focus").innerText(), /2 \/ 11/);
     await act("exit");
@@ -131,18 +142,42 @@ test("Yoppo reacts on the Montevideo postcard", async t => {
     assert.equal(await page.evaluate(() => window.contexts.size), 1);
   });
 
-  await t.test("is pleased when a session has just been finished, and only then", async t => {
+  await t.test("thinks at once without sound, rests when nobody answers, and never thinks after the answer", async t => {
+    const { page, act, mood, moods } = await open(t, { db: { ...saved(), muted: true }, init: () => {
+      // Lets the test say "half a minute has passed".
+      const frame = window.requestAnimationFrame.bind(window), now = performance.now.bind(performance);
+      window.ahead = 0;
+      window.requestAnimationFrame = draw => frame(time => draw(time + window.ahead));
+      performance.now = () => now() + window.ahead;
+    } });
+    await page.waitForSelector(".postcard.live");
+    await act("start:0");
+    await mood("thinking");
+    assert.ok(!(await moods()).includes("listening"));
+    await page.evaluate(() => { window.ahead = 31000; });
+    await mood("idle");
+    await choice(page, "Ana");
+    await mood("encourage");
+    await act("stay");
+    await mood("idle");
+    await page.locator("main .voice .round").click();
+    await mood("listening");
+    await mood("idle");
+    assert.equal((await moods()).filter(m => m === "thinking").length, 1);
+  });
+
+  await t.test("is proud when a session has just been finished, and only then", async t => {
     const { page, act, mood, moods } = await open(t, { db: saved({ "1-0": { ...finished(steps[0]), done: false } }) });
     await mood("greeting");
     await mood("idle");
     await act("start:0");
     await act("home");
-    await mood("encourage");
+    await mood("proud");
     await mood("idle");
     await act("passport");
     await act("home");
     await page.waitForTimeout(300);
-    assert.deepEqual((await moods()).filter(m => m !== "idle"), ["greeting", "encourage"]);
+    assert.deepEqual((await moods()).filter(m => m !== "idle"), ["greeting", "proud"]);
   });
 
   await t.test("keeps his joyful picture once the stamp is won", async t => {
