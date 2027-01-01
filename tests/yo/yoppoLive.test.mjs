@@ -115,6 +115,8 @@ test("Yoppo reacts on postcards and in practice", async t => {
     await page.locator(".field-note > summary").click();
     await page.locator(".field-note .round").click();
     await mood("speaking");
+    const guide = await page.locator(".postcard canvas").boundingBox();
+    assert.ok(guide && guide.y + guide.height / 2 > 0, "Yoppo must stay in view during daily listening");
     await mood("idle");
   });
 

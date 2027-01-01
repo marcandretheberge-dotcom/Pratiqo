@@ -131,8 +131,10 @@
         '<h1 class="headline">'+esc(title)+'</h1>'+p(aim,"mission")+
         '<div class="flex"><progress aria-label="Séances terminées" max="'+w.days.length+'" value="'+done(w)+'"></progress>'+
         '<small>'+done(w)+' / '+w.days.length+' séances</small></div>'+lead(action,esc(cta))+
+        // Keep Yoppo in view during playback, above optional games and review cards.
+        listen+
         '<div class="half">'+B("days",I("NotebookPen")+"Séances","second")+B("discover",I("Compass")+"Découvrir","second")+'</div>'+
-        practice+(reviews?B("review",I("RotateCcw")+" Révision · "+reviews,"link"):"")+listen+'</div>';
+        practice+(reviews?B("review",I("RotateCcw")+" Révision · "+reviews,"link"):"")+'</div>';
     }
     function sessions(w,line) {
       const focus=next(w);

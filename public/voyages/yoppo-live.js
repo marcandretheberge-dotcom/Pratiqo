@@ -424,6 +424,9 @@
     sized.observe(canvas);
     return {
       play(mood, seconds) { next = { mood, seconds }; run(); },
+      // Start with the audio event. A short recording can end before the
+      // next draw on a busy device and otherwise replace this cue with idle.
+      startAudio(mood) { next = null; yoppo.play(mood); run(); },
       // For a new screen: back to rest at once, then this mood if there is one.
       reset(mood) {
         yoppo.reset();
@@ -546,7 +549,7 @@
     if (!stage?.onStage || stage.mood === "encourage") return;
     const mood = card.closest(".trip-map") ? "speaking" : "listening";
     hearing = true;
-    if (stage.mood !== mood) stage.play(mood);
+    if (stage.mood !== mood) stage.startAudio(mood);
   });
   for (const type of ["pause", "ended", "error", "emptied"]) audio.addEventListener(type, () => {
     if (!hearing || !(audio.paused || audio.error)) return; // The next sound has already started.
