@@ -139,3 +139,26 @@ test("refunding a funding pass suspends only the dependent paid upgrade without 
  assert.throws(()=>order(w,"italy","duplicate-upgrade",now),/funding_review/);
  const independent=empty();order(independent,"italy","full",now);fulfill(independent,"full",now);order(independent,"single","other",now);fulfill(independent,"other",now);reverse(independent,"other");assert.ok(covered(independent,now));
 });
+
+import {courseOwned, type SpanishCourseSku} from "../../lib/yo/passPilot/wallet";
+for(const [sku,other] of [["uy-spanish","dr-spanish-a1"],["dr-spanish-a1","uy-spanish"]] as const){
+  test(`a ${sku} test receipt restores only that destination on its owner's saved wallet`,()=>{
+    const alice=freshWallet(),bob=freshWallet();
+    const owns=(w:Wallet,course:SpanishCourseSku)=>courseOwned(w,course,now);
+    assert.throws(()=>order(alice,sku,"first",now),/test_price_missing/);
+    order(alice,sku,"first",now,{id:"test_fixture",amount:500});
+    assert.equal(owns(alice,sku),false);
+    fulfill(alice,"first",now);
+    fulfill(alice,"first",now);
+    const restored:Wallet=JSON.parse(JSON.stringify(alice));
+    assert.equal(owns(restored,sku),true);
+    assert.equal(owns(restored,other),false);
+    assert.equal(owns(bob,sku),false);
+    assert.equal(balance(restored),5);
+    assert.equal(covered(restored,now),false);
+    assert.throws(()=>order(restored,sku,"again",now,{id:"test_fixture",amount:500}),/already_owned/);
+    assert.equal(courseOwned(restored,sku,untilYear(now,1)),false);
+    reverse(restored,"first");
+    assert.equal(owns(restored,sku),false);
+  });
+}

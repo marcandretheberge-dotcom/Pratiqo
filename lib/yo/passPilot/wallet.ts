@@ -1,6 +1,16 @@
 // Test pilot only. Monetary amounts are pre-tax Canadian cents, never marketplace credits.
 export const prices = {single:349, explorer:899, italy:1999} as const;
-export type Sku = keyof typeof prices;
+export const spanishCourseSkus = ["uy-spanish", "dr-spanish-a1"] as const;
+export type SpanishCourseSku = (typeof spanishCourseSkus)[number];
+export type Sku = keyof typeof prices | SpanishCourseSku;
+export function isSpanishCourse(value: unknown): value is SpanishCourseSku {
+  return value === "uy-spanish" || value === "dr-spanish-a1";
+}
+// The existing pilot rehearses twelve-month access. Each destination is independent.
+export function courseOwned(wallet: Wallet, course: SpanishCourseSku, now: number) {
+  return wallet.orders.some(o => o.sku === course && o.status === "paid" &&
+    o.paidAt !== undefined && o.paidAt <= now && untilYear(o.paidAt, 1) > now);
+}
 export const stage = "it:u02:rail";
 export type Unit = {id:string; value:number; used?:{stage:string; at:number}; settled?:string};
 export type Order = {id:string; sku:Sku; amount:number; creditIds:string[]; at:number; status:"waiting"|"paid"|"refunded"|"cancelled"; paidAt?:number; intent?:string; priceId?:string};
@@ -40,13 +50,20 @@ export function redeem(w:Wallet,s:string,at:number){
   const unit=valid(w).filter(u=>!u.used).sort((a,b)=>a.value-b.value)[0];if(!unit)throw Error("empty");
   unit.used={stage:s,at};
 }
-export function order(w:Wallet,sku:Sku,id:string,at:number){
+export function order(w:Wallet,sku:Sku,id:string,at:number,coursePrice?:{id:string; amount:number}){
   const previous=w.orders.find(o=>o.id===id);
   if(previous){if(previous.sku!==sku)throw Error("wrong_offer");return previous;}
   const waiting=w.orders.find(o=>o.status==="waiting");
   if(waiting){if(waiting.sku!==sku)throw Error("purchase_pending");return waiting;}
   if(sku==="italy"&&covered(w,at))throw Error("already_owned");
   if(sku==="italy"&&currentItaly(w,at).length)throw Error("funding_review");
+  if(isSpanishCourse(sku)){
+    if(courseOwned(w,sku,at))throw Error("already_owned");
+    if(!coursePrice?.id || !Number.isSafeInteger(coursePrice.amount) || coursePrice.amount<=0)throw Error("test_price_missing");
+    const destination:Order={id,sku,amount:coursePrice.amount,priceId:coursePrice.id,creditIds:[],at,status:"waiting"};
+    w.orders.push(destination);
+    return destination;
+  }
   const {amount,creditIds}=sku==="italy"?quote(w,at):{amount:prices[sku],creditIds:[]};
   const o:Order={id,sku,amount,creditIds,at,status:"waiting"};w.orders.push(o);return o;
 }
@@ -58,7 +75,7 @@ export function fulfill(w:Wallet,id:string,at:number){
     const current=quote(w,at);
     if(current.amount!==o.amount||o.creditIds.some(id=>!current.creditIds.includes(id)))throw Error("quote_changed_review");
     for(const u of w.units)if(o.creditIds.includes(u.id))u.settled=id;
-  }else{
+  }else if(!isSpanishCourse(o.sku)){
     const count=o.sku==="explorer"?3:1;
     for(let i=0;i<count;i++)w.units.push({id:id+":"+i,value:Math.floor(o.amount/count)+(i<o.amount%count?1:0)});
   }

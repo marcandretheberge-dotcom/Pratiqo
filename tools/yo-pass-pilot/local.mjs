@@ -18,7 +18,7 @@ function isolate(){
   const key=process.env.YO_PASS_TEST_KEY||(envFile&&fs.readFileSync(envFile,"utf8").match(/^\s*(?:STRIPE_TEST_SECRET_KEY|STRIPE_SECRET_KEY)\s*=\s*["']?((?:sk|rk)_test_[\w]+)["']?\s*$/m)?.[1]);
   if(!key||!/^(sk|rk)_test_/.test(key))throw Error("A verified Stripe test key is required");
   const signing=path.join(dir,"local-notification.key");
-  return {YO_PASS_LOCAL:"1",NEXT_PUBLIC_YO_PASS_PILOT:"italian-test",YO_PASS_TEST_KEY:key,YO_PASS_TEST_WEBHOOK:fs.existsSync(signing)?fs.readFileSync(signing,"utf8"):undefined,YO_PASS_ORIGIN:"http://127.0.0.1:55941",NEXT_TELEMETRY_DISABLED:"1",NEXT_PUBLIC_SUPABASE_URL:"http://127.0.0.1:55421",NEXT_PUBLIC_SUPABASE_ANON_KEY:vars.ANON_KEY,SUPABASE_SERVICE_ROLE_KEY:vars.SERVICE_KEY};
+  return {YO_PASS_TEST_PRICE_URUGUAY:process.env.YO_PASS_TEST_PRICE_URUGUAY,YO_PASS_TEST_PRICE_DOMINICAN:process.env.YO_PASS_TEST_PRICE_DOMINICAN,YO_PASS_LOCAL:"1",NEXT_PUBLIC_YO_PASS_PILOT:"italian-test",YO_PASS_TEST_KEY:key,YO_PASS_TEST_WEBHOOK:fs.existsSync(signing)?fs.readFileSync(signing,"utf8"):undefined,YO_PASS_ORIGIN:"http://127.0.0.1:55941",NEXT_TELEMETRY_DISABLED:"1",NEXT_PUBLIC_SUPABASE_URL:"http://127.0.0.1:55421",NEXT_PUBLIC_SUPABASE_ANON_KEY:vars.ANON_KEY,SUPABASE_SERVICE_ROLE_KEY:vars.SERVICE_KEY};
 }
 async function setup(env){
   fs.mkdirSync(dir,{recursive:true});execFileSync("docker",["exec","-i","supabase_db_pr405-local-sandbox","psql","-X","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1"],{input:fs.readFileSync(path.join(runnerDir,"install-local.sql")),stdio:["pipe","pipe","pipe"]});
