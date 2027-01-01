@@ -74,9 +74,9 @@
       let shift=expanding?Math.max(0,Math.ceil(overlap)):0;
       if (!transcript && player && guide) {
         const minimum=Math.ceil(player.bottom+8-bottom);
-        const maximum=Math.floor(guide.top+guide.height/2-16);
+        const maximum=Math.floor(guide.top-8);
         // If the text is too large to fit both, keep the controls reachable.
-        if (minimum<=maximum) shift=Math.max(minimum,Math.min(shift,maximum));
+        shift=Math.max(minimum,Math.min(shift,maximum));
       }
       if (shift) window.scrollBy(0,shift);
     }
@@ -87,7 +87,7 @@
     },true);
     document.addEventListener("click",event=>{
       const button=event.target.closest?.(".field-note[open] .voice button");
-      if (button) positionPlayer(button.closest(".field-note"),false);
+      positionPlayer(button?.closest?.(".field-note"),false);
     },true);
     // Lesson hints share this ID. Clear only listening and practice errors on recovery.
     document.querySelector("audio")?.addEventListener("playing",()=>{
