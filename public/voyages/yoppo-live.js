@@ -1,6 +1,5 @@
-// The moving Yoppo. No library, no video: one 88 KB sheet of parts cut from the approved poses
-// (tools/yoppo-live), moved by springs. Two places use it: the Montevideo postcard, at the end of this file, and
-// the welcome questions (components/yo/onboarding/YoppoStage.tsx). A still picture always stays in the page:
+// The approved Yoppo poses share a single sheet on both journeys and in the welcome questions.
+// The postcard and practice screens reuse one canvas. A still picture always stays in the page:
 // everyone sees it with reduced motion, data saving, no WebGL, or if anything here fails.
 (() => {
   "use strict";
@@ -490,10 +489,10 @@
     ], { duration: 1300, easing: "ease-in-out" });
   }
   function place() {
-    const next = app.querySelector(".postcard"), picture = next?.querySelector("img.guide");
+    const next = app.querySelector(".postcard, .practice-guide"), picture = next?.querySelector("img.guide");
     if (next !== card) {
       still();
-      searching = !!next?.closest(".stage"); // A question waits for its answer.
+      searching = next?.dataset.reaction === "thinking" || !!next?.closest(".stage");
     }
     card = next;
     if (!picture || reduced.matches) return still();
@@ -518,6 +517,8 @@
       else if (count > days) mood = "proud";
       welcomed = true;
       days = count;
+    } else if (card.dataset.reaction) {
+      mood = audio.paused ? card.dataset.reaction : "listening";
     } else if (searching) mood = audio.paused ? "thinking" : "listening";
     const first = !stage;
     picture.after(canvas);

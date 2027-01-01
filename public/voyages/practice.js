@@ -61,16 +61,19 @@
     // Only actions registered by the current practice screen can dispatch.
     let actions,activeWeek,fromPrevious=false;
     const action = (id,fn) => { actions.set(id,fn); return "practice:"+id; };
-    function screen(title,back,body,position) {
+    function screen(title,back,body,position,mood=position?"thinking":"idle") {
       actions = new Map();
       activeWeek = db.week;
       const heading = position
         ? '<div class="meter"><div class="line"><span>'+esc(title)+'</span><small>'+position[0]+' / '+position[1]+'</small></div>'+
           '<progress aria-label="Progression" max="'+position[1]+'" value="'+position[0]+'"></progress></div>'
         : '<b>'+esc(title)+'</b>';
+      // Bind the reaction to the new screen. The old canvas may have just been detached.
+      const guide = '<span class="practice-guide" data-reaction="'+mood+'" aria-hidden="true">'+
+        '<img class="guide" src="../postcards/'+(mood==="joy"?"joie":"carte")+'.webp" alt=""></span>';
       const left = back ? action("back",back) : "book";
       frame('<header class="focus practice-head">'+B(left,I("ArrowLeft"),"",back?"Retour":"Carnet")+
-        heading+B("home",I("X"),"","Retour au voyage")+'</header>'+
+        guide+heading+B("home",I("X"),"","Retour au voyage")+'</header>'+
         '<main class="practice '+(position?"stage":"stack pad")+'">'+body()+
         '<span id="audioHint" class="small" role="status"></span></main>');
     }
@@ -116,7 +119,7 @@
           return screen("Jeu éclair",back,()=>'<h1>Jeu terminé</h1>'+
             p((tasks.length-missed.length)+" / "+tasks.length+" au premier choix.","paper")+
             p("Ce jeu guidé laisse tes révisions et tes tampons intacts.")+
-            lead(action("again",back),"Continuer"));
+            lead(action("again",back),"Continuer"),null,"joy");
         }
         const target = task.target;
         const position = [i+1,list.length];
@@ -128,11 +131,10 @@
           '<div class="options">'+choices.map((x,n)=>B(action("pick"+n,()=>{
             const ok = x === task.keys[0];
             if (!ok && !repeat) missed.push(task);
-            window.yoYoppo?.answer?.(ok);
             screen(title,back,()=>p(ok?"Bien joué !":"À retenir","k")+
               '<h1>'+marked(target)+'</h1>'+p(task.reverse?task.q:task.keys[0],"mission")+clip(target)+
               (!ok?p("Ton choix")+"<div>"+(task.reverse?marked(x):esc(x))+"</div>":"")+
-              lead(action("next",()=>ask(i+1,repeat)),"Suite"),position);
+              lead(action("next",()=>ask(i+1,repeat)),"Suite"),position,ok?"encourage":"retry");
           }),task.reverse?marked(x):esc(x),"choice")).join("")+'</div>',position);
       }
       ask(0);
@@ -167,7 +169,7 @@
             p("Faciles au premier tour selon toi · "+(batch.length-again.length)+" / "+batch.length)+
             p("Tes dates de révision restent les mêmes.","muted")+
             (batch.length>=3 ? lead(action("match",()=>game(vocabularyTasks({lessons:[{terms:batch}]},data.audio),back)),"Jouer avec ces mots"):"")+
-            B(action("done",back),"Retour","link"));
+            B(action("done",back),"Retour","link"),null,"proud");
         }
         const [target,fr] = list[i];
         const title = repeat?"Deuxième tour":"De mémoire";
@@ -178,7 +180,7 @@
               B(action("rate"+n,()=>{
                 if (!repeat && n<2) again.push(list[i]);
                 card(i+1,repeat);
-              }),rating,"choice")).join("")+'</div>',position);
+              }),rating,"choice")).join("")+'</div>',position,"idle");
         }
         screen(title,back,()=>p("En "+language,"k")+'<h1>'+esc(fr)+'</h1>'+
           p("Pense à la réponse ou dis-la à voix haute.")+lead(action("reveal",reveal),"Voir la réponse"),position);
@@ -191,7 +193,7 @@
       if (!turn) return screen("Dialogue",menu,()=>'<h1>'+(repeat?"Scène terminée":"À toi, sans les indices")+'</h1>'+
         p(repeat?"Rejoue la scène en changeant un détail si tu veux.":scene.goal)+
         lead(action("again",()=>dialogue(0,!repeat)),repeat?"Rejouer avec les indices":"Rejouer la scène")+
-        B(action("return",menu),"Retour aux jeux","link"));
+        B(action("return",menu),"Retour aux jeux","link"),null,repeat?"joy":"encourage");
       function show(model) {
         screen(repeat?"Sans indice":"Avec indices",menu,()=>p(scene.goal,"muted")+
           '<h1 class="q">'+marked(turn.other)+'</h1>'+clip(turn.other)+
@@ -199,7 +201,7 @@
           (model ? it(turn.you)+clip(turn.you) : p(repeat?"À toi de répondre.":turn.hint))+'</div>'+
           (!model && !repeat ? p("À voix haute ou dans ta tête. Rien n’est enregistré.","small") : "")+
           (model || repeat ? lead(action("next",()=>dialogue(i+1,repeat)),i+1===scene.turns.length?"Terminer":"Suite"):"")+
-          (!model?B(action("model",()=>show(true)),"Voir un exemple",repeat?"link":"primary"):""),[i+1,scene.turns.length]);
+          (!model?B(action("model",()=>show(true)),"Voir un exemple",repeat?"link":"primary"):""),[i+1,scene.turns.length],model?"idle":"thinking");
       }
       show(false);
     }
@@ -238,7 +240,7 @@
         screen(title,challengeHome,()=>p(x===correct?"Bien joué !":"À retenir","k")+
           '<h1 class="q">'+marked(correct)+'</h1>'+clip(correct)+p(i?q.why:q.meaning)+
           (finished?p("Premiers choix réussis · "+result(round),"paper"):"")+
-          lead(action("next",finished?challengeHome:question),finished?"Voir mes résultats":"Suite"),position);
+          lead(action("next",finished?challengeHome:question),finished?"Voir mes résultats":"Suite"),position,x===correct?"encourage":"retry");
       }
       screen(title,challengeHome,()=>p(i?"Que dirais-tu ?":"Choisis l’expression","k")+
         '<h1 class="q">'+esc(i?q.cue:q.meaning)+'</h1><div class="options">'+
