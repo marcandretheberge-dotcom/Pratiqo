@@ -313,7 +313,7 @@
     const target=new Set(), source=new Set(), pairs=[];
     for(const lesson of w?.lessons||[]) for(const pair of lesson.terms||[]) {
       if(!Array.isArray(pair)||typeof pair[0]!=="string"||typeof pair[1]!=="string")continue;
-      const [t,fr]=pair.map(x=>x.trim());
+      const [t,fr]=[pair[0].trim(),pair[1].trim()];
       const key=x=>x.normalize("NFC").toLowerCase();
       if(!t||!fr||target.has(key(t))||source.has(key(fr)))continue;
       target.add(key(t));source.add(key(fr));pairs.push([t,fr]);
