@@ -270,7 +270,7 @@ function scene(s){
     group((first?'Scène A':'Message B')+' · '+(intro?'Lire ou faire lire':'Relire'),transcript(u,s.scene),intro);
 }
 function book(){
-  main(p('Semaine '+w.week+' · Espagnol','k')+'<h1>Carnet de voyage</h1>'+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+shorts()+recordings()+workshop(w.unit)+
+  main(p('Semaine '+w.week+' · Espagnol','k')+'<h1>Carnet de voyage</h1>'+(yoJourney.vocabularyPairs(w).length>=3?line('vocabulary','BookOpen','Vocabulaire · Jouer','Comprendre et retrouver les expressions'):'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+shorts()+recordings()+workshop(w.unit)+
     (w.project?p(w.unit.goal)+line('days','NotebookPen','Les cinq missions',esc(w.unit.title)):
     '<div>'+w.lessons.map(lesson).join('')+group('Les sons',p(w.sound[0])+w.sound.slice(1).map(id=>player(clips[id].text,clips[id].text)).join(''))+
     group(w.form.title,w.form.examples.map(spoken).join('')+p(w.form.ask)+group('À retenir',p(w.form.rule))+p(w.form.task)+p(w.form.criteria))+
@@ -327,7 +327,7 @@ function exit(){
 }
 function header(i,n){
   return '<header class="focus">'+B('exit',I('X'),'','Retour au voyage')+
-    '<div class="meter"><div class="line"><span class="small">'+esc(mode==='lesson'?w.endonym+' · Séance '+(day+1):mode==='quiz'?'Défi culturel':'Révision')+'</span><small>'+i+' / '+n+'</small></div><progress max="'+n+'" value="'+i+'"></progress></div>'+
+    '<div class="meter"><div class="line"><span class="small">'+esc(mode==='lesson'?w.endonym+' · Séance '+(day+1):mode==='quiz'?'Défi culturel':mode==='vocabulary'?'Vocabulaire':'Révision')+'</span><small>'+i+' / '+n+'</small></div><progress max="'+n+'" value="'+i+'"></progress></div>'+
     B('mute',I(db.muted?'Play':'Volume2'),'chip',db.muted?'Activer la lecture automatique':'Désactiver la lecture automatique')+'</header>';
 }
 function show(){
@@ -447,6 +447,7 @@ function nextStep(){
   if(log.i<steps.length)show();
   else if(mode==='lesson')endDay();
   else if(mode==='repair')finishPage();
+  else if(mode==='vocabulary')frame('<main class="stage">'+p('Vocabulaire','k')+'<h1>Jeu terminé</h1>'+p('Tu as pratiqué les expressions dans les deux sens. Ce jeu guidé ne change ni tes dates de révision ni ta progression.')+lead('book','Retour au Carnet')+'</main>');
   else frame('<main class="stage">'+p('Carnet','k')+'<h1>Révision terminée</h1>'+p('Les expressions reviennent dans le Carnet à leur prochaine révision.')+lead('book','Retour au Carnet')+'</main>');
 }
 function endDay(){
@@ -523,6 +524,7 @@ document.addEventListener('click',event=>{
   if(cmd==='culture'){culture();return}
   if(cmd==='quiz'){quizStart();return}
   if(cmd==='seal'){seal();return}
+  if(cmd==='vocabulary'){replay=false;reviewList(yoJourney.vocabularyTasks(w,D.audio),'vocabulary');return}
   if(cmd==='recall'){replay=false;reviewList(shuffle(w.lessons[n].terms).map(([t,fr])=>study(t,fr)));return}
   if(cmd==='review'){replay=false;reviewList(due().slice(0,20).map(t=>study(t,db.cards[t].fr)));return}
   if(cmd==='stay'){stop();el.remove();return}
