@@ -1,4 +1,5 @@
 import { getSupabaseForRequest } from "@/lib/auth/supabaseRouteClient";
+import { hasStudentOnboardingConsent, YO_PROGRESS_CONSENT_VERSION } from "@/lib/auth/studentOnboardingConsent";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { yoAccountRateLimit, yoIpRateLimit } from "@/lib/yopratiqo/routeRateLimits";
 import { learnerScope, reviewRequest, validReviews } from "@/lib/yo/trips/reviewExchange";
@@ -26,12 +27,21 @@ export async function POST(req: Request): Promise<Response> {
     if (input.scope !== undefined && input.scope !== scope) return reply(409);
     const admin = getSupabaseAdmin();
     const { data: profile, error: profileError } = await admin.from("profiles")
-      .select("id").eq("id", user.id).eq("is_active", true)
+      .select("id, student_onboarding_consent_completed_at, student_onboarding_consent_version").eq("id", user.id).eq("is_active", true)
       .is("deactivated_at", null).is("deleted_at", null)
       .is("anonymized_at", null).is("deletion_requested_at", null).maybeSingle();
     if (profileError) return reply(503);
     if (!profile) return reply(403);
     const { destination, changes } = input;
+    // Direct entry into a static course must respect the same learning-data
+    // choice as /yo/mon-parcours. No exchange, even read-only, before consent.
+    if (!hasStudentOnboardingConsent(profile)) {
+      const { data: receipts, error: receiptError } = await client.from("student_onboarding_consents")
+        .select("id").eq("user_id", user.id).eq("consent_version", YO_PROGRESS_CONSENT_VERSION)
+        .eq("accepted_terms", true).eq("accepted_privacy", true).eq("accepted_learning_data", true).limit(1);
+      if (receiptError) return reply(503);
+      if (!receipts?.length) return reply(428, { scope, destination, cards: [], consentRequired: true });
+    }
     const { data: cards, error } = await admin.rpc("yo_journey_reviews_exchange", {
       p_user_id: user.id, p_destination: destination, p_changes: changes,
     });

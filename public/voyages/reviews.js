@@ -30,7 +30,7 @@
         redirect:"error",cache:"no-store",headers:{"Content-Type":"application/json"},body:text,
         signal:controller.signal,keepalive:text.length<60000});
       if(response.status===401||response.status===403||response.status===409)throw Error("account_changed");
-      if(!response.ok)throw Error("Unavailable");
+      if(!response.ok&&response.status!==428)throw Error("Unavailable");
       return await response.json();
     } finally { clearTimeout(timer); }
   }
@@ -114,6 +114,14 @@
     const {scope,destination,send}=account;
     const index=catalog(data,city,db);
     let busy=false,again=false,timer,paused=false,initial=account.initial;
+    let authorized=false,needsConsent=false;
+    function authorizedRows(reply) {
+      const cards=check(reply,destination,scope);
+      if(reply.consentRequired===true)throw Error("consent");
+      authorized=true;
+      if(needsConsent){needsConsent=false;update()}
+      return cards;
+    }
     let message="Synchronisation en cours…";
     const prior=()=>object(db.reviewSync)?db.reviewSync:{};
     function pending(snapshot) {
@@ -169,7 +177,7 @@
       return writes.length>0;
     }
     function queue() {
-      if(paused)return;
+      if(paused||needsConsent)return;
       clearTimeout(timer);
       timer=setTimeout(()=>exchange(false),1500);
     }
@@ -179,19 +187,28 @@
       if(busy){again=true;return}
       busy=true;
       try {
-        if(initial) {
-          const reply=initial; initial=null;
-          if(merge(check(reply,destination,scope),[],index.snapshot()))update();
+        if(!authorized) {
+          // The native reader also verifies consent before its first upload.
+          const reply=initial||await send([]);
+          initial=null;
+          if(merge(authorizedRows(reply),[],index.snapshot()))update();
           force=false;
         }
         const before=index.snapshot(),changes=pending(before);
         if(changes.length||force) {
-          const rows=check(await send(changes),destination,scope);
+          const rows=authorizedRows(await send(changes));
           if(merge(rows,changes,before))update();
         }
         message="Révisions synchronisées";
         if(pending(index.snapshot()).length)queue();
       } catch(error) {
+        if(error.message==="consent") {
+          authorized=false;
+          needsConsent=true;
+          message="Révisions locales. Pour les partager, confirme ton accord dans Mon YoPratiqo sur pratiqo.ca.";
+          update();
+          return;
+        }
         paused=error.message==="account_changed"||error.message==="stale";
         message=paused?"Session modifiée. Rouvre le voyage.":"Hors ligne · Révisions conservées sur cet appareil";
       } finally {
@@ -218,7 +235,9 @@
       }
     }
     return {start,queue,refresh,retire,status:()=>'<div class="stack"><small data-review-status role="status">'+message+
-      '</small>'+B("sync-reviews",paused?"Rouvrir":"Synchroniser mes révisions","second")+'</div>'};
+      '</small>'+(needsConsent&&!window.semesterHost?
+        '<a class="link" href="/yo/mon-parcours?reprendre=%2Fvoyages%2F'+city+'%2Findex.html">Gérer mon accord</a>':"")+
+      B("sync-reviews",paused?"Rouvrir":"Synchroniser mes révisions","second")+'</div>'};
   }
   window.yoReviews={connect,create,catalog};
 })();

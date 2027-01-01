@@ -155,7 +155,7 @@ for (const [city, destination] of Object.entries(cities)) {
     seed.reminders = { "1-0-0": { box: 6, due: NOW } };
     const phone = await open(server, city, { seed, native: true });
     const id = "p1-0-0-0";
-    assert.deepEqual(phone.requests[0].changes, [[id, 0, 6, NOW]]);
+    assert.deepEqual(phone.requests.map(req=>req.changes), [[],[[id, 0, 6, NOW]]]);
     // Ignore edition 1, a private writing prompt and unavailable week 2.
     for (const key of ["p1-0-1-1", "p1-0-" + note + "-0", "p2-0-0-0"]) remote.set(key, [1, 3, NOW]);
     const web = await open(server, city);
@@ -263,3 +263,28 @@ test("untrusted, incomplete or stale responses leave the accepted calendar untou
   await web.reconnect();
   assert.deepEqual(web.state().reviewSync.v1, deck.get("v1"));
 });
+
+for (const native of [false,true]) {
+  test((native?"Phone":"Website") + " keeps existing cards local until the learner consents", async () => {
+    const server=endpoint(), submit=server.exchange;
+    let allowed=false;
+    server.exchange=(owner,body)=>allowed?submit(owner,body):{
+      status:428,value:{scope:owner,destination:body.destination,cards:[],consentRequired:true},
+    };
+    const seed=fresh();
+    seed.cards["Ciao!"]={fr:"Salut !",box:0,due:NOW};
+    const learner=await open(server,"bologne",{native,seed});
+    learner.click("book");
+    assert.match(learner.html(),/confirme ton accord/);
+    if(!native)assert.match(learner.html(),/mon-parcours\?reprendre=%2Fvoyages%2Fbologne%2Findex.html/);
+    assert.deepEqual(learner.state(),seed);
+    await learner.flush();
+    assert.equal(learner.requests.length,1);
+    assert.deepEqual(learner.requests[0].changes??[],[]);
+    assert.equal(server.deck(alice,"it").size,0);
+    allowed=true;
+    await learner.reconnect();
+    assert.deepEqual(server.deck(alice,"it").get("v1"),[1,0,NOW]);
+    assert.equal(learner.state().reviewSync.v1[0],1);
+  });
+}

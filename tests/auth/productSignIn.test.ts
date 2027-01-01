@@ -29,6 +29,32 @@ for (const path of ["/account/inbox", invite, lesson, "/cafe/appels/abc", "/yo/m
   }
 }
 
+for (const city of ["bologne", "montevideo"]) {
+  test(city + " resumes through the Yo progress consent gate after sign-in", () => {
+    const path = "/voyages/" + city + "/index.html";
+    const link = new URL(productLoginHref(path), origin);
+    assert.equal(link.pathname, "/login");
+    assert.equal(link.searchParams.get("next"), path);
+    const state = resolveAuthCallbackParams(link, teacherCookie);
+    assert.equal(state.next, path);
+    assert.equal(state.intent, null);
+    const gate = YO_ACCOUNT_PATH + "?" + new URLSearchParams({ reprendre: path });
+    assert.equal(resolveOAuthCallbackRedirect({ ...state, role: "student", profile: null }), gate);
+    assert.equal(resolvePostLoginDestination({ nextPath: path, profile: { role: "teacher" } }), gate);
+    assert.equal(productReturnPath(new URL(gate, origin).searchParams.get("reprendre")), path);
+  });
+}
+
+test("static journey returns reject other files, nested links and extra parameters", () => {
+  const path = "/voyages/bologne/index.html";
+  for (const invalid of ["/voyages/session.html", "/voyages/other/index.html", "/voyages/bologne/",
+    "/voyages/bologne/../index.html", "/voyages/%62ologne/index.html", "/voyages/montevideo/index.html/",
+    "//other.test" + path, origin + path, path + "?next=/admin", path + "#private"]) {
+    assert.equal(productReturnPath(invalid), null);
+  }
+  assert.equal(productReturnPath("/cafe?yoReturn=" + encodeURIComponent(path)), "/cafe");
+});
+
 test("an expired inbox session returns to the account inbox without marketplace onboarding", () => {
   const inbox = "/account/inbox";
   const raw = inbox + "?thread=123&next=%2Fadmin&recipient=someone&lang=es#private";
