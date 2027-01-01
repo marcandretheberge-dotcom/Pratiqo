@@ -26,7 +26,7 @@ const stops=Array.from({length:12},(_,i)=>"u"+String(i+1).padStart(2,"0"));
 const acceptedTickets=courses.flatMap(([,,,id])=>stops.map((s,i)=>i?"trip:"+id+":"+s:"flight:"+id));
 const wallet=buildSync({entryPoints:[path.join(__dirname,"semester-wallet.js")],bundle:true,write:false,
   alias:{"travel-coins":path.join(nativeLib,"travelCoins.ts")},platform:"browser",format:"iife"}).outputFiles[0].text;
-for(const file of ["journey.css","journey.js","practice.js","recap.js","reviews.js","production.js","inter.woff2","news.woff2","yoppo.png"])copy(path.join(shared,file),path.join(dest,file));
+for(const file of ["journey.css","journey.js","practice.js","recap.js","reviews.js","production.js","dialogues.js","inter.woff2","news.woff2","yoppo.png"])copy(path.join(shared,file),path.join(dest,file));
 fs.mkdirSync(path.join(dest,"postcards"));
 for(const file of ["bologna.webp","montevideo.webp","carte.webp","joie.webp","yoppo-live.webp","papier.webp",
   "newsreader.woff2","newsreader-OFL.txt","caveat.woff2","caveat-OFL.txt"]){
@@ -120,6 +120,24 @@ for(const [city,lang,file,courseId] of courses) {
     return file;
   });
   for(const f of fs.readdirSync(preview))if(f.endsWith(".webp"))copy(path.join(preview,f),path.join(dir,f));
+  const sceneFile=path.join("dialogues",city+".js");
+  const dialogue=JSON.parse(text(path.join(shared,sceneFile)).trim().slice("window.yoTalkData=".length,-1));
+  assert.equal(dialogue.city,city);
+  fs.mkdirSync(path.join(dest,"dialogues",city),{recursive:true});
+  copy(path.join(shared,sceneFile),path.join(dest,sceneFile));
+  for(const uri of Object.values(dialogue.audio)) {
+    assert(uri.startsWith("../dialogues/"+city+"/") && /^[a-f0-9]{12}\.mp3$/.test(uri.split("/").slice(3).join("/")));
+    copy(path.join(shared,uri.slice(3)),path.join(dest,uri.slice(3)));
+  }
+  for(const scene of dialogue.scenes){
+    for(const [key] of [scene.ask,...scene.paths.flatMap(p=>p.turns.map(t=>t.ask))]){
+      if(dialogue.audio[key] || Number.isInteger(D.audio[key]))continue;
+      const track=publicWeek.tracks[publicWeek.audio[key]];
+      assert(/^audio\/[a-f0-9]{12}\.mp3$/.test(track),key);
+      copy(path.join(preview,track),path.join(dir,track));
+      D.audio[key]=D.tracks.push(track)-1;
+    }
+  }
   const index=text(path.join(preview,"index.html"));
   const web=index.replace('<script src="voyage.js">',(flag?'<script src="../wallet.js"></script>':"")+'<script src="voyage.js">');
   fs.writeFileSync(path.join(dir,"index.html"),web);
