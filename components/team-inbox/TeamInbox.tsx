@@ -32,6 +32,8 @@ export default function TeamInbox(props: Props) {
 
 function Mailbox({ admin=false, target, back, actor, c }: Props & { actor: string; c: ReturnType<typeof teamCopy> }) {
   const { t } = c;
+  const { profile, profileHydrated } = useAuth();
+  const role = profileHydrated && profile?.id === actor ? profile.role : null;
   const client = useMemo(() => inboxClient(actor, admin), [actor, admin]);
   const [screen, setScreen] = useState<Screen>(target ? { mode: "write", target } : { mode: "list" });
   const [success, setSuccess] = useState(false);
@@ -94,7 +96,10 @@ function Mailbox({ admin=false, target, back, actor, c }: Props & { actor: strin
     </div>
     {success && <p role="status" className={styles.sent}>{c.sent}</p>}
     {screen.mode==="list" && <>
-      {!admin && <InboxAlerts actor={actor} language={c.locale}/>}
+      {!admin && (role === "student" || role === "teacher") && <InboxAlerts actor={actor} language={c.locale}/>}
+      {!admin && role === "admin" && <Link className={styles.primary} href="/admin/messages">
+        <Inbox size={17} aria-hidden/>{t("Messagerie de l’équipe", "Team inbox", "Buzón del equipo")}
+      </Link>}
       {admin && <div className={styles.buttons}>
         <button className={styles.primary} onClick={()=>show({mode:"write"})}><PenLine size={17}/>{t("Écrire à une personne","Message one person","Escribir a una persona")}</button>
         <button className={styles.secondary} onClick={()=>show({mode:"announce"})}><Megaphone size={17}/>{t("Créer une annonce","New announcement","Crear un anuncio")}</button>

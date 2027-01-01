@@ -49,7 +49,7 @@ function shouldDeferShellForRoleHydration(
 }
 
 export function AuthenticatedShell({ children }: { children: React.ReactNode }) {
-  const { user, loading, profile, profileHydrated } = useAuth();
+  const { user, loading, profile, profileHydrated, profileSyncError } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const isLegal = pathname?.startsWith(LEGAL_PREFIX) ?? false;
@@ -58,6 +58,10 @@ export function AuthenticatedShell({ children }: { children: React.ReactNode }) 
     if (loading || isLegal || !user || !pathname) return;
 
     const role = profile?.role as string | undefined;
+
+    // The session arrives before the profile on a fresh navigation. Keep the
+    // requested URL (including booking context) while the shell is loading.
+    if (!profileSyncError && shouldDeferShellForRoleHydration(pathname, profileHydrated, role)) return;
 
     if (!isResolvedRole(role)) {
       if (
@@ -153,7 +157,7 @@ export function AuthenticatedShell({ children }: { children: React.ReactNode }) 
         router.replace("/dashboard");
       }
     }
-  }, [loading, isLegal, user, pathname, router, profile?.role, profile?.companion_chosen, profile?.teacher_onboarding_complete, profileHydrated, profile]);
+  }, [loading, isLegal, user, pathname, router, profile?.role, profile?.companion_chosen, profile?.teacher_onboarding_complete, profileHydrated, profileSyncError, profile]);
 
   useEffect(() => {
     if (loading || isLegal || user) return;

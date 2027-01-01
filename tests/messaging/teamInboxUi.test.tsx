@@ -26,7 +26,11 @@ function substitute(id: string, exports: object) {
   const filename=req.resolve(id);
   req.cache[filename]={id:filename,filename,loaded:true,exports} as NodeModule;
 }
-substitute("./components/AuthProvider.tsx",{useAuth:()=>({user:{id:actor},loading:false})});
+substitute("./components/AuthProvider.tsx",{useAuth:()=>({
+  user:{id:actor}, loading:false, profileHydrated:true,
+  profile:{id:actor, role:actor===admin?"admin":actor===student?"student":"teacher"},
+})});
+substitute("./components/team-inbox/InboxAlerts.tsx",{__esModule:true, default:()=><button>Device alerts</button>});
 substitute("./lib/locale-context.tsx",{useLocale:()=>({locale:"fr"})});
 substitute("./lib/supabase.ts",{getSupabaseClient:()=>({ auth:{getSession:async()=>({data:{session:{user:{id:actor},access_token:actor}}})} })});
 substitute("next/link",{__esModule:true,default:(props:React.AnchorHTMLAttributes<HTMLAnchorElement>)=><a {...props}/>});
@@ -75,6 +79,12 @@ test("booking conversation, personal replies, lost acknowledgement and confirmed
   };
   const click=async(text:string|RegExp)=>fireEvent.click(await screen.findByRole("button",{name:text}));
   const fill=(label:string,value:string)=>fireEvent.change(screen.getByLabelText(label),{target:{value}});
+  render(<TeamInbox back="/yo" language="en"/>);
+  assert.equal(screen.getByRole("link",{name:"Team inbox"}).getAttribute("href"),"/admin/messages");
+  assert.equal(screen.queryByRole("button",{name:"Device alerts"}), null);
+  await screen.findByText("No messages yet");
+  cleanup();
+
   render(<TeamInbox admin target={{recipient:tutor,booking}} back="/admin" language="en"/>);
   await screen.findByText("Alex");
   await click("Suggest rescheduling");
@@ -101,6 +111,8 @@ test("booking conversation, personal replies, lost acknowledgement and confirmed
 
   actor=student;
   render(<TeamInbox back="/yo" language="en"/>);
+  assert.ok(screen.getByRole("button",{name:"Device alerts"}));
+  assert.equal(screen.queryByRole("link",{name:"Team inbox"}), null);
   await click(/New|Nouvelle date/);
   await screen.findByText(/votre prof/);
   await screen.findByText(/Booking · January 8, 2027 · 13:00/);
@@ -116,6 +128,7 @@ test("booking conversation, personal replies, lost acknowledgement and confirmed
 
   actor=tutor;
   render(<TeamInbox back="/cafe" language="es"/>);
+  assert.ok(screen.getByRole("button",{name:"Device alerts"}));
   await screen.findByText("Aún no hay mensajes");
   cleanup();
 
