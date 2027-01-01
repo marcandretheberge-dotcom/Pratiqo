@@ -1,4 +1,4 @@
-(()=>{
+(async ()=>{
 "use strict";
 const D=window.weekData,icons=D.icons,clips=D.clips,yop="../yoppo.png";
 // These are task-specific anchors, not a grammar or proficiency grade.
@@ -86,7 +86,23 @@ const B=(k,body,cls='',alt='')=>'<button type="button" data-act="'+k+'" class="'
 const line=(key,icon,title,sub)=>B(key,'<span class="medal">'+I(icon)+'</span><span><b>'+title+'</b><small>'+sub+'</small></span>'+I('ChevronRight'),'row');
 const lead=(key,text,icon='ArrowRight')=>B(key,text+I(icon),'primary');
 
-const {weeks}=D, name=D.storageKey||'yopratiqo.public.montevideo.1', schedule=[1,3,7,14,30,60,90];
+const {weeks}=D, storageName=D.storageKey||'yopratiqo.public.montevideo.1', schedule=[1,3,7,14,30,60,90];
+const connection=window.yoReviews?.connect("uy",yoJourney.native);
+const signIn='<a class="link" href="/connexion?next=%2Fvoyages%2Fmontevideo%2Findex.html">Connexion pour synchroniser mes révisions</a>';
+if(connection&&!yoJourney.native)root.innerHTML='<main class="stack pad"><p role="status">Ouverture de ton carnet…</p></main>';
+let accountReviews=connection?await connection:null;
+if(accountReviews?.unavailable){
+  // A disconnected browser cannot safely guess which local save belongs to
+  // the current learner. Only open the guest partition on explicit request.
+  root.innerHTML='<main class="stack pad"><h1>Session indisponible</h1>'+
+    '<p>Réessaie pour retrouver tes révisions ou poursuis en mode invité sur cet appareil.</p>'+
+    '<button type="button" class="primary" id="retry-session">Réessayer</button>'+signIn+
+    '<button type="button" class="second" id="guest-session">Continuer comme invité</button></main>';
+  $('#retry-session').onclick=()=>location.reload();
+  await new Promise(resolve=>{$('#guest-session').onclick=resolve});
+  accountReviews=null;
+}
+const name=accountReviews?.scope&&!yoJourney.native?"learner:"+accountReviews.scope+":"+storageName:storageName;
 const fresh=()=>({week:1,log:{},seals:{},tests:{},cards:{},muted:false});
 let db=fresh(),local=true, w, day, log, steps, curr, ix, mode, auto, hold, replay, timer, seq=0, bank=[], reply, writing=false;
 const dayKey=(week,j)=>week+'-'+j;
@@ -94,14 +110,16 @@ const storage=yoJourney.native||{
   getItem:key=>localStorage.getItem(key),
   setItem:(key,value)=>localStorage.setItem(key,value)
 };
-let revision;
-function save(){
+let revision, reviews, section;
+function save(_sync=true,notify=true){
   if(!local)return;
   try{
     if(storage.getItem(name)!==revision)throw Error('Autre séance en cours');
     const next=JSON.stringify(db);
     if(next!==revision) storage.setItem(name,next);
+    const changed=next!==revision;
     revision=next;
+    if(changed&&notify)reviews?.queue();
   }catch{local=false}
 }
 try{
@@ -173,17 +191,21 @@ function currentSave(){
   catch { return false; }
 }
 const recap=window.yoRecap?.create({city:"montevideo",data:D,db,save,currentSave,frame,B,I,esc,p,line,lead,player,shuffle,
-  enter:()=>{mode="recap"},book});
+  retire:(id,word)=>reviews?.retire?.(id,word),enter:()=>{mode="recap"},book});
+const production=window.yoProduction?.create({city:"montevideo",data:D,db,frame,B,I,esc,p,line,lead,player,shuffle,
+  enter:()=>{mode="production"},book});
 const journey=yoJourney.create({city:'montevideo',data:D,db,save,valid:currentSave,home,begin,done,next,B,I,esc,panel,p,img});
 function main(body,page='Voyage',wide=false){
   recap?.reset();
+  production?.reset();
+  section=page;
   mode='main';
   frame('<header>'+languageLink()+B('itinerary',I('Map')+' Itinéraire '+I('ChevronDown'),'itinerary')+'</header><main class="'+(wide?'welcome':'stack pad')+'">'+body+'</main><nav>'+
   [['home','Map','Voyage'],['book','BookOpen','Carnet'],['passport','Stamp','Passeport']].map(([key,icon,title])=>B(key,I(icon)+title).replace('<button','<button'+(page===title?' aria-current="page"':''))).join('')+'</nav>');
 }
 function home(){
   w=weeks[db.week-1];
-  if(w.week===1)return main(journey.firstStop(w,lead,player,due().length,practice?.entry(w)),'Voyage',true);
+  if(w.week===1)return main(journey.firstStop(w,lead,player,due().length,(practice?.entry(w)||'')+(production?.entry(w,true)||'')),'Voyage',true);
   const j=next(w), stamped=!!db.seals[w.week];
   const resume=j>=0&&record(w.week,j);
   const title=w.unit.title;
@@ -196,6 +218,7 @@ function home(){
   '<h1 class="headline">'+esc(title)+'</h1>'+p(w.unit.goal,'mission')+
   '<div class="flex"><progress max="5" value="'+done(w)+'"></progress><small>'+done(w)+' / 5 séances</small></div>'+lead(action,esc(label))+
   '<div class="half">'+B('days',I('NotebookPen')+'Séances','second')+B(w.project?'duo':'discover',I(w.project?'MessageCircle':'Compass')+(w.project?'En duo':'Découvrir'),'second')+'</div>'+
+  (production?.entry(w,true)||'')+
   (due().length?B('review',I('RotateCcw')+' Révision · '+due().length,'link'):'')+'</div>','Voyage',true);
 }
 function days(){
@@ -283,7 +306,7 @@ function scene(s){
     group((first?'Scène A':'Message B')+' · '+(intro?'Lire ou faire lire':'Relire'),transcript(u,s.scene),intro);
 }
 function book(){
-  main(p('Semaine '+w.week+' · Espagnol','k')+'<h1>Carnet de voyage</h1>'+(practice?.entry(w,true)||'')+(recap?.calendar?.()||'')+(recap?.entries(w)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+shorts()+recordings()+workshop(w.unit)+
+  main(p('Semaine '+w.week+' · Espagnol','k')+'<h1>Carnet de voyage</h1>'+(practice?.entry(w,true)||'')+(production?.entry(w)||'')+(recap?.calendar?.()||'')+(reviews?.status()||(!accountReviews&&!yoJourney.native?signIn:''))+(recap?.entries(w)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+shorts()+recordings()+workshop(w.unit)+
     (w.project?p(w.unit.goal)+line('days','NotebookPen','Les cinq missions',esc(w.unit.title)):
     '<div>'+w.lessons.map(lesson).join('')+group('Les sons',p(w.sound[0])+w.sound.slice(1).map(id=>player(clips[id].text,clips[id].text)).join(''))+
     group(w.form.title,w.form.examples.map(spoken).join('')+p(w.form.ask)+group('À retenir',p(w.form.rule))+p(w.form.task)+p(w.form.criteria))+
@@ -531,6 +554,8 @@ document.addEventListener('click',event=>{
 
   if(cmd==='writing'&&weeks[n-1]&&done(weeks[n-1])){db.week=n;save();home();notes();return}
   if(cmd==='days'){days();return}
+  if(cmd==='sync-reviews'){reviews?.refresh();return}
+  if(production?.handle(cmd,arg,w))return;
   if(recap?.handle(cmd,arg,w))return;
   if(practice?.handle(cmd,arg,w))return;
   if(journey.handle(cmd,arg))return;
@@ -572,6 +597,9 @@ modal.addEventListener('cancel',stop);
 modal.addEventListener('close',pauseFilm);
 window.addEventListener('pagehide',pauseFilm);
 window.addEventListener('pagehide',stop);
+if(local)reviews=window.yoReviews?.create({account:accountReviews,city:"montevideo",data:D,db,save,currentSave,B,p,
+  update:()=>{if(mode==='main'&&!modal.open){if(section==='Carnet')book();else if(section==='Voyage')home()}}});
 home();
+reviews?.start();
 
 })();

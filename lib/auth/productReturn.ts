@@ -32,6 +32,9 @@ function parseProductUrl(value: unknown): URL | null {
 }
 
 export function productReturnPath(value: unknown): string | null {
+  // The two published journeys resume through the Yo consent gate. Accept
+  // exact destinations only, never as nested returns inside another product.
+  if (value === "/voyages/bologne/index.html" || value === "/voyages/montevideo/index.html") return value;
   const url = parseProductUrl(value);
   if (!url) return null;
   const back = url.searchParams.get("yoReturn");
