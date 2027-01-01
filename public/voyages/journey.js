@@ -121,7 +121,7 @@
         '<div class="flex"><progress aria-label="Séances terminées" max="'+w.days.length+'" value="'+done(w)+'"></progress>'+
         '<small>'+done(w)+' / '+w.days.length+' séances</small></div>'+lead(action,esc(cta))+
         '<div class="half">'+B("days",I("NotebookPen")+"Séances","second")+B("discover",I("Compass")+"Découvrir","second")+'</div>'+
-        (reviews?B("review",I("RotateCcw")+" Révision · "+reviews,"link"):"")+listen+'</div>';
+        (vocabularyPairs(w).length>=3?B("vocabulary",I("BookOpen")+" Vocabulaire · Jouer","second"):"")+(reviews?B("review",I("RotateCcw")+" Révision · "+reviews,"link"):"")+listen+'</div>';
     }
     function sessions(w,line) {
       const focus=next(w);
@@ -308,5 +308,36 @@
     }
     return {handle,map,docs,title,full,passport,composer,firstStop,postcard,sessions,artwork};
   }
-  window.yoJourney={create,validate,get native(){return window.semesterHost}};
+  // Guided vocabulary games are practice only, not independent assessment.
+  function vocabularyPairs(w) {
+    const target=new Set(), source=new Set(), pairs=[];
+    for(const lesson of w?.lessons||[]) for(const pair of lesson.terms||[]) {
+      if(!Array.isArray(pair)||typeof pair[0]!=="string"||typeof pair[1]!=="string")continue;
+      const [t,fr]=pair.map(x=>x.trim());
+      const key=x=>x.normalize("NFC").toLowerCase();
+      if(!t||!fr||target.has(key(t))||source.has(key(fr)))continue;
+      target.add(key(t));source.add(key(fr));pairs.push([t,fr]);
+    }
+    return pairs;
+  }
+  function vocabularyTasks(w,audio={}) {
+    const pairs=vocabularyPairs(w);
+    if(pairs.length<3)return [];
+    const shuffled=items=>{
+      const a=items.slice();
+      for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+      return a;
+    };
+    const batch=shuffled(pairs).slice(0,6);
+    const tasks=(reverse)=>batch.map(([t,fr])=>{
+      const key=reverse?t:fr, prompt=reverse?fr:t;
+      const distractors=shuffled(pairs.filter(p=>p[0]!==t)).slice(0,2).map(p=>p[reverse?0:1]);
+      return {kind:"pick",label:reverse?"Vocabulaire · Retrouver":"Vocabulaire · Comprendre",
+        q:prompt,keys:[key],choices:[key,...distractors],
+        ...(!reverse&&Number.isInteger(audio[t])?{voice:t}:{}),
+        hint:"La réponse commence par "+key.slice(0,2)+"…",feedback:t+" — "+fr};
+    });
+    return [...tasks(false),...tasks(true)];
+  }
+  window.yoJourney={create,validate,vocabularyPairs,vocabularyTasks,get native(){return window.semesterHost}};
 })();
