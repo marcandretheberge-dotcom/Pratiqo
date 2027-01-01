@@ -142,7 +142,8 @@ function stop(){
 }
 function play(n,slow=false,after){
   stop();const k=seq;
-  if(!D.tracks[n])return;
+  const source=D.tracks[n]||dialogues?.track(n,w);
+  if(!source)return;
   const boxes=[...document.querySelectorAll('[data-track="'+n+'"]')];
   boxes.forEach(v=>v.classList.add('playing'));
   function finish(ok){
@@ -151,7 +152,7 @@ function play(n,slow=false,after){
     if(!ok){const feedback=$('#audioHint');if(feedback)feedback.textContent='Lecture interrompue. Touche le haut-parleur pour réécouter.'}
   }
   audio.onended=()=>finish(true);audio.onerror=()=>finish(false);
-  audio.src=D.tracks[n];audio.playbackRate=slow ? .75 : 1;audio.play().catch(()=>finish(false));
+  audio.src=source;audio.playbackRate=slow ? .75 : 1;audio.play().catch(()=>finish(false));
 }
 const bars=Array.from({length:74},(_,j)=>'<i style="height:'+(6+Math.round(26*Math.abs(Math.sin(j*.65)*Math.cos(j*.25))))+'px"></i>').join('');
 function player(t,label='Écouter'){
@@ -183,12 +184,15 @@ function currentSave(){
 }
 const recap=window.yoRecap?.create({city:"bologne",data:D,db,save,currentSave,frame,B,I,esc,p,line,lead,player,shuffle,
   retire:(id,word)=>reviews?.retire?.(id,word),enter:()=>{mode="recap"},book});
+const dialogues=window.yoDialogues?.create({city:"bologne",data:D,db,save,currentSave,frame,B,I,esc,p,line,lead,play,shuffle,
+  enter:()=>{mode="dialogues"},book});
 const production=window.yoProduction?.create({city:"bologne",data:D,db,save,currentSave,frame,B,I,esc,p,line,lead,player,shuffle,
   enter:()=>{mode="production"},book});
 const journey=yoJourney.create({city:'bologne',data:D,db,save,valid:currentSave,home,begin,done,next,B,I,esc,panel,p,img});
 function main(body,page='Voyage',wide=false){
   recap?.reset();
   production?.reset();
+  dialogues?.reset();
   section=page;
   mode='main';
   frame('<header>'+languageLink()+B('itinerary',I('Map')+' Itinéraire '+I('ChevronDown'),'itinerary')+'</header><main class="'+(wide?'welcome':'stack pad')+'">'+body+'</main><nav>'+
@@ -196,7 +200,7 @@ function main(body,page='Voyage',wide=false){
 }
 function home(){
   w=weeks[db.week-1];
-  if(w.week===1)return main(journey.firstStop(w,lead,player,due().length,(practice?.entry(w)||'')+(production?.entry(w,true)||'')),'Voyage',true);
+  if(w.week===1)return main(journey.firstStop(w,lead,player,due().length,(dialogues?.entry(w,true)||'')+(practice?.entry(w)||'')+(production?.entry(w,true)||'')),'Voyage',true);
   const j=next(w), stamped=!!db.seals[w.week];
   const resume=j>=0&&record(w.week,j);
   const title=w.title;
@@ -265,7 +269,7 @@ function lesson(l,n){
   return group(l.title,rows+p(l.usage,'muted')+actions);
 }
 function book(){
-  main(p('Semaine '+w.week+' · Italien','k')+'<h1>Carnet de voyage</h1>'+(practice?.entry(w,true)||'')+(production?.entry(w)||'')+(recap?.calendar?.()||'')+(reviews?.status()||(!accountReviews&&!yoJourney.native?signIn:''))+(recap?.entries(w)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+
+  main(p('Semaine '+w.week+' · Italien','k')+'<h1>Carnet de voyage</h1>'+(dialogues?.entry(w)||'')+(practice?.entry(w,true)||'')+(production?.entry(w)||'')+(recap?.calendar?.()||'')+(reviews?.status()||(!accountReviews&&!yoJourney.native?signIn:''))+(recap?.entries(w)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+
     (w.project?p(w.goal)+line('days','NotebookPen','Les cinq missions',esc(w.title)):
     '<div>'+w.lessons.map(lesson).join('')+group('Les sons',p(w.sound[0])+w.sound.slice(1).map(id=>player(clips[id].text,clips[id].text)).join(''))+
     group(w.form.title,w.form.examples.map(spoken).join('')+p(w.form.ask)+group('À retenir',p(w.form.rule))+p(w.form.task)+p(w.form.criteria))+
@@ -509,6 +513,7 @@ document.addEventListener('click',event=>{
   if(cmd==='writing'&&weeks[n-1]&&done(weeks[n-1])){db.week=n;save();home();notes();return}
   if(cmd==='days'){days();return}
   if(cmd==='sync-reviews'){reviews?.refresh();return}
+  if(dialogues?.handle(cmd,arg,w))return;
   if(production?.handle(cmd,arg,w))return;
   if(recap?.handle(cmd,arg,w))return;
   if(practice?.handle(cmd,arg,w))return;
