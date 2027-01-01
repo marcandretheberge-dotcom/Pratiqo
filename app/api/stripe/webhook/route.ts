@@ -14,6 +14,7 @@ import {
 import { EMAIL_FALLBACK_LOCALE, resolveEmailLocaleForUser } from "@/lib/email/locale";
 import { formatEmailLessonScheduleLabels } from "@/lib/email/formatSchedule";
 import { formatEmailTeachingLocation } from "@/lib/email/messages/booking";
+import { claimPaidBooking } from "@/lib/bookings/claimPaidBooking";
 import { syncTeacherConnectStatus } from "@/lib/payments/connect";
 import {
   chargeIdFromPaymentIntent,
@@ -171,7 +172,7 @@ async function confirmBookingAndNotify(
 
   const { data: booking, error: fetchErr } = await admin
     .from("bookings")
-    .select("id, teacher_id, student_id, status, date, time, slot_date, time_slot, credits_applied, price, duration_minutes, teaching_mode, teacher_offer_id, teacher_offer_title_snapshot, teacher_offer_type_snapshot, teacher_offer_format_snapshot, teacher_offer_price_cents_snapshot, teacher_offer_currency_snapshot, teacher_offer_duration_minutes_snapshot, teacher_offer_session_count_snapshot, teacher_offer_discipline_id_snapshot, teacher_offer_specialite_snapshot, teacher_offer_short_description_snapshot, teacher_offer_snapshot_version")
+    .select("id, teacher_id, student_id, status, stripe_payment_intent_id, date, time, slot_date, time_slot, credits_applied, price, duration_minutes, teaching_mode, teacher_offer_id, teacher_offer_title_snapshot, teacher_offer_type_snapshot, teacher_offer_format_snapshot, teacher_offer_price_cents_snapshot, teacher_offer_currency_snapshot, teacher_offer_duration_minutes_snapshot, teacher_offer_session_count_snapshot, teacher_offer_discipline_id_snapshot, teacher_offer_specialite_snapshot, teacher_offer_short_description_snapshot, teacher_offer_snapshot_version")
     .eq("id", bookingId)
     .maybeSingle();
 
@@ -182,6 +183,19 @@ async function confirmBookingAndNotify(
 
   const bookingStatus = String(booking.status ?? "");
   const alreadyConfirmed = bookingStatus === "confirmed" || bookingStatus === "completed";
+
+  // A late or repeated delivery for a payment that confirmed this booking before
+  // it was cancelled. Refunding here would bypass the cancellation policy.
+  if (
+    !alreadyConfirmed &&
+    (booking as { stripe_payment_intent_id?: string | null }).stripe_payment_intent_id === paymentIntentId
+  ) {
+    console.info("[stripe/webhook] payment already settled for this booking; nothing to do", {
+      bookingId,
+      bookingStatus,
+    });
+    return;
+  }
 
   const slotDate = (booking as { slot_date?: string | null }).slot_date;
   const timeSlot = (booking as { time_slot?: string | null }).time_slot;
@@ -211,20 +225,26 @@ async function confirmBookingAndNotify(
 
   let shouldSendConfirmation = false;
   if (!alreadyConfirmed) {
-    const { data: updatedRows, error: updErr } = await admin
-      .from("bookings")
-      .update({ status: "confirmed", stripe_payment_intent_id: paymentIntentId })
-      .eq("id", bookingId)
-      .eq("status", "pending_payment")
-      .select("id");
+    const claim = await claimPaidBooking(admin, { bookingId, paymentIntentId });
 
-    if (updErr) {
-      console.error("[stripe/webhook] booking update", updErr);
+    if (claim.kind === "claim_failed") {
+      console.error("[stripe/webhook] booking update", claim.message);
       return;
     }
 
-    if (!updatedRows?.length) {
-      console.warn("[stripe/webhook] booking not pending_payment at confirm; refunding", bookingId);
+    if (claim.kind === "already_settled") {
+      console.info("[stripe/webhook] payment already settled for this booking; nothing to do", {
+        bookingId,
+        bookingStatus: claim.bookingStatus,
+      });
+      return;
+    }
+
+    if (claim.kind === "refund_required") {
+      console.warn("[stripe/webhook] booking cannot take this payment; refunding", {
+        bookingId,
+        bookingStatus: claim.bookingStatus,
+      });
       try {
         await stripe.refunds.create({ payment_intent: paymentIntentId });
       } catch (re) {
@@ -233,7 +253,12 @@ async function confirmBookingAndNotify(
       return;
     }
 
-    shouldSendConfirmation = true;
+    if (claim.kind === "already_confirmed") {
+      // Keep going: this delivery may be the one that records the payment.
+      console.info("[stripe/webhook] booking already confirmed by another webhook delivery", { bookingId });
+    } else {
+      shouldSendConfirmation = true;
+    }
   }
 
   const { data: teacher } = await admin
