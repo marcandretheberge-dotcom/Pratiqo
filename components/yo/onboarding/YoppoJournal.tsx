@@ -1,11 +1,10 @@
 "use client";
 
-import Image from "next/image";
-import { useRef, useState, type RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { BookOpen, BriefcaseBusiness, Check, Compass, Leaf, MessageCircle, MessagesSquare, Pause, Plane, Play, RotateCcw, Users } from "lucide-react";
 import type { YoLocale } from "@/lib/yo/types";
 import { useMapReducedMotion } from "../journey/map/useMapReducedMotion";
-import { JournalMotion, journalPoster, type Gesture } from "./JournalMotion";
+import { YoppoStage, type YoppoMood } from "./YoppoStage";
 
 type Entry = { number: number; label: string };
 export type WelcomeStep = "experience" | "goal" | "interests" | "time" | "pace" | "choice" | "check" | "result";
@@ -25,24 +24,20 @@ export function useYoppoJournal() {
   };
 }
 
-function JournalScene({ entry = blank, finished, locale, interactive = false }: {
-  entry?: Entry; finished?: boolean; locale: YoLocale; interactive?: boolean;
+function JournalScene({ entry = blank, step, locale, interactive = false }: {
+  entry?: Entry; step?: WelcomeStep; locale: YoLocale; interactive?: boolean;
 }) {
   const [paused, setPaused] = useState(false);
-  const sheets = useRef(new Map<string, Promise<HTMLImageElement>>());
+  const [live, setLive] = useState(false);
   const reduceMotion = useMapReducedMotion();
   const copy = motionLabels[locale];
-  const gesture: Gesture = finished ? "celebrate" : entry.label ? "write" : "listen";
-  const allowMotion = interactive && !reduceMotion;
+  // A thumb up after a quiz answer would say "right". There, he thinks along with the learner instead.
+  const mood: YoppoMood = step === "result" ? "joy" : step === "check" ? "thinking" : entry.label ? "encourage" : "greeting";
 
   return <div className="yj-scene" data-paused={paused || undefined}>
-    <div className="yj-figure" aria-hidden="true" data-journal-figure>
-      <Image src={journalPoster} width={960} height={400} unoptimized alt="" loading="eager" fetchPriority="high" draggable={false}/>
-      {allowMotion && <JournalMotion key={gesture + entry.number} gesture={gesture}
-        paused={paused} cache={sheets}/>}
-    </div>
+    <YoppoStage mood={mood} turn={entry.number} animated={interactive && !reduceMotion} paused={paused} onLive={setLive}/>
     {entry.label && <span aria-hidden="true" key={entry.number} className="yj-receipt"><Check size={14} strokeWidth={2.5}/>{entry.label}</span>}
-    {allowMotion && <button type="button" className="yj-motion" aria-label={paused ? copy.play : copy.pause}
+    {live && <button type="button" className="yj-motion" aria-label={paused ? copy.play : copy.pause}
       onClick={() => setPaused(value => !value)}>{paused ? <Play size={15}/> : <Pause size={15}/>}</button>}
   </div>;
 }
@@ -51,7 +46,6 @@ export function YoppoWelcomeGuide({ title, language, locale, step, entry, headin
   title: string; language: string; locale: YoLocale; step: WelcomeStep; entry: Entry; headingRef: RefObject<HTMLHeadingElement | null>;
 }) {
   const progress = step === "experience" ? 1 : step === "goal" ? 2 : step === "interests" ? 3 : 4;
-  const done = step === "result";
   const stepLabel = { fr: "Étape", en: "Step", es: "Paso" }[locale];
   return <header className="yj-header">
     <div className="yj-mast"><span><BookOpen size={16} strokeWidth={1.7}/> Yoppo <i aria-hidden="true">/</i> {language}</span>
@@ -59,7 +53,7 @@ export function YoppoWelcomeGuide({ title, language, locale, step, entry, headin
         {[1, 2, 3, 4].map(n => <i key={n} data-current={n <= progress || undefined}/>)}
       </span>
     </div>
-    <JournalScene locale={locale} entry={entry} finished={done} interactive/>
+    <JournalScene locale={locale} entry={entry} step={step} interactive/>
     <h1 tabIndex={-1} ref={headingRef} className="yj-heading">{title}</h1>
   </header>;
 }

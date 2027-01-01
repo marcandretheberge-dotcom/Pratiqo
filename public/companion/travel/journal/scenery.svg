@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400">
+  <defs>
+    <linearGradient id="field" x2="1" y2=".3" gradientUnits="objectBoundingBox">
+      <stop stop-color="#c3ddd0"/><stop offset=".49" stop-color="#eee9ce"/><stop offset="1" stop-color="#c3dad0"/>
+    </linearGradient>
+    <radialGradient id="sun"><stop stop-color="#fff4cf"/><stop offset="1" stop-color="#fff4cf" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ground"><stop stop-color="#678775" stop-opacity=".25"/><stop offset="1" stop-color="#678775" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#field)" d="M0 0h960v400H0z"/>
+  <ellipse cx="452" cy="285" rx="348" ry="218" fill="url(#sun)"/>
+  <g fill="none" stroke="#87ae98" stroke-width="1.6" opacity=".48">
+    <path d="M-35 219c91-81 139 36 227-10s89-75 137-70m-361 100c91-81 143 37 233-12s87-68 143-66m-371 99c96-78 145 36 239-14s86-57 128-53"/>
+    <path d="M688 168c70-16 67-86 149-112s88-7 151-39m-296 169c72-23 70-91 155-110s83-11 142-37m-282 164c76-25 68-89 151-106s88-16 135-42"/>
+  </g>
+  <g fill="none" stroke="#997b51" stroke-width="2.2" stroke-dasharray="2 11" stroke-linecap="round" opacity=".55">
+    <path d="M-15 279c70 19 121-41 160-30 51 13 30 63-2 49s-4-75 81-72M742 245c45-7 50-71 112-65"/>
+  </g>
+  <circle cx="855" cy="180" r="5" fill="#f9e9bb" stroke="#a98c58" stroke-width="2"/>
+  <ellipse cx="476" cy="397" rx="176" ry="17" fill="url(#ground)"/>
+</svg>

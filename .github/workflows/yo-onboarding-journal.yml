@@ -18,6 +18,8 @@ on:
       - 'tests/yo/yopratiqoIntroSyncPlayer.test.tsx'
       - 'tests/yo/yopratiqoIntroSync.browser.py'
       - 'public/companion/travel/journal/**'
+      - 'public/voyages/yoppo-live.js'
+      - 'public/voyages/postcards/yoppo-live.webp'
       - 'tests/yo/yopratiqoJournal.browser.py'
       - 'tests/yo/yopratiqoFirstMission.browser.py'
       - 'tests/yo/yopratiqoTravelFilms.browser.py'
@@ -84,7 +86,7 @@ jobs:
           ./node_modules/.bin/next dev .qa-guided --webpack --hostname 127.0.0.1 --port 3246 > "$YO_JOURNAL_QA_DIR/server.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" || true' EXIT
-          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS -o /dev/null http://127.0.0.1:3246/companion/travel/journal/yoppo-journal.webp
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS -o /dev/null http://127.0.0.1:3246/companion/travel/journal/yoppo-idle.webp
           node --import tsx tests/yo/yopratiqoTravelFilmRoutes.test.ts
           node --import tsx tests/yo/yopratiqoIntroSync.test.ts
           node --import tsx tests/yo/yopratiqoIntroSyncPlayer.test.tsx
