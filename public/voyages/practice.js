@@ -1,4 +1,5 @@
-// Optional touch practice. Keep its results out of the course log, SRS and passport.
+// Practice results never change the passport or course log. Learners can
+// explicitly add new cards to the local review queue after a round.
 (() => {
   "use strict";
   const DAY = 86400000;
@@ -33,7 +34,7 @@
     return value;
   }
 
-  function create({data,db,save,frame,B,I,esc,p,it,line,lead,player,shuffle,lang,enter}) {
+  function create({data,db,save,currentSave,frame,B,I,esc,p,it,line,lead,player,shuffle,lang,enter}) {
     if (!window.yoPracticeData) return null;
     const {topics, scene} = window.yoPracticeData;
     const {vocabularyPairs,vocabularyTasks} = window.yoJourney;
@@ -108,6 +109,28 @@
       });
     }
 
+    function plan(pairs,back) {
+      const missing=new Map(pairs.filter(([t,fr])=>t && fr && !Object.hasOwn(db.cards,t)));
+      if (!missing.size) return p("Tes dates de révision restent les mêmes.","muted");
+      return B(action("plan",()=>{
+        const message=text=>screen("Révision",back,()=>'<h1>'+esc(text)+'</h1>'+
+          lead(action("done",back),"Continuer"));
+        if (!currentSave()) return message("Rouvre le voyage pour récupérer ta progression.");
+        const cards={...db.cards}, due=Date.now()+DAY;
+        for (const [t,fr] of missing) if (!Object.hasOwn(cards,t)) cards[t]={fr,box:0,due};
+        const previous=db.cards;
+        db.cards=cards;
+        save(false);
+        if (!currentSave()) {
+          db.cards=previous;
+          return message("Enregistrement impossible sur cet appareil.");
+        }
+        screen("Révision",back,()=>'<h1>À demain !</h1>'+
+          p("Retrouve tes cartes dans le Carnet sur cet appareil.")+
+          lead("book","Voir le Carnet"),null,"proud");
+      }),"Ajouter aux révisions · "+missing.size,"second");
+    }
+
     // The first result counts once. Missed cards come back after the round.
     function game(tasks,back=menu) {
       const missed = [];
@@ -122,7 +145,7 @@
               [...new Map(missed.map(t=>[t.target,t])).values()].map(t=>
                 '<div class="recap-item">'+marked(t.target)+p(t.reverse?t.q:t.keys[0])+clip(t.target)+'</div>').join("")+
               B(action("revisit",()=>game(missed,back)),"Rejouer mes erreurs","second") : "")+
-            p("Tes révisions et tes tampons restent inchangés.","muted")+
+            (missed.length ? plan(missed.map(t=>[t.target,t.reverse?t.q:t.keys[0]]),back) : "")+
             lead(action("again",back),"Continuer"),null,missed.length?"encourage":"joy");
         }
         const target = task.target;
@@ -171,7 +194,7 @@
           if (id !== undefined && !progress.sets.includes(id)) { progress.sets.push(id); store(); }
           return screen("De mémoire",back,()=>'<h1>Série terminée</h1>'+
             p("Faciles au premier tour selon toi · "+(batch.length-again.length)+" / "+batch.length)+
-            p("Tes dates de révision restent les mêmes.","muted")+
+            plan(batch,back)+
             (batch.length>=3 ? lead(action("match",()=>game(vocabularyTasks({lessons:[{terms:batch}]},data.audio),back)),"Jouer avec ces mots"):"")+
             B(action("done",back),"Retour","link"),null,"proud");
         }

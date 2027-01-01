@@ -79,7 +79,8 @@ for (const city of ["bologne","montevideo"]) {
     assert.doesNotMatch(html(),/SECRET/);
     assert.equal((html().match(/class="recap-item"/g)||[]).length,2);
     const after=db();
-    assert.deepEqual(after,{...state,log:{"1-0":{...r,done:true}}});
+    assert.deepEqual(after,{...state,log:{"1-0":{...r,done:true}},
+      reminders:{"1-0-0":{box:0,due:start+86400000},"1-0-1":{box:0,due:start+86400000}}});
     const choose=(word,ok)=>{
       const all=Array.from(html().matchAll(/data-act="(recap-pick:\d)".*?<span[^>]*>(.*?)<\/span>/g));
       assert.equal(all.length,3);
@@ -168,6 +169,32 @@ for (const city of ["bologne","montevideo"]) {
     assert.match(html(),/3 \/ 5/);
     go("match"); assert.match(html(),/1 \/ 10/);
     assert.deepEqual(db(),{...saved(),practice:{v:1,sets:[0],rounds:[]}});
+  });
+
+  test(city+" choosing to schedule a set adds only the missing terms with a one-day delay",()=>{
+    const a=open(city);
+    const pairs=a.ctx.yoPracticeData.topics[0].pairs.slice(0,5);
+    const [target,fr]=pairs[0];
+    const existing={fr,due:start+7*day,box:2};
+    for(const stale of [true,false]) {
+      const state=saved();
+      state.cards={[target]:existing};
+      const b=open(city,state);
+      b.click("vocabulary"); b.go("topics"); b.go("theme0"); b.go("set0");
+      for (const _ of pairs) { b.go("reveal"); b.go("rate2"); }
+      assert.deepEqual(b.db().cards,state.cards);
+      if (stale) b.otherTab();
+      const original=b.db();
+      b.go("plan");
+      if(stale) { assert.deepEqual(b.db(),original); continue; }
+      assert.deepEqual(b.db(),{...original,cards:{...state.cards,...Object.fromEntries(
+        pairs.slice(1).map(([t,fr])=>[t,{fr,due:start+day,box:0}]))}});
+      b.click("book");
+      assert.match(b.html(),/Prochaine révision/);
+      b.now(1); b.click("home"); b.click("review");
+      assert.match(b.html(),/1 \/ 4/);
+      assert.doesNotMatch(b.html(),/<textarea/);
+    }
   });
 
   test(city+" D7, D14 and D30 preserve first answers and keep course progress intact",()=>{

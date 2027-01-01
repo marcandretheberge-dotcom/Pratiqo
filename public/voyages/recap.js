@@ -97,11 +97,12 @@
     return [...items.values()];
   }
 
-  function create({city,data,db,frame,B,I,esc,p,line,lead,player,shuffle,enter,book}) {
+  function create({city,data,db,save,currentSave,frame,B,I,esc,p,line,lead,player,shuffle,enter,book}) {
     const language=city==="bologne"?"it":"es";
     const enabled=w=>w?.week===1 && db.week===1 && !w.project &&
       window.yoJourney.validTicket(data,1) && (!data.tickets?.[1] || !!db.log["1-0"]);
     const daySteps=j=>data.semester ? data.semester[0]?.[j] : data.sessions?.[j];
+    const originalSteps=(n,j)=>n===1 ? daySteps(j) : null;
     const history=j=>collect(city,daySteps(j),db.log["1-"+j]);
     const tally=n=>n===1?"1 réponse à revoir":n+" réponses à revoir";
     const french=new Set(["Sous les portiques","Bien, merci.","Montréal","Musée Morandi","De répéter.",
@@ -121,6 +122,122 @@
         const n=history(j).length;
         return n?line("recap:"+j,"RotateCcw","Mes erreurs · Séance "+(j+1),tally(n)):"";
       }).join("");
+    }
+
+    // Local, ungraded reminders. Course scores, XP, and the synced passport
+    // are separate. Only store coordinates for exercises, never learner text.
+    const DAY=86400000, intervals=[1,3,7,14,30,60,90];
+    const object=x=>!!x && typeof x==="object" && !Array.isArray(x);
+    const valid=card=>object(card) && Number.isSafeInteger(card.due) && card.due>=0 &&
+      card.due<=8e15 && Number.isInteger(card.box) && card.box>=0 && card.box<intervals.length;
+    const access=n=>!!data.weeks[n-1] && (n===1 || !!db.seals[n-1]) &&
+      window.yoJourney.validTicket(data,n) &&
+      (data.weeks[n-1].project || !data.tickets?.[n] || !!db.log[n+"-0"]);
+    const stamp=at=>new Date(at).toLocaleString("fr-CA",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+    const tomorrow=()=>({box:0,due:Date.now()+DAY});
+    function remember(w,j,steps,r) {
+      if (!currentSave() || !enabled(w) || db.log[w.week+"-"+j]!==r ||
+          (db.reminders!==undefined && !object(db.reminders))) return;
+      const additions={};
+      for (const {step} of collect(city,steps,r,w.week)) {
+        if (step.phrase && Object.hasOwn(db.cards,step.keys[0])) continue;
+        const id=w.week+"-"+j+"-"+steps.indexOf(step);
+        if (!Object.hasOwn(db.reminders||{},id)) additions[id]=tomorrow();
+      }
+      if (!Object.keys(additions).length) return;
+      const reminders={...db.reminders,...additions};
+      const value=JSON.stringify({...db,reminders});
+      // Keep room for the next lesson and the escaped native bridge envelope.
+      if (value.length<495000 && JSON.stringify(value).length<530000) db.reminders=reminders;
+    }
+    // Resolve against this attempt's original edition, including earlier stops.
+    // Recheck the ticket, completed lesson, index and error on every load.
+    function queue() {
+      if (!access(db.week)) return [];
+      const rows=[], lessons=new Map();
+      for (const [id,card] of Object.entries(db.cards)) {
+        if (!id || !valid(card) || typeof card.fr!=="string" || !card.fr) continue;
+        rows.push({id,card,source:db.cards,item:{cue:card.fr,correct:id,goal:language==="it"?"En italien":"En espagnol",step:{}}});
+      }
+      if (object(db.reminders)) for (const [id,card] of Object.entries(db.reminders)) {
+        if (!valid(card) || !/^[1-9]\d?-\d-\d{1,3}$/.test(id)) continue;
+        const [n,j,k]=id.split("-").map(Number), key=n+"-"+j, r=db.log[key];
+        if (id!==key+"-"+k || !r?.done || !access(n)) continue;
+        if (!lessons.has(key)) {
+          const steps=originalSteps(n,j,r);
+          const byIndex=new Map();
+          if (steps) for(const item of collect(city,steps,r,n)) byIndex.set(steps.indexOf(item.step),item);
+          lessons.set(key,byIndex);
+        }
+        const item=lessons.get(key).get(k);
+        if (item) rows.push({id,card,source:db.reminders,item,week:data.weeks[n-1]});
+      }
+      return rows.sort((a,b)=>a.card.due-b.card.due || a.card.box-b.card.box || a.id.localeCompare(b.id));
+    }
+    const pending=()=>queue().filter(x=>x.card.due<=Date.now());
+    function calendar() {
+      const rows=queue(), now=Date.now(), count=rows.filter(x=>x.card.due<=now).length;
+      if (!rows.length) return "";
+      return count ? line("review","RotateCcw","À réviser · "+count,
+        count>20?"20 cartes à la fois":"De mémoire, sans clavier") :
+        p("Prochaine révision le "+stamp(rows[0].card.due),"paper");
+    }
+    function review() {
+      const batch=pending().slice(0,20);
+      if (!batch.length) return;
+      enter();
+      let index=0;
+      function screen(mood,body) {
+        actions=new Map();
+        const meter=index<batch.length ? '<div class="meter"><div class="line"><span>Révision</span><small>'+
+          (index+1)+' / '+batch.length+'</small></div><progress aria-label="Révision" max="'+batch.length+
+          '" value="'+(index+1)+'"></progress></div>' : '<b>Révision</b>';
+        frame('<header class="practice-head focus">'+B("book",I("ArrowLeft"),"","Carnet")+
+          '<span class="practice-guide" aria-hidden="true" data-reaction="'+mood+'"><img class="guide" src="../postcards/'+
+          (mood==="joy"?"joie":"carte")+'.webp" alt=""></span>'+meter+B("home",I("X"),"","Retour au voyage")+
+          '</header><main class="practice recap stack pad">'+body()+'<span id="audioHint" role="status" class="small"></span></main>');
+      }
+      function unavailable() {
+        screen("encourage",()=>'<h1>Révision interrompue</h1>'+p("Rouvre le voyage pour retrouver tes dernières données.")+
+          lead("home","Retour au voyage"));
+      }
+      function ask() {
+        if (!currentSave()) return unavailable();
+        if (index===batch.length) {
+          return screen("joy",()=>'<h1>Révision terminée</h1>'+calendar()+lead("book","Retour au Carnet"));
+        }
+        const {item,week,id,source,card}=batch[index];
+        const stillDue=()=>currentSave() && source[id]===card && card.due<=Date.now() &&
+          access(db.week) && (!week || access(week.week));
+        if (!stillDue()) return unavailable();
+        function rate(delta) {
+          if (!stillDue()) return unavailable();
+          const box=Math.max(0,card.box+delta);
+          const next=box<intervals.length ? {...card,box,due:Date.now()+intervals[box]*DAY} : null;
+          if (next) source[id]=next;
+          else delete source[id];
+          save(false);
+          if (!currentSave()) {
+            source[id]=card;
+            return unavailable();
+          }
+          screen(delta>0?"proud":"encourage",()=>p("Sur cet appareil","k")+
+            '<h1>'+(next?"Prochaine révision":"Cycle terminé")+'</h1>'+
+            (next?p(stamp(next.due),"paper"):p("Tu as terminé le dernier intervalle de cette carte."))+
+            lead(action("due-next",()=>{index++;ask();}),index+1===batch.length?"Terminer":"Suite"));
+        }
+        function reveal() {
+          if (!stillDue()) return unavailable();
+          screen("encourage",()=>p(item.cue,"k")+'<h1 class="recap-answer">'+marked(item,item.correct)+'</h1>'+
+            model(item)+p("Tu l’avais retrouvé ?")+'<div class="options">'+
+            B(action("due-easy",()=>rate(1)),"Oui, sans aide","choice")+
+            B(action("due-hard",()=>rate(0)),"Avec hésitation","choice")+
+            B(action("due-again",()=>rate(-1)),"Pas encore","choice")+'</div>');
+        }
+        screen("thinking",()=>p(item.goal,"k")+'<h1 class="q">'+esc(item.cue)+'</h1>'+audio(item,week)+
+          p("Pense à ta réponse ou dis-la à voix haute.")+lead(action("due-show",reveal),"Voir la réponse"));
+      }
+      ask();
     }
 
     let actions;
@@ -182,6 +299,11 @@
       return true;
     }
     function handle(cmd,arg,w) {
+      if(cmd==="review") { review(); return true; }
+      if(cmd.startsWith("due-")) {
+        if(arg===undefined) actions?.get(cmd)?.();
+        return true;
+      }
       if(cmd==="recap") {
         const j=Number(arg);
         if (enabled(w) && Number.isInteger(j) && w.days[j]) open(w,j,history(j),book);
@@ -191,7 +313,7 @@
       if (enabled(w)) actions?.get(cmd+(arg===undefined?"":":"+arg))?.();
       return true;
     }
-    return {entries,handle,reset:()=>{actions=undefined;},finish:(w,j,steps,log,leave)=>open(w,j,collect(city,steps,log),leave)};
+    return {entries,remember,calendar,pending,handle,reset:()=>{actions=undefined;},finish:(w,j,steps,log,leave)=>open(w,j,collect(city,steps,log),leave)};
   }
   window.yoRecap={create,collect};
 })();

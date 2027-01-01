@@ -113,7 +113,7 @@ const empty=()=>({i:0,notes:{},text:{},help:{},missed:[],done:false});
 const done=c=>c.days.filter((_,i)=>record(c.week,i)?.done).length;
 const next=c=>c.days.findIndex((_,j)=>!record(c.week,j)?.done);
 const track=t=>Object.hasOwn(D.audio,t)?D.audio[t]:-1;
-const due=()=>Object.keys(db.cards).filter(k=>db.cards[k].due<=Date.now());
+const due=()=>recap?.pending?.() ?? Object.keys(db.cards).filter(k=>db.cards[k].due<=Date.now());
 const img=(src,alt,cls='scene')=>'<img class="'+cls+'" src="'+src+'" alt="'+esc(alt)+'">';
 const weekImage=c=>c.project?weeks[c.week-2].image:c.image;
 const photo=(c,cls='post')=>'<figure class="'+cls+'">'+img(weekImage(c),c.photo?.label||c.city)+'<span class="tag">'+I('MapPin')+esc(c.photo?.label||c.city)+'</span></figure>';
@@ -165,14 +165,14 @@ function frame(body){
   shut();stop();root.innerHTML=warning()+body;window.scrollTo(0,0);
   const h=$('#app h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
-const practice=window.yoPractice?.create({data:D,db,save,frame,B,I,esc,p,it,line,lead,player,shuffle,
+const practice=window.yoPractice?.create({data:D,db,save,currentSave,frame,B,I,esc,p,it,line,lead,player,shuffle,
   lang:'es-UY',enter:()=>{mode='practice'}});
 // A ticket dialog can stay open while another tab updates this learner.
 function currentSave(){
   try { return local && storage.getItem(name)===revision; }
   catch { return false; }
 }
-const recap=window.yoRecap?.create({city:"montevideo",data:D,db,frame,B,I,esc,p,line,lead,player,shuffle,
+const recap=window.yoRecap?.create({city:"montevideo",data:D,db,save,currentSave,frame,B,I,esc,p,line,lead,player,shuffle,
   enter:()=>{mode="recap"},book});
 const journey=yoJourney.create({city:'montevideo',data:D,db,save,valid:currentSave,home,begin,done,next,B,I,esc,panel,p,img});
 function main(body,page='Voyage',wide=false){
@@ -283,7 +283,7 @@ function scene(s){
     group((first?'Scène A':'Message B')+' · '+(intro?'Lire ou faire lire':'Relire'),transcript(u,s.scene),intro);
 }
 function book(){
-  main(p('Semaine '+w.week+' · Espagnol','k')+'<h1>Carnet de voyage</h1>'+(practice?.entry(w,true)||'')+(recap?.entries(w)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+shorts()+recordings()+workshop(w.unit)+
+  main(p('Semaine '+w.week+' · Espagnol','k')+'<h1>Carnet de voyage</h1>'+(practice?.entry(w,true)||'')+(recap?.calendar?.()||'')+(recap?.entries(w)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+shorts()+recordings()+workshop(w.unit)+
     (w.project?p(w.unit.goal)+line('days','NotebookPen','Les cinq missions',esc(w.unit.title)):
     '<div>'+w.lessons.map(lesson).join('')+group('Les sons',p(w.sound[0])+w.sound.slice(1).map(id=>player(clips[id].text,clips[id].text)).join(''))+
     group(w.form.title,w.form.examples.map(spoken).join('')+p(w.form.ask)+group('À retenir',p(w.form.rule))+p(w.form.task)+p(w.form.criteria))+
@@ -292,7 +292,7 @@ function book(){
     line('discover','Compass','Découvrir '+w.city,'Quatre lectures et leurs sources')+'</div>')+
     line('duo','MessageCircle','En duo','Deux rôles, une mission')+
     line('notes','NotebookPen','Mes textes','Messages et réécritures de cette semaine')+
-    (due().length?lead('review','Réviser · '+due().length):'')+
+    (!recap?.calendar && due().length?lead('review','Réviser · '+due().length):'')+
     p('Espagnol du Río de la Plata · Voix de synthèse : Valeria.','under'),'Carnet');
 }
 function notes(){
@@ -464,7 +464,10 @@ function nextStep(){
 }
 function endDay(){
   const missed=[...new Set([...log.missed,...Object.keys(log.help).map(Number)])].filter(i=>steps[i]?.keys.length&&!steps[i].identify&&['tiles','type'].includes(steps[i].kind));
-  log.done=true;save();
+  const first=!replay && !log.done;
+  log.done=true;
+  if(first)recap?.remember?.(w,day,steps,log);
+  save();
   // The first week has authored touch prompts. Other weeks retain their review.
   if (recap && w.week===1 && !w.project) {
     if (!recap.finish(w,day,steps,log,finishPage)) finishPage();

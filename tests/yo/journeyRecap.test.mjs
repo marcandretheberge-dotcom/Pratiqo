@@ -83,6 +83,31 @@ test("end-of-session recap on a phone", async t => {
       await page.locator(".trip-map").waitFor();
       assert.deepEqual(await saved(), state);
 
+      // A later session can review a missed prompt with taps only. Check both
+      // the private state boundary and the actual model, not just the button.
+      const due=Date.now()-1;
+      await page.evaluate(([k,db,when])=>localStorage.setItem(k, JSON.stringify({
+        ...db, reminders:{"1-0-0":{box:0,due:when}}
+      })), [key,state,due]);
+      await page.reload();
+      await act("review");
+      assert.equal(await page.locator("textarea,input").count(),0);
+      assert.ok(!(await recap.innerText()).includes(answers[0]));
+      await act("due-show");
+      assert.ok((await recap.innerText()).includes(answers[0]));
+      assert.ok(!(await recap.innerText()).includes(draft));
+      assert.ok(await recap.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      const start=await page.evaluate(()=>Date.now());
+      await act("due-easy");
+      const {reminders,...unchanged}=await saved();
+      assert.deepEqual(unchanged,state);
+      assert.equal(reminders["1-0-0"].box,1);
+      assert.ok(reminders["1-0-0"].due>=start+3*86400000);
+      await act("due-next");
+      await act("book");
+      assert.equal(await page.locator('button[data-act="review"]').count(),0);
+      assert.ok((await page.locator('main').innerText()).includes("Prochaine révision"));
+
       // A completed day without errors or hints has no catch-up exercise.
       Object.assign(state.log["1-0"], { missed: [], help: {} });
       await page.evaluate(([k, db]) => localStorage.setItem(k, JSON.stringify(db)), [key, state]);

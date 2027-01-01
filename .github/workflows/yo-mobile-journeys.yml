@@ -63,6 +63,7 @@ jobs:
           tests/yo/firstWeekPublic.test.ts
           tests/yo/journeyVocabulary.test.mjs
           tests/yo/journeyPractice.test.mjs
+          tests/yo/journeyAdaptive.test.mjs
           tests/yo/journeyTickets.test.mjs
           tests/yo/semesterFoundations.test.mjs
           tests/yo/departureFilms.test.ts
