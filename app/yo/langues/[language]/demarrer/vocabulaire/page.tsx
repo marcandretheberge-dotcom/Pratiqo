@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { findIntroCourse } from "@/lib/yo/shared/course";
+import { isYoLanguageVisible } from "@/lib/yo/config/draftPreview";
 import { L } from "@/lib/yo/shared/types";
 import { getYoLocale } from "@/lib/yo/localize";
 import { WordBankPrintButton } from "@/components/yo/personalized/WordBankPrintButton";
 export const metadata:Metadata={title:"Mots et verbes · YoPratiqo",robots:{index:false,follow:false}};
 type Props={params:Promise<{language:string}>;searchParams:Promise<{lang?:string|string[]}>};
-export default async function Page({params,searchParams}:Props){const [p,q]=await Promise.all([params,searchParams]),locale=getYoLocale(q.lang);if(p.language==='italien')redirect(`/yo/langues/italien/parcours/u01/vocabulaire?lang=${locale}`);const c=findIntroCourse(p.language);if(!c)notFound();
+export default async function Page({params,searchParams}:Props){const [p,q]=await Promise.all([params,searchParams]),locale=getYoLocale(q.lang);if(p.language==='italien')redirect(`/yo/langues/italien/parcours/u01/vocabulaire?lang=${locale}`);const c=findIntroCourse(p.language);if(!c||!isYoLanguageVisible(c.language))notFound();
  const say=(fr:string,en:string,es:string)=>L(fr,en,es)[locale];
  const groups=[{title:say('Expressions du module','Module expressions','Expresiones del módulo'),rows:c.phrases},...(['words','verbs','numbers'] as const).map(group=>({title:group==='words'?say('Mots utiles','Useful words','Palabras útiles'):group==='verbs'?say('Verbes et constructions','Verbs and patterns','Verbos y estructuras'):say('Nombres et âges','Numbers and ages','Números y edades'),rows:c.glossary.filter(p=>p.group===group)}))];
  return <main lang={locale} data-yo-word-bank-page className="mx-auto min-h-screen max-w-4xl bg-[#fffdf8] px-4 py-6 text-[#1c2923] sm:px-6 sm:py-8" style={{colorScheme:"light"}}><div className="mb-5 flex flex-wrap gap-5 print:hidden"><WordBankPrintButton locale={locale}/><Link href={`/yo/langues/${c.slug}/demarrer?lang=${locale}`} className="inline-flex min-h-12 items-center underline">{say('Retour à mon parcours','Back to my journey','Volver a mi recorrido')}</Link></div><article data-shared-print className="rounded-2xl border border-stone-200 bg-white px-4 py-6 text-stone-900 shadow-sm sm:px-8 sm:py-8"><p className="text-sm font-bold">YoPratiqo · {c.name[locale]}</p><h1 className="mt-3 text-3xl font-bold">{say('Premières rencontres — mots et verbes','First meetings — words and verbs','Primeros encuentros — palabras y verbos')}</h1><p className="my-5 text-sm leading-6">{say('Tout est disponible dès le début. Couvre la colonne de droite pour te rappeler le sens.','Everything is available from the start. Cover the right-hand column to recall the meaning.','Todo está disponible desde el principio. Tapa la columna derecha para recordar el significado.')}</p>

@@ -77,7 +77,8 @@ export type YoTargetLanguage =
   | "de"
   | "zh"
   | "ja"
-  | "ko";
+  | "ko"
+  | "ar";
 
 /**
  * ISO 3166-1 alpha-2 destination country code.

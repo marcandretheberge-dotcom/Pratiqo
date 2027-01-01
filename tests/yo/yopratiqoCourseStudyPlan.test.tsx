@@ -41,11 +41,13 @@ function seed(language: string, goal: LearningProfile["goal"] = "work", minutes 
   }
 }
 function snapshot() { return Object.fromEntries(Array.from({ length: localStorage.length }, (_, index) => { const key = localStorage.key(index)!; return [key, localStorage.getItem(key)]; })); }
+// Arabic is registered before its intro course exists, so only languages with a stored-profile source are seeded.
+const seededLanguages = YO_LANGUAGE_IDS.filter(id => id === "it" || introCourses.some(course => course.language === studyPreferenceSource(id)!.language));
 let checks = 0;
 function test(name: string, run: () => void) { reset(); run(); checks++; console.log(`PASS ${name}`); }
 
 test("all eight source profiles and regional aliases supply only their own goal and weekly pace", () => {
-  for (const id of YO_LANGUAGE_IDS) {
+  for (const id of seededLanguages) {
     seed(id);
     const before = snapshot();
     for (const alias of [id, ...learningLanguages[id].aliases]) assert.deepEqual(readStudyPreferences(localStorage, alias), { goal: "work", weeklyMinutes: 60 }, alias);
@@ -83,7 +85,7 @@ test("a newer reset tombstone suppresses stale intro preferences without touchin
 });
 
 test("goal/pace guidance renders in every target and UI locale without another action or a storage write", () => {
-  for (const id of YO_LANGUAGE_IDS) for (const locale of ["fr", "en", "es"] as const) {
+  for (const id of seededLanguages) for (const locale of ["fr", "en", "es"] as const) {
     cleanup(); frames.clear(); seed(id); const before = snapshot();
     const view = render(<CourseStudyPlan language={id} locale={locale}/>); flush();
     assert.ok(view.getByText(studyGoalFocus.work[locale]));

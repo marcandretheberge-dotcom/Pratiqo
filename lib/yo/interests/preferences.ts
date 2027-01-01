@@ -21,9 +21,10 @@ export function toggleInterest(selected: readonly InterestId[], interest: Intere
 }
 export const interestLanguages = ["it", "en", "fr-CA", "es", "de", "pt-BR", "ja", "zh-CN", "ko"] as const;
 export type InterestLanguage = typeof interestLanguages[number];
+/** Arabic has no interest corpus yet, so it maps to null until its venues are written and reviewed. */
 export function interestLanguage(value: string): InterestLanguage | null {
   const id = learningLanguageId(value) ?? YO_LANGUAGE_IDS.find(id => learningLanguages[id].slug === value);
-  return id ? ({ it: "it", en: "en", fr: "fr-CA", es: "es", de: "de", pt: "pt-BR", ja: "ja", zh: "zh-CN", ko: "ko" } as const)[id] : null;
+  return id ? ({ it: "it", en: "en", fr: "fr-CA", es: "es", de: "de", pt: "pt-BR", ja: "ja", zh: "zh-CN", ko: "ko", ar: null } as const)[id] : null;
 }
 export function interestPreferenceKey(language: InterestLanguage) { return `yo.interests.v1.${language}`; }
 export const INTEREST_PREFERENCES_CHANGED_EVENT = "yo:interest-preferences-changed";

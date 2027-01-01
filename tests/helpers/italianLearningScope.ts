@@ -119,7 +119,7 @@ export function assertJourneyLearningSurface(file: string, source: string): void
 function assertLearningSurface(file: string, source: string): void {
   // Only literal imports of the authored study modules can be loaded on demand.
   const checked = file === "lib/yo/study/material.ts"
-    ? source.replace(/\bimport\("\.\/languages\/(?:de|en|es|fr|it|ja|ko|pt|zh)"\)/g, "lessonModule")
+    ? source.replace(/\bimport\("\.\/languages\/(?:ar|de|en|es|fr|it|ja|ko|pt|zh)"\)/g, "lessonModule")
     : source;
   if (file.endsWith(".json")) JSON.parse(source);
   if (file.endsWith(".css")) assert.doesNotMatch(source, /@import\b|url\(\s*["']?(?:https?:|\/\/)/i);

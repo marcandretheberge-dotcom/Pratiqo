@@ -32,6 +32,10 @@ const destinations: Record<string, Omit<Destination, "path">> = {
     title: L("Le coréen de Séoul à Busan", "Travel Korean from Seoul to Busan", "El coreano de Seúl a Busan"),
     description: L("Retrouve 12 étapes pour lire le hangeul, commander au café et prendre le train, puis vérifie tes acquis dans le bilan de voyage.", "Follow 12 stops to read Hangul, order at a café and catch a train, then try the travel checkpoint.", "Recorre 12 etapas para leer hangul, pedir en un café y tomar el tren, y luego comprueba lo aprendido."),
   },
+  arabe: {
+    title: L("Un voyage à Amman en arabe", "A trip to Amman in Arabic", "Un viaje a Amán en árabe"),
+    description: L("Retrouve 12 étapes pour lire les enseignes, commander au café et prendre un taxi à Amman, puis vérifie tes acquis dans le bilan de voyage.", "Follow 12 stops to read signs, order at a café and take a taxi in Amman, then try the travel checkpoint.", "Recorre 12 etapas para leer letreros, pedir en un café y tomar un taxi en Amán, y luego comprueba lo aprendido."),
+  },
   mandarin: {
     title: L("Les fondations du mandarin", "Mandarin foundations", "Fundamentos de mandarín"),
     description: L("Continue avec les dialogues, les tons, les caractères et les exercices des douze unités.", "Continue with dialogues, tones, characters and exercises across the twelve units.", "Continúa con diálogos, tonos, caracteres y ejercicios en las doce unidades."),

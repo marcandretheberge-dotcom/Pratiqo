@@ -1,0 +1,641 @@
+{
+  "version": 1,
+  "slug": "arabe",
+  "language": "ar",
+  "speechLocale": "ar-JO",
+  "name": {
+    "fr": "Arabe levantin",
+    "en": "Levantine Arabic",
+    "es": "Árabe levantino"
+  },
+  "nativeName": "العربية",
+  "greeting": "مرحبا",
+  "city": "عمّان · Amman",
+  "legacyPath": "/yo/langues/arabe/parcours",
+  "teacherQuery": "arabe",
+  "sources": [
+    {
+      "title": "Visit Jordan · Jordan Tourism Board",
+      "url": "https://www.visitjordan.com"
+    }
+  ],
+  "phrases": [
+    [
+      "hello",
+      "مرحبا.",
+      {
+        "fr": "Bonjour !",
+        "en": "Hello!",
+        "es": "¡Hola!"
+      },
+      "marhaba",
+      null
+    ],
+    [
+      "name",
+      "اسمي ليلى.",
+      {
+        "fr": "Je m’appelle Layla.",
+        "en": "My name is Layla.",
+        "es": "Me llamo Layla."
+      },
+      "ismi Layla",
+      [
+        "اسمي",
+        "ليلى."
+      ]
+    ],
+    [
+      "ask-name",
+      "شو اسمك؟",
+      {
+        "fr": "Comment t’appelles-tu ?",
+        "en": "What is your name?",
+        "es": "¿Cómo te llamas?"
+      },
+      "shu ismak",
+      [
+        "شو",
+        "اسمك؟"
+      ]
+    ],
+    [
+      "pleased",
+      "تشرفنا.",
+      {
+        "fr": "Enchanté / enchantée !",
+        "en": "Nice to meet you!",
+        "es": "¡Mucho gusto!"
+      },
+      "tsharrafna",
+      null
+    ],
+    [
+      "how",
+      "كيف حالك؟",
+      {
+        "fr": "Comment vas-tu ?",
+        "en": "How are you?",
+        "es": "¿Cómo estás?"
+      },
+      "kif halak",
+      [
+        "كيف",
+        "حالك؟"
+      ]
+    ],
+    [
+      "well",
+      "منيحة، الحمد لله.",
+      {
+        "fr": "Je vais bien, merci.",
+        "en": "I’m well, thank God.",
+        "es": "Estoy bien, gracias a Dios."
+      },
+      "mniha, il-hamdilla",
+      [
+        "منيحة،",
+        "الحمد",
+        "لله."
+      ]
+    ],
+    [
+      "soso",
+      "نص نص.",
+      {
+        "fr": "Comme ci, comme ça.",
+        "en": "So-so.",
+        "es": "Más o menos."
+      },
+      "nuss nuss",
+      null
+    ],
+    [
+      "tired",
+      "أنا تعبانة.",
+      {
+        "fr": "Je suis fatiguée.",
+        "en": "I’m tired.",
+        "es": "Estoy cansada."
+      },
+      "ana taʿbaneh",
+      [
+        "أنا",
+        "تعبانة."
+      ]
+    ],
+    [
+      "ask-origin",
+      "من وين إنت؟",
+      {
+        "fr": "D’où viens-tu ?",
+        "en": "Where are you from?",
+        "es": "¿De dónde eres?"
+      },
+      "min wen inta",
+      [
+        "من",
+        "وين",
+        "إنت؟"
+      ]
+    ],
+    [
+      "canada",
+      "أنا من كندا.",
+      {
+        "fr": "Je viens du Canada.",
+        "en": "I’m from Canada.",
+        "es": "Soy de Canadá."
+      },
+      "ana min Kanada",
+      [
+        "أنا",
+        "من",
+        "كندا."
+      ]
+    ],
+    [
+      "local",
+      "أنا من الأردن.",
+      {
+        "fr": "Je viens de Jordanie.",
+        "en": "I’m from Jordan.",
+        "es": "Soy de Jordania."
+      },
+      "ana min il-Urdun",
+      [
+        "أنا",
+        "من",
+        "الأردن."
+      ]
+    ],
+    [
+      "nationality",
+      "أنا كندية.",
+      {
+        "fr": "Je suis canadienne.",
+        "en": "I’m Canadian.",
+        "es": "Soy canadiense."
+      },
+      "ana kanadiyyeh",
+      [
+        "أنا",
+        "كندية."
+      ]
+    ],
+    [
+      "ask-age",
+      "قديش عمرك؟",
+      {
+        "fr": "Quel âge as-tu ?",
+        "en": "How old are you?",
+        "es": "¿Cuántos años tienes?"
+      },
+      "qaddesh ʿumrak",
+      [
+        "قديش",
+        "عمرك؟"
+      ]
+    ],
+    [
+      "age20",
+      "عمري عشرين سنة.",
+      {
+        "fr": "J’ai vingt ans.",
+        "en": "I’m twenty.",
+        "es": "Tengo veinte años."
+      },
+      "ʿumri ʿishrin sane",
+      [
+        "عمري",
+        "عشرين",
+        "سنة."
+      ]
+    ],
+    [
+      "age21",
+      "عمري واحد وعشرين سنة.",
+      {
+        "fr": "J’ai vingt et un ans.",
+        "en": "I’m twenty-one.",
+        "es": "Tengo veintiún años."
+      },
+      "ʿumri wahad w-ʿishrin sane",
+      [
+        "عمري",
+        "واحد",
+        "وعشرين",
+        "سنة."
+      ]
+    ],
+    [
+      "age28",
+      "عمري ثمانية وعشرين سنة.",
+      {
+        "fr": "J’ai vingt-huit ans.",
+        "en": "I’m twenty-eight.",
+        "es": "Tengo veintiocho años."
+      },
+      "ʿumri tamanye w-ʿishrin sane",
+      [
+        "عمري",
+        "ثمانية",
+        "وعشرين",
+        "سنة."
+      ]
+    ],
+    [
+      "age30",
+      "عمري ثلاثين سنة.",
+      {
+        "fr": "J’ai trente ans.",
+        "en": "I’m thirty.",
+        "es": "Tengo treinta años."
+      },
+      "ʿumri talatin sane",
+      [
+        "عمري",
+        "ثلاثين",
+        "سنة."
+      ]
+    ],
+    [
+      "thanks",
+      "شكراً.",
+      {
+        "fr": "Merci !",
+        "en": "Thank you!",
+        "es": "¡Gracias!"
+      },
+      "shukran",
+      null
+    ],
+    [
+      "bye",
+      "بنشوفك بعدين.",
+      {
+        "fr": "À plus tard.",
+        "en": "See you later.",
+        "es": "Hasta luego."
+      },
+      "bnshufak baʿdein",
+      [
+        "بنشوفك",
+        "بعدين."
+      ]
+    ]
+  ],
+  "glossary": [
+    [
+      "اسم",
+      {
+        "fr": "nom",
+        "en": "name",
+        "es": "nombre"
+      },
+      "words"
+    ],
+    [
+      "بلد",
+      {
+        "fr": "pays",
+        "en": "country",
+        "es": "país"
+      },
+      "words"
+    ],
+    [
+      "عمر",
+      {
+        "fr": "âge",
+        "en": "age",
+        "es": "edad"
+      },
+      "words"
+    ],
+    [
+      "إجا (يجي)",
+      {
+        "fr": "venir",
+        "en": "to come",
+        "es": "venir"
+      },
+      "verbs"
+    ],
+    [
+      "حكى (يحكي)",
+      {
+        "fr": "parler",
+        "en": "to speak",
+        "es": "hablar"
+      },
+      "verbs"
+    ],
+    [
+      "تعرّف (يتعرّف)",
+      {
+        "fr": "faire connaissance",
+        "en": "to get to know",
+        "es": "conocer a alguien"
+      },
+      "verbs"
+    ],
+    [
+      "عشرين / واحد وعشرين / ثمانية وعشرين / ثلاثين",
+      {
+        "fr": "20 / 21 / 28 / 30 devant سنة",
+        "en": "20 / 21 / 28 / 30 before سنة",
+        "es": "20 / 21 / 28 / 30 delante de سنة"
+      },
+      "numbers"
+    ]
+  ],
+  "concepts": [
+    {
+      "title": {
+        "fr": "Lire de droite à gauche",
+        "en": "Read from right to left",
+        "es": "Leer de derecha a izquierda"
+      },
+      "body": {
+        "fr": "L’arabe se lit de droite à gauche. Dans اسمي ليلى, le premier mot, à droite, est اسمي (ismi), « mon nom ». Le ي final veut dire « mon ».",
+        "en": "Arabic reads from right to left. In اسمي ليلى the first word, on the right, is اسمي (ismi), “my name”. The final ي means “my”.",
+        "es": "El árabe se lee de derecha a izquierda. En اسمي ليلى la primera palabra, a la derecha, es اسمي (ismi), «mi nombre». La ي final significa «mi»."
+      },
+      "examples": [
+        "name",
+        "ask-name"
+      ]
+    },
+    {
+      "title": {
+        "fr": "Demander des nouvelles",
+        "en": "Check in",
+        "es": "Preguntar cómo va todo"
+      },
+      "body": {
+        "fr": "كيف حالك؟ demande « comment vas-tu ? ». À un homme, on dit halak ; à une femme, halik. Réponds منيح (منيحة pour une femme) si tu vas bien, ou تعبان / تعبانة si tu es fatigué·e.",
+        "en": "كيف حالك؟ asks “how are you?”. To a man you say halak; to a woman, halik. Answer منيح (منيحة for a woman) if you are well, or تعبان / تعبانة if you are tired.",
+        "es": "كيف حالك؟ pregunta «¿cómo estás?». A un hombre se dice halak; a una mujer, halik. Responde منيح (منيحة si eres mujer) si estás bien, o تعبان / تعبانة si sientes cansancio."
+      },
+      "examples": [
+        "how",
+        "well"
+      ]
+    },
+    {
+      "title": {
+        "fr": "Dire d’où tu viens",
+        "en": "Say where you come from",
+        "es": "Decir de dónde vienes"
+      },
+      "body": {
+        "fr": "من veut dire « de ». أنا من كندا donne ton pays. أنا كندي (homme) ou أنا كندية (femme) donne ta nationalité.",
+        "en": "من means “from”. أنا من كندا gives your country. أنا كندي (man) or أنا كندية (woman) gives your nationality.",
+        "es": "من significa «de». أنا من كندا indica tu país. أنا كندي (hombre) o أنا كندية (mujer) indica tu nacionalidad."
+      },
+      "examples": [
+        "canada",
+        "nationality"
+      ]
+    },
+    {
+      "title": {
+        "fr": "Dire son âge",
+        "en": "Give an age",
+        "es": "Decir la edad"
+      },
+      "body": {
+        "fr": "عمري veut dire « mon âge ». Après dix, le mot سنة (« an ») reste au singulier : عمري عشرين سنة. Ici, les âges sont ceux de personnages fictifs.",
+        "en": "عمري means “my age”. After ten, the word سنة (“year”) stays singular: عمري عشرين سنة. Use the fictional ages on the cards.",
+        "es": "عمري significa «mi edad». Después de diez, la palabra سنة («año») queda en singular: عمري عشرين سنة. Usa las edades ficticias de las tarjetas."
+      },
+      "examples": [
+        "age20",
+        "age21",
+        "age28"
+      ]
+    }
+  ],
+  "names": [
+    {
+      "id": "0",
+      "kind": "profile",
+      "label": "ليلى · Layla",
+      "alt": {
+        "fr": "Prénom : ليلى · Layla",
+        "en": "Name: ليلى · Layla",
+        "es": "Nombre: ليلى · Layla"
+      },
+      "artwork": "well",
+      "caption": {
+        "fr": "Prénom",
+        "en": "First name",
+        "es": "Nombre"
+      }
+    },
+    {
+      "id": "1",
+      "kind": "profile",
+      "label": "عمر · Omar",
+      "alt": {
+        "fr": "Prénom : عمر · Omar",
+        "en": "Name: عمر · Omar",
+        "es": "Nombre: عمر · Omar"
+      },
+      "artwork": "tired",
+      "caption": {
+        "fr": "Prénom",
+        "en": "First name",
+        "es": "Nombre"
+      }
+    },
+    {
+      "id": "2",
+      "kind": "profile",
+      "label": "رنا · Rana",
+      "alt": {
+        "fr": "Prénom : رنا · Rana",
+        "en": "Name: رنا · Rana",
+        "es": "Nombre: رنا · Rana"
+      },
+      "artwork": "unsure",
+      "caption": {
+        "fr": "Prénom",
+        "en": "First name",
+        "es": "Nombre"
+      }
+    },
+    {
+      "id": "3",
+      "kind": "profile",
+      "label": "سامي · Sami",
+      "alt": {
+        "fr": "Prénom : سامي · Sami",
+        "en": "Name: سامي · Sami",
+        "es": "Nombre: سامي · Sami"
+      },
+      "artwork": "traveller",
+      "caption": {
+        "fr": "Prénom",
+        "en": "First name",
+        "es": "Nombre"
+      }
+    }
+  ],
+  "origins": [
+    {
+      "id": "canada",
+      "kind": "profile",
+      "label": "Canada",
+      "alt": {
+        "fr": "Origine déclarée : Canada",
+        "en": "Stated origin: Canada",
+        "es": "Origen declarado: Canadá"
+      },
+      "artwork": "traveller",
+      "caption": {
+        "fr": "Origine déclarée",
+        "en": "Stated origin",
+        "es": "Origen declarado"
+      }
+    },
+    {
+      "id": "local",
+      "kind": "profile",
+      "label": "الأردن",
+      "alt": {
+        "fr": "Origine déclarée : Jordanie",
+        "en": "Stated origin: Jordan",
+        "es": "Origen declarado: Jordania"
+      },
+      "artwork": "traveller",
+      "caption": {
+        "fr": "Origine déclarée",
+        "en": "Stated origin",
+        "es": "Origen declarado"
+      }
+    },
+    {
+      "id": "other",
+      "kind": "profile",
+      "label": "Italia",
+      "alt": {
+        "fr": "Origine déclarée : Italia",
+        "en": "Stated origin: Italia",
+        "es": "Origen declarado: Italia"
+      },
+      "artwork": "traveller",
+      "caption": {
+        "fr": "Origine déclarée",
+        "en": "Stated origin",
+        "es": "Origen declarado"
+      }
+    },
+    {
+      "id": "other2",
+      "kind": "profile",
+      "label": "Australia",
+      "alt": {
+        "fr": "Origine déclarée : Australia",
+        "en": "Stated origin: Australia",
+        "es": "Origen declarado: Australia"
+      },
+      "artwork": "traveller",
+      "caption": {
+        "fr": "Origine déclarée",
+        "en": "Stated origin",
+        "es": "Origen declarado"
+      }
+    }
+  ],
+  "missionCopy": {
+    "m1": {
+      "title": {
+        "fr": "Rencontre à Amman",
+        "en": "Meet in Amman",
+        "es": "Un encuentro en Amán"
+      },
+      "goal": {
+        "fr": "Présente-toi à un échange linguistique.",
+        "en": "Introduce yourself at a language exchange.",
+        "es": "Preséntate en un intercambio de idiomas."
+      },
+      "prompts": {
+        "m1-e1": {
+          "fr": "Tu joues Layla. Présente-toi.",
+          "en": "You are Layla. Introduce yourself.",
+          "es": "Eres Layla. Preséntate."
+        },
+        "m1-e2": {
+          "fr": "Quelle question demande des nouvelles ?",
+          "en": "Which question asks how someone is doing?",
+          "es": "¿Qué pregunta pide noticias de alguien?"
+        },
+        "m1-e3": {
+          "fr": "Présente-toi en commençant par اسمي.",
+          "en": "Introduce yourself, starting with اسمي.",
+          "es": "Preséntate empezando por اسمي."
+        }
+      }
+    },
+    "m2": {
+      "title": {
+        "fr": "D’où viens-tu ?",
+        "en": "Where are you from?",
+        "es": "¿De dónde vienes?"
+      },
+      "goal": {
+        "fr": "Distingue l’origine et la nationalité.",
+        "en": "Distinguish origin and nationality.",
+        "es": "Distingue origen y nacionalidad."
+      },
+      "prompts": {
+        "m2-e1": {
+          "fr": "Tu viens du Canada. Que dis-tu ?",
+          "en": "You came from Canada. What do you say?",
+          "es": "Vienes de Canadá. ¿Qué dices?"
+        },
+        "m2-e2": {
+          "fr": "Repère le pays après من.",
+          "en": "Listen for the country after من.",
+          "es": "Identifica el país después de من."
+        },
+        "m2-e4": {
+          "fr": "Comment dis-tu que tu es de nationalité canadienne ?",
+          "en": "How do you say you are Canadian?",
+          "es": "¿Cómo dices que tienes nacionalidad canadiense?"
+        }
+      }
+    },
+    "m3": {
+      "title": {
+        "fr": "Les âges du groupe",
+        "en": "Ages in the group",
+        "es": "Las edades del grupo"
+      },
+      "goal": {
+        "fr": "Lis l’âge d’un personnage et salue-le en partant.",
+        "en": "Read a character’s age and say goodbye.",
+        "es": "Lee la edad de un personaje y despídete."
+      },
+      "prompts": {
+        "m3-e1": {
+          "fr": "Ta fiche indique 28 ans. Que dis-tu ?",
+          "en": "Your card says 28. What do you say?",
+          "es": "Tu tarjeta indica 28 años. ¿Qué dices?"
+        },
+        "m3-e2": {
+          "fr": "Reconnais le nombre après عمري.",
+          "en": "Recognize the number after عمري.",
+          "es": "Reconoce el número después de عمري."
+        },
+        "m3-e4": {
+          "fr": "Propose de vous revoir.",
+          "en": "Suggest meeting again.",
+          "es": "Propón volver a verse."
+        }
+      }
+    }
+  }
+}

@@ -78,6 +78,7 @@ export type YoAudioAccentProfileId =
   | "german_standard"
   | "brazilian_portuguese"
   | "korean_standard"
+  | "levantine_arabic"
   | "mandarin_standard"
   | "japanese_standard";
 
@@ -221,6 +222,14 @@ const PROFILES: Record<YoAudioAccentProfileId, YoAudioAccentProfile> = {
     ttsInstructions: "Read the supplied Korean exactly once in standard South Korean pronunciation. Keep a natural pace, word linking and sentence endings. Preserve the speaker’s register. Do not translate or answer the sentence.",
     defaultVoice: "alloy",
     bcp47Hint: "ko-KR",
+  },
+  levantine_arabic: {
+    id: "levantine_arabic",
+    pathSlug: "levantine-arabic",
+    label: "Levantine Arabic (Amman)",
+    ttsInstructions: "Read the supplied Arabic exactly once in natural spoken Levantine Arabic as heard in Amman, at a calm pace for beginners. Pronounce the dialect as written: do not convert it to Modern Standard Arabic, add case endings or translate. Preserve the speaker’s register.",
+    defaultVoice: "alloy",
+    bcp47Hint: "ar-JO",
   },
   mandarin_standard: {
     id: "mandarin_standard",

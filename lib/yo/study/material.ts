@@ -23,6 +23,7 @@ const lessons = {
   pt: () => import("./languages/pt"),
   ja: () => import("./languages/ja"),
   ko: () => import("./languages/ko"),
+  ar: () => import("./languages/ar"),
   zh: () => import("./languages/zh"),
 } satisfies Record<YoLearningLanguage, () => Promise<{ default: LanguageMaterial }>>;
 
