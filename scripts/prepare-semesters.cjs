@@ -2,6 +2,7 @@
 // Never emit review content in the site. No network, microphone, account or generation services.
 const fs=require("node:fs"), path=require("node:path"), assert=require("node:assert/strict");
 const {buildSync}=require("esbuild");
+const {addFoundationAudio}=require("./semester-foundations.cjs");
 const [source,mobile,output,flag]=process.argv.slice(2);
 assert(source&&mobile&&output&&(!flag||flag==="--tickets"));
 const root=path.resolve(__dirname,".."), shared=path.join(root,"public/voyages");
@@ -25,7 +26,7 @@ const stops=Array.from({length:12},(_,i)=>"u"+String(i+1).padStart(2,"0"));
 const acceptedTickets=courses.flatMap(([,,,id])=>stops.map((s,i)=>i?"trip:"+id+":"+s:"flight:"+id));
 const wallet=buildSync({entryPoints:[path.join(__dirname,"semester-wallet.js")],bundle:true,write:false,
   alias:{"travel-coins":path.join(nativeLib,"travelCoins.ts")},platform:"browser",format:"iife"}).outputFiles[0].text;
-for(const file of ["journey.css","journey.js","inter.woff2","news.woff2","yoppo.png"])copy(path.join(shared,file),path.join(dest,file));
+for(const file of ["journey.css","journey.js","practice.js","inter.woff2","news.woff2","yoppo.png"])copy(path.join(shared,file),path.join(dest,file));
 fs.mkdirSync(path.join(dest,"postcards"));
 for(const file of ["bologna.webp","montevideo.webp","carte.webp","joie.webp","yoppo-live.webp","papier.webp",
   "newsreader.woff2","newsreader-OFL.txt","caveat.woff2","caveat-OFL.txt"]){
@@ -104,6 +105,12 @@ for(const [city,lang,file,courseId] of courses) {
     copy(path.join(input,name),path.join(dir,name));
     if(!flag)for(const docs of Object.values(D.documents))docs.push([name,label]);
   }
+  const practiceFile=path.join(preview,"practice-data.js");
+  copy(practiceFile,path.join(dir,"practice-data.js"));
+  const practice=JSON.parse(text(practiceFile).trim().slice("window.yoPracticeData=".length,-1));
+  const cache=path.join(root,".cache","yopratiqo-audio","semester-foundations");
+  const coverage=addFoundationAudio(D,cache,city,practice.topics);
+  if(coverage)console.log(city,"practice audio",coverage.covered+"/"+coverage.total);
   fs.mkdirSync(path.join(dir,"audio"));
   D.tracks=D.tracks.map((uri,i)=>{
     const [meta,b64]=uri.split(",");
