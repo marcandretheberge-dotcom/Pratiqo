@@ -97,7 +97,7 @@
     return [...items.values()];
   }
 
-  function create({city,data,db,save,currentSave,frame,B,I,esc,p,line,lead,player,shuffle,enter,book}) {
+  function create({city,data,db,save,retire,currentSave,frame,B,I,esc,p,line,lead,player,shuffle,enter,book}) {
     const language=city==="bologne"?"it":"es";
     const enabled=w=>w?.week===1 && db.week===1 && !w.project &&
       window.yoJourney.validTicket(data,1) && (!data.tickets?.[1] || !!db.log["1-0"]);
@@ -124,7 +124,7 @@
       }).join("");
     }
 
-    // Local, ungraded reminders. Course scores, XP, and the synced passport
+    // Ungraded reminders. Course scores, XP, and the synced passport
     // are separate. Only store coordinates for exercises, never learner text.
     const DAY=86400000, intervals=[1,3,7,14,30,60,90];
     const object=x=>!!x && typeof x==="object" && !Array.isArray(x);
@@ -162,7 +162,19 @@
       if (object(db.reminders)) for (const [id,card] of Object.entries(db.reminders)) {
         if (!valid(card) || !/^[1-9]\d?-\d-\d{1,3}$/.test(id)) continue;
         const [n,j,k]=id.split("-").map(Number), key=n+"-"+j, r=db.log[key];
-        if (id!==key+"-"+k || !r?.done || !access(n)) continue;
+        if (id!==key+"-"+k || !access(n)) continue;
+        // A calendar pointer never grants credit for the source lesson.
+        // Resolve it only if this edition contains the actual authored step.
+        if (card.remote===0 || card.remote===1) {
+          if (card.remote===1 && !window.yoWordPlay) continue;
+          const steps=originalSteps(n,j,{wordEdition:card.remote});
+          if (!steps?.[k]) continue;
+          const record={done:true,i:steps.length,missed:[k],help:{}};
+          const item=collect(city,steps,record,n)[0];
+          if (item) rows.push({id,card,source:db.reminders,item,week:data.weeks[n-1]});
+          continue;
+        }
+        if (!r?.done) continue;
         if (!lessons.has(key)) {
           const steps=originalSteps(n,j,r);
           const byIndex=new Map();
@@ -215,7 +227,7 @@
           const box=Math.max(0,card.box+delta);
           const next=box<intervals.length ? {...card,box,due:Date.now()+intervals[box]*DAY} : null;
           if (next) source[id]=next;
-          else delete source[id];
+          else { retire?.(id,source===db.cards); delete source[id]; }
           save(false);
           if (!currentSave()) {
             source[id]=card;

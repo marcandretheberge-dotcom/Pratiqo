@@ -8,6 +8,8 @@ on:
       - 'package*.json'
       - 'tsconfig.json'
       - 'public/voyages/**'
+      - 'app/api/yo/travel/reviews/**'
+      - 'supabase/migrations/*_yo_journey_reviews.sql'
       - 'public/companion/travel/departures/**'
       - 'scripts/prepare-semesters.cjs'
       - 'scripts/semester-foundations.cjs'
@@ -64,6 +66,8 @@ jobs:
           tests/yo/journeyVocabulary.test.mjs
           tests/yo/journeyPractice.test.mjs
           tests/yo/journeyAdaptive.test.mjs
+          tests/yo/journeyReviewSync.test.mjs
+          tests/yo/journeyReviewServer.test.mjs
           tests/yo/journeyTickets.test.mjs
           tests/yo/semesterFoundations.test.mjs
           tests/yo/departureFilms.test.ts
@@ -134,7 +138,7 @@ jobs:
       - name: Postcards, listening, lesson resume and all language maps
         env:
           REPLY_BROWSER: ${{ matrix.browser }}
-        run: node --test tests/yo/journeyReplies.test.mjs tests/yo/journeyRecap.test.mjs tests/yo/journeyLanguageMaps.test.mjs tests/yo/journeyDominicanAudio.test.mjs tests/yo/yoppoLive.test.mjs
+        run: node --test tests/yo/journeyReplies.test.mjs tests/yo/journeyRecap.test.mjs tests/yo/journeyProduction.test.mjs tests/yo/journeyLanguageMaps.test.mjs tests/yo/journeyDominicanAudio.test.mjs tests/yo/yoppoLive.test.mjs
       - name: Recorded lesson audio at normal and reduced speed
         env:
           REPLY_BROWSER: ${{ matrix.browser }}
