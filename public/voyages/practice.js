@@ -41,11 +41,11 @@
     const language = lang === "it" ? "italien" : "espagnol";
     const status = () => schedule(progress.rounds,Date.now());
     const store = () => { db.practice=progress; save(); };
-    const allowed = w => !!w && db.week===w.week && !w.project &&
+    const allowed = w => !!w && db.week===w.week && !w.project && window.yoJourney.validTicket(data,w.week) &&
       (w.week===1 || !!db.seals[w.week-1]) && (!data.tickets?.[w.week] || !!db.log[w.week+"-0"]);
     // The first stop may still have a due check while another stop is selected.
     // This shortcut never opens the new stop, even if its ticket is pending.
-    const previous = () => db.week>1 && !!db.seals[1] && !!db.log["1-0"] && !!progress?.rounds.length;
+    const previous = () => db.week>1 && window.yoJourney.validTicket(data,1) && !!db.seals[1] && !!db.log["1-0"] && !!progress?.rounds.length;
     const clip = t => Number.isInteger(data.audio[t]) && data.tracks[data.audio[t]] ? player(t) : "";
     const marked = t => '<span lang="'+lang+'">'+esc(t)+'</span>';
     const label = i => i ? "Jour "+DAYS[i] : "Premier tour";

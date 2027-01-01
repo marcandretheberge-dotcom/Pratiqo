@@ -167,7 +167,12 @@ function frame(body){
 }
 const practice=window.yoPractice?.create({data:D,db,save,frame,B,I,esc,p,it,line,lead,player,shuffle,
   lang:'es-UY',enter:()=>{mode='practice'}});
-const journey=yoJourney.create({city:'montevideo',data:D,db,save,valid:()=>local,home,begin,done,next,B,I,esc,panel,p,img});
+// A ticket dialog can stay open while another tab updates this learner.
+function currentSave(){
+  try { return local && storage.getItem(name)===revision; }
+  catch { return false; }
+}
+const journey=yoJourney.create({city:'montevideo',data:D,db,save,valid:currentSave,home,begin,done,next,B,I,esc,panel,p,img});
 function main(body,page='Voyage',wide=false){
   mode='main';
   frame('<header>'+languageLink()+B('itinerary',I('Map')+' Itinéraire '+I('ChevronDown'),'itinerary')+'</header><main class="'+(wide?'welcome':'stack pad')+'">'+body+'</main><nav>'+
