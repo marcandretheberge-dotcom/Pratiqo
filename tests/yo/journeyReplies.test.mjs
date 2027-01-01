@@ -72,7 +72,14 @@ test("first exchanges in both journeys", async t => {
       const step = async name => {
         await act("practice:" + name);
         assert.equal(await page.locator("textarea,input").count(), 0);
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        const overflow = await page.evaluate(() => {
+          const width = document.documentElement.scrollWidth;
+          const controls = Array.from(document.querySelectorAll(".practice button"))
+            .filter(button => button.getBoundingClientRect().right > innerWidth + 1);
+          return width <= innerWidth + 1 && !controls.length ? null :
+            { width, viewport:innerWidth, controls:controls.map(b => b.dataset.act) };
+        });
+        assert.deepEqual(overflow,null,city+" / "+name+" "+JSON.stringify(overflow));
       };
       await act("vocabulary");
       await step("quick");

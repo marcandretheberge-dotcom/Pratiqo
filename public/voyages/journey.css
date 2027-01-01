@@ -216,7 +216,12 @@ button:focus-visible,summary:focus-visible{outline:3px solid #1562a0;outline-off
 .practice-head {font-size:15px;text-align:center}
 .practice-head .meter {text-align:start}
 .practice-head .meter span {font-weight:650}
-.practice {overflow-wrap:anywhere;min-width:0}
+.practice {overflow-wrap:anywhere;min-width:0;width:100%;max-width:600px;align-self:center}
+.practice>* {min-width:0;max-width:100%}
+.practice .voice {min-width:0;max-width:100%;width:100%}
+.practice .voice>div {width:0;min-width:0}
+.practice .voice button {flex:none}
+.practice .voice .bars {width:100%}
 .practice.stack {grid-template-columns:minmax(0,1fr)}
 .practice .row {min-width:0}
 .practice .row>span:nth-child(2) {min-width:0}
@@ -225,7 +230,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #1562a0;outline-off
 .practice .primary svg {margin:0}
 .practice .small:empty {display:none}
 .practice .options {grid-template-columns:minmax(0,1fr)}
-.practice-reply {display:grid;gap:8px;background:var(--sea);padding:16px;border-radius:14px 14px 0 14px}
+/* WebKit used the entire waveform as the minimum width of an implicit grid column. */
+.practice-reply {display:flex;flex-direction:column;width:100%;gap:8px;background:var(--sea);padding:16px;border-radius:14px 14px 0 14px}
 .practice-reply .voice {padding:0}
 .practice-results {margin:0}
 .practice-results div {display:flex;justify-content:space-between;gap:10px;padding-block:12px;border-top:1px solid var(--line)}
