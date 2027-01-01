@@ -10,6 +10,7 @@ on:
       - 'public/voyages/**'
       - 'public/companion/travel/departures/**'
       - 'scripts/prepare-semesters.cjs'
+      - 'scripts/semester-foundations.cjs'
       - 'scripts/test-semesters.cjs'
       - 'public/audio/yo/**'
       - 'assets/yo-recordings/**'
@@ -60,6 +61,9 @@ jobs:
       - run: >-
           node --import tsx --test --test-concurrency=2
           tests/yo/firstWeekPublic.test.ts
+          tests/yo/journeyVocabulary.test.mjs
+          tests/yo/journeyPractice.test.mjs
+          tests/yo/semesterFoundations.test.mjs
           tests/yo/departureFilms.test.ts
           tests/yo/yopratiqoAdventure.test.tsx
           tests/yo/yopratiqoKoreanTravel.test.ts

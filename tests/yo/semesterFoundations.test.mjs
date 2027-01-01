@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createHash } from "node:crypto";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { addFoundationAudio } from "../../scripts/semester-foundations.cjs";
 
-const file="audio/w-0123456789ab.mp3";
-const mp3=Buffer.from([0xff,0xf3,0x84,0xc4,0,0,0,0]);
+const mp3=Buffer.concat([Buffer.from([0xff,0xf3,0x84,0xc4]),Buffer.alloc(204)]);
+const file="audio/w-"+createHash("sha256").update(mp3).digest("hex").slice(0,12)+".mp3";
 const data=()=>({
   tracks:["original","other"],audio:{"Sotto i portici.":0,"Sì.":1},
   weeks:[{lessons:[{terms:[["I portici.","Les portiques"],["Si","Si"]]}]}]
@@ -55,4 +56,13 @@ test("abort malformed private packs instead of emitting broken or unrelated audi
   }
   const root=cache(t,{"i portici":file},Buffer.from("invalid audio"));
   assert.throws(()=>addFoundationAudio(data(),root,"bologne",topics),/MP3/);
+});
+
+test("swapped or truncated private tracks are rejected even with an intact header",t=>{
+  const other=Buffer.from(mp3);
+  other[50]=1;
+  for(const bytes of [other,mp3.subarray(0,64)]) {
+    const root=cache(t,{"i portici":file},bytes);
+    assert.throws(()=>addFoundationAudio(data(),root,"bologne",topics),/content does not match/);
+  }
 });

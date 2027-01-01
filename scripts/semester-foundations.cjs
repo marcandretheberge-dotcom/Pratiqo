@@ -1,6 +1,7 @@
 // Optional local recordings for private semester packs only. No network or public output.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
+const {createHash}=require("node:crypto");
 const path=require("node:path");
 
 // Preserve accents, word boundaries and internal punctuation. “i portici” must
@@ -19,6 +20,8 @@ function readTrack(file) {
   }
   assert(i+4<bytes.length && bytes[i]===0xff && (bytes[i+1]&0xe6)===0xe2,
     "Expected MP3 audio in "+file);
+  const id=createHash("sha256").update(bytes).digest("hex").slice(0,12);
+  assert.equal(path.basename(file),"w-"+id+".mp3","Recording content does not match "+file);
   return "data:audio/mpeg;base64,"+bytes.toString("base64");
 }
 

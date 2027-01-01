@@ -43,6 +43,9 @@
     const store = () => { db.practice=progress; save(); };
     const allowed = w => !!w && db.week===w.week && !w.project &&
       (w.week===1 || !!db.seals[w.week-1]) && (!data.tickets?.[w.week] || !!db.log[w.week+"-0"]);
+    // The first stop may still have a due check while another stop is selected.
+    // This shortcut never opens the new stop, even if its ticket is pending.
+    const previous = () => db.week>1 && !!db.seals[1] && !!db.log["1-0"] && !!progress?.rounds.length;
     const clip = t => Number.isInteger(data.audio[t]) && data.tracks[data.audio[t]] ? player(t) : "";
     const marked = t => '<span lang="'+lang+'">'+esc(t)+'</span>';
     const label = i => i ? "Jour "+DAYS[i] : "Premier tour";
@@ -56,7 +59,7 @@
         "Prochain défi le "+new Date(s.due).toLocaleDateString("fr-CA",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
     };
     // Only actions registered by the current practice screen can dispatch.
-    let actions,activeWeek;
+    let actions,activeWeek,fromPrevious=false;
     const action = (id,fn) => { actions.set(id,fn); return "practice:"+id; };
     function screen(title,back,body,position) {
       actions = new Map();
@@ -72,11 +75,13 @@
         '<span id="audioHint" class="small" role="status"></span></main>');
     }
     function entry(w,book=false) {
-      if (!allowed(w) || vocabularyPairs(w).length < 3) return "";
+      const prior = book && previous() && status()?.ready
+        ? line("first-check","RotateCcw","Défi de "+esc(data.weeks[0].city),reminder()) : "";
+      if (!allowed(w) || vocabularyPairs(w).length < 3) return prior;
       const s = progress && w.week===1 && status();
       const due = s?.i && s.ready;
       const title = due ? "Défi disponible · "+label(s.i) : "Vocabulaire et jeux";
-      return book ? line("vocabulary","BookOpen",title,due?reminder():"Retrouve les mots de ton voyage")
+      return book ? prior+line("vocabulary","BookOpen",title,due?reminder():"Retrouve les mots de ton voyage")
         : B("vocabulary",I(due?"RotateCcw":"BookOpen")+title,"second");
     }
     const current = () => data.weeks[db.week-1];
@@ -201,7 +206,7 @@
 
     function challengeHome() {
       const s=status();
-      screen("Défis",menu,()=>'<h1>En situation</h1>'+
+      screen("Défis",fromPrevious?null:menu,()=>'<h1>En situation</h1>'+
         p("Retrouve six expressions. Après 7, 14 et 30 jours, choisis quoi dire dans de nouvelles situations.")+
         (s?.ready ? lead(action("start",question),s.step?"Reprendre le défi":s.i?"Essayer deux situations":"Commencer"):s?p(reminder(),"paper"):"")+
         '<dl class="practice-results">'+DAYS.map((day,i)=>{
@@ -240,19 +245,30 @@
         shuffle(choices).map((x,n)=>B(action("pick"+n,()=>answer(x)),marked(x),"choice")).join("")+'</div>',position);
     }
     function handle(cmd,arg,w) {
-      if (cmd!=="vocabulary" && cmd!=="practice") return false;
-      if (!allowed(w)) return true;
-      enter();
-      if (cmd==="vocabulary") menu();
-      else if (db.week===activeWeek) actions?.get(arg)?.();
+      if (cmd==="first-check") {
+        if (previous() && status()?.ready) {
+          fromPrevious=true;
+          enter();
+          challengeHome();
+        }
+      } else if (cmd==="vocabulary") {
+        if (allowed(w)) {
+          fromPrevious=false;
+          enter();
+          menu();
+        }
+      } else if (cmd==="practice") {
+        if (db.week===activeWeek && (fromPrevious ? previous() : allowed(w))) actions?.get(arg)?.();
+      } else return false;
       return true;
     }
     function lesson(w,n) {
       if (!allowed(w)) return true;
       const pairs=w.lessons?.[n]?.terms;
       if (!pairs?.length) return true;
-      if (!progress) { menu(); return true; }
+      fromPrevious=false;
       enter();
+      if (!progress) { menu(); return true; }
       recall(shuffle(pairs),menu);
       return true;
     }

@@ -228,7 +228,10 @@ function lesson(l,n){
     if(track(t)<0)return '<div class="track">'+I('BookOpen')+label+'</div>';
     return B('play:'+track(t),I('Volume2')+label,'track');
   }).join('');
-  return group(l.title,rows+p(l.usage,'muted')+(practice && !practice.allowed(w)?'':lead('recall:'+n,'Retrouver les expressions')));
+  const actions=practice && !practice.allowed(w)?'':
+    (practice?lead('memorize:'+n,'Retrouver les expressions'):'')+
+    B('recall:'+n,'Révision espacée par écrit · Facultatif','link');
+  return group(l.title,rows+p(l.usage,'muted')+actions);
 }
 function book(){
   main(p('Semaine '+w.week+' · Italien','k')+'<h1>Carnet de voyage</h1>'+(practice?.entry(w,true)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+
@@ -479,7 +482,8 @@ document.addEventListener('click',event=>{
   if(cmd==='culture'){culture();return}
   if(cmd==='quiz'){quizStart();return}
   if(cmd==='seal'){seal();return}
-  if(cmd==='recall'&&practice?.lesson(w,n))return;
+  if(cmd==='memorize'){practice?.lesson(w,n);return}
+  if(cmd==='recall'&&practice&&!practice.allowed(w))return;
   if(cmd==='recall'){replay=false;reviewList(shuffle(w.lessons[n].terms).map(([t,fr])=>study(t,fr)));return}
   if(cmd==='review'){replay=false;reviewList(due().slice(0,20).map(t=>study(t,db.cards[t].fr)));return}
   if(cmd==='stay'){stop();el.remove();return}

@@ -27,12 +27,18 @@ function open(city, db=saved(), options={}) {
   ctx.window=ctx;
   for (const [,path] of read(city+"/index.html").matchAll(/<script src="([^"]+)"/g)) {
     if (path==="voyage.js" && options.locked) ctx.weekData.tickets={1:"u01"};
+    if (path==="voyage.js" && options.nextStop) {
+      const d=ctx.weekData;
+      d.weeks.push({...d.weeks[0],week:2,city:"Next"});
+      d.semester=[d.sessions,d.sessions];
+      d.tickets={1:"u01",2:"u02"};
+    }
     vm.runInContext(read(city+"/"+path),ctx,{filename:path});
   }
   function click(act,force=false) {
     if (!force) assert.ok(root.innerHTML.includes('data-act="'+act+'"'),"missing "+act+" on "+root.innerHTML.replace(/<[^>]*>/g," ").slice(0,300));
     listeners.click({target:{closest:()=>({isConnected:true,dataset:{act}})}});
-    assert.doesNotMatch(root.innerHTML,/<textarea|<input/);
+    if (!act.startsWith("recall:")) assert.doesNotMatch(root.innerHTML,/<textarea|<input/);
   }
   return {
     ctx,click,html:()=>root.innerHTML,go:name=>click("practice:"+name),
@@ -133,11 +139,47 @@ for (const city of ["bologne","montevideo"]) {
     assert.deepEqual(course,saved());
   });
 
+  test(city+" an earned check remains available at a later ticketed stop",()=>{
+    const db=saved();
+    const d=open(city).ctx.weekData;
+    d.sessions.forEach((steps,j)=>{
+      db.log["1-"+j]={...db.log["1-0"],i:steps.length,done:true};
+    });
+    db.week=2;
+    db.seals[1]=start;
+    db.practice={v:1,sets:[],rounds:[{answers:Array(6).fill(true),at:start}]};
+    const a=open(city,db,{nextStop:true});
+    a.now(7);
+    a.click("book");
+    assert.doesNotMatch(a.html(),/data-act="vocabulary"/);
+    a.click("first-check");a.go("start");
+    for(let i=0;i<2;i++){a.go("pick0");a.go("next");}
+    assert.equal(a.db().practice.rounds.length,2);
+    assert.equal(a.db().week,2);
+    assert.deepEqual(a.db().log,db.log);
+    a.click("book");
+    assert.doesNotMatch(a.html(),/data-act="(first-check|vocabulary)"/);
+  });
+
+  test(city+" workbook tap recall stays separate from the optional original SRS route",()=>{
+    const a=open(city);
+    a.click("book");a.click("memorize:0");
+    const terms=a.ctx.weekData.weeks[0].lessons[0].terms;
+    for(const _ of terms){a.go("reveal");a.go("rate2");}
+    assert.deepEqual(a.db(),saved());
+    a.click("home");a.click("book");a.click("recall:0");
+    assert.match(a.html(),/<textarea/);
+    assert.match(a.html(),/data-act="check"/);
+    assert.deepEqual(a.db(),saved());
+  });
+
   test(city+" tickets, invalid optional results and concurrent writes fail safely",()=>{
     const db={...saved(),log:{}};
     const locked=open(city,db,{locked:true});
     assert.doesNotMatch(locked.html(),/data-act="vocabulary"/);
-    locked.click("book");locked.click("vocabulary",true);locked.click("recall:0",true);
+    locked.click("book");
+    assert.doesNotMatch(locked.html(),/data-act="(vocabulary|memorize:|recall:)/);
+    locked.click("vocabulary",true);locked.click("memorize:0",true);locked.click("recall:0",true);
     assert.doesNotMatch(locked.html(),/practice:quick|practice:reveal/);
     assert.deepEqual(locked.db(),db);
     const active=open(city,saved(),{locked:true});
