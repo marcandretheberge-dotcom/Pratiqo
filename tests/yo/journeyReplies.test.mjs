@@ -65,6 +65,76 @@ test("first exchanges in both journeys", async t => {
       return { page, act, tile, enter };
     }
 
+    await t.test(city + " touch practice, dialogue audio and delayed answers survive reload", async t => {
+      const { page, act } = await open(t, 0, es ? 320 : 390);
+      await act("exit");
+      const original = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+      const step = async name => {
+        await act("practice:" + name);
+        assert.equal(await page.locator("textarea,input").count(), 0);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      };
+      await act("vocabulary");
+      await step("quick");
+      await step("pick0");
+      await step("next");
+      await step("back");
+      await step("scene");
+      for (const [selector,rate] of [[".round",1],[".slow",.75]]) {
+        await page.locator(".practice " + selector).tap();
+        await page.waitForFunction(speed => {
+          const audio = document.querySelector("audio");
+          return audio.currentTime > 0 && audio.playbackRate === speed;
+        },rate);
+      }
+      for (let i=0; i<3; i++) {
+        await step("model");
+        await step("next");
+      }
+      await step("again");
+      for (let i=0; i<3; i++) await step("next");
+      await step("return");
+      await step("topics");
+      await step("theme0");
+      await step("set0");
+      for (let i=0; i<6; i++) {
+        assert.equal(await page.locator(".practice .voice").count(),0);
+        await step("reveal");
+        await step(i ? "rate2" : "rate0");
+      }
+      await step("done");
+      await step("back");
+      await step("back");
+      await step("challenge");
+      await step("start");
+      for (let i=0; i<6; i++) {
+        await step("pick0");
+        await step("next");
+      }
+      assert.equal(await page.locator('[data-act="practice:start"]').count(),0);
+      const start = await page.evaluate(k => JSON.parse(localStorage.getItem(k)).practice.rounds[0].at, key);
+      const day = 86400000;
+      await page.clock.setFixedTime(new Date(start + 7*day));
+      await page.reload();
+      await act("book");
+      await act("vocabulary");
+      await step("challenge");
+      await step("start");
+      await page.locator(".practice .choice").getByText(es ? "Soy de Canadá." : "Come stai?", {exact:true}).click();
+      await page.reload();
+      await act("vocabulary");
+      await step("challenge");
+      await step("start");
+      assert.match(await page.locator(".practice h1").innerText(),es ? /orthographe/ : /bracelet/);
+      await page.locator(".practice .choice").getByText(es ? "¿Cómo se escribe?" : "Si chiama Anna.", {exact:true}).click();
+      await step("next");
+      assert.equal(await page.locator(".practice-results dd").nth(1).innerText(),"1 / 2");
+      const {practice,...untouched} = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+      assert.deepEqual(practice.sets,[0]);
+      assert.deepEqual(practice.rounds[1].answers,[false,true]);
+      assert.deepEqual(untouched,original);
+    });
+
     await t.test(city + " postcard, audio and passport resume the same activity", async t => {
       const { page, act } = await open(t, 0, 320);
       await page.setViewportSize({ width: 320, height: 568 });

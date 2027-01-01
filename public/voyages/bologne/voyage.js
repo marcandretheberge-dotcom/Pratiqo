@@ -156,6 +156,8 @@ function frame(body){
   shut();stop();root.innerHTML=warning()+body;window.scrollTo(0,0);
   const h=$('#app h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
+const practice=window.yoPractice?.create({data:D,db,save,frame,B,I,esc,p,it,line,lead,player,shuffle,
+  lang:'it',enter:()=>{mode='practice'}});
 const journey=yoJourney.create({city:'bologne',data:D,db,save,valid:()=>local,home,begin,done,next,B,I,esc,panel,p,img});
 function main(body,page='Voyage',wide=false){
   mode='main';
@@ -164,7 +166,7 @@ function main(body,page='Voyage',wide=false){
 }
 function home(){
   w=weeks[db.week-1];
-  if(w.week===1)return main(journey.firstStop(w,lead,player,due().length),'Voyage',true);
+  if(w.week===1)return main(journey.firstStop(w,lead,player,due().length,practice?.entry(w)),'Voyage',true);
   const j=next(w), stamped=!!db.seals[w.week];
   const resume=j>=0&&record(w.week,j);
   const title=w.title;
@@ -226,10 +228,10 @@ function lesson(l,n){
     if(track(t)<0)return '<div class="track">'+I('BookOpen')+label+'</div>';
     return B('play:'+track(t),I('Volume2')+label,'track');
   }).join('');
-  return group(l.title,rows+p(l.usage,'muted')+lead('recall:'+n,'Retrouver les expressions'));
+  return group(l.title,rows+p(l.usage,'muted')+(practice && !practice.allowed(w)?'':lead('recall:'+n,'Retrouver les expressions')));
 }
 function book(){
-  main(p('Semaine '+w.week+' · Italien','k')+'<h1>Carnet de voyage</h1>'+(yoJourney.vocabularyPairs(w).length>=3?line('vocabulary','BookOpen','Vocabulaire · Jouer','Comprendre et retrouver les expressions'):'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+
+  main(p('Semaine '+w.week+' · Italien','k')+'<h1>Carnet de voyage</h1>'+(practice?.entry(w,true)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+
     (w.project?p(w.goal)+line('days','NotebookPen','Les cinq missions',esc(w.title)):
     '<div>'+w.lessons.map(lesson).join('')+group('Les sons',p(w.sound[0])+w.sound.slice(1).map(id=>player(clips[id].text,clips[id].text)).join(''))+
     group(w.form.title,w.form.examples.map(spoken).join('')+p(w.form.ask)+group('À retenir',p(w.form.rule))+p(w.form.task)+p(w.form.criteria))+
@@ -287,7 +289,7 @@ function exit(){
 }
 function header(i,n){
   return '<header class="focus">'+B('exit',I('X'),'','Retour au voyage')+
-    '<div class="meter"><div class="line"><span class="small">'+esc(mode==='lesson'?w.endonym+' · Séance '+(day+1):mode==='quiz'?'Défi culturel':mode==='vocabulary'?'Vocabulaire':'Révision')+'</span><small>'+i+' / '+n+'</small></div><progress max="'+n+'" value="'+i+'"></progress></div>'+
+    '<div class="meter"><div class="line"><span class="small">'+esc(mode==='lesson'?w.endonym+' · Séance '+(day+1):mode==='quiz'?'Défi culturel':'Révision')+'</span><small>'+i+' / '+n+'</small></div><progress max="'+n+'" value="'+i+'"></progress></div>'+
     B('mute',I(db.muted?'Play':'Volume2'),'chip',db.muted?'Activer la lecture automatique':'Désactiver la lecture automatique')+'</header>';
 }
 function show(){
@@ -401,7 +403,6 @@ function nextStep(){
   if(log.i<steps.length)show();
   else if(mode==='lesson')endDay();
   else if(mode==='repair')finishPage();
-  else if(mode==='vocabulary')frame('<main class="stage">'+p('Vocabulaire','k')+'<h1>Jeu terminé</h1>'+p('Tu as pratiqué les expressions dans les deux sens. Ce jeu guidé ne change ni tes dates de révision ni ta progression.')+lead('book','Retour au Carnet')+'</main>');
   else frame('<main class="stage">'+p('Carnet','k')+'<h1>Révision terminée</h1>'+p('Les expressions reviennent dans le Carnet à leur prochaine révision.')+lead('book','Retour au Carnet')+'</main>');
 }
 function endDay(){
@@ -464,6 +465,7 @@ document.addEventListener('click',event=>{
 
   if(cmd==='writing'&&weeks[n-1]&&done(weeks[n-1])){db.week=n;save();home();notes();return}
   if(cmd==='days'){days();return}
+  if(practice?.handle(cmd,arg,w))return;
   if(journey.handle(cmd,arg))return;
   if(cmd==='passport'){passport();return}
   if(cmd==='book'){book();return}
@@ -477,7 +479,7 @@ document.addEventListener('click',event=>{
   if(cmd==='culture'){culture();return}
   if(cmd==='quiz'){quizStart();return}
   if(cmd==='seal'){seal();return}
-  if(cmd==='vocabulary'){replay=false;reviewList(yoJourney.vocabularyTasks(w,D.audio),'vocabulary');return}
+  if(cmd==='recall'&&practice?.lesson(w,n))return;
   if(cmd==='recall'){replay=false;reviewList(shuffle(w.lessons[n].terms).map(([t,fr])=>study(t,fr)));return}
   if(cmd==='review'){replay=false;reviewList(due().slice(0,20).map(t=>study(t,db.cards[t].fr)));return}
   if(cmd==='stay'){stop();el.remove();return}

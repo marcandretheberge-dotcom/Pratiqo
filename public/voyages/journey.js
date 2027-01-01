@@ -61,9 +61,9 @@
       const overlap=note.getBoundingClientRect().bottom+8-bottom;
       if (overlap>0) window.scrollBy(0,Math.ceil(overlap));
     },true);
-    // Lesson hints share this ID. Clear only the daily player's error on recovery.
+    // Lesson hints share this ID. Clear only listening and practice errors on recovery.
     document.querySelector("audio")?.addEventListener("playing",()=>{
-      const hint=document.querySelector(".field-note #audioHint");
+      const hint=document.querySelector(".field-note #audioHint, .practice #audioHint");
       if (hint) hint.textContent="";
     });
     const phrases = es ? [
@@ -107,7 +107,7 @@
       return {j,action:test?"quiz":"culture",cta:test?"Reprendre · question "+(test.i+1)+" sur "+w.quiz.length:"Découvrir les indices",
         title:"Défi culturel",aim:"Cinq bonnes réponses sur six et tu gagnes le tampon de "+w.city+"."};
     }
-    function firstStop(w,lead,player,reviews) {
+    function firstStop(w,lead,player,reviews,practice="") {
       const {j,action,cta,title,aim}=mission(w);
       const phrase=phrases[j];
       const listen=phrase && Number.isInteger(data.audio[phrase[0]]) ?
@@ -121,7 +121,7 @@
         '<div class="flex"><progress aria-label="Séances terminées" max="'+w.days.length+'" value="'+done(w)+'"></progress>'+
         '<small>'+done(w)+' / '+w.days.length+' séances</small></div>'+lead(action,esc(cta))+
         '<div class="half">'+B("days",I("NotebookPen")+"Séances","second")+B("discover",I("Compass")+"Découvrir","second")+'</div>'+
-        (vocabularyPairs(w).length>=3?B("vocabulary",I("BookOpen")+" Vocabulaire · Jouer","second"):"")+(reviews?B("review",I("RotateCcw")+" Révision · "+reviews,"link"):"")+listen+'</div>';
+        practice+(reviews?B("review",I("RotateCcw")+" Révision · "+reviews,"link"):"")+listen+'</div>';
     }
     function sessions(w,line) {
       const focus=next(w);
@@ -311,7 +311,7 @@
   // Guided vocabulary games are practice only, not independent assessment.
   function vocabularyPairs(w) {
     const target=new Set(), source=new Set(), pairs=[];
-    for(const lesson of w?.lessons||[]) for(const pair of lesson.terms||[]) {
+    for(const lesson of Array.isArray(w?.lessons)?w.lessons:[]) for(const pair of Array.isArray(lesson?.terms)?lesson.terms:[]) {
       if(!Array.isArray(pair)||typeof pair[0]!=="string"||typeof pair[1]!=="string")continue;
       const [t,fr]=[pair[0].trim(),pair[1].trim()];
       const key=x=>x.normalize("NFC").toLowerCase();
@@ -329,15 +329,19 @@
       return a;
     };
     const batch=shuffled(pairs).slice(0,6);
+    // Both translations can work in these pairs. Never pit them against each other.
+    const synonyms = [["È vero?","Davvero?"],["hasta luego","chau"]];
     const tasks=(reverse)=>batch.map(([t,fr])=>{
       const key=reverse?t:fr, prompt=reverse?fr:t;
-      const distractors=shuffled(pairs.filter(p=>p[0]!==t)).slice(0,2).map(p=>p[reverse?0:1]);
+      const exclude = synonyms.find(group=>group.includes(t)) || [t];
+      const distractors=shuffled(pairs.filter(p=>!exclude.includes(p[0]))).slice(0,2).map(p=>p[reverse?0:1]);
       return {kind:"pick",label:reverse?"Vocabulaire · Retrouver":"Vocabulaire · Comprendre",
-        q:prompt,keys:[key],choices:[key,...distractors],
+        q:prompt,keys:[key],choices:[key,...distractors],target:t,reverse,
         ...(!reverse&&Number.isInteger(audio[t])?{voice:t}:{}),
         hint:"La réponse commence par "+key.slice(0,2)+"…",feedback:t+" — "+fr};
     });
-    return [...tasks(false),...tasks(true)];
+    const game = [...tasks(false),...tasks(true)];
+    return game.every(t=>t.choices.length===3) ? game : [];
   }
   window.yoJourney={create,validate,vocabularyPairs,vocabularyTasks,get native(){return window.semesterHost}};
 })();

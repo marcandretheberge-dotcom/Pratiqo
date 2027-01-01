@@ -211,3 +211,22 @@ button:focus-visible,summary:focus-visible{outline:3px solid #1562a0;outline-off
   .welcome .pad.briefing{gap:6px;padding-block:9px}
   .welcome .briefing .headline{font-size:26px}
 }
+
+/* Short touch rounds share the journey's controls, audio player and type. */
+.practice-head {font-size:15px;text-align:center}
+.practice-head .meter {text-align:start}
+.practice-head .meter span {font-weight:650}
+.practice {overflow-wrap:anywhere;min-width:0}
+.practice.stack {grid-template-columns:minmax(0,1fr)}
+.practice .row {min-width:0}
+.practice .row>span:nth-child(2) {min-width:0}
+.practice .row>svg {flex:none}
+.practice .primary {justify-content:center}
+.practice .primary svg {margin:0}
+.practice .small:empty {display:none}
+.practice .options {grid-template-columns:minmax(0,1fr)}
+.practice-reply {display:grid;gap:8px;background:var(--sea);padding:16px;border-radius:14px 14px 0 14px}
+.practice-reply .voice {padding:0}
+.practice-results {margin:0}
+.practice-results div {display:flex;justify-content:space-between;gap:10px;padding-block:12px;border-top:1px solid var(--line)}
+.practice-results dd {font-weight:700;margin:0;color:var(--deep)}

@@ -38,7 +38,11 @@ for (const city of ["bologne", "montevideo"]) {
         assert.ok(course.tracks[course.audio[line]], line);
       }
     }
-    const allowed = new Set(["index.html", "week.js", "voyage.js", week.image, "audio",
+    const practice = readFileSync(join(dir, "practice-data.js"), "utf8").trim();
+    const vocab = JSON.parse(practice.slice("window.yoPracticeData=".length, -1));
+    assert.deepEqual(Object.keys(vocab).sort(), ["scene", "topics"]);
+    assert.doesNotMatch(practice, /data:audio|data:image|\.mp3|file:\/\/|\.cache|native\.js|\.semester/);
+    const allowed = new Set(["index.html", "week.js", "voyage.js", "practice-data.js", week.image, "audio",
       "cahier.pdf", "corrige.pdf", "fiche-a.pdf", "fiche-b.pdf"]);
     if (city === "montevideo") allowed.add("repetis.mp4");
     else {
