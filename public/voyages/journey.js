@@ -62,15 +62,32 @@
     const place = es ? "Montevideo" : "Bologne";
     const landmark = es ? "Le Palacio Salvo sur la Plaza Independencia" : "Les deux tours vues des portiques de Bologne";
     const artwork = "../postcards/"+(es?"montevideo":"bologna")+".webp";
-    // A line can be inside the viewport but hidden behind the sticky navigation.
-    document.addEventListener("toggle",event=>{
-      if (!event.target.matches("details[open]")) return;
-      const note=event.target.closest(".field-note[open]");
+    // Leave room for sticky navigation and the speaker. A browser can
+    // re-centre the player after details opens, especially on a short screen.
+    function positionPlayer(note,expanding,transcript=false) {
       if (!note?.isConnected) return;
       const nav=document.querySelector("#app > nav")?.getBoundingClientRect();
       const bottom=nav?.height ? Math.min(nav.top,window.innerHeight) : window.innerHeight;
+      const player=note.querySelector(".voice")?.getBoundingClientRect();
+      const guide=document.querySelector(".trip-map .postcard img.guide")?.getBoundingClientRect();
       const overlap=note.getBoundingClientRect().bottom+8-bottom;
-      if (overlap>0) window.scrollBy(0,Math.ceil(overlap));
+      let shift=expanding?Math.max(0,Math.ceil(overlap)):0;
+      if (!transcript && player && guide) {
+        const minimum=Math.ceil(player.bottom+8-bottom);
+        const maximum=Math.floor(guide.top+guide.height/2-16);
+        // If the text is too large to fit both, keep the controls reachable.
+        if (minimum<=maximum) shift=Math.max(minimum,Math.min(shift,maximum));
+      }
+      if (shift) window.scrollBy(0,shift);
+    }
+    document.addEventListener("toggle",event=>{
+      if (!event.target.matches("details[open]")) return;
+      const note=event.target.closest(".field-note[open]");
+      positionPlayer(note,true,event.target!==note);
+    },true);
+    document.addEventListener("click",event=>{
+      const button=event.target.closest?.(".field-note[open] .voice button");
+      if (button) positionPlayer(button.closest(".field-note"),false);
     },true);
     // Lesson hints share this ID. Clear only listening and practice errors on recovery.
     document.querySelector("audio")?.addEventListener("playing",()=>{

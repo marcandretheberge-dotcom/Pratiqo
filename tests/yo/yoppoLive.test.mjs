@@ -120,6 +120,26 @@ test("Yoppo reacts on postcards and in practice", async t => {
     await mood("idle");
   });
 
+  await t.test("daily playback keeps the player and speaker together after browser scroll", async t => {
+    for (const city of ["bologne","montevideo"]) {
+      const {page}=await open(t,{city,reducedMotion:"reduce"});
+      await page.locator(".field-note > summary").click();
+      await page.waitForFunction(()=>document.querySelector(".field-note .voice")?.offsetHeight);
+      // Reproduce the scroll offset when a mobile browser centres the button.
+      const result=await page.evaluate(()=>{
+        const guide=document.querySelector(".trip-map img.guide");
+        const play=document.querySelector(".field-note .round");
+        const midpoint=()=>guide.getBoundingClientRect().top+guide.getBoundingClientRect().height/2;
+        window.scrollBy(0,Math.ceil(midpoint()+12));
+        const before=midpoint();
+        play.click();
+        return {before,after:midpoint(),player:play.getBoundingClientRect().bottom,
+          nav:document.querySelector("#app > nav").getBoundingClientRect().top};
+      });
+      assert.ok(result.before<0 && result.after>0 && result.player<result.nav,JSON.stringify(result));
+    }
+  });
+
   const choice = (page, name) => page.locator(".options").getByText(name, { exact: true }).click();
   await t.test("listens, thinks, then answers without holding the lesson back", async t => {
     const { page, act, mood } = await open(t);
