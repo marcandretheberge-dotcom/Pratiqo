@@ -4,7 +4,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { OfficialInboxLink } from "@/components/inbox/OfficialInboxLink";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import PratiqoLogo from "@/components/PratiqoLogo";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { useLocale } from "@/lib/locale-context";
@@ -74,14 +74,16 @@ export function LandingHeader() {
           {t("becomeTeacher")}
         </Link>
         {signedIn ? (
-          <Link href="/dashboard" prefetch={false} className="hidden text-sm font-medium text-teal-700 hover:underline lg:inline-flex">
-            {t("dashboard")}
+          <Link href="/dashboard" prefetch={false} aria-label={t("dashboard")}
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-sm font-bold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 lg:px-4">
+            <UserRound className="h-5 w-5 lg:hidden" aria-hidden="true" />
+            <span className="hidden lg:inline">{t("dashboard")}</span>
           </Link>
         ) : <Link
           href={loginHref}
           prefetch={false}
           data-testid="landing-mobile-login-link"
-          className="inline-flex shrink-0 items-center rounded-xl border border-teal-700 px-3 py-1.5 text-xs font-bold text-teal-700 transition-colors hover:bg-teal-700/8 lg:rounded-none lg:border-0 lg:px-0 lg:py-0 lg:text-sm lg:font-medium lg:hover:bg-transparent lg:hover:underline"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-teal-700 px-3 text-sm font-bold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:px-4"
         >
           {loginLabel}
         </Link>}
