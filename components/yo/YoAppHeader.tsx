@@ -87,6 +87,8 @@ export type YoAppHeaderProps = {
   className?: string;
   /** Stable per-screen id for tests. */
   surfaceId?: string;
+  /** A server route can add authenticated navigation without loading account code in offline courses. */
+  inbox?: React.ReactNode;
 };
 
 function MobileBar({
@@ -214,6 +216,7 @@ export function YoAppHeader({
   appearance = "auto",
   className,
   surfaceId,
+  inbox,
 }: YoAppHeaderProps): React.JSX.Element {
   if (surfaceId === "langues" || surfaceId === "spanish-travel") {
     return (
@@ -224,9 +227,12 @@ export function YoAppHeader({
             className="inline-flex min-h-11 items-center gap-2 rounded-xl text-emerald-900 focus-visible:outline-2 dark:bg-[#f0f6f2] dark:px-2">
             <ArrowLeft size={18} aria-hidden="true" />{surfaceId === "spanish-travel" ? backLabel : <YoPratiqoLogo size="sm" />}
           </Link>
-          <YoNavigationMenu id="yo-catalog-menu" locale={locale} path={selectorPath}>
-            <YoLanguageSelector locale={locale} pathname={selectorPath} availableLocales={availableLocales} size="md" />
-          </YoNavigationMenu>
+          <div className="flex shrink-0 items-center gap-1">
+            {inbox}
+            <YoNavigationMenu id="yo-catalog-menu" locale={locale} path={selectorPath}>
+              <YoLanguageSelector locale={locale} pathname={selectorPath} availableLocales={availableLocales} size="md" />
+            </YoNavigationMenu>
+          </div>
         </div>
       </header>
     );

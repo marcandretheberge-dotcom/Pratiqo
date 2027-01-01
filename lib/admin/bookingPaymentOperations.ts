@@ -9,6 +9,7 @@
  */
 
 import type { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { contactProfileId, type ContactProfile } from "@/lib/admin/profileContact";
 import {
   deriveAdminPricingSource,
   extractPricingSourceFromPaymentMetadata,
@@ -102,6 +103,8 @@ export type AdminBookingOpsRow = {
   student: AdminPersonSummary | null;
   teacher: AdminPersonSummary | null;
   teacherRowId: string | null;
+  studentRecipientId: string | null;
+  teacherRecipientId: string | null;
   paymentStatus: string | null;
   transferStatus: string | null;
   refundStatus: string | null;
@@ -338,7 +341,7 @@ export function computePaymentAttention(input: {
   return { codes: unique, labels };
 }
 
-type ProfileLite = { id: string; name: string | null; email: string | null };
+type ProfileLite = ContactProfile & { name: string | null; email: string | null };
 type TeacherLite = {
   id: string;
   user_id: string | null;
@@ -350,14 +353,16 @@ type TeacherLite = {
 async function loadProfilesByIds(
   admin: AdminClient,
   ids: string[],
+  includeContact = false,
 ): Promise<Map<string, ProfileLite>> {
   const unique = Array.from(new Set(ids.filter(Boolean)));
   const map = new Map<string, ProfileLite>();
   if (unique.length === 0) return map;
-  const { data, error } = await admin
-    .from("profiles")
-    .select("id, name, email")
-    .in("id", unique);
+  const profiles = admin.from("profiles");
+  const query = includeContact
+    ? profiles.select("id, name, email, role, is_active, deletion_requested_at, deactivated_at, deleted_at, anonymized_at")
+    : profiles.select("id, name, email");
+  const { data, error } = await query.in("id", unique);
   if (error) {
     console.error("[admin/ops] profiles load failed", error.message);
     return map;
@@ -505,7 +510,7 @@ export async function listAdminBookings(
   const bookingIds = rows.map((r) => String(r.id ?? ""));
 
   const [profiles, teachers, payments, redemptions] = await Promise.all([
-    loadProfilesByIds(admin, studentIds),
+    loadProfilesByIds(admin, studentIds, true),
     loadTeachersByIds(admin, teacherIds),
     (async () => {
       if (bookingIds.length === 0) return [] as Array<Record<string, unknown>>;
@@ -534,7 +539,7 @@ export async function listAdminBookings(
   const teacherUserIds = Array.from(teachers.values())
     .map((t) => t.user_id)
     .filter((id): id is string => Boolean(id));
-  const teacherProfiles = await loadProfilesByIds(admin, teacherUserIds);
+  const teacherProfiles = await loadProfilesByIds(admin, teacherUserIds, true);
 
   const paymentByBooking = new Map<string, Record<string, unknown>>();
   for (const p of payments) {
@@ -549,11 +554,10 @@ export async function listAdminBookings(
     const studentId = String(row.student_id ?? "");
     const teacherRowId = String(row.teacher_id ?? "");
     const teacher = teachers.get(teacherRowId) ?? null;
-    const student = personFrom(profiles.get(studentId), studentId || null);
-    const teacherPerson = personFrom(
-      teacher?.user_id ? teacherProfiles.get(teacher.user_id) : undefined,
-      (teacher?.user_id ?? teacherRowId) || null,
-    );
+    const studentProfile = profiles.get(studentId);
+    const teacherProfile = teacher?.user_id ? teacherProfiles.get(teacher.user_id) : undefined;
+    const student = personFrom(studentProfile, studentId || null);
+    const teacherPerson = personFrom(teacherProfile, (teacher?.user_id ?? teacherRowId) || null);
     const pay = paymentByBooking.get(id);
     const paymentStatus = pay ? String(pay.payment_status ?? "") || null : null;
     const transferStatus = pay ? String(pay.transfer_status ?? "") || null : null;
@@ -600,6 +604,10 @@ export async function listAdminBookings(
       student,
       teacher: teacherPerson,
       teacherRowId: teacherRowId || null,
+      // A display fallback may be a teachers.id. A private message must
+      // only use the corresponding profiles.id, never that fallback.
+      studentRecipientId: contactProfileId(studentProfile),
+      teacherRecipientId: contactProfileId(teacherProfile),
       paymentStatus,
       transferStatus,
       refundStatus,

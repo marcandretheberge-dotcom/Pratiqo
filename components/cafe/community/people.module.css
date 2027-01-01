@@ -9,7 +9,7 @@
 .barStart,.barEnd{grid-row:1;display:flex;align-items:center;gap:16px}
 .barStart{grid-column:1}
 .barEnd{grid-column:3;justify-content:flex-end}
-.barEnd nav{display:flex;gap:16px;font-size:14px}
+.barEnd nav{display:flex;gap:12px;font-size:14px}
 .barEnd a{display:inline-flex;align-items:center;min-height:44px;color:#52645f;text-decoration:none}
 .barEnd a:hover{color:#125b4e;text-decoration:underline;text-underline-offset:4px}
 .brand{font-size:19px;font-weight:750;letter-spacing:-.4px;color:#125b4e;text-decoration:none;white-space:nowrap}
@@ -170,11 +170,14 @@
   .row:hover>.rowMenu,.row>.rowMenu:focus-within,.row>.rowMenu[data-open]{opacity:1}
 }
 
-@media(max-width:1000px){.barEnd nav{display:none}.messenger{grid-template-columns:300px minmax(0,1fr)}.tabs button{min-width:0}}
+@media(max-width:1140px){.barEnd nav{display:none}}
+@media(max-width:1000px){.messenger{grid-template-columns:300px minmax(0,1fr)}.tabs button{min-width:0}}
 @media(max-width:760px){
   .bar{display:contents}
   .barTop{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:#fff;border-bottom:1px solid #d3dfd8}
-  .barStart{gap:10px}
+  .barStart{gap:10px;min-width:0}
+  .barEnd{gap:4px}
+  .barStart .brand{overflow:hidden;text-overflow:ellipsis}
   .backLink span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .backLink{justify-content:center;width:36px;margin-left:-10px}
   .tabs{order:9;position:sticky;bottom:0;z-index:20;flex-shrink:0;gap:0;padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid #d3dfd8}

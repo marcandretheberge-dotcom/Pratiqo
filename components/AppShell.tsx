@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { cn } from "../lib/utils";
+import { OfficialInboxLink } from "@/components/inbox/OfficialInboxLink";
+import { useInboxUnread } from "@/components/inbox/inboxUnread";
 import { useAuth } from "./AuthProvider";
 import { authDisplayName } from "../lib/authDisplay";
 import { getSupabaseClient } from "../lib/supabase";
@@ -56,38 +58,44 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isTeacher = role === "teacher";
   const isStudent = role === "student" || (!isTeacher && isStudentShellRoute(pathname));
 
-  const [unreadMessages, setUnreadMessages] = useState(0);
+  // Keep peer conversations separate. Only the existing nav badge totals
+  // the two inboxes. A different account must never inherit the old count.
+  const viewerId = user?.is_anonymous ? undefined : user?.id;
+  const teamCount = useInboxUnread(isStudent || isTeacher ? viewerId : undefined);
+  const [peer, setPeer] = useState<{ userId: string; count: number } | null>(null);
+  const unreadMessages = (peer && peer.userId === viewerId ? peer.count : 0) + teamCount;
   useEffect(() => {
-    if (!user?.id) {
-      setUnreadMessages(0);
-      return;
-    }
+    if (!viewerId) return;
     const supabase = getSupabaseClient();
+    let active = true;
     const refresh = () => {
-      void fetchUnreadMessageCount(supabase, user.id).then(setUnreadMessages);
+      void fetchUnreadMessageCount(supabase, viewerId).then(count => {
+        if (active) setPeer({ userId: viewerId, count });
+      });
     };
     void refresh();
     const channel = supabase
       .channel("shell-unread-msg")
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `receiver_id=eq.${user.id}` },
+        { event: "INSERT", schema: "public", table: "messages", filter: `receiver_id=eq.${viewerId}` },
         refresh,
       )
       .on(
         "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "messages", filter: `receiver_id=eq.${user.id}` },
+        { event: "UPDATE", schema: "public", table: "messages", filter: `receiver_id=eq.${viewerId}` },
         refresh,
       );
     void channel.subscribe();
     window.addEventListener("pratiqo:messages-read", refresh);
     window.addEventListener("focus", refresh);
     return () => {
+      active = false;
       window.removeEventListener("pratiqo:messages-read", refresh);
       window.removeEventListener("focus", refresh);
       void supabase.removeChannel(channel);
     };
-  }, [user?.id]);
+  }, [viewerId]);
 
   const logoHref = !user ? "/" : isTeacher ? "/dashboard" : "/student/search";
   const studentDisplayName = (profile?.name as string | undefined) || (user ? authDisplayName(user) : "");
@@ -273,6 +281,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="hidden sm:inline"><PratiqoLogo variant="full" size="md" /></span>
           </Link>
           <div className="flex shrink-0 flex-wrap items-center gap-2 origin-right scale-[0.98]">
+            {!pathname?.startsWith("/admin") && pathname !== "/messages" && <OfficialInboxLink from="pratiqo" locale={locale} />}
             <CafeNavLink />
             <YoNavButton className="hidden sm:inline-flex" />
             <YoNavButton variant="mobile" className="sm:hidden" />

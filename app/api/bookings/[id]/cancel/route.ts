@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { notifyCancellation, webPushConfig } from "@/lib/teamInboxPush";
+import { resolveEmailLocaleForUser } from "@/lib/email/locale";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import {
@@ -526,6 +528,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     : booking.student_id;
 
   if (typeof peerId === "string" && peerId.trim().length > 0) {
+    // Only the successful transition reaches this branch. Alert delivery
+    // runs after the response and has no effect on billing or calendar state.
+    if (webPushConfig().enabled) {
+      const recipient = peerId.trim();
+      const actor = user.id;
+      try {
+        after(async () => {
+          try {
+            const language = await resolveEmailLocaleForUser(admin, recipient).catch(() => "fr" as const);
+            await notifyCancellation(admin, { actor, recipient, booking: bookingId, cancelledAt: cancelledAtIso, language });
+          } catch { /* Never log a private endpoint or block a cancellation. */ }
+        });
+      } catch { /* Existing booking notices still run if scheduling fails. */ }
+    }
     try {
       const pid = peerId.trim();
       const conversationId = [user.id, pid].sort().join("_");

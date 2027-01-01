@@ -15,7 +15,7 @@ export const pwaCopy = {
     offlineRetry: "Réessayez lorsque votre connexion sera rétablie.",
     benefitQuickAccess: "Accès rapide",
     benefitFullscreen: "Expérience plein écran",
-    benefitNotificationsLater: "Notifications plus tard",
+    benefitInbox: "Messages de Pratiqo",
   },
   en: {
     installTitle: "Install Pratiqo",
@@ -31,7 +31,7 @@ export const pwaCopy = {
     offlineRetry: "Try again when your connection is restored.",
     benefitQuickAccess: "Quick access",
     benefitFullscreen: "Full-screen experience",
-    benefitNotificationsLater: "Notifications later",
+    benefitInbox: "Messages from Pratiqo",
   },
   es: {
     installTitle: "Instalar Pratiqo",
@@ -47,7 +47,7 @@ export const pwaCopy = {
     offlineRetry: "Inténtalo de nuevo cuando vuelva tu conexión.",
     benefitQuickAccess: "Acceso rápido",
     benefitFullscreen: "Experiencia de pantalla completa",
-    benefitNotificationsLater: "Notificaciones más tarde",
+    benefitInbox: "Mensajes de Pratiqo",
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 

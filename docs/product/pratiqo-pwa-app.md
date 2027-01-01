@@ -42,4 +42,6 @@ Manual install instructions are available at `/app`.
 
 The service worker precaches only safe static shell assets and the offline fallback. It bypasses private, authenticated, booking, checkout, payment, admin, legal, messaging, and YoPratiqo checkout routes.
 
-No push notifications, native wrapper behavior, payment changes, booking changes, or teacher discovery logic changes are part of this foundation.
+## Inbox alerts
+
+An optional Web Push subscription can be enabled in the signed-in inbox when configured. Private team messages and confirmed cancellations can trigger a generic alert. Opening an alert goes to `/account/inbox`. Announcements do not trigger alerts. The worker never reads a notification payload or caches inbox contents. See the [inbox runbook](../admin-inbox.md) for setup and device checks. Native app notifications are separate.

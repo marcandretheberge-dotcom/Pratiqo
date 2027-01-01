@@ -135,7 +135,9 @@ for (const safe of [
   assert.match(precacheSlice, new RegExp(safe.replace(/[/.]/g, "\\$&")));
 }
 assert.match(swSrc, /pathname\.endsWith\("\.webmanifest"\)/);
-assert.doesNotMatch(swSrc, /PushManager|showNotification|pushsubscriptionchange|self\.registration\.showNotification/);
+assert.doesNotMatch(swSrc, /PushManager|pushsubscriptionchange|requestPermission|event\.data|notification\.data/);
+assert.match(swSrc, /self\.clients\.openWindow\("\/account\/inbox"\)/);
+assert.match(swSrc, /self\.registration\.showNotification\("Pratiqo",/);
 for (const forbidden of [
   "/api",
   "/account",
@@ -209,6 +211,7 @@ const allowed = new Set([
   "docs/APP_READINESS_RUNBOOK.md",
   "docs/product/pratiqo-pwa-app.md",
   "tests/app/pwaInstallableMobileShell.test.ts",
+  "tests/app/inboxPushWorker.test.ts",
   "tests/ops/pwaAppReadiness.test.ts",
   "tests/ops/pwaInstallabilityVerification.test.ts",
   "tests/teacherProfile/homeLessonsMinorLaunchGate.test.ts",

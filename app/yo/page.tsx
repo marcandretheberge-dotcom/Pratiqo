@@ -36,6 +36,7 @@ import {
 import { YoAppHeroCard } from "@/components/yo/YoAppHeroCard";
 import { YoAppLandingShell } from "@/components/yo/YoAppLandingShell";
 import { YoAppValueStrip } from "@/components/yo/YoAppValueStrip";
+import { OfficialInboxLink } from "@/components/inbox/OfficialInboxLink";
 import { YoPratiqoLogo } from "@/components/yo/YoPratiqoLogo";
 import { YoLanguageQuickStart } from "@/components/yo/YoLanguageQuickStart";
 import { redirect } from "next/navigation";
@@ -270,11 +271,12 @@ export default async function YoHubPage({ searchParams }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildYoCatalogItemList(locale)) }} />
       <header className="sticky top-0 z-50 border-b border-emerald-100 bg-white pt-[env(safe-area-inset-top,0px)]">
         <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:px-8">
-          <Link href={languesHref} aria-label="YoPratiqo" className="min-w-0">
+          <Link href={languesHref} aria-label="YoPratiqo" className="min-w-16">
             <YoPratiqoLogo size="sm" priority={false} className="max-w-full [&_img]:max-w-full" />
           </Link>
-          <nav aria-label="YoPratiqo" className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <Link href={`/yo/aujourdhui${langSuffix}`} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[#305846]">
+          <nav aria-label="YoPratiqo" className="flex min-w-0 items-center gap-1 sm:gap-2">
+            <OfficialInboxLink from="yo" locale={locale} />
+            <Link href={`/yo/aujourdhui${langSuffix}`} className="inline-flex min-h-11 items-center px-0.5 text-center text-sm font-semibold text-[#305846] sm:px-2">
               {locale === "en" ? "My learning" : "Ma pratique"}
             </Link>
             <YoLanguageSelector locale={locale} pathname="/yo" availableLocales={["fr", "en"]} />

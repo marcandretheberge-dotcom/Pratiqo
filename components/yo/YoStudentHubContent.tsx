@@ -1,4 +1,5 @@
 "use client";
+import { OfficialInboxLink } from "@/components/inbox/OfficialInboxLink";
 import { RankingNavLink } from "@/components/yo/rankings/RankingNavLink";
 import { PaidSpanishCourses } from "@/components/yo/PaidSpanishCourses";
 import { TodayNavLink } from "@/components/yo/daily/TodayNavLink";
@@ -323,7 +324,10 @@ export function YoStudentHubContent({ cafeLink }: { cafeLink?: React.ReactNode }
       // edges sit at the natural gutter without competing.
       className="mx-auto w-full max-w-6xl space-y-6 pb-12"
     >
-      <h1 data-testid="yo-student-hub-title" className="text-xl font-bold tracking-tight text-[#173e33] dark:text-[#f4faf7]">{copy.title}</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 data-testid="yo-student-hub-title" className="text-xl font-bold tracking-tight text-[#173e33] dark:text-[#f4faf7]">{copy.title}</h1>
+        <OfficialInboxLink from="yo" locale={l} />
+      </div>
       <Link data-testid="yo-other-languages" href={buildYoLocaleHref("/yo/langues", l)} className="inline-flex min-h-11 items-center font-semibold text-[#195c45] dark:text-[#96e2bd] underline underline-offset-4">
         {{ fr: "Choisis ta langue", en: "Choose a language", es: "Elige un idioma" }[l]}
       </Link>

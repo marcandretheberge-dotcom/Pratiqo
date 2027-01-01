@@ -67,8 +67,10 @@ assert.match(read("components/app/OfflineFallback.tsx"), /offlineTitle/);
 ok("offline fallback page exists");
 
 const sw = read("public/sw.js");
-assert.doesNotMatch(sw, /PushManager|showNotification|pushsubscriptionchange/);
-for (const blocked of ["/api", "/dashboard", "/booking", "/checkout", "/legal", "/yo/checkout", "/student", "/teacher"]) {
+assert.doesNotMatch(sw, /PushManager|pushsubscriptionchange|requestPermission|event\.data|notification\.data/);
+assert.match(sw, /self\.addEventListener\("push",/);
+assert.match(sw, /self\.addEventListener\("notificationclick",/);
+for (const blocked of ["/account", "/api", "/dashboard", "/booking", "/checkout", "/legal", "/yo/checkout", "/student", "/teacher"]) {
   assert.match(sw, new RegExp(blocked.replace("/", "\\/")));
 }
 assert.match(sw, /STATIC_PREFIXES/);
@@ -131,6 +133,7 @@ const allowedPrefixes = [
   "lib/pwa/manifest.ts",
   "docs/product/pratiqo-pwa-app.md",
   "tests/app/pwaInstallableMobileShell.test.ts",
+  "tests/app/inboxPushWorker.test.ts",
   "tests/ops/pwaAppReadiness.test.ts",
   "tests/ops/pwaInstallabilityVerification.test.ts",
   "tests/teacherProfile/homeLessonsMinorLaunchGate.test.ts",

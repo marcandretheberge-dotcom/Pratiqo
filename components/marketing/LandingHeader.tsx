@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuth } from "@/components/AuthProvider";
+import { OfficialInboxLink } from "@/components/inbox/OfficialInboxLink";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
@@ -12,7 +14,9 @@ import { resolveLoginHrefWithPendingTeacherIntent } from "@/lib/auth/pendingTeac
 import { CONNEXION_PATH } from "@/lib/auth/preAuthOnboardingIntent";
 
 export function LandingHeader() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const { user } = useAuth();
+  const signedIn = user && !user.is_anonymous;
   const [loginHref, setLoginHref] = useState(CONNEXION_PATH);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -28,7 +32,7 @@ export function LandingHeader() {
     { href: "/tarifs", label: t("navPricing") || "Tarifs" },
     { href: "/ressources", label: t("navResources") },
     { href: "/blog", label: t("navBlog") },
-    { href: loginHref, label: loginLabel, prefetch: false },
+    { href: signedIn ? "/dashboard" : loginHref, label: signedIn ? t("dashboard") : loginLabel, prefetch: false },
   ];
 
   return (
@@ -45,6 +49,7 @@ export function LandingHeader() {
         </span>
       </Link>
       <div className="flex items-center gap-2 sm:gap-3">
+        <OfficialInboxLink from="pratiqo" locale={locale} />
         <CafeNavLink />
         <div className="hidden lg:flex items-center gap-3">
           <YoNavButton />
@@ -68,14 +73,18 @@ export function LandingHeader() {
         >
           {t("becomeTeacher")}
         </Link>
-        <Link
+        {signedIn ? (
+          <Link href="/dashboard" prefetch={false} className="hidden text-sm font-medium text-teal-700 hover:underline lg:inline-flex">
+            {t("dashboard")}
+          </Link>
+        ) : <Link
           href={loginHref}
           prefetch={false}
           data-testid="landing-mobile-login-link"
           className="inline-flex shrink-0 items-center rounded-xl border border-teal-700 px-3 py-1.5 text-xs font-bold text-teal-700 transition-colors hover:bg-teal-700/8 lg:rounded-none lg:border-0 lg:px-0 lg:py-0 lg:text-sm lg:font-medium lg:hover:bg-transparent lg:hover:underline"
         >
           {loginLabel}
-        </Link>
+        </Link>}
         <button
           type="button"
           aria-label={mobileMenuOpen ? t("navCloseMenu") : t("navOpenMenu")}

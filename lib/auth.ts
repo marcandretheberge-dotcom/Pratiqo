@@ -126,6 +126,8 @@ export async function logout(options?: { redirectTo?: string }) {
   notifyOAuthReturnChanged();
 
   const supabase = getSupabaseClient();
+  // Start local alert revocation before navigation, without delaying logout.
+  if (typeof window !== "undefined") window.dispatchEvent(new window.Event("pratiqo:signing-out"));
   const { error } = await supabase.auth.signOut();
   if (error) {
     console.error("Logout failed", error);

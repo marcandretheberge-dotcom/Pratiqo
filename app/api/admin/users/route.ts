@@ -18,6 +18,7 @@
 //      reaches this table directly cannot escalate to admin.
 
 import { NextResponse } from "next/server";
+import { contactProfileId } from "@/lib/admin/profileContact";
 import {
   ADMIN_ASSIGNABLE_ROLES,
   insertAdminRoleChangeAudit,
@@ -57,6 +58,7 @@ type AdminUserRow = {
   companion_chosen: boolean | null;
   deletion_requested_at: string | null;
   is_self: boolean;
+  can_contact: boolean;
 };
 
 type AdminProfileRow = {
@@ -243,6 +245,7 @@ export async function GET(req: Request) {
       companion_chosen: r.companion_chosen ?? null,
       deletion_requested_at: r.deletion_requested_at ?? null,
       is_self: r.id === adminUser.id,
+      can_contact: r.id !== adminUser.id && contactProfileId(r) !== null,
     };
   });
 

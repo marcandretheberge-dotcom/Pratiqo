@@ -8,7 +8,7 @@ import { getPwaCopy } from "@/lib/pwa/copy";
 export function AppInstallHelpContent() {
   const { locale } = useLocale();
   const copy = getPwaCopy(locale);
-  const benefits = [copy.benefitQuickAccess, copy.benefitFullscreen, copy.benefitNotificationsLater];
+  const benefits = [copy.benefitQuickAccess, copy.benefitFullscreen, copy.benefitInbox];
 
   return (
     <main className="min-h-[100dvh] overflow-x-hidden bg-[#F7FBF8] px-4 py-8 text-slate-900 sm:px-6 lg:py-12">

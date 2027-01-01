@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OfficialInboxLink } from "@/components/inbox/OfficialInboxLink";
 import { YoAppHeader } from "@/components/yo/YoAppHeader";
 import { YoAppShell, YoAppShellScroller } from "@/components/yo/YoAppShell";
 import { YoDesktopAppWorkspace } from "@/components/yo/YoDesktopAppWorkspace";
@@ -22,7 +23,7 @@ export default async function YoLanguesPage({ searchParams }: PageProps) {
     <YoDocumentLanguage locale={locale} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildYoCatalogItemList(locale)) }} />
     <YoAppShell surfaceId="langues" background="bg-[#F8FAF9] dark:bg-[#10201e]" className="pt-[env(safe-area-inset-top,0px)] [--yo-picker-safe-top:0px]" header={
-      <div data-testid="yo-langues-catalog-header"><YoAppHeader locale={locale}
+      <div data-testid="yo-langues-catalog-header"><YoAppHeader locale={locale} inbox={<OfficialInboxLink from="yo" locale={locale} />}
         backHref="/"
         backLabel={t(lstr("Retour à Pratiqo", "Back to Pratiqo", "Volver a Pratiqo"), locale)}
         title={title} selectorPath="/yo/langues" surfaceId="langues" /></div>

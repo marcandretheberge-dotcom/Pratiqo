@@ -168,11 +168,11 @@ export const ADMIN_COMMAND_CENTER_MODULES: readonly AdminOverviewModule[] = [
   },
   {
     id: "support",
-    title: "Support & résolution",
-    description: "Problèmes utilisateurs, litiges, remboursements, notes internes.",
-    cta: "Centre de résolution",
-    href: null,
-    status: "coming_soon",
+    title: "Messages",
+    description: "Écrire à un membre, répondre à une question ou publier une annonce.",
+    cta: "Ouvrir la messagerie",
+    href: "/admin/messages",
+    status: "ready",
   },
 ] as const;
 

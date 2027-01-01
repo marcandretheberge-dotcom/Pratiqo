@@ -2,6 +2,7 @@
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { AdminContactLink, AdminInboxLink } from "@/components/admin/AdminMessageLinks";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
@@ -56,6 +57,18 @@ function personLabel(p: { name: string | null; email: string | null } | null): s
   if (!p) return ADMIN_OPS_UNAVAILABLE;
   if (p.name && p.email) return `${p.name} · ${p.email}`;
   return p.name || p.email || ADMIN_OPS_UNAVAILABLE;
+}
+
+function ContactParty({ booking, party }: { booking: AdminBookingOpsRow; party: "student" | "teacher" }) {
+  const person = booking[party];
+  return (
+    <AdminContactLink
+      recipient={party === "student" ? booking.studentRecipientId : booking.teacherRecipientId}
+      booking={booking.id}
+      name={person?.name || person?.email || null}
+      label={party === "student" ? "Écrire à l’élève" : "Écrire au prof"}
+    />
+  );
 }
 
 function statusBadgeClass(status: string): string {
@@ -206,12 +219,15 @@ function AdminBookingsInner() {
               Admin seulement · lecture seule
             </p>
           </div>
-          <Link
-            href="/admin/payments"
-            className="text-sm font-medium text-teal-700 hover:underline"
-          >
-            Voir les paiements →
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <AdminInboxLink />
+            <Link
+              href="/admin/payments"
+              className="text-sm font-medium text-teal-700 hover:underline"
+            >
+              Voir les paiements →
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -313,7 +329,7 @@ function AdminBookingsInner() {
           Aucune réservation pour ces filtres.
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div className="hidden overflow-x-auto md:block">
               <table className="min-w-full text-left text-sm">
@@ -336,13 +352,23 @@ function AdminBookingsInner() {
                   {bookings.map((b) => (
                     <tr
                       key={b.id}
-                      onClick={() => setSelectedId(b.id)}
+                      onClick={(event) => {
+                        if (!(event.target as Element).closest("a")) setSelectedId(b.id);
+                      }}
                       className={cn(
                         "cursor-pointer border-b border-slate-100 hover:bg-teal-50/40",
                         selectedId === b.id && "bg-teal-50/60",
                       )}
                     >
-                      <td className="px-3 py-2 font-mono text-xs">{b.shortId}</td>
+                      <td className="px-3 py-2 font-mono text-xs">
+                        <button
+                          type="button"
+                          aria-label={`Voir la réservation ${b.shortId}`}
+                          className="min-h-11 font-semibold text-teal-800 underline underline-offset-2"
+                        >
+                          {b.shortId}
+                        </button>
+                      </td>
                       <td className="px-3 py-2 whitespace-nowrap text-xs">
                         {formatDate(b.createdAt)}
                       </td>
@@ -361,11 +387,13 @@ function AdminBookingsInner() {
                           {b.status}
                         </span>
                       </td>
-                      <td className="max-w-[10rem] truncate px-3 py-2 text-xs">
-                        {personLabel(b.student)}
+                      <td className="min-w-36 max-w-[11rem] px-3 py-2 text-xs">
+                        <p className="mb-1 break-words">{personLabel(b.student)}</p>
+                        <ContactParty booking={b} party="student" />
                       </td>
-                      <td className="max-w-[10rem] truncate px-3 py-2 text-xs">
-                        {personLabel(b.teacher)}
+                      <td className="min-w-36 max-w-[11rem] px-3 py-2 text-xs">
+                        <p className="mb-1 break-words">{personLabel(b.teacher)}</p>
+                        <ContactParty booking={b} party="teacher" />
                       </td>
                       <td className="px-3 py-2 text-xs">
                         {teachingModeLabel(b.teachingMode)}
@@ -407,40 +435,55 @@ function AdminBookingsInner() {
 
             <div className="space-y-3 p-3 md:hidden">
               {bookings.map((b) => (
-                <button
+                <div
                   key={b.id}
-                  type="button"
-                  onClick={() => setSelectedId(b.id)}
                   className={cn(
-                    "w-full rounded-lg border border-slate-200 p-3 text-left",
+                    "rounded-lg border border-slate-200 p-3",
                     selectedId === b.id && "border-teal-300 bg-teal-50/50",
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs text-slate-500">{b.shortId}</span>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 text-xs",
-                        statusBadgeClass(b.status),
-                      )}
-                    >
-                      {b.status}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(b.id)}
+                    className="w-full break-words text-left"
+                  >
+                    <span className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-xs text-slate-500">{b.shortId}</span>
+                      <span
+                        className={cn(
+                          "rounded-full border px-2 py-0.5 text-xs",
+                          statusBadgeClass(b.status),
+                        )}
+                      >
+                        {b.status}
+                      </span>
                     </span>
-                  </div>
-                  <p className="mt-2 text-sm font-medium text-slate-900">
-                    {personLabel(b.student)}
-                  </p>
-                  <p className="text-xs text-slate-600">Prof · {personLabel(b.teacher)}</p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {formatDate(b.createdAt)} · {formatMoneyDollars(b.price)}
-                  </p>
-                  {b.attentionLabels.length > 0 ? (
-                    <p className="mt-2 flex items-center gap-1 text-xs text-amber-800">
-                      <AlertTriangle className="h-3.5 w-3.5" />
-                      {b.attentionLabels.join(" · ")}
-                    </p>
-                  ) : null}
-                </button>
+                    {b.lessonDate && (
+                      <span className="mt-2 block text-sm font-semibold text-teal-900">
+                        Cours du {b.lessonDate} {b.lessonTime}
+                      </span>
+                    )}
+                    <span className="mt-2 block text-sm font-medium text-slate-900">
+                      {personLabel(b.student)}
+                    </span>
+                    <span className="block text-xs text-slate-600">Prof · {personLabel(b.teacher)}</span>
+                    <span className="mt-1 block text-xs text-slate-500">
+                      Créée le {formatDate(b.createdAt)} · {formatMoneyDollars(b.price)}
+                    </span>
+                    {b.attentionLabels.length > 0 ? (
+                      <span className="mt-2 flex items-center gap-1 text-xs text-amber-800">
+                        <AlertTriangle className="h-3.5 w-3.5" />
+                        {b.attentionLabels.join(" · ")}
+                      </span>
+                    ) : null}
+                  </button>
+                  {(b.studentRecipientId || b.teacherRecipientId) && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <ContactParty booking={b} party="student" />
+                      <ContactParty booking={b} party="teacher" />
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           </div>
@@ -486,6 +529,15 @@ function AdminBookingsInner() {
                 />
                 <Detail label="Élève" value={personLabel(selected.student)} />
                 <Detail label="Prof" value={personLabel(selected.teacher)} />
+                {(selected.studentRecipientId || selected.teacherRecipientId) && (
+                  <div>
+                    <dt className="text-xs text-slate-500">Message privé au sujet du cours</dt>
+                    <dd className="mt-1 flex flex-wrap gap-2">
+                      <ContactParty booking={selected} party="student" />
+                      <ContactParty booking={selected} party="teacher" />
+                    </dd>
+                  </div>
+                )}
                 <Detail label="Montant" value={formatMoneyDollars(selected.price)} />
                 <Detail
                   label="Crédits appliqués"

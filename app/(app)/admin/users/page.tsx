@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { AdminContactLink, AdminInboxLink } from "@/components/admin/AdminMessageLinks";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
@@ -49,6 +50,7 @@ type AdminUserRow = {
   companion_chosen: boolean | null;
   deletion_requested_at: string | null;
   is_self: boolean;
+  can_contact: boolean;
 };
 
 const ROLE_OPTIONS: Array<{ value: AdminRole; label: string }> = [
@@ -254,13 +256,16 @@ export default function AdminUsersPage() {
   return (
     <main className="min-h-[70dvh] bg-[#F3FAF6] px-4 py-8">
       <div className="mx-auto max-w-6xl space-y-6 pb-12">
-        <Link
-          href="/admin"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-teal-700 hover:underline"
-        >
-          <ChevronLeft size={16} aria-hidden />
-          Retour au tableau de bord
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/admin"
+            className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-teal-700 hover:underline"
+          >
+            <ChevronLeft size={16} aria-hidden />
+            Retour au tableau de bord
+          </Link>
+          <AdminInboxLink />
+        </div>
 
         <section className="rounded-3xl border border-[#DCEAE3] bg-white p-6 shadow-sm">
           <div className="flex items-start gap-4">
@@ -384,6 +389,11 @@ export default function AdminUsersPage() {
                             ) : null}
                           </div>
                           <div className="text-xs text-slate-500">{u.email ?? "(sans email)"}</div>
+                          {u.can_contact && u.role !== "admin" && !isBusy ? (
+                            <div className="mt-2">
+                              <AdminContactLink recipient={u.id} name={u.name || u.email} />
+                            </div>
+                          ) : null}
                         </td>
                         <td className="px-4 py-3">
                           <span

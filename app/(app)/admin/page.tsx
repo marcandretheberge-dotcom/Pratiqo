@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { AdminInboxLink } from "@/components/admin/AdminMessageLinks";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
@@ -13,7 +14,7 @@ import {
   Globe2,
   GraduationCap,
   Handshake,
-  LifeBuoy,
+  MessageSquareText,
   Loader2,
   LogOut,
   Package,
@@ -49,7 +50,7 @@ const MODULE_ICONS: Record<AdminOverviewModule["id"], React.ReactNode> = {
   promotions: <TicketPercent size={20} aria-hidden />,
   ambassadors: <Handshake size={20} aria-hidden />,
   seo: <Globe2 size={20} aria-hidden />,
-  support: <LifeBuoy size={20} aria-hidden />,
+  support: <MessageSquareText size={20} aria-hidden />,
 };
 
 type KpiCard = {
@@ -166,20 +167,23 @@ export default function AdminDashboardPage() {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => void handleSignOut()}
-              disabled={signingOut}
-              aria-label={t("signOut")}
-              className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60"
-            >
-              {signingOut ? (
-                <Loader2 size={16} className="animate-spin" aria-hidden />
-              ) : (
-                <LogOut size={16} aria-hidden />
-              )}
-              {t("signOut")}
-            </button>
+            <div className="flex shrink-0 flex-wrap items-center gap-3 sm:flex-col sm:items-end lg:flex-row">
+              <AdminInboxLink />
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                disabled={signingOut}
+                aria-label={t("signOut")}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60"
+              >
+                {signingOut ? (
+                  <Loader2 size={16} className="animate-spin" aria-hidden />
+                ) : (
+                  <LogOut size={16} aria-hidden />
+                )}
+                {t("signOut")}
+              </button>
+            </div>
           </div>
         </section>
 

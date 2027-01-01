@@ -1,0 +1,26 @@
+.box {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+  padding: .45rem .8rem;
+  background: var(--wash);
+  border-radius: 14px;
+  color: var(--accent);
+  font-size: .92rem;
+}
+.text { flex: 1 1 12rem; color: var(--muted); }
+.text [role="alert"] { display: block; color: var(--warning); }
+.box button[type="button"] {
+  padding: .5rem .75rem;
+  margin-inline-start: auto;
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 12px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.box button[type="button"]:enabled:hover { background: var(--tint); }

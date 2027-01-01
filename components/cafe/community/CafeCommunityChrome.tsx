@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { yoLanguageHome } from "@/lib/yo/localize";
+import { OfficialInboxLink } from "@/components/inbox/OfficialInboxLink";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CafeHeroMedia } from "@/components/cafe/CafeHeroMedia";
@@ -36,7 +37,7 @@ export function CommunityFrame({ locale, courseReturnHref, children, compact = f
         {/* Full-document entry resets this private view and tears down its presence lease. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a className={social.brand} href="/cafe">Café des langues</a></div>
-      <div className={social.barEnd}><nav aria-label={t("Navigation Café", "Café navigation", "Navegación del Café")}><Link href="/" prefetch={false}>Pratiqo</Link><Link href={yoLanguageHome(locale)} prefetch={false}>YoPratiqo</Link></nav>{profile}</div></div>
+      <div className={social.barEnd}><nav aria-label={t("Navigation Café", "Café navigation", "Navegación del Café")}><Link href="/" prefetch={false}>Pratiqo</Link><Link href={yoLanguageHome(locale)} prefetch={false}>YoPratiqo</Link></nav><OfficialInboxLink from="cafe" locale={locale} />{profile}</div></div>
       {nav}
     </header>
     <div className={social.body}>{children}</div>
@@ -47,6 +48,7 @@ export function CommunityFrame({ locale, courseReturnHref, children, compact = f
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a className={styles.brand} href="/cafe">Café des langues <small>{t("par Pratiqo", "by Pratiqo", "por Pratiqo")}</small></a>
       <nav className={styles.topLinks} aria-label={t("Navigation Café", "Café navigation", "Navegación del Café")}>
+        <OfficialInboxLink from="cafe" locale={locale} />
         {back && <a href={back}>{t("Retour à mon parcours", "Back to my learning", "Volver a mi curso")}</a>}
         <Link href="/" prefetch={false}>Pratiqo</Link><Link href={yoLanguageHome(locale)} prefetch={false}>YoPratiqo</Link>
       </nav>

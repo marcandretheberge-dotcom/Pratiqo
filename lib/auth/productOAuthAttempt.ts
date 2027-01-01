@@ -30,7 +30,7 @@ export function resumeOAuthCallback(fragment: URLSearchParams, marketplaceIntent
     const target = productReturnPath(saved?.next);
     const id = fragment.get("attempt");
     if (target && !home && !id) next = productHome(productForPath(target));
-    if (saved && target && saved.expires > Date.now() && (!id || saved.id === id) && (!home || home === "/" + productForPath(target))) {
+    if (saved && target && saved.expires > Date.now() && (!id || saved.id === id) && (!home || home === productHome(productForPath(target)))) {
       next = target;
       ref = saved.ref ?? ref;
       clearProductAttempt();

@@ -110,11 +110,13 @@ const precache = sw.slice(sw.indexOf("const PRECACHE_URLS"), sw.indexOf("const A
 for (const safe of ["/offline", "/manifest.json", "/apple-touch-icon.png", "/icons/icon-192-maskable.png"]) {
   assert.match(precache, new RegExp(safe.replace(/[/.]/g, "\\$&")));
 }
-for (const forbidden of ["/api", "/auth", "/yo/mon-parcours", "/booking", "/checkout", "/messages", "/student", "/teacher", "/upgrade", "/yo/checkout"]) {
+for (const forbidden of ["/account", "/api", "/auth", "/yo/mon-parcours", "/booking", "/checkout", "/messages", "/student", "/teacher", "/upgrade", "/yo/checkout"]) {
   assert.match(sw, new RegExp(`"${forbidden.replace("/", "\\/")}"`), `SW must bypass ${forbidden}`);
   assert.doesNotMatch(precache, new RegExp(forbidden.replace("/", "\\/")), `SW must not precache ${forbidden}`);
 }
-assert.doesNotMatch(sw, /PushManager|showNotification|pushsubscriptionchange/);
+assert.doesNotMatch(sw, /PushManager|pushsubscriptionchange|requestPermission|event\.data|notification\.data/);
+assert.match(sw, /self\.addEventListener\("push",/);
+assert.match(sw, /self\.addEventListener\("notificationclick",/);
 ok("service worker keeps offline fallback and excludes private/payment routes");
 
 const pwaCopy = read("lib/pwa/copy.ts");

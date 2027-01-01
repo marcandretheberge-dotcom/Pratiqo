@@ -35,7 +35,7 @@ import { productForPath, productLoginHref, productReturnPath } from "@/lib/auth/
 function LoginForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { user, loading, profile, profileHydrated, profileSyncError, retryProfileSync } = useAuth();
+  const { user: sessionUser, loading, profile, profileHydrated, profileSyncError, retryProfileSync } = useAuth();
   const { t, locale } = useLocale();
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -48,7 +48,12 @@ function LoginForm() {
   const refCode = searchParams.get("ref") ?? undefined;
   const authError = searchParams.get("auth_error");
   const product = productReturnPath(nextParam);
-  const productLabel = product && (productForPath(product) === "cafe" ? t("productCafeName") : "YoPratiqo");
+  const productName = product ? productForPath(product) : null;
+  const productLabel = productName === "inbox" ? "Pratiqo" : productName === "cafe" ? t("productCafeName") : productName === "yo" ? "YoPratiqo" : null;
+  const homeHref = productName && productName !== "inbox" ? "/" + productName : "/";
+  // The inbox rejects anonymous sessions. Let guests sign in rather than
+  // immediately returning them to the same sign-in invitation.
+  const user = productName === "inbox" && sessionUser?.is_anonymous ? null : sessionUser;
   const preAuthIntent = product ? null : resolvePreAuthIntent(intentParam, roleParam, nextParam);
   const oauthNext = product ?? (preAuthIntent
     ? resolveLoginOAuthNextPath(roleParam, nextParam, intentParam ?? preAuthIntent)
@@ -182,7 +187,7 @@ function LoginForm() {
     return (
       <div className="min-h-[100dvh] bg-[#FAFCFB]">
         <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-[#D3D1C7] bg-white px-4 sm:px-6">
-          <Link href={product ? "/" + productForPath(product) : "/"} className="flex items-center gap-2">
+          <Link href={homeHref} className="flex items-center gap-2">
             <PratiqoLogo variant="full" size="md" />
           </Link>
           <LocaleSwitcher variant="light" />
@@ -195,7 +200,7 @@ function LoginForm() {
   return (
     <div className="min-h-[100dvh] bg-[#FAFCFB]">
       <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-[#D3D1C7] bg-white px-4 sm:px-6">
-        <Link href={product ? "/" + productForPath(product) : "/"} className="flex items-center gap-2">
+        <Link href={homeHref} className="flex items-center gap-2">
           <PratiqoLogo variant="full" size="md" />
         </Link>
         <LocaleSwitcher variant="light" />
@@ -245,7 +250,7 @@ function LoginForm() {
               </div>
 
               <p className="mt-5 text-sm text-[var(--p-text-muted)]">
-                <Link href={product ? "/" + productForPath(product) : "/"} className="font-semibold text-teal-700 hover:underline">
+                <Link href={homeHref} className="font-semibold text-teal-700 hover:underline">
                   ← {t("loginReturnHome")}
                 </Link>
               </p>
@@ -367,7 +372,7 @@ function LoginForm() {
               ) : null}
 
               <p className="mt-4 text-center text-sm text-[var(--p-text-muted)]">
-                <Link href={product ? "/" + productForPath(product) : "/"} className="font-semibold text-teal-700 hover:underline">
+                <Link href={homeHref} className="font-semibold text-teal-700 hover:underline">
                   ← {t("loginReturnHome")}
                 </Link>
               </p>

@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import type { User } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseClient } from "../lib/supabase";
+import { reconcileAlertOwner, type AlertSession } from "@/lib/inboxAlertDevice";
 import { usePathname } from "next/navigation";
 import { seedStudentProgress } from "../lib/seed";
 import { authAvatarUrl, authDisplayName } from "../lib/authDisplay";
@@ -233,27 +234,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
     };
 
-    const applySession = (u: User | null) => {
+    let alertSession: AlertSession | undefined;
+    const applySession = (u: User | null, token?: string) => {
+      const next = u && !u.is_anonymous && token ? { id: u.id, token } : undefined;
+      if (!alertSession || next?.id !== alertSession.id) {
+        void reconcileAlertOwner(next?.id ?? null, alertSession).catch(() => {});
+      }
+      alertSession = next;
       setUser(u);
       setLoading(false);
       void syncProfile(u);
     };
 
+    const signingOut = () => { void reconcileAlertOwner(null, alertSession).catch(() => {}); };
+    window.addEventListener("pratiqo:signing-out", signingOut);
     let unsubAuth = () => {};
+    let disposed = false;
 
     void (async () => {
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      await applySession(session?.user ?? null);
+      if (disposed) return;
+      applySession(session?.user ?? null, session?.access_token);
 
       const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-        applySession(session?.user ?? null);
+        applySession(session?.user ?? null, session?.access_token);
       });
       unsubAuth = () => listener.subscription.unsubscribe();
     })();
 
-    return () => unsubAuth();
+    return () => {
+      disposed = true;
+      window.removeEventListener("pratiqo:signing-out", signingOut);
+      unsubAuth();
+    };
   }, []);
 
   const retryProfileSync = () => {

@@ -1,5 +1,6 @@
 export const YO_ACCOUNT_PATH = "/yo/mon-parcours";
-export type Product = "cafe" | "yo";
+export const INBOX_PATH = "/account/inbox";
+export type Product = "cafe" | "yo" | "inbox";
 
 const navigationKeys = new Set([
   "lang", "language", "salon", "roomId", "from", "yoReturn", "yoExpression", "yoMission",
@@ -7,13 +8,18 @@ const navigationKeys = new Set([
 ]);
 
 export function productHome(value: string | null): string | null {
+  if (value === "inbox") return INBOX_PATH;
   return value === "yo" || value === "cafe" ? "/" + value : null;
 }
 
 function parseProductUrl(value: unknown): URL | null {
   if (typeof value !== "string" || !value || value.length > 3000 || value.includes("\\") ||
       Array.from(value).some(c => c.charCodeAt(0) < 32)) return null;
-  const path = value.split(/[?#]/, 1)[0].replace(/\/$/, "");
+  const rawPath = value.split(/[?#]/, 1)[0];
+  // Only the inbox landing page may bypass role selection. A sign-in return
+  // never carries a thread, a recipient, a nested redirect or a fragment.
+  if (rawPath === INBOX_PATH) return new URL(INBOX_PATH, "https://pratiqo.invalid");
+  const path = rawPath.replace(/\/$/, "");
   const legacy = path === "/student/yopratiqo";
   if (!legacy && !/^\/(?:yo|cafe)(?:\/[a-zA-Z0-9_-]+)*$/.test(path)) return null;
   const url = new URL(value, "https://pratiqo.invalid");
@@ -41,6 +47,7 @@ export function productReturnPath(value: unknown): string | null {
 }
 
 export function productForPath(path: string): Product {
+  if (path.split(/[?#]/, 1)[0] === INBOX_PATH) return "inbox";
   return /^\/cafe(?:[/?#]|$)/.test(path) ? "cafe" : "yo";
 }
 
@@ -51,6 +58,8 @@ export function productLoginHref(next: string): string {
 
 /** The private Yo hub verifies learning consent before resuming a course. */
 export function productArrivalPath(target: string): string {
-  if (productForPath(target) === "cafe" || target.split(/[?#]/, 1)[0] === YO_ACCOUNT_PATH) return target;
+  const product = productForPath(target);
+  if (product === "inbox") return INBOX_PATH;
+  if (product === "cafe" || target.split(/[?#]/, 1)[0] === YO_ACCOUNT_PATH) return target;
   return YO_ACCOUNT_PATH + "?" + new URLSearchParams({ reprendre: target });
 }

@@ -7,6 +7,8 @@
 // non-admin browsers.
 
 import Link from "next/link";
+import { AdminContactLink } from "@/components/admin/AdminMessageLinks";
+import { contactProfileId } from "@/lib/admin/profileContact";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import {
@@ -747,7 +749,7 @@ export default async function AdminUserDetailPage({
               <h1 className="mt-1 break-words text-2xl font-bold text-[#2C2C2A]">
                 {profile.name ?? "(sans nom)"}
               </h1>
-              <p className="mt-1 text-sm text-slate-600">{profile.email ?? "(sans email)"}</p>
+              <p className="mt-1 break-all text-sm text-slate-600">{profile.email ?? "(sans email)"}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold">
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${roleClass}`}
@@ -773,6 +775,11 @@ export default async function AdminUserDetailPage({
                 ) : null}
               </div>
             </div>
+            <AdminContactLink
+              recipient={contactProfileId(profile)}
+              name={profile.name || profile.email}
+              label="Écrire un message"
+            />
           </div>
         </section>
 

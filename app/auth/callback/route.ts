@@ -108,7 +108,7 @@ export async function GET(request: Request) {
     const recovery = new URL("/auth/reprise", canonicalOrigin);
     const state = new URLSearchParams();
     if (code) state.set("ticket", code);
-    if (productHint) state.set("product", productHint.slice(1));
+    if (productHint) state.set("product", productForPath(productHint));
     for (const key of ["attempt", "ref"]) {
       const value = query.get(key);
       if (value) state.set(key, value);

@@ -36,6 +36,7 @@ function isProtectedPath(pathname: string): boolean {
     "/onboarding",
     "/profile",
     "/messages",
+    "/account/inbox",
     "/loyalty",
     "/booking",
     "/upgrade",

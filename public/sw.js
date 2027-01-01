@@ -99,3 +99,29 @@ self.addEventListener("fetch", (event) => {
     }),
   );
 });
+
+// Inbox pushes have no payload. Never fetch, store or render a conversation,
+// an account identifier or a destination supplied by the sender.
+const INBOX_TAG = "pratiqo-inbox";
+self.addEventListener("push", (event) => {
+  const language = (self.navigator.language || "fr").toLowerCase().split("-")[0];
+  const lang = language === "en" || language === "es" ? language : "fr";
+  const body = {
+    fr: "Tu as un nouveau message de l’équipe Pratiqo.",
+    en: "You have a new message from the Pratiqo team.",
+    es: "Tienes un mensaje nuevo del equipo de Pratiqo.",
+  }[lang];
+  event.waitUntil(self.registration.showNotification("Pratiqo", {
+    lang,
+    body,
+    tag: INBOX_TAG,
+    icon: "/icons/icon-192.png",
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  if (event.notification.tag !== INBOX_TAG) return;
+  event.notification.close();
+  // Open the protected inbox without replacing an in-progress lesson or draft.
+  event.waitUntil(self.clients.openWindow("/account/inbox"));
+});

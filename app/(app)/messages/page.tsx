@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Send, ChevronLeft } from "lucide-react";
+import { OfficialInboxLink } from "@/components/inbox/OfficialInboxLink";
 import { useAuth } from "../../../components/AuthProvider";
 import { getSupabaseClient } from "../../../lib/supabase";
 import {
@@ -390,6 +391,7 @@ export default function MessagesPage() {
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t("messages")}</h1>
         <p className="text-sm text-slate-600 mt-1">{t("messagesSubtitle")}</p>
       </div>
+      <OfficialInboxLink from="messages" locale={locale} expanded />
 
       {error ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">{error}</div>
