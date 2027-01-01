@@ -118,8 +118,12 @@
           if (!repeat && missed.length) return ask(0,true);
           return screen("Jeu éclair",back,()=>'<h1>Jeu terminé</h1>'+
             p((tasks.length-missed.length)+" / "+tasks.length+" au premier choix.","paper")+
-            p("Ce jeu guidé laisse tes révisions et tes tampons intacts.")+
-            lead(action("again",back),"Continuer"),null,"joy");
+            (missed.length ? '<h2>À retenir</h2>'+
+              [...new Map(missed.map(t=>[t.target,t])).values()].map(t=>
+                '<div class="recap-item">'+marked(t.target)+p(t.reverse?t.q:t.keys[0])+clip(t.target)+'</div>').join("")+
+              B(action("revisit",()=>game(missed,back)),"Rejouer mes erreurs","second") : "")+
+            p("Tes révisions et tes tampons restent inchangés.","muted")+
+            lead(action("again",back),"Continuer"),null,missed.length?"encourage":"joy");
         }
         const target = task.target;
         const position = [i+1,list.length];

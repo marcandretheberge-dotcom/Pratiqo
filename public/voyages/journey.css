@@ -241,3 +241,18 @@ button:focus-visible,summary:focus-visible{outline:3px solid #1562a0;outline-off
 .practice-results {margin:0}
 .practice-results div {display:flex;justify-content:space-between;gap:10px;padding-block:12px;border-top:1px solid var(--line)}
 .practice-results dd {font-weight:700;margin:0;color:var(--deep)}
+
+/* The learner can review one goal at a time, even on a narrow screen. */
+.recap-goal{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fffdf8}
+.recap-goal h2{font:680 16px/1.35 Inter,system-ui,sans-serif;background:#def1e9;color:#075346;padding:12px 16px}
+.recap-item{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.recap-item+.recap-item{border-top:1px solid var(--line)}
+.recap-tag{font-size:14px;font-weight:640;color:#8b3a14}
+.recap-item strong,.recap-answer{font:650 25px/1.16 News,Georgia,serif;color:var(--deep)}
+.recap-answer{border-radius:14px;background:#e1f4ec;padding:16px}
+.recap h1.q{font-size:clamp(24px,6.8vw,30px)}
+.recap .choice{justify-content:flex-start;text-align:left}
+.recap .choice span,.recap .voice b{min-width:0;overflow-wrap:anywhere}
+.recap .voice{gap:8px;padding:6px 8px}
+.recap .voice:has(b) button{min-height:44px}
+.recap .slow{min-width:52px}

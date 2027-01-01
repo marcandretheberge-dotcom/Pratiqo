@@ -163,8 +163,11 @@ function currentSave(){
   try { return local && storage.getItem(name)===revision; }
   catch { return false; }
 }
+const recap=window.yoRecap?.create({city:"bologne",data:D,db,frame,B,I,esc,p,line,lead,player,shuffle,
+  enter:()=>{mode="recap"},book});
 const journey=yoJourney.create({city:'bologne',data:D,db,save,valid:currentSave,home,begin,done,next,B,I,esc,panel,p,img});
 function main(body,page='Voyage',wide=false){
+  recap?.reset();
   mode='main';
   frame('<header>'+languageLink()+B('itinerary',I('Map')+' Itinéraire '+I('ChevronDown'),'itinerary')+'</header><main class="'+(wide?'welcome':'stack pad')+'">'+body+'</main><nav>'+
   [['home','Map','Voyage'],['book','BookOpen','Carnet'],['passport','Stamp','Passeport']].map(([key,icon,title])=>B(key,I(icon)+title).replace('<button','<button'+(page===title?' aria-current="page"':''))).join('')+'</nav>');
@@ -239,7 +242,7 @@ function lesson(l,n){
   return group(l.title,rows+p(l.usage,'muted')+actions);
 }
 function book(){
-  main(p('Semaine '+w.week+' · Italien','k')+'<h1>Carnet de voyage</h1>'+(practice?.entry(w,true)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+
+  main(p('Semaine '+w.week+' · Italien','k')+'<h1>Carnet de voyage</h1>'+(practice?.entry(w,true)||'')+(recap?.entries(w)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+
     (w.project?p(w.goal)+line('days','NotebookPen','Les cinq missions',esc(w.title)):
     '<div>'+w.lessons.map(lesson).join('')+group('Les sons',p(w.sound[0])+w.sound.slice(1).map(id=>player(clips[id].text,clips[id].text)).join(''))+
     group(w.form.title,w.form.examples.map(spoken).join('')+p(w.form.ask)+group('À retenir',p(w.form.rule))+p(w.form.task)+p(w.form.criteria))+
@@ -417,6 +420,11 @@ function nextStep(){
 function endDay(){
   const missed=[...new Set([...log.missed,...Object.keys(log.help).map(Number)])].filter(i=>steps[i]?.keys.length&&!steps[i].identify&&['tiles','type'].includes(steps[i].kind));
   log.done=true;save();
+  // The first week has authored touch prompts. Other weeks retain their review.
+  if (recap && w.week===1 && !w.project) {
+    if (!recap.finish(w,day,steps,log,finishPage)) finishPage();
+    return;
+  }
   if(missed.length){
     const tasks=missed.map(i=>({...steps[i],kind:'type',words:steps[i].words||(steps[i].kind==='tiles'?[...steps[i].keys[0].split(/\s+/),...(steps[i].extra||[])]:null),source:null,notice:null,learn:false,first:false,label:'Essaie encore'}));
     reviewList(tasks,'repair');
@@ -474,6 +482,7 @@ document.addEventListener('click',event=>{
 
   if(cmd==='writing'&&weeks[n-1]&&done(weeks[n-1])){db.week=n;save();home();notes();return}
   if(cmd==='days'){days();return}
+  if(recap?.handle(cmd,arg,w))return;
   if(practice?.handle(cmd,arg,w))return;
   if(journey.handle(cmd,arg))return;
   if(cmd==='passport'){passport();return}
