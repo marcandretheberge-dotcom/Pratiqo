@@ -90,6 +90,7 @@
           "Reprendre · "+esc(scenes[Math.floor(cursor/4)].title));
         const drill=misses.size ? B(on("review",()=>practice([...misses])),I("RotateCcw")+
           (misses.size===1?"Ma réplique à revoir":misses.size+" répliques à revoir"),"second") : "";
+        const challenge=finished.size ? B(on("mix",mix),I("Play")+"Défi express · 3 situations","second") : "";
         const option=B(on("listen",()=>{listen=!listen;persist();list();}),I("Headphones")+
           "À l’oreille"+'<span>'+(listen?"Activé":"Désactivé")+'</span>',"talk-listen")
           .replace("<button ","<button aria-pressed=\""+listen+"\" ");
@@ -100,7 +101,7 @@
           return B(on("open:"+i,()=>opening(i)),svg+'<b>'+esc(scene.title)+'</b>'+(badge?'<small>'+badge+'</small>':""),"talk-card");
         }).join("");
         return '<h1>Dialogues de voyage</h1>'+p("Choisis ta première réponse. Elle change la suite de la conversation.","muted")+
-          resume+drill+option+(listen?p("Écoute d’abord. Tu peux afficher le texte à tout moment.","small"):"")+
+          resume+drill+challenge+option+(listen?p("Écoute d’abord. Tu peux afficher le texte à tout moment.","small"):"")+
           '<div class="talk-grid">'+cards+'</div>';
       });
     }
@@ -147,7 +148,25 @@
     }
     // Standalone retries leave a suspended conversation untouched.
     function practice(queue) { if (queue.length) run(queue,null); }
-    function run(queue,route,resume=false) {
+    // Give priority to a hard line, then change the setting. A quick round
+    // never finishes a route or changes the suspended conversation.
+    function mix() {
+      const seen=new Set(), queue=[];
+      const add=id=>{
+        const scene=Math.floor(id/4);
+        if(queue.length===3 || seen.has(scene)) return;
+        seen.add(scene);
+        queue.push(id);
+      };
+      const difficult=shuffle([...misses]);
+      if(difficult.length) add(difficult[0]);
+      const all=shuffle(Array.from({length:limit*2},(_,i)=>i));
+      const fresh=all.filter(id=>!finished.has(Math.floor(id/2)) && !pending(Math.floor(id/2)));
+      if(fresh.length) add(fresh.find(id=>!seen.has(Math.floor(id/4)))??fresh[0]);
+      [...difficult,...fresh,...all].forEach(add);
+      run(queue,null,false,true);
+    }
+    function run(queue,route,resume=false,mixed=false) {
       const activeRoute=route!==null;
       const total=activeRoute?3:queue.length;
       // Loading the conversation again doesn't turn an assisted answer into
@@ -157,15 +176,18 @@
         const scene=activeRoute?scenes[Math.floor(route/2)]:null;
         const path=scene?.paths[route%2];
         const retry=helped.filter(id=>misses.has(id));
-        screen(scene?.title||"Révision",total,retry.length?"encourage":"joy",()=>{
-          const title=activeRoute?"Conversation terminée !":retry.length?"On continue ?":"Bien joué !";
+        screen(scene?.title||(mixed?"Défi express":"Révision"),total,retry.length?"encourage":"joy",()=>{
+          const title=mixed?"Défi terminé !":activeRoute?"Conversation terminée !":retry.length?"On continue ?":"Bien joué !";
           const choices=retry.length ? lead(on("retry",()=>practice(retry)),retry.length===1?"Reprendre ma réplique":"Reprendre mes répliques","RotateCcw") : "";
           const again=activeRoute ? B(on("other",()=>opening(Math.floor(route/2))),"Essayer l’autre réponse","second") : "";
           const log=path?'<details class="talk-log"><summary>Relire le dialogue</summary>'+
             [[scene.ask,path.pick],...path.turns.map(t=>[t.ask,t.say])].map(([q,r])=>
               '<div>'+B("play:"+index(q[0]),I("Volume2")+phrase(q[0]),"link")+p(q[1],"small")+
               '<b>'+phrase(r[0])+'</b>'+p(r[1],"small")+'</div>').join("")+'</details>':"";
-          return '<h1>'+title+'</h1>'+p(path?.end||"Tu as repris les échanges difficiles.","mission")+
+          const unaided=total-retry.length;
+          const result=mixed ? "Tu as réussi "+unaided+(unaided===1?" réplique":" répliques")+" sur "+total+" sans erreur ni indice."
+            : path?.end||"Tu as repris les échanges difficiles.";
+          return '<h1>'+title+'</h1>'+p(result,"mission")+
             choices+(!retry.length?lead("dialogues","Autres dialogues"):"")+again+log+
             (retry.length?B("dialogues","Autres dialogues","link"):"");
         },total);
