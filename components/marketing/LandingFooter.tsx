@@ -19,6 +19,10 @@ export function LandingFooter() {
           {t("navBlog")}
         </Link>
         <span className="text-[#D3D1C7]">·</span>
+        <a href="https://www.facebook.com/people/Pratiqo/61588915757477/" rel="me" className="text-teal-700 hover:underline">
+          Facebook
+        </a>
+        <span className="text-[#D3D1C7]">·</span>
         <span>© 2026 Cours Pratiqo Inc.</span>
         <span className="text-[#D3D1C7]">·</span>
         <a href="mailto:info@pratiqo.ca" className="text-teal-700 hover:underline">
