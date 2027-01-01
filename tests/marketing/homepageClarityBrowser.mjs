@@ -78,8 +78,13 @@ const teachers = ["Piano", "Espagnol", "Mathématiques"].map((discipline, i) => 
           } else {
             assert.ok(listBox.y >= mapBox.y + mapBox.height, "Mobile cards below the map");
           }
-          assert.ok(await page.getByTestId("landing-mobile-login-link").isVisible());
-          assert.equal(await page.getByTestId("landing-mobile-login-link").getAttribute("href"), "/connexion");
+          const login = page.getByTestId("landing-mobile-login-link");
+          await expect(login).toHaveAccessibleName(dict.navLogin);
+          await expect(login).toHaveAttribute("href", "/connexion");
+          await expect(login).toBeInViewport({ ratio: 1 });
+          await expect(login).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+          assert.ok((await login.boundingBox()).height >= 40, `Login button too small at ${locale}/${width}`);
+          await login.click({ trial: true });
           const subject = page.getByRole("combobox", { name: dict.landingSearchDisciplinePlaceholder });
           const cards = page.locator("#teacher-results button").filter({ hasText: "Profil" });
           const reset = page.getByRole("button", { name: dict.landingHomepageReset, exact: true });
