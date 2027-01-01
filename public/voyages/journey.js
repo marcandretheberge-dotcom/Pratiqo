@@ -37,6 +37,17 @@
     return db;
   }
 
+  // Free previews and the review edition have no fares. Private ticketed
+  // editions count only stops, so week 5 consumes u04 after the free project.
+  function validTicket(data,n) {
+    const w=data.weeks[n-1];
+    if (!w || w.week!==n) return false;
+    if (w.project || (data.tickets===undefined && !data.storageKey?.endsWith(".tickets.v1"))) return true;
+    const stop=data.weeks.slice(0,n).filter(week=>!week.project).length;
+    return stop<=12 && plain(data.tickets) && Object.hasOwn(data.tickets,n) &&
+      data.tickets[n]==="u"+String(stop).padStart(2,"0");
+  }
+
   function create({city, data, db, save, valid, home, begin, done, next, B, I, esc, panel, p, img}) {
     const native = window.semesterHost;
     const es = city === "montevideo", weeks=data.weeks, full=weeks.length>1;
@@ -280,16 +291,24 @@
     async function enter(j) {
       if (pending) return;
       const w=current(), n=w.week;
-      if (!w.days[j] || !available(n)) return;
+      if (!Number.isInteger(j) || !w.days[j] || !available(n)) return;
       if (!db.log[n+"-"+j]?.done && w.days.slice(0,j).some((_,i)=>!db.log[n+"-"+i]?.done))
         return message("Termine d’abord la séance en cours.");
-      const travel = native || window.semesterWallet;
-      const ticket=data.tickets?.[n];
-      if (ticket && j===0 && !db.log[n+"-"+j]) {
+      if (n!==db.week || !validTicket(data,n))
+        return message("Billet indisponible. Ta progression est conservée.");
+      const account=window.yoAccountTrip;
+      const travel=account || native || window.semesterWallet;
+      const ticket=!w.project && data.tickets?.[n];
+      if (ticket && (account || (j===0 && !db.log[n+"-"+j]))) {
         if (!valid() || !travel) return message("Solde à vérifier. Aucun débit.");
         pending=true;
         try {
-          if (!await travel.request(ticket,label(w)) || current()!==w) return;
+          const approved=await travel.request(ticket,label(w));
+          if (current()!==w || approved===false) return;
+          if (approved!==true || !valid() || !available(n) || !validTicket(data,n) ||
+              data.tickets?.[n]!==ticket || account!==window.yoAccountTrip ||
+              travel!==(window.yoAccountTrip || window.semesterHost || window.semesterWallet))
+            return message("Billet à vérifier. Ta progression est conservée.");
         } catch {
           return message("Solde à vérifier. Ta progression est conservée.");
         } finally { pending=false; }
@@ -343,5 +362,5 @@
     const game = [...tasks(false),...tasks(true)];
     return game.every(t=>t.choices.length===3) ? game : [];
   }
-  window.yoJourney={create,validate,vocabularyPairs,vocabularyTasks,get native(){return window.semesterHost}};
+  window.yoJourney={create,validate,validTicket,vocabularyPairs,vocabularyTasks,get native(){return window.semesterHost}};
 })();

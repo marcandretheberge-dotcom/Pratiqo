@@ -14,7 +14,7 @@ const saved = () => ({
 function open(city, db=saved(), options={}) {
   let now=start, json=JSON.stringify(db);
   const root={}, listeners={}, audio={pause(){},play:async()=>{},addEventListener(){}};
-  const elements={"#app":root,dialog:{addEventListener(){}},audio};
+  const elements={"#app":root,dialog:{addEventListener(){},showModal(){this.open=true}},audio};
   const ctx=vm.createContext({
     Date:class extends Date {static now(){return now;}},
     clearTimeout,URLSearchParams,location:{search:""},scrollTo(){},addEventListener(){},
@@ -171,6 +171,23 @@ for (const city of ["bologne","montevideo"]) {
     assert.match(a.html(),/<textarea/);
     assert.match(a.html(),/data-act="check"/);
     assert.deepEqual(a.db(),saved());
+  });
+
+  test(city+" an invalid ticket cannot expose practice and a stale tab cannot start a lesson",async()=>{
+    const a=open(city,saved(),{locked:true});
+    a.ctx.weekData.tickets[1]="u02";
+    a.click("book");
+    assert.doesNotMatch(a.html(),/data-act="(vocabulary|memorize:|recall:)/);
+    const db=saved();
+    db.log={};
+    const b=open(city,db,{locked:true});
+    let calls=0;
+    b.ctx.semesterWallet={request:async()=>{calls++;b.otherTab();return true;}};
+    b.click("start:0");
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(calls,1);
+    assert.deepEqual(b.db().log,{});
+    assert.doesNotMatch(b.html(),/class="stage"/);
   });
 
   test(city+" tickets, invalid optional results and concurrent writes fail safely",()=>{
