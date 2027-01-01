@@ -95,7 +95,9 @@ test("end-of-session recap on a phone", async t => {
       await act("review");
       assert.equal(await page.locator("textarea,input").count(),0);
       const reviewChoices=page.locator('button[data-act^="due-pick:"]');
-      const rows=await reviewChoices.allInnerTexts();
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      const rows=(await reviewChoices.allTextContents()).map(s => s.trim());
+      assert.equal(rows.filter(s => s === answers[0]).length, 1);
       assert.equal(new Set(rows).size,3);
       assert.equal(await recap.locator(".recap-answer").count(),0);
       assert.equal(await recap.locator('[data-act="due-easy"]').count(),0);
@@ -103,7 +105,11 @@ test("end-of-session recap on a phone", async t => {
       assert.ok(await recap.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       assert.equal((await saved()).reminders["1-0-0"].due,due);
       const start=await page.evaluate(()=>Date.now());
-      await reviewChoices.nth(rows.indexOf(answers[0])).tap();
+      // Resolve by accessible name at tap time. The options are shuffled,
+      // and Playwright treats nth(-1) as the last button.
+      const intended=recap.getByRole("button", { name: answers[0], exact: true });
+      assert.equal(await intended.count(), 1);
+      await intended.tap();
       assert.equal(await recap.locator(".recap-answer").innerText(),answers[0]);
       assert.match(await recap.innerText(),/Trouvé sans aide/iu);
       const {reminders,...unchanged}=await saved();
