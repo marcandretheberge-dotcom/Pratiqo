@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import vm from "node:vm";
+import { guestSaveKey, seedGuestVisit } from "./journeyVisitFixture.mjs";
 
 const read = name => readFileSync(new URL("../../public/voyages/"+name,import.meta.url),"utf8");
 const cities = ["bologne","montevideo"];
@@ -370,7 +371,8 @@ if (process.env.REPLY_BROWSER) test("tap replies from home and the Carnet in bot
     page.on("pageerror",e=>errors.push(e.message));
     t.after(async()=>{await page.close();assert.deepEqual(errors,[]);});
     page.setDefaultTimeout(12000);
-    const key="yopratiqo.public."+city+".1";
+    const key=guestSaveKey(city);
+    await seedGuestVisit(page);
     await page.addInitScript(([city,key,save])=>{
       localStorage.setItem("yo:departure:v1:"+city,"seen");
       if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify(save));

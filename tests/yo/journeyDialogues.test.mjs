@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { guestSaveKey, seedGuestVisit } from "./journeyVisitFixture.mjs";
 
 const root = fileURLToPath(new URL("../../public/", import.meta.url));
 const folder = join(root, "voyages", "dialogues");
@@ -128,11 +129,12 @@ if (process.env.REPLY_BROWSER) test("dialogues on a phone · choice, retry, play
     page.on("pageerror",error=>errors.push(error.message));
     t.after(async()=>{await page.close();assert.deepEqual(errors,[]);});
     page.setDefaultTimeout(15000);
-    const key="yopratiqo.public."+city+".1";
+    const key=guestSaveKey(city);
     const save={
       week:1, muted:true, log:{}, seals:{}, tests:{},
       cards:{ancien:{box:4,due:12345,fr:"ancien"}}, production:{1:[[0,0,1]]}
     };
+    await seedGuestVisit(page);
     await page.addInitScript(({city,key,save})=>{
       localStorage.setItem("yo:departure:v1:"+city,"seen");
       if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify(save));

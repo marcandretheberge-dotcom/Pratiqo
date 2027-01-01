@@ -9,6 +9,8 @@ on:
       - 'tsconfig.json'
       - 'public/voyages/**'
       - 'app/api/yo/travel/reviews/**'
+      - 'app/api/yo/travel/progress/**'
+      - 'supabase/migrations/*_yo_journey_progress.sql'
       - 'supabase/migrations/*_yo_journey_reviews.sql'
       - 'public/companion/travel/departures/**'
       - 'scripts/prepare-semesters.cjs'
@@ -67,6 +69,11 @@ jobs:
           tests/yo/journeyPractice.test.mjs
           tests/yo/journeyAdaptive.test.mjs
           tests/yo/journeyReviewSync.test.mjs
+          tests/yo/journeyReviewIsolation.test.mjs
+          tests/yo/journeyVisitMerge.test.mjs
+          tests/yo/journeyProgressSync.test.mjs
+          tests/yo/journeyProgressServer.test.mjs
+          tests/yo/journeyProgressDatabase.test.mjs
           tests/yo/journeyReviewServer.test.mjs
           tests/yo/journeyTickets.test.mjs
           tests/yo/semesterFoundations.test.mjs
@@ -144,6 +151,10 @@ jobs:
           REPLY_BROWSER: ${{ matrix.browser }}
           YO_AUDIO_SET: lessons
         run: node --test tests/yo/journeyRecordedAudio.test.mjs
+      - name: Guest visits, shared phones and delayed challenges
+        env:
+          REPLY_BROWSER: ${{ matrix.browser }}
+        run: node --test --test-concurrency=1 tests/yo/journeyVisitBrowser.test.mjs tests/yo/journeyVisitSafety.test.mjs
       - name: Passport, progress and stamps
         if: matrix.browser == 'chromium'
         run: node --test tests/yo/journeyPassport.test.mjs

@@ -17,7 +17,9 @@ const server=http.createServer((req,res)=>{
 });
 async function complete(n) {
   const D=window.weekData,week=D.weeks[n-1],tasks=D.semester?.[n-1]||D.sessions,quiz=week.quiz;
-  const db=()=>JSON.parse(window.semesterHost?semesterHost.getItem(D.storageKey):localStorage.getItem(D.storageKey||'yopratiqo.public.'+location.pathname.split('/')[1]+'.1'));
+  const key=D.storageKey||'visit:'+JSON.parse(localStorage.getItem("pratiqo.voyage-visit.v1")).id+
+    ':yopratiqo.public.'+location.pathname.split('/')[1]+'.1';
+  const db=()=>JSON.parse(window.semesterHost?semesterHost.getItem(key):localStorage.getItem(key));
   const find=s=>document.querySelector(s);
   const fail=key=>{throw Error(n+" "+key+' · '+document.body.innerText.slice(0,200))};
   function act(key){
@@ -107,6 +109,7 @@ async function check(browser,city) {
   }
   await page.locator(".trip-map").waitFor();
   const snap=tag=>page.screenshot({path:path.join(process.env.YO_TEST_OUT||path.dirname(dir),mode+"-"+city+"-"+tag+".png")});
+  if(mode==="public")await page.locator("#visit-notice-ok").click();
   await snap("home");
   assert.ok(await page.locator("header .itinerary").evaluate(e=>e.offsetHeight<70));
   assert.ok(await page.locator("main .primary").first().evaluate(e=>e.getBoundingClientRect().bottom<innerHeight-60));

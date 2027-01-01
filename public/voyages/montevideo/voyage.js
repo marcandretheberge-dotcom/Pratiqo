@@ -86,7 +86,14 @@ const B=(k,body,cls='',alt='')=>'<button type="button" data-act="'+k+'" class="'
 const line=(key,icon,title,sub)=>B(key,'<span class="medal">'+I(icon)+'</span><span><b>'+title+'</b><small>'+sub+'</small></span>'+I('ChevronRight'),'row');
 const lead=(key,text,icon='ArrowRight')=>B(key,text+I(icon),'primary');
 
-const {weeks}=D, storageName=D.storageKey||'yopratiqo.public.montevideo.1', schedule=[1,3,7,14,30,60,90];
+const {weeks}=D, storageName=D.storageKey||'yopratiqo.public.montevideo.1';
+const webVisit=!D.storageKey && !D.semester && !yoJourney.native && /^https?:$/.test(location.protocol);
+if(webVisit && (!window.yoVisit || !window.yoVisitMerge || !window.yoReviews)){
+  root.innerHTML='<main class="pad stack"><p>Le carnet est indisponible. <a href="">Réessayer</a></p></main>';
+  return;
+}
+const initialIdentity=webVisit?window.yoVisit.identity():null;
+if(initialIdentity)window.yoVisit.signingIn();
 const connection=window.yoReviews?.connect("uy",yoJourney.native);
 const signIn='<a class="link" href="/connexion?next=%2Fvoyages%2Fmontevideo%2Findex.html">Connexion pour synchroniser mes révisions</a>';
 if(connection&&!yoJourney.native)root.innerHTML='<main class="stack pad"><p role="status">Ouverture de ton carnet…</p></main>';
@@ -103,14 +110,24 @@ if(accountReviews?.unavailable){
   accountReviews=null;
 }
 const name=accountReviews?.scope&&!yoJourney.native?"learner:"+accountReviews.scope+":"+storageName:storageName;
+let visit;
+if(webVisit){
+  try {
+    visit=await window.yoVisit.open({city:"montevideo",data:D,account:accountReviews,name,root,
+      initialIdentity,temporary:!!connection&&!accountReviews});
+  } catch {
+    root.innerHTML='<main class="pad stack"><p>Impossible d’ouvrir ton carnet. <a href="">Réessayer</a></p></main>';
+  }
+  if(!visit)return;
+}
 const fresh=()=>({week:1,log:{},seals:{},tests:{},cards:{},muted:false});
 let db=fresh(),local=true, w, day, log, steps, curr, ix, mode, auto, hold, replay, timer, seq=0, bank=[], reply, writing=false;
 const dayKey=(week,j)=>week+'-'+j;
-const storage=yoJourney.native||{
+const storage=yoJourney.native||visit?.storage||{
   getItem:key=>localStorage.getItem(key),
   setItem:(key,value)=>localStorage.setItem(key,value)
 };
-let revision, reviews, section;
+let revision, reviews, progress, section;
 function save(_sync=true,notify=true){
   if(!local)return;
   try{
@@ -119,6 +136,8 @@ function save(_sync=true,notify=true){
     if(next!==revision) storage.setItem(name,next);
     const changed=next!==revision;
     revision=next;
+    if(changed)visit?.saved(db);
+    if(changed)progress?.queue();
     if(changed&&notify)reviews?.queue();
   }catch{local=false}
 }
@@ -184,6 +203,9 @@ function frame(body){
   shut();stop();root.innerHTML=warning()+body;window.scrollTo(0,0);
   const h=$('#app h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
+// Restore before the practice and dialogue controllers capture their arrays.
+if(local&&webVisit&&accountReviews?.scope)
+  progress=await window.yoProgress?.open({account:accountReviews,city:"montevideo",data:D,db,save,currentSave});
 const practice=window.yoPractice?.create({data:D,db,save,currentSave,frame,B,I,esc,p,it,line,lead,player,shuffle,
   lang:'es-UY',enter:()=>{mode='practice'}});
 // A ticket dialog can stay open while another tab updates this learner.
@@ -310,7 +332,7 @@ function scene(s){
     group((first?'Scène A':'Message B')+' · '+(intro?'Lire ou faire lire':'Relire'),transcript(u,s.scene),intro);
 }
 function book(){
-  main(p('Semaine '+w.week+' · Espagnol','k')+'<h1>Carnet de voyage</h1>'+(dialogues?.entry(w)||'')+(practice?.entry(w,true)||'')+(production?.entry(w)||'')+(recap?.calendar?.()||'')+(reviews?.status()||(!accountReviews&&!yoJourney.native?signIn:''))+(recap?.entries(w)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+shorts()+recordings()+workshop(w.unit)+
+  main(p('Semaine '+w.week+' · Espagnol','k')+'<h1>Carnet de voyage</h1>'+(dialogues?.entry(w)||'')+(practice?.entry(w,true)||'')+(production?.entry(w)||'')+(recap?.calendar?.()||'')+(progress?.status()||'')+(reviews?.status()||(!accountReviews&&!yoJourney.native?signIn:''))+(recap?.entries(w)||'')+line('days','MapPin',esc(w.city),'Mes cinq séances')+printWeek()+shorts()+recordings()+workshop(w.unit)+
     (w.project?p(w.unit.goal)+line('days','NotebookPen','Les cinq missions',esc(w.unit.title)):
     '<div>'+w.lessons.map(lesson).join('')+group('Les sons',p(w.sound[0])+w.sound.slice(1).map(id=>player(clips[id].text,clips[id].text)).join(''))+
     group(w.form.title,w.form.examples.map(spoken).join('')+p(w.form.ask)+group('À retenir',p(w.form.rule))+p(w.form.task)+p(w.form.criteria))+
@@ -442,14 +464,13 @@ function compare(val){
     (curr.example?group('Comparer avec une proposition',p(curr.example,'say')+player(curr.example,'Le modèle en espagnol')):'')+
     p(curr.extension?'Autoévaluation. Ton texte est conservé sans note.':'Repères ciblés seulement. Le sens complet et la grammaire ne sont pas notés.','small muted')+B('edit',I('PenLine')+' Modifier','link')+'</main><footer>'+lead('accept','Conserver mon texte')+'</footer>');
 }
-function scheduleWord(s,helped){
-  if(s.identify||s.kind==='pick'||s.kind==='spot'||!s.keys?.length||mode==='repair'||replay)return;
-  const t=s.keys[0],old=db.cards[t];
-  if(!old&&!s.phrase)return;
-  if(!s.phrase||old&&old.due>Date.now())return;
-  const box=helped?0:Math.min((old?.box??-1)+1,schedule.length-1);
-  if(s.words&&old)return; // Guided replies never advance an existing review.
-  db.cards[t]={box,fr:s.translation||s.q,due:Date.now()+schedule[box]*86400000};
+// Only a new lesson can introduce a phrase. Existing cards belong to
+// the scheduled review, even if they are overdue during free practice.
+function introducePhrase(s){
+  if(mode!=='lesson'||replay||!s.phrase||s.identify||s.kind==='pick'||s.kind==='spot')return;
+  const t=s.keys?.[0];
+  if(!t||Object.hasOwn(db.cards,t))return;
+  db.cards[t]={box:0,fr:s.translation||s.q,due:Date.now()+86400000};
 }
 function answer(val,el){
   const s=curr,ok=solution(s,val);
@@ -470,7 +491,7 @@ function answer(val,el){
   if(mode==='lesson'&&!replay&&!s.identify&&['type','tiles'].includes(s.kind)){
     log.evidence??={};log.evidence[ix]=log.help[ix]?'aidé':reply||s.notice||s.frame||s.learn?'guidé':'autonome';
   }
-  auto=true;el?.classList.add('ok');scheduleWord(s,!!log.help[ix]);
+  auto=true;el?.classList.add('ok');introducePhrase(s);
   if($('textarea'))$('textarea').disabled=true;
   if(reply)root.querySelectorAll('.reply button').forEach(b=>b.disabled=true);
   const footer=$('footer');footer.className=ok?'good':'help';
@@ -558,6 +579,7 @@ document.addEventListener('click',event=>{
 
   if(cmd==='writing'&&weeks[n-1]&&done(weeks[n-1])){db.week=n;save();home();notes();return}
   if(cmd==='days'){days();return}
+  if(cmd==='sync-progress'){progress?.refresh();return}
   if(cmd==='sync-reviews'){reviews?.refresh();return}
   if(dialogues?.handle(cmd,arg,w))return;
   if(production?.handle(cmd,arg,w))return;

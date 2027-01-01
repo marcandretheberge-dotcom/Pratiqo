@@ -26,7 +26,7 @@ const stops=Array.from({length:12},(_,i)=>"u"+String(i+1).padStart(2,"0"));
 const acceptedTickets=courses.flatMap(([,,,id])=>stops.map((s,i)=>i?"trip:"+id+":"+s:"flight:"+id));
 const wallet=buildSync({entryPoints:[path.join(__dirname,"semester-wallet.js")],bundle:true,write:false,
   alias:{"travel-coins":path.join(nativeLib,"travelCoins.ts")},platform:"browser",format:"iife"}).outputFiles[0].text;
-for(const file of ["journey.css","journey.js","practice.js","recap.js","reviews.js","production.js","dialogues.js","inter.woff2","news.woff2","yoppo.png"])copy(path.join(shared,file),path.join(dest,file));
+for(const file of ["journey.css","journey.js","practice.js","recap.js","reviews.js","progress.js","visit-merge.js","visit.js","visit.css","production.js","dialogues.js","inter.woff2","news.woff2","yoppo.png"])copy(path.join(shared,file),path.join(dest,file));
 fs.mkdirSync(path.join(dest,"postcards"));
 for(const file of ["bologna.webp","montevideo.webp","carte.webp","joie.webp","yoppo-live.webp","papier.webp",
   "newsreader.woff2","newsreader-OFL.txt","caveat.woff2","caveat-OFL.txt"]){
