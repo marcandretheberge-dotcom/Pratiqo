@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 
-// The moving Yoppo of the Montevideo postcard: when he reacts, and when the still picture must stay.
+// The moving Yoppo in both courses: when he reacts, and when the still picture must stay.
 const engine = process.env.REPLY_BROWSER === "webkit" ? webkit : chromium;
 const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const root = fileURLToPath(new URL("../../public/", import.meta.url));
@@ -16,7 +16,7 @@ const steps = week("montevideo").sessions.map(day => day.length);
 const finished = i => ({ i, notes: {}, text: {}, help: {}, missed: [], done: true });
 const saved = (log = {}, seals = {}) => ({ week: 1, muted: false, cards: {}, tests: {}, seals, log });
 
-test("Yoppo reacts on the Montevideo postcard", async t => {
+test("Yoppo reacts on postcards and in practice", async t => {
   const server = createServer((req, res) => {
     const path = new URL(req.url, "http://localhost").pathname;
     if (!/^\/voyages\/[\w./-]+$/.test(path) && path !== "/companion/travel/departures/player.js") return res.writeHead(404).end();
@@ -208,7 +208,7 @@ test("Yoppo reacts on the Montevideo postcard", async t => {
     ["reduced motion", { reducedMotion: "reduce" }, ["yoppo-live.js"]],
     ["data saving", { init: () => Object.defineProperty(Navigator.prototype, "connection", { value: { saveData: true } }) }, ["yoppo-live.js"]],
     ["no WebGL", { init: () => { HTMLCanvasElement.prototype.getContext = () => null; } }, ["yoppo-live.js", "yoppo-live.webp"]],
-    ["another city", { city: "bologne" }, []],
+    ["Bologna with reduced motion", { city: "bologne", reducedMotion: "reduce" }, ["yoppo-live.js"]],
   ]) await t.test("the still picture stays: " + name, async t => {
     const { page, act, sheets } = await open(t, options);
     await page.waitForTimeout(500);
@@ -219,6 +219,44 @@ test("Yoppo reacts on the Montevideo postcard", async t => {
     await isStill(page);
     assert.deepEqual(sheets, requested);
   });
+
+  for (const city of ["bologne", "montevideo"]) {
+    await t.test(city+" reuses one canvas through a quiz, feedback and recall", async t => {
+      const { page, act, mood } = await open(t, { city, width: 320, height: 660 });
+      await mood("greeting");
+      await act("vocabulary");
+      await act("practice:quick");
+      await mood("thinking");
+      const headers = page.locator(".practice-guide.live canvas");
+      assert.equal(await headers.count(), 1);
+      await act("practice:pick0");
+      const correct = await page.locator(".practice .k").innerText();
+      await mood(/bien joué/i.test(correct) ? "encourage" : "retry");
+      await act("practice:back");
+      await act("practice:topics");
+      await act("practice:theme0");
+      await act("practice:set0");
+      for (let i=0; i<5; i++) {
+        await act("practice:reveal");
+        await act("practice:rate2");
+      }
+      await mood("proud");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await act("home");
+      await page.waitForSelector(".trip-map .postcard.live canvas");
+      assert.equal(await page.evaluate(() => window.contexts.size), 1);
+    });
+    await t.test(city+" practice stays usable without motion", async t => {
+      const { page, act, sheets } = await open(t, { city, reducedMotion: "reduce" });
+      await act("vocabulary");
+      await act("practice:scene");
+      await act("practice:model");
+      await page.locator(".practice-guide img").evaluate(img => img.decode());
+      assert.equal(await page.locator("canvas").count(), 0);
+      assert.deepEqual(sheets, ["yoppo-live.js"]);
+      await act("practice:next");
+    });
+  }
 
   await t.test("the still picture stays when the sheet cannot load", async t => {
     const { page, act } = await open(t, { init: () => {

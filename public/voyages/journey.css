@@ -215,6 +215,11 @@ button:focus-visible,summary:focus-visible{outline:3px solid #1562a0;outline-off
 /* Short touch rounds share the journey's controls, audio player and type. */
 .practice-head {font-size:15px;text-align:center}
 .practice-head .meter {text-align:start}
+.practice-head .meter .line {flex-wrap:wrap;gap:2px 6px}
+.practice-head .meter span,.practice-head>b {min-width:0;overflow-wrap:anywhere}
+.practice-guide {position:relative;display:block;flex:0 0 44px;height:44px;pointer-events:none}
+.practice-guide .guide {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.practice-guide.live img.guide {opacity:0}
 .practice-head .meter span {font-weight:650}
 .practice {overflow-wrap:anywhere;min-width:0;width:100%;max-width:600px;align-self:center}
 .practice>* {min-width:0;max-width:100%}
