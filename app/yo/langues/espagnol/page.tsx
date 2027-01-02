@@ -37,6 +37,11 @@ export default async function SpanishHome({ searchParams }: Props) {
 
   return <SpanishScreen locale={locale} path={spanishHub} back="/yo/langues" backLabel={label("Langues", "Languages", "Idiomas")}>
     <FirstWeekLink city="montevideo" locale={locale} />
+    <a className="es-text" href={`/voyages/rio/index.html?lang=${locale}`} hrefLang="fr">
+      <BookOpen size={18} aria-hidden />
+      {label("Río de la Plata · Programme de 16 semaines", "Río de la Plata · 16-week plan in French", "Río de la Plata · Programa de 16 semanas en francés")}
+      <ChevronRight size={16} aria-hidden />
+    </a>
     <SpanishTripHomeAction locale={locale} />
     <PaidSpanishCourses locale={locale} progress={progress} />
 

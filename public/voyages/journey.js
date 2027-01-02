@@ -135,6 +135,15 @@
       return {j,action:test?"quiz":"culture",cta:test?"Reprendre · question "+(test.i+1)+" sur "+w.quiz.length:"Découvrir les indices",
         title:"Défi culturel",aim:"Cinq bonnes réponses sur six et tu gagnes le tampon de "+w.city+"."};
     }
+    // Standalone study guide for the public web journey only. No navigation
+    // out of native or ticketed packs, and no extra week in the saved course.
+    function programme() {
+      if (!es || full || native || data.storageKey || !/^https?:$/.test(window.location?.protocol)) return "";
+      const lang = new URLSearchParams(window.location.search).get("lang");
+      const suffix = ["fr","es","en"].includes(lang) ? "?lang="+lang : "";
+      return '<a class="second flex" href="/voyages/rio/index.html'+suffix+'">'+
+        'Programme de 16 semaines'+I("ChevronRight")+'</a>';
+    }
     function firstStop(w,lead,player,reviews,practice="") {
       const {j,action,cta,title,aim}=mission(w);
       const phrase=phrases[j];
@@ -151,7 +160,7 @@
         // Keep Yoppo in view during playback, above optional games and review cards.
         listen+
         '<div class="half">'+B("days",I("NotebookPen")+"Séances","second")+B("discover",I("Compass")+"Découvrir","second")+'</div>'+
-        practice+(reviews?B("review",I("RotateCcw")+" Révision · "+reviews,"link"):"")+'</div>';
+        programme()+practice+(reviews?B("review",I("RotateCcw")+" Révision · "+reviews,"link"):"")+'</div>';
     }
     function sessions(w,line) {
       const focus=next(w);
@@ -213,7 +222,7 @@
           I(db.seals[n]?"Stamp":ready?"ChevronRight":"LockKeyhole"),"route")
           .replace("<button",'<button'+(n===db.week?' aria-current="step"':'')+(!ready?' disabled':''));
       }).join("");
-      panel(title,rows+(!full?p("Première semaine gratuite · 5 séances et le cahier. La suite est en relecture.","paper"):"")+
+      panel(title,rows+programme()+(!full?p("Première semaine gratuite · 5 séances et le cahier. La suite est en relecture.","paper"):"")+
         (native?B("flight",I("Play")+" Revoir le vol","link"):'<a class="return print" href="'+classic+'">Retrouver mon ancien parcours</a>'));
     }
     function map(w, picture, yop) {

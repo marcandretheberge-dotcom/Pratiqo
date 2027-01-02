@@ -154,7 +154,7 @@ jobs:
       - name: Guest visits, shared phones and delayed challenges
         env:
           REPLY_BROWSER: ${{ matrix.browser }}
-        run: node --test --test-concurrency=1 tests/yo/journeyVisitBrowser.test.mjs tests/yo/journeyVisitSafety.test.mjs
+        run: node --test --test-concurrency=1 tests/yo/journeyVisitBrowser.test.mjs tests/yo/journeyVisitSafety.test.mjs tests/yo/journeyRio.test.mjs
       - name: Passport, progress and stamps
         if: matrix.browser == 'chromium'
         run: node --test tests/yo/journeyPassport.test.mjs
