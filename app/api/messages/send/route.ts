@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { rateLimitByIp, rateLimitGuardResponse } from "@/lib/rateLimit";
 import { validateJsonBody } from "@/lib/validation/api";
 import { messageSendPostSchema } from "@/lib/validation/schemas";
+import { loadStudentChatAccess, studentChatBlockedMessage } from "@/lib/messaging/bookingGate";
 import { hasCompletedLessonBetween } from "@/lib/messaging/contactGate";
 import { sanitizeContactInfo } from "@/lib/messaging/sanitizeContactInfo";
 import { sendNewPratiqoMessageEmail, resolveEmailLocaleForUser } from "@/lib/email";
@@ -96,7 +97,9 @@ export async function POST(req: Request) {
 
   const admin = getSupabaseAdmin();
 
-  // If receiver is a teacher, require at least one confirmed booking
+  const senderLocale = localeFromAcceptLanguage(req.headers.get("accept-language"));
+
+  // A student may only write to a teacher they really booked (see bookingGate).
   const { data: teacherRow } = await admin
     .from("teachers")
     .select("id")
@@ -104,16 +107,23 @@ export async function POST(req: Request) {
     .maybeSingle();
 
   if (teacherRow) {
-    const { data: bookings } = await admin
-      .from("bookings")
-      .select("id")
-      .eq("student_id", user.id)
-      .eq("teacher_id", (teacherRow as { id: string }).id)
-      .in("status", ["confirmed"])
-      .limit(1);
-
-    if (!bookings || bookings.length === 0) {
-      return NextResponse.json({ error: "Réservez d'abord un cours." }, { status: 403 });
+    try {
+      const access = await loadStudentChatAccess(admin, {
+        studentId: user.id,
+        teacherRowId: (teacherRow as { id: string }).id,
+      });
+      if (!access.allowed) {
+        return NextResponse.json(
+          { error: studentChatBlockedMessage(access.reason, senderLocale), code: access.reason },
+          { status: 403 },
+        );
+      }
+    } catch (error) {
+      console.error("[messages/send] booking check failed", error);
+      return NextResponse.json(
+        { error: studentChatBlockedMessage("unavailable", senderLocale) },
+        { status: 503 },
+      );
     }
   }
 
@@ -122,7 +132,6 @@ export async function POST(req: Request) {
   // Failing closed (`gateOpen = false`) means a transient lookup error
   // applies stricter masking — never breaks the send.
   const gateOpen = await hasCompletedLessonBetween(admin, user.id, receiverId);
-  const senderLocale = localeFromAcceptLanguage(req.headers.get("accept-language"));
   const { content: sanitizedContent, masked, reasons } = sanitizeContactInfo(
     content,
     senderLocale,

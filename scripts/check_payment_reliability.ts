@@ -52,22 +52,24 @@ if (exists("app/api/stripe/checkout/route.ts")) {
   }
 }
 
-if (exists("lib/stripeWebhook/bookings.ts")) {
-  const stripeWebhook = read("app/api/stripe/webhook/route.ts");
-  const stripeWebhookBookings = read("lib/stripeWebhook/bookings.ts");
-  const stripeLessonWebhookSurface = `${stripeWebhook}\n${stripeWebhookBookings}`;
+// These files are read unconditionally: this block used to be skipped when its
+// target file was missing, and the refund-on-race bug it bans stayed live.
+const claimPaidBooking = read("lib/bookings/claimPaidBooking.ts");
 
-  if (stripeLessonWebhookSurface.includes("booking not pending_payment at confirm; refunding")) {
-    fail("Webhook contains the old non-idempotent refund-on-race branch.");
-  }
+if (webhookRoute.includes("booking not pending_payment at confirm; refunding")) {
+  fail("Webhook contains the old non-idempotent refund-on-race branch.");
+}
 
-  if (!stripeLessonWebhookSurface.includes("booking already confirmed by another webhook delivery")) {
-    fail("Webhook should explicitly tolerate concurrent duplicate Stripe deliveries.");
-  }
+if (!webhookRoute.includes("await claimPaidBooking(admin, { bookingId, paymentIntentId })")) {
+  fail("Webhook must confirm paid bookings through claimPaidBooking.");
+}
 
-  if (!stripeLessonWebhookSurface.includes("stripe_payment_intent_id")) {
-    fail("Webhook should persist or validate the Stripe payment intent on bookings.");
-  }
+if (!webhookRoute.includes("booking already confirmed by another webhook delivery")) {
+  fail("Webhook should explicitly tolerate concurrent duplicate Stripe deliveries.");
+}
+
+if (!claimPaidBooking.includes("current?.stripe_payment_intent_id === input.paymentIntentId")) {
+  fail("A paid booking must be compared with the Stripe payment before any refund.");
 }
 
 if (!completeBooking.includes("stripe.transfers.create")) {
