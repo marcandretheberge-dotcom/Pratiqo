@@ -8,6 +8,17 @@ import { COMPANION_MILESTONE_AMOUNTS } from "@/lib/credits";
 
 export const COMPLETED_LESSON_FOR_COMPANION_FILTER = "status.eq.completed,completed_at.not.is.null";
 
+/**
+ * Every lesson count that pays a credit, with its amount, for texts that announce the scale.
+ * All companions share the same lesson counts.
+ */
+export function companionCreditSchedule(): { lessons: number; amount: number }[] {
+  return COMPANIONS.phoenix.stages.flatMap((stage, index) => {
+    const amount = COMPANION_MILESTONE_AMOUNTS[index] ?? 0;
+    return amount > 0 ? [{ lessons: stage.minLessons, amount }] : [];
+  });
+}
+
 export type CompanionRewardStatus = {
   status?: string | null;
   completed_at?: string | null;

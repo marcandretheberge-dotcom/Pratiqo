@@ -1,4 +1,5 @@
 import { send } from "@/lib/email/transport";
+import { formatEmailPrice } from "@/lib/email/formatPrice";
 import { appBaseUrl, buildEmail, escapeHtml, infoTable, tealBox } from "@/lib/email/layout";
 import type { EmailLocale } from "@/lib/email/locale";
 import { resolveEmailLocaleFromOptional } from "@/lib/email/locale";
@@ -95,20 +96,20 @@ export async function sendLessonPaymentReceipt(opts: LessonPaymentReceiptEmailIn
   });
 }
 
-export async function sendBookingConfirmedStudent(
-  opts: {
-    email: string;
-    name: string;
-    teacherName: string;
-    discipline: string;
-    date: string;
-    time: string;
-    durationMinutes: number;
-    price: number;
-    creditsApplied: number;
-    location: string;
-  } & LocaleOpts,
-) {
+export type BookingConfirmedStudentEmailInput = {
+  email: string;
+  name: string;
+  teacherName: string;
+  discipline: string;
+  date: string;
+  time: string;
+  durationMinutes: number;
+  price: number;
+  creditsApplied: number;
+  location: string;
+} & LocaleOpts;
+
+export function buildBookingConfirmedStudentEmail(opts: BookingConfirmedStudentEmailInput) {
   const locale = resolveEmailLocaleFromOptional(opts.locale);
   const copy = getBookingEmailCopy(locale);
   const base = appBaseUrl();
@@ -120,15 +121,14 @@ export async function sendBookingConfirmedStudent(
     [copy.confirmedStudent.labels.time, opts.time],
     [copy.confirmedStudent.labels.duration, `${opts.durationMinutes} min`],
     [copy.confirmedStudent.labels.location, opts.location],
-    [copy.confirmedStudent.labels.total, `${opts.price.toFixed(2)} $`],
+    [copy.confirmedStudent.labels.total, formatEmailPrice(opts.price, locale)],
   ];
   if (opts.creditsApplied > 0) {
-    rows.push([copy.confirmedStudent.labels.credits, `−${opts.creditsApplied.toFixed(2)} $`]);
-    rows.push([copy.confirmedStudent.labels.cardPaid, `${net.toFixed(2)} $`]);
+    rows.push([copy.confirmedStudent.labels.credits, `−${formatEmailPrice(opts.creditsApplied, locale)}`]);
+    rows.push([copy.confirmedStudent.labels.cardPaid, formatEmailPrice(net, locale)]);
   }
 
-  await send({
-    to: opts.email,
+  return {
     subject: copy.confirmedStudent.subject(opts.teacherName),
     html: buildEmail({
       locale,
@@ -144,7 +144,12 @@ export async function sendBookingConfirmedStudent(
       ctaText: copy.confirmedStudent.cta,
       ctaUrl: `${base}/dashboard`,
     }),
-  });
+  };
+}
+
+export async function sendBookingConfirmedStudent(opts: BookingConfirmedStudentEmailInput) {
+  const message = buildBookingConfirmedStudentEmail(opts);
+  await send({ to: opts.email, subject: message.subject, html: message.html });
 }
 
 export async function sendBookingConfirmedTeacher(
@@ -185,9 +190,9 @@ export async function sendBookingConfirmedTeacher(
           [copy.confirmedTeacher.labels.time, opts.time],
           [copy.confirmedTeacher.labels.duration, `${opts.durationMinutes} min`],
           [copy.confirmedTeacher.labels.location, opts.location],
-          [copy.confirmedTeacher.labels.gross, `${opts.price.toFixed(2)} $`],
-          [copy.confirmedTeacher.labels.commission(commissionPct), `−${commission.toFixed(2)} $`],
-          [copy.confirmedTeacher.labels.net, `${net.toFixed(2)} $`],
+          [copy.confirmedTeacher.labels.gross, formatEmailPrice(opts.price, locale)],
+          [copy.confirmedTeacher.labels.commission(commissionPct), `−${formatEmailPrice(commission, locale)}`],
+          [copy.confirmedTeacher.labels.net, formatEmailPrice(net, locale)],
         ])}
         ${tealBox(`<strong>${copy.confirmedTeacher.tipsTitle}</strong><br>${copy.confirmedTeacher.tipsHtml}`)}
         <p style="font-size:14px;color:#6B6A65;">${copy.confirmedTeacher.thanks}</p>

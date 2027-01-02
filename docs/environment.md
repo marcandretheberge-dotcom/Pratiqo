@@ -41,6 +41,7 @@ Exact requirements depend on which features you enable (email, AI description, M
 ## Optional highlights
 
 - **`RESEND_API_KEY`** — without it, emails are skipped (non-fatal).
+- **`PRATIQO_MAILING_ADDRESS`** — business mailing address printed in emails that promote something, as Canada's anti-spam law asks. The "first booking" email (`lib/bookings/firstBookingEmail.ts`) is not sent until it is set.
 - **`ANTHROPIC_API_KEY`** — required only for `/api/ai/description`.
 - **`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`** — maps UIs degrade without it.
 - **`UPSTASH_REDIS_REST_URL`** + **`UPSTASH_REDIS_REST_TOKEN`** — omit to **fail open** (no rate limiting); see `lib/rateLimit.ts`.
