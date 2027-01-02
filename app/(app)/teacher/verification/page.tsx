@@ -46,7 +46,7 @@ import { syncTeacherPrimaryFromDisciplines } from "../../../../lib/teacherDiscip
 import { TeacherDisciplinesEditor, type DisciplineCardDraft } from "../../../../components/teacher/TeacherDisciplinesEditor";
 import type { TranslationKey } from "../../../../lib/translations";
 import { DiplomaStep } from "./components/DiplomaStep";
-import { ZoneStep } from "./components/ZoneStep";
+import { ZoneStep, type ZoneCityChoice } from "./components/ZoneStep";
 import { ProfileAiAssistant } from "../../../../components/teacher/ProfileAiAssistant";
 import { AvatarUpload } from "../../../../components/profile/AvatarUpload";
 import { TeacherHourlyRatePreview } from "../../../../components/teacher/TeacherHourlyRatePreview";
@@ -267,6 +267,11 @@ export default function TeacherProfileManagementPage() {
   const [zoneFuzzRadiusKm, setZoneFuzzRadiusKm] = useState<number | null>(null);
   const [zoneLat, setZoneLat] = useState<number | null>(null);
   const [zoneLng, setZoneLng] = useState<number | null>(null);
+  /** The address box holds typed text that wasn't picked from Google's list. */
+  const [zoneTyped, setZoneTyped] = useState(false);
+  /** Towns to choose from when the typed name is shared (Saint-Bruno, Windsor…). */
+  const [zoneChoices, setZoneChoices] = useState<ZoneCityChoice[]>([]);
+  const [zoneError, setZoneError] = useState<string | null>(null);
   const [teachingZones, setTeachingZones] = useState<TeacherTeachingZone[]>([]);
   const [teachingZonesLoading, setTeachingZonesLoading] = useState(false);
   const [teachingZoneEditorId, setTeachingZoneEditorId] = useState<string | null>(null);
@@ -474,7 +479,8 @@ export default function TeacherProfileManagementPage() {
     setZoneAddressLine1(savedLine1);
     setZoneAddressLine2(typeof priv.address_line2 === "string" ? priv.address_line2 : "");
     setZonePostalCode(typeof priv.postal_code === "string" ? priv.postal_code : "");
-    setZoneSingleLine(savedLine1);
+    setZoneSingleLine(savedLine1 || [teacherRow.city, teacherRow.region].filter(Boolean).join(", "));
+    setZoneTyped(false);
     setZoneHasPrivateAddress(Boolean(savedLine1));
     if (teacherRow.location_verification_status) {
       setZoneSavedStatus(teacherRow.location_verification_status);
@@ -519,24 +525,26 @@ export default function TeacherProfileManagementPage() {
     if (!("google" in window)) return;
     const ac = new google.maps.places.Autocomplete(el, {
       fields: ["address_components", "formatted_address", "geometry"],
-      types: ["address"],
+      // "geocode" offers towns as well as street addresses ("address" hides towns).
+      types: ["geocode"],
     });
     ac.addListener("place_changed", () => {
       const place = ac.getPlace();
       const parsed = parseGooglePlace(place);
+      // Enter without choosing a suggestion gives no point: keep the typed text.
+      if (parsed.latitude == null || parsed.longitude == null) return;
+      // Replace every field, so nothing from the previous place is saved with this one.
       if (parsed.formattedAddress) setZoneSingleLine(parsed.formattedAddress);
-      if (parsed.city) setZoneCity(parsed.city);
-      if (parsed.region) setZoneRegion(parsed.region);
-      if (parsed.countryCode) setZoneCountryCode(parsed.countryCode);
-      if (parsed.streetNumber || parsed.route) {
-        const line1 = [parsed.streetNumber, parsed.route].filter(Boolean).join(" ");
-        setZoneAddressLine1(line1);
-      }
-      if (parsed.postalCode) setZonePostalCode(parsed.postalCode);
-      if (parsed.latitude != null && parsed.longitude != null) {
-        setZoneLat(parsed.latitude);
-        setZoneLng(parsed.longitude);
-      }
+      setZoneCity(parsed.city ?? "");
+      setZoneRegion(parsed.region ?? "");
+      setZoneCountryCode(parsed.countryCode ?? "");
+      setZoneAddressLine1([parsed.streetNumber, parsed.route].filter(Boolean).join(" "));
+      setZonePostalCode(parsed.postalCode ?? "");
+      setZoneLat(parsed.latitude);
+      setZoneLng(parsed.longitude);
+      setZoneTyped(false);
+      setZoneChoices([]);
+      setZoneError(null);
     });
   }, [googleReady, expandedCard]);
 
@@ -1037,56 +1045,83 @@ export default function TeacherProfileManagementPage() {
   };
 
   // ── Zone save ────────────────────────────────────────────────────────────────
-  const submitZone = async () => {
+  /** An edited place no longer matches the point Google gave for the previous one. */
+  const clearPickedPlace = () => {
+    setZoneLat(null);
+    setZoneLng(null);
+    setZoneChoices([]);
+    setZoneError(null);
+  };
+
+  const submitZone = async (choice?: ZoneCityChoice) => {
     if (!user) return false;
     setMessage(null);
+    setZoneError(null);
     setBusy("zone");
     try {
       const { data: sess } = await getSupabaseClient().auth.getSession();
       const token = sess.session?.access_token;
       if (!token) throw new Error(t("verificationSessionExpired"));
 
-      const city = zoneCity.trim();
-      const region = zoneRegion.trim();
+      const manual = zoneShowManual || setupMode;
       const countryCode = zoneCountryCode.trim();
-      const addressLine1 = zoneShowManual || setupMode
-        ? zoneAddressLine1.trim() || undefined
-        : zoneSingleLine.trim() || undefined;
-      const addressLine2 = zoneShowManual || setupMode ? zoneAddressLine2.trim() || undefined : undefined;
-      const postalCode = zonePostalCode.trim() || undefined;
+      const place = choice
+        ? { city: choice.city, region: choice.region, country_code: "CA", lat: choice.lat, lng: choice.lng }
+        : zoneTyped && !manual
+          // Typed text goes as is: the server works out the town, province and map point.
+          ? { address_line1: zoneSingleLine.trim(), country_code: countryCode }
+          : {
+              // Without a street, the box only repeats the town.
+              address_line1: (manual ? zoneAddressLine1.trim() : zoneAddressLine1 && zoneSingleLine.trim()) || undefined,
+              address_line2: (manual && zoneAddressLine2.trim()) || undefined,
+              city: zoneCity.trim(),
+              region: zoneRegion.trim(),
+              postal_code: zonePostalCode.trim() || undefined,
+              country_code: countryCode,
+              ...(zoneLat != null && zoneLng != null ? { lat: zoneLat, lng: zoneLng } : {}),
+            };
 
       const res = await fetch("/api/teacher/location/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          address_line1: addressLine1,
-          address_line2: addressLine2,
-          city,
-          region,
-          postal_code: postalCode,
-          country_code: countryCode,
+          ...place,
           ...(setupMode ? { timezone: zoneTimezone } : {}),
           home_lesson_radius_km: zoneRadiusKm.trim() ? Number(zoneRadiusKm.trim()) : undefined,
-          ...(zoneLat != null && zoneLng != null ? { lat: zoneLat, lng: zoneLng } : {}),
         }),
       });
       const j = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
+        code?: string;
+        choices?: ZoneCityChoice[];
         status?: string;
+        city?: string;
+        region?: string;
         fuzz_radius_km?: number;
         geocoded?: boolean;
       };
+      if (j.code === "city_ambiguous" && j.choices?.length) {
+        setZoneChoices(j.choices);
+        setExpandedCard("zone");
+        return false;
+      }
+      if (j.code === "city_required") throw new Error(t("zoneCityRequired"));
+      if (j.code === "city_not_found") throw new Error(t("zoneCityNotFound"));
       if (!res.ok || !j.ok) throw new Error(j.error || t("verificationErrorGeneric"));
+      setZoneChoices([]);
       setZoneSavedStatus(j.status ?? "pending");
       setZoneFuzzRadiusKm(j.fuzz_radius_km ?? null);
       setZoneHasPrivateAddress(true);
-      showMsg(j.geocoded ? t("zoneSavedApproximate") : t("zoneSavedPending"), "ok");
+      // Name the town we understood, so a wrong one is easy to spot.
+      showMsg(`${[j.city, j.region].filter(Boolean).join(", ")}. ${j.geocoded ? t("zoneSavedApproximate") : t("zoneSavedPending")}`, "ok");
       setExpandedCard(null);
       await load();
       return true;
     } catch (e) {
-      showMsg(e instanceof Error ? e.message : t("verificationErrorGeneric"), "error");
+      // Shown beside the save button: the page message is off-screen on a phone.
+      setZoneError(e instanceof Error ? e.message : t("verificationErrorGeneric"));
+      setExpandedCard("zone");
       return false;
     } finally {
       setBusy(null);
@@ -1954,10 +1989,11 @@ export default function TeacherProfileManagementPage() {
               savedRegion={teacherRow.region ?? ""}
               addressRef={zoneAddressRef}
               onShowManualToggle={() => setZoneShowManual((v) => !v)}
-              onSingleLineChange={setZoneSingleLine}
-              onLine1Change={setZoneAddressLine1}
+              onSingleLineChange={(value) => { clearPickedPlace(); setZoneTyped(true); setZoneSingleLine(value); }}
+              onLine1Change={(value) => { clearPickedPlace(); setZoneAddressLine1(value); }}
               onLine2Change={setZoneAddressLine2}
               onCityChange={(value) => {
+                clearPickedPlace();
                 rememberCourseField("city", teacherRow.city ?? "", value);
                 setZoneCity(value);
                 if (setupMode) {
@@ -1972,10 +2008,13 @@ export default function TeacherProfileManagementPage() {
                   }
                 }
               }}
-              onRegionChange={(value) => { rememberCourseField("region", teacherRow.region ?? "", value); setZoneRegion(value); }}
-              onPostalCodeChange={setZonePostalCode}
-              onCountryCodeChange={(value) => { rememberCourseField("country", teacherRow.country_code ?? "", value); setZoneCountryCode(value); }}
+              onRegionChange={(value) => { clearPickedPlace(); rememberCourseField("region", teacherRow.region ?? "", value); setZoneRegion(value); }}
+              onPostalCodeChange={(value) => { clearPickedPlace(); setZonePostalCode(value); }}
+              onCountryCodeChange={(value) => { clearPickedPlace(); rememberCourseField("country", teacherRow.country_code ?? "", value); setZoneCountryCode(value); }}
               onRadiusChange={setZoneRadiusKm}
+              error={zoneError}
+              choices={zoneChoices}
+              onChoose={(choice) => void submitZone(choice)}
               onSubmit={() => void submitZone()}
               t={t}
             />

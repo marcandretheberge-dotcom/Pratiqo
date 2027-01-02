@@ -7,7 +7,10 @@ import { resolveLocationVerificationWrite } from "@/lib/teacherLocationVerificat
 import {
   isTeacherMarketSupported,
   marketNotSupportedPayload,
+  resolveTeacherMarketCountryCode,
 } from "@/lib/config/markets";
+import { matchTypedCity } from "@/lib/teachers/cityLocation";
+import type { CanadianPlace } from "@/lib/search/canadianPlaces";
 
 export const runtime = "nodejs";
 
@@ -16,19 +19,38 @@ export const runtime = "nodejs";
 //       a PostGIS boundary dataset or external classification API is available.
 const FUZZ_RADIUS_KM = 1;
 
-type NominatimResult = { lat: string; lon: string };
+type NominatimResult = {
+  lat: string;
+  lon: string;
+  display_name?: string;
+  address?: Record<string, string | undefined>;
+};
+
+type GeocodedPlace = { lat: number; lng: number; name: string; city: string; region: string };
 
 /**
- * Geocode an address string using OpenStreetMap Nominatim.
+ * Geocode an address or a town using OpenStreetMap Nominatim.
  * No API key required. Rate-limited to 1 req/s by OSM policy — acceptable here
  * since this route is called at most once per teacher profile save.
  * Returns null on failure so the caller can degrade gracefully.
  */
-async function geocodeNominatim(query: string): Promise<{ lat: number; lng: number } | null> {
+async function geocodeNominatim(
+  query: string,
+  countryCode: string,
+  townOnly: boolean,
+): Promise<GeocodedPlace | null> {
   try {
     const url =
       "https://nominatim.openstreetmap.org/search?" +
-      new URLSearchParams({ q: query, format: "json", limit: "1", addressdetails: "0" });
+      new URLSearchParams({
+        q: query,
+        format: "json",
+        limit: "1",
+        addressdetails: "1",
+        countrycodes: countryCode.toLowerCase(),
+        // Without this, a town name can match a street or a shop.
+        ...(townOnly ? { featureType: "settlement" } : {}),
+      });
     const res = await fetch(url, {
       headers: {
         "User-Agent": "Pratiqo/1.0 (info@pratiqo.ca)",
@@ -42,7 +64,14 @@ async function geocodeNominatim(query: string): Promise<{ lat: number; lng: numb
     const lat = parseFloat(data[0].lat);
     const lng = parseFloat(data[0].lon);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-    return { lat, lng };
+    const address = data[0].address ?? {};
+    return {
+      lat,
+      lng,
+      name: (data[0].display_name ?? "").split(",")[0].trim(),
+      city: address.city ?? address.town ?? address.village ?? address.municipality ?? "",
+      region: address["ISO3166-2-lvl4"]?.split("-")[1] ?? address.state ?? "",
+    };
   } catch {
     return null;
   }
@@ -92,21 +121,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
   }
 
-  const city = body.city?.trim() ?? "";
+  let city = body.city?.trim() ?? "";
   if (body.timezone !== undefined && !validTeacherSetupTimeZone(body.timezone)) {
     return NextResponse.json({ error: "invalid_timezone" }, { status: 400 });
   }
-  const region = body.region?.trim() ?? "";
-  const countryCode = body.country_code?.trim().toUpperCase() ?? "";
-  const addressLine1 = body.address_line1?.trim() ?? "";
+  let region = body.region?.trim() ?? "";
+  const { countryCode } = resolveTeacherMarketCountryCode(body.country_code);
+  let addressLine1 = body.address_line1?.trim() ?? "";
   const addressLine2 = body.address_line2?.trim() ?? "";
   const postalCode = body.postal_code?.trim() ?? "";
 
-  if (!city || !region || !countryCode) {
-    return NextResponse.json(
-      { error: "Ville, région et code pays sont requis." },
-      { status: 400 },
-    );
+  if (!city && !addressLine1) {
+    return NextResponse.json({ error: "Indiquez au moins votre ville.", code: "city_required" }, { status: 400 });
   }
   if (countryCode.length !== 2) {
     return NextResponse.json(
@@ -116,6 +142,45 @@ export async function POST(req: Request) {
   }
   if (!isTeacherMarketSupported(countryCode)) {
     return NextResponse.json(marketNotSupportedPayload(countryCode), { status: 403 });
+  }
+
+  // ── A town on its own is enough ───────────────────────────────────────────
+  // Coordinates from the client mean the place was picked from a list.
+  let exactLat: number | null = null;
+  let exactLng: number | null = null;
+  if (typeof body.lat === "number" && typeof body.lng === "number"
+      && Number.isFinite(body.lat) && Number.isFinite(body.lng)) {
+    exactLat = body.lat;
+    exactLng = body.lng;
+  }
+
+  // A street address has a number. Without one, the address box holds a town.
+  let typedTown = "";
+  if (!city && !/\d/.test(addressLine1)) {
+    typedTown = addressLine1;
+    addressLine1 = "";
+  }
+  const townOnly = !addressLine1 && !postalCode;
+  let town: CanadianPlace | undefined;
+  if (exactLat === null && townOnly && countryCode === "CA") {
+    const places = matchTypedCity(city || typedTown, region);
+    if (places.length > 1) {
+      return NextResponse.json(
+        {
+          error: "Plusieurs villes portent ce nom.",
+          code: "city_ambiguous",
+          choices: places.map((place) => ({
+            city: place.name,
+            region: place.provinceCode,
+            area: place.region ?? place.provinceName,
+            lat: place.lat,
+            lng: place.lng,
+          })),
+        },
+        { status: 409 },
+      );
+    }
+    town = places[0];
   }
 
   // ── Resolve teacher — never trust a client-supplied teacher ID ─────────────
@@ -137,6 +202,32 @@ export async function POST(req: Request) {
       ? ((teacher as { location: Record<string, unknown> }).location)
       : {};
 
+  // ── Geocode ───────────────────────────────────────────────────────────────
+  // Only when the place was neither picked from a list nor a town we know.
+  if (exactLat === null && !town) {
+    const queryParts = [addressLine1, city || typedTown, region, postalCode, countryCode].filter(Boolean);
+    const geocoded = await geocodeNominatim(queryParts.join(", "), countryCode, townOnly);
+    if (geocoded) {
+      exactLat = geocoded.lat;
+      exactLng = geocoded.lng;
+      city ||= typedTown ? geocoded.name || typedTown : geocoded.city;
+      region ||= geocoded.region;
+    } else if (countryCode === "CA") {
+      // The geocoder can't find the street or is down: the town still gets a pin.
+      const places = matchTypedCity(city || addressLine1, region);
+      if (places.length === 1) town = places[0];
+    }
+  }
+  if (town) {
+    city ||= town.name;
+    region ||= town.provinceCode;
+    exactLat = town.lat;
+    exactLng = town.lng;
+  }
+  if (!city || !region) {
+    return NextResponse.json({ error: "Ville introuvable.", code: "city_not_found" }, { status: 400 });
+  }
+
   const now = new Date().toISOString();
 
   // ── Build location.private (exact address — never returned to public clients) ─
@@ -155,25 +246,6 @@ export async function POST(req: Request) {
   else delete privateBlock.address_line2;
   if (postalCode) privateBlock.postal_code = postalCode;
   else delete privateBlock.postal_code;
-
-  // ── Geocode ───────────────────────────────────────────────────────────────
-  // Prefer client-supplied lat/lng (from Google Maps Autocomplete on the page).
-  // Fall back to Nominatim server-side geocoding if not provided.
-  let exactLat: number | null = null;
-  let exactLng: number | null = null;
-
-  if (typeof body.lat === "number" && typeof body.lng === "number"
-      && Number.isFinite(body.lat) && Number.isFinite(body.lng)) {
-    exactLat = body.lat;
-    exactLng = body.lng;
-  } else {
-    const queryParts = [addressLine1, city, region, postalCode, countryCode].filter(Boolean);
-    const geocoded = await geocodeNominatim(queryParts.join(", "));
-    if (geocoded) {
-      exactLat = geocoded.lat;
-      exactLng = geocoded.lng;
-    }
-  }
 
   const hasCoords = exactLat !== null && exactLng !== null;
   if (hasCoords) {

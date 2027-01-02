@@ -31,6 +31,7 @@ import type { LandingFormatFilter } from "../lib/landingTeacherFilter";
 import { filterTeacherPool, buildTeacherSearchRows, sortRows } from "../lib/teacherSearchEngine";
 import { teachersInLandingMapArea } from "@/lib/landingTeacherMap";
 import { attachPublicTeachingZones, getTeacherMapCoords } from "@/lib/teacherTeachingZones";
+import { withCityCentre } from "@/lib/teachers/cityLocation";
 import { TeacherSearchAdvancedPanel, type AdvancedFilterValues } from "../components/TeacherSearchAdvancedPanel";
 import { logSearchEvent } from "../lib/searchAnalytics";
 import {
@@ -216,7 +217,7 @@ export function LandingPageClient({ children }: { children: ReactNode }) {
       const mapped = (data as unknown as TeacherRow[])
         .filter((r) => isLaunchEligibleTeacherRow(r))
         .map((r) => teacherRowToTeacher(r));
-      const mappedWithZones = await attachPublicTeachingZones(supabase, mapped);
+      const mappedWithZones = (await attachPublicTeachingZones(supabase, mapped)).map(withCityCentre);
       const discMap = await fetchTeacherDisciplinesMap(supabase, mappedWithZones.map((t) => t.id));
       await mergePlans(mergeTeachersWithDisciplines(mappedWithZones, discMap));
     };
