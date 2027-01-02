@@ -221,7 +221,7 @@ const BOOKING_EMAIL_COPY: Record<EmailLocale, BookingEmailCopy> = {
       tipsHtml:
         "· Annulation gratuite jusqu'à <strong>24h avant</strong> le cours<br>" +
         "· Tu peux envoyer un message à ton professeur via l'application<br>" +
-        "· Après le cours, partagez votre expérience — votre avis aide la communauté Pratiqo",
+        "· Après le cours, partage ton expérience — ton avis aide la communauté Pratiqo",
       thanks: "Merci de faire confiance à Pratiqo et à nos professeurs locaux. 🌱",
       cta: "Voir les détails",
     },

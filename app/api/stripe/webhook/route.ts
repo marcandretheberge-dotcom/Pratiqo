@@ -30,6 +30,7 @@ import {
   handleStripeTransferFailed,
 } from "@/lib/payments/webhookRiskEvents";
 import { issueLessonPaymentReceipt } from "@/lib/payments/receipts";
+import { maybeSendFirstBookingEmail } from "@/lib/bookings/firstBookingEmail";
 import { maybeCreatePackageEntitlementAfterPaidBooking } from "@/lib/offers/packageEntitlements";
 import {
   confirmPlannedPackageStripeCheckout,
@@ -459,6 +460,16 @@ async function confirmBookingAndNotify(
     // Mirror to booking row so subsequent webhook fires are idempotent
     await admin.from("bookings").update({ credits_applied: creditsApplied }).eq("id", bookingId);
   }
+
+  // Last on purpose: nothing about the payment waits for this email.
+  await maybeSendFirstBookingEmail(admin, {
+    studentId: booking.student_id as string,
+    bookingId,
+    email: studentEmail,
+    studentName: (studentProfile?.name as string | null | undefined) ?? null,
+    teacherName: (teacher?.name as string | null | undefined) ?? null,
+    locale: studentLocale,
+  });
 }
 
 function stripeId(value: string | { id?: string } | null | undefined): string | null {

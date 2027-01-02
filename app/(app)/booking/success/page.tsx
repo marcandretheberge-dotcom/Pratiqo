@@ -34,6 +34,7 @@ import {
   upsertPaidBookingPayment,
 } from "@/lib/payments/ledger";
 import { issueLessonPaymentReceipt } from "@/lib/payments/receipts";
+import { maybeSendFirstBookingEmail } from "@/lib/bookings/firstBookingEmail";
 import { maybeCreatePackageEntitlementAfterPaidBooking } from "@/lib/offers/packageEntitlements";
 import { shouldDeferLessonPaymentFinalization } from "@/lib/payments/tax";
 import {
@@ -322,6 +323,15 @@ async function verifyAndConfirm(sessionId: string, locale: Locale): Promise<Veri
           locale: teacherLocale,
         }).catch((e) => console.error("[booking/success] teacher email failed", e));
       }
+
+      await maybeSendFirstBookingEmail(admin, {
+        studentId: booking.student_id as string,
+        bookingId,
+        email: studentEmail,
+        studentName: studentProfileName ?? null,
+        teacherName: (teacherData.data?.name as string | null | undefined) ?? null,
+        locale: studentLocale,
+      });
     }
   }
 
