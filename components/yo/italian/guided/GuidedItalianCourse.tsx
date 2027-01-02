@@ -47,7 +47,8 @@ import { VisualVocabulary } from "../../personalized/VisualVocabulary";
 import { LearningAudio } from "../../personalized/LearningAudio";
 import { guidedCopy, primary, secondary } from "./copy";
 import { LanguageExplanation } from "../../learning/LanguageExplanation";
-import {pilotPath,showPassPilot,storeRound} from "@/lib/yo/passPilot/proof.client";
+import {showPassPilot,storeRound} from "@/lib/yo/passPilot/proof.client";
+import {italianCoinsPath,showItalianCoins} from "@/lib/yo/italian/travel/pointStops";
 import {tokenPool} from "@/lib/yo/italian/course/guidedItalian";
 import { notifyRankingReplayNeeded, useRankingAttempt } from "@/lib/yo/rankings/attemptClient";
 import { ItalianInterestDiscovery } from "../interests/ItalianInterestDiscovery";
@@ -258,7 +259,7 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
   });
   useEffect(() => { const frame = requestAnimationFrame(() => followIncomingRoute()); return () => cancelAnimationFrame(frame); }, [loaded, allowed, initialLessonId, initialActivityId, resumeMission]);
 
-  if (ready && loaded && !allowed) return <main lang={locale} className="mx-auto max-w-xl p-8"><h1 className="text-2xl font-bold">{c.locked}</h1><p className="my-4">{say("Tu connais déjà ces notions ? Change ton point de départ avec Yoppo, sans gagner de tampon ni dépenser de Pass.","Already know these topics? Change your starting point with Yoppo, without earning stamps or spending a Pass.","¿Ya conoces estos temas? Cambia tu inicio con Yoppo sin ganar sellos ni gastar Pass.")}</p><button type="button" className={primary} onClick={onConfigure}>{say("Choisir mon départ","Choose my start","Elegir mi inicio")}</button><Link className={`${secondary} mt-4`} href={italianCourseHref(locale)}>{c.home}</Link></main>;
+  if (ready && loaded && !allowed) return <main lang={locale} className="mx-auto max-w-xl p-8"><h1 className="text-2xl font-bold">{c.locked}</h1><p className="my-4">{say("Tu connais déjà ces notions ? Change ton point de départ avec Yoppo, sans gagner de tampon.","Already know these topics? Change your starting point with Yoppo, without earning stamps.","¿Ya conoces estos temas? Cambia tu inicio con Yoppo sin ganar sellos.")}</p><button type="button" className={primary} onClick={onConfigure}>{say("Choisir mon départ","Choose my start","Elegir mi inicio")}</button><Link className={`${secondary} mt-4`} href={italianCourseHref(locale)}>{c.home}</Link></main>;
   if (!ready || !loaded) return <main lang={locale} className="mx-auto max-w-xl p-10"><p role="status">{c.loading}</p></main>;
   const teacherUrl = getYoPratiqoModuleBySlug("italien")?.teacherSearchUrl ?? "/trouver-un-prof?q=italien";
   return <ItalianAudioProvider paths={audioPaths}><div lang={locale} className="min-h-screen bg-[#fbf9f3] text-stone-800" data-guided-italian data-travel-shell={Navigator || travelFlorence ? true : undefined}>
@@ -269,7 +270,7 @@ export function GuidedItalianCourse({ unit, catalog, locale, audioPaths, initial
       <button type="button" className={secondary} onClick={() => { stopLessonAudio(); setOverlay("tools"); }} aria-label={c.help}><MoreHorizontal size={21} aria-hidden /></button></div>
     </div></header>
     <main className="yo-course-main">
-      {showPassPilot&&(ui.view==="map"||ui.view==="result")&&<Link className={secondary} href={pilotPath}>{say("Mon itinéraire et mes Pass","My itinerary and passes","Mi itinerario y mis pases")}</Link>}
+      {showItalianCoins&&(ui.view==="map"||ui.view==="result")&&<Link className={secondary} href={italianCoinsPath}>{say("Mon voyage et mes coins","My trip and coins","Mi viaje y mis coins")}</Link>}
       {(!learning.storageAvailable || !storageAvailable) ? <p role="status" className="mb-5 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{c.unsaved}</p> : null}
       {Navigator ? <Navigator journey={journey} progress={progress} active={ui.view === "map" && overlay === null && !checkpointOpen && !scene} openCurrentMission={playFromMap}
         openTrivia={() => { finishTour(); stopLessonAudio(); setCheckpointOpen(true); }}/> : travelFlorence ? <ItalianTravelNavigator illustrated

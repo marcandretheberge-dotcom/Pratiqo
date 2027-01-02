@@ -12,7 +12,8 @@ import {
 } from "@/lib/yo/italian/trivia";
 import { useLearningFeedback } from "../../feedback/LearningFeedback";
 import { LearningAudio } from "../../personalized/LearningAudio";
-import {pilotPath,showPassPilot,storeRound} from "@/lib/yo/passPilot/proof.client";
+import {showPassPilot,storeRound} from "@/lib/yo/passPilot/proof.client";
+import {italianCoinsPath,showItalianCoins} from "@/lib/yo/italian/travel/pointStops";
 
 import {cityForUnit} from "@/lib/yo/passPilot/cities";
 
@@ -50,7 +51,7 @@ export function ItalianTriviaCheckpoint({ unit, locale, progress }: {
       next: "Question suivante", finish: "Voir mon résultat", exit: "Retour aux missions",
       prize: "Médaille Trivia", won: "Médaille gagnée !", almost: "Revois ces expressions et rejoue.",
       scored: "réponses correctes (une aide empêche la médaille)", required: "4 bonnes réponses sur 5 sans aide pour la médaille.",
-      reminder: "Ce jeu aide à mémoriser, mais ne remplace pas le défi final de la ville et n'attribue aucun Yoppo Pass.",
+      reminder: "Ce jeu aide à mémoriser, mais ne remplace pas le défi final de la ville.",
       noSave: "La médaille n'a pas pu être enregistrée sur cet appareil.",
     },
     en: {
@@ -62,7 +63,7 @@ export function ItalianTriviaCheckpoint({ unit, locale, progress }: {
       next: "Next question", finish: "See my score", exit: "Back to missions",
       prize: "Trivia medal", won: "Medal earned!", almost: "Review these expressions and play again.",
       scored: "correct answers (help prevents earning the medal)", required: "4 out of 5 correct without help earns the medal.",
-      reminder: "This game helps recall, but it does not replace a city's final challenge or grant Yoppo Passes.",
+      reminder: "This game helps recall, but it does not replace a city's final challenge.",
       noSave: "This medal could not be saved on this device.",
     },
     es: {
@@ -74,7 +75,7 @@ export function ItalianTriviaCheckpoint({ unit, locale, progress }: {
       next: "Pregunta siguiente", finish: "Ver resultado", exit: "Volver a las misiones",
       prize: "Medalla Trivia", won: "¡Medalla conseguida!", almost: "Repasa estas expresiones y vuelve a jugar.",
       scored: "respuestas correctas (la ayuda impide ganar la medalla)", required: "4 de 5 respuestas correctas sin ayuda dan la medalla.",
-      reminder: "Este juego ayuda a recordar, pero no sustituye el reto final de la ciudad ni otorga Yoppo Passes.",
+      reminder: "Este juego ayuda a recordar, pero no sustituye el reto final de la ciudad.",
       noSave: "No se pudo guardar la medalla en este dispositivo.",
     },
   }[locale];
@@ -132,7 +133,7 @@ export function ItalianTriviaCheckpoint({ unit, locale, progress }: {
   }
 
   return <section className="min-w-0 rounded-3xl border-2 border-[#d7c79a] bg-[#fff8e5] p-4 sm:p-5" data-yoppo-trivia={unit.id} data-trivia-eligible={enabled}>
-    {showPassPilot&&passCity&&phase==="result"&&won&&<a className={surface+" block"} href={pilotPath + "?city=" + passCity.unit}>{locale==="fr"?"Continuer mon voyage":locale==="es"?"Continuar mi viaje":"Continue my journey"}</a>}
+    {showItalianCoins&&passCity&&phase==="result"&&won&&<a className={surface+" block"} href={italianCoinsPath}>{locale==="fr"?"Continuer mon voyage":locale==="es"?"Continuar mi viaje":"Continue my journey"}</a>}
     <div className="flex items-start gap-3">
       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-200 text-amber-950">
         {earnedEarlier ? <Trophy size={24} aria-hidden /> : enabled ? <Gamepad2 size={24} aria-hidden /> : <LockKeyhole size={22} aria-hidden />}
