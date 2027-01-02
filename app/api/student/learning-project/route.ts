@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseForRequest } from "@/lib/auth/supabaseRouteClient";
+import { learnerReady } from "@/lib/auth/workspaces";
 import {
   LEARNING_PROJECT_COLUMNS,
   learningProjectSearchHref,
@@ -41,11 +42,18 @@ async function student(request: Request) {
     };
   const { data: profile, error: profileError } = await client
     .from("profiles")
-    .select("role")
+    .select("role, companion_chosen, student_onboarding_consent_completed_at, student_onboarding_consent_version")
     .eq("id", user.id)
     .maybeSingle();
   if (profileError) return { response: unavailable() };
-  if (profile?.role !== "student")
+  let allowed = profile?.role === "student";
+  if (profile?.role === "teacher" && learnerReady(profile)) {
+    // Their project stays theirs once they teach. The database decides, and
+    // answers no (or not at all) until migration 20261229190000 is applied.
+    const { data } = await client.rpc("teaches_and_learns");
+    allowed = data === true;
+  }
+  if (!allowed)
     return {
       response: NextResponse.json(
         { error: "forbidden" },

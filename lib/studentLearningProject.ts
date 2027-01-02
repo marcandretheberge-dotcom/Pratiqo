@@ -20,6 +20,8 @@ export type LearningProject = LearningProjectInput & {
 export type LearningProjectResponse = {
   project: LearningProject | null;
   searchHref: string | null;
+  /** This account may not have a project (yet). */
+  closed?: true;
 };
 export const EMPTY_LEARNING_PROJECT: LearningProjectInput = {
   subject: "",

@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Bell, ChevronRight, CreditCard, GraduationCap, Loader2, MapPin, Sparkles, TrendingUp } from "lucide-react";
 import { useAuth } from "../../../components/AuthProvider";
 import { StudentLearningProject } from "@/components/student/StudentLearningProject";
@@ -12,6 +11,7 @@ import { authDisplayName } from "../../../lib/authDisplay";
 import { useLocale } from "../../../lib/locale-context";
 import type { CompanionType } from "../../../lib/companions";
 import { LocaleSwitcher } from "../../../components/LocaleSwitcher";
+import { BecomeTeacherLink } from "@/components/BecomeTeacherLink";
 import { AccountDeletionSection } from "../../../components/account/AccountDeletionSection";
 import { CompanionCard } from "../../../components/companion/CompanionCard";
 import { AvatarUpload } from "../../../components/profile/AvatarUpload";
@@ -41,7 +41,6 @@ function coerceLearningFormatPref(v: string | null | undefined): LearningFormatP
 export default function StudentProfilePage() {
   const { user, profile } = useAuth();
   const { t } = useLocale();
-  const router = useRouter();
   const userId = user?.id;
   const userCreatedAt = user?.created_at ?? null;
   const [loading, setLoading] = useState(true);
@@ -58,12 +57,6 @@ export default function StudentProfilePage() {
   const [locFormat, setLocFormat] = useState<LearningFormatPref>("no_preference");
   const [locSaving, setLocSaving] = useState(false);
   const [locMsg, setLocMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (profile?.role === "teacher") {
-      router.replace("/dashboard");
-    }
-  }, [profile?.role, router]);
 
   useEffect(() => {
     if (!userId) return;
@@ -365,6 +358,8 @@ export default function StudentProfilePage() {
           </div>
           <ChevronRight size={18} className="text-slate-600" />
         </Link>
+
+        <BecomeTeacherLink />
 
         <AccountDeletionSection />
 

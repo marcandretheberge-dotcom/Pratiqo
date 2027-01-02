@@ -9,6 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { StudentLearningProject } from "@/components/student/StudentLearningProject";
 import { authDisplayName } from "@/lib/authDisplay";
 import { getSupabaseClient } from "@/lib/supabase";
+import { BecomeTeacherLink } from "@/components/BecomeTeacherLink";
 import { useLocale } from "@/lib/locale-context";
 import { cn } from "@/lib/utils";
 import { CreditsWidget } from "@/components/CreditsWidget";
@@ -765,6 +766,8 @@ export function StudentDashboard() {
           </ul>
         )}
       </section>
+
+      <BecomeTeacherLink />
 
       {studentReschedulePayload ? (
         <RescheduleModal

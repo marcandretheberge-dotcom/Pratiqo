@@ -33,6 +33,8 @@ function isProtectedPath(pathname: string): boolean {
   const protectedRoots = [
     "/admin",
     "/dashboard",
+    "/learn",
+    "/teach",
     "/onboarding",
     "/profile",
     "/messages",

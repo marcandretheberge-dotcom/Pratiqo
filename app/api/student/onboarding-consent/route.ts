@@ -210,6 +210,36 @@ export async function POST(request: Request) {
     return consentSaveFailed("profile_read");
   }
 
+  // Extra learner workspace on an existing teacher account. Never repair,
+  // upsert or overwrite a professional profile through this path.
+  if (body.product === "learn") {
+    if (existingProfile?.role !== "teacher") {
+      return NextResponse.json({ error: "teacher_required" }, { status: 403 });
+    }
+    if (!schemaReady) return consentSchemaNotReady("schema_check");
+    const version = STUDENT_ONBOARDING_CONSENT_VERSION;
+    const digest = createHash("sha256").update("learn:" + version + ":" + user.id).digest("hex");
+    const receiptId = [digest.slice(0, 8), digest.slice(8, 12), "8" + digest.slice(13, 16),
+      "8" + digest.slice(17, 20), digest.slice(20, 32)].join("-");
+    const { error: receiptError } = await admin.from("student_onboarding_consents").upsert({
+      id: receiptId, user_id: user.id, consent_version: version, actor_type: body.actorType,
+      accepted_terms: true, accepted_privacy: true, accepted_learning_data: true,
+      acknowledged_minor_lessons: true, locale: normalizeLocale(body.locale),
+    }, { onConflict: "id", ignoreDuplicates: true });
+    if (receiptError) return consentSaveFailed("consent_insert");
+    const { data: profile, error } = await admin.from("profiles").update({
+      student_onboarding_consent_completed_at: existingProfile.student_onboarding_consent_version === version
+        ? existingProfile.student_onboarding_consent_completed_at || new Date().toISOString()
+        : new Date().toISOString(),
+      student_onboarding_consent_version: version,
+      ...(body.companionType ? { companion_type: body.companionType, companion_chosen: true } : {}),
+    }).eq("id", user.id).eq("role", "teacher")
+      .select("id, companion_type, companion_chosen, student_onboarding_consent_completed_at, student_onboarding_consent_version")
+      .maybeSingle();
+    if (error || !profile) return consentSaveFailed("profile_update");
+    return NextResponse.json({ ok: true, profile });
+  }
+
   if (!existingProfile) {
     const ensured = await ensureAuthProfileForUser(admin, user, {
       intent: "learner",

@@ -434,25 +434,25 @@ export default async function BookingSuccessPage({
       stripe_error: {
         title: dict.bookingErrorStripeTitle,
         message: dict.bookingErrorStripeMessage,
-        href: "/dashboard",
+        href: "/learn",
         cta: dict.dashboard,
       },
       payment_not_paid: {
         title: dict.bookingErrorPaymentPendingTitle,
         message: dict.bookingErrorPaymentPendingMessage,
-        href: "/dashboard",
+        href: "/learn",
         cta: dict.dashboard,
       },
       booking_not_found: {
         title: dict.bookingErrorBookingNotFoundTitle,
         message: dict.bookingErrorBookingNotFoundMessage,
-        href: "/dashboard",
+        href: "/learn",
         cta: dict.dashboard,
       },
       no_session_id: {
         title: dict.bookingErrorIncompleteSessionTitle,
         message: dict.bookingErrorNoSessionBody,
-        href: "/dashboard",
+        href: "/learn",
         cta: dict.dashboard,
       },
     };
@@ -462,7 +462,7 @@ export default async function BookingSuccessPage({
         <ErrorCard
           title={title}
           message={message}
-          href={href ?? "/dashboard"}
+          href={href ?? "/learn"}
           cta={cta}
           sessionId={sessionId}
           dictionary={dict}
@@ -662,7 +662,7 @@ export default async function BookingSuccessPage({
 
           <div className="pt-2 flex flex-col sm:flex-row gap-3">
             <Link
-              href="/dashboard"
+              href="/learn"
               className="inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:opacity-95"
               style={{ backgroundColor: "var(--palette-teal-500)" }}
             >

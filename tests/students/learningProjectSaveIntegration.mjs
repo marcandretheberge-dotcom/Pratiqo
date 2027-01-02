@@ -43,7 +43,7 @@ function loadRoute(file, dependencies) {
         },
         async maybeSingle() {
           assert.ok(["profiles", "student_learning_projects"].includes(table));
-          const expected = table === "profiles" ? "role" : "subject,audience,format,city,completed_at,dismissed_at,updated_at";
+          const expected = table === "profiles" ? "role, companion_chosen, student_onboarding_consent_completed_at, student_onboarding_consent_version" : "subject,audience,format,city,completed_at,dismissed_at,updated_at";
           assert.equal(columns, expected);
           const rows = await result(`SELECT ${expected} FROM ${table} WHERE ${table === "profiles" ? "id" : "user_id"}=$1`, [owner]);
           return { data: rows[0] ?? null, error: null };
@@ -76,7 +76,7 @@ function loadRoute(file, dependencies) {
       CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
         $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       GRANT USAGE ON SCHEMA auth TO authenticated, anon;
-      CREATE TABLE profiles (id uuid PRIMARY KEY, role text, name text, email text, city text,
+      CREATE TABLE profiles (id uuid PRIMARY KEY, companion_chosen boolean, student_onboarding_consent_completed_at timestamptz, student_onboarding_consent_version text, role text, name text, email text, city text,
         created_at timestamptz DEFAULT now(), is_active boolean DEFAULT true,
         deactivated_at timestamptz, deleted_at timestamptz, anonymized_at timestamptz);
       INSERT INTO profiles(id,role,name,email,city) VALUES
@@ -108,6 +108,7 @@ function loadRoute(file, dependencies) {
     const route = loadRoute("app/api/student/learning-project/route.ts", {
       "@/lib/auth/supabaseRouteClient": { getSupabaseForRequest: async () => client },
       "@/lib/studentLearningProject": load(path.resolve("lib/studentLearningProject.ts")),
+      "@/lib/auth/workspaces": load(path.resolve("lib/auth/workspaces.ts")),
     });
     await asUser(1);
     assert.equal((await route.PUT(request(payload))).status, 503, "before 136 the versioned RPC fails closed");

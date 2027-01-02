@@ -18,7 +18,7 @@ type StudentOnboardingConsentGateProps = {
   onBack?: () => void;
   onSuccess?: () => void;
   framed?: boolean;
-  product?: "yo";
+  product?: "yo" | "learn";
 };
 
 export function StudentOnboardingConsentGate({
@@ -110,7 +110,7 @@ export function StudentOnboardingConsentGate({
 
       if (onSuccess) {
         onSuccess();
-      } else {
+      } else if (product !== "learn") {
         router.replace("/dashboard");
       }
     } finally {

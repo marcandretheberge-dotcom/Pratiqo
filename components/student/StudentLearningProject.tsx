@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/components/AuthProvider";
 import { useLocale } from "@/lib/locale-context";
-import { hasStudentOnboardingConsent } from "@/lib/auth/studentOnboardingConsent";
+import { learnerReady } from "@/lib/auth/workspaces";
 import { LearningProjectCard } from "./LearningProjectCard";
 
 /** Content only: never redirects or changes the existing auth/consent gates. */
@@ -21,9 +21,8 @@ export function StudentLearningProject({
     hidden ||
     !user ||
     !profileHydrated ||
-    profile?.role !== "student" ||
-    profile.companion_chosen !== true ||
-    !hasStudentOnboardingConsent(profile)
+    (profile?.role !== "student" && profile?.role !== "teacher") ||
+    !learnerReady(profile)
   )
     return null;
   return (

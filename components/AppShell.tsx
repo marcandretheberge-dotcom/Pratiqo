@@ -15,6 +15,8 @@ import PratiqoLogo from "./PratiqoLogo";
 import { useLocale } from "../lib/locale-context";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { TeacherTopNav } from "./TeacherTopNav";
+import { WorkspaceSwitch } from "./WorkspaceSwitch";
+import { useWorkspaceSide } from "./useWorkspaceSide";
 import { TeacherSidebarNav } from "@/components/teacher/TeacherSidebarNav";
 import { yoLanguageHome } from "@/lib/yo/localize";
 import { YoNavButton } from "@/components/yo/YoNavButton";
@@ -55,8 +57,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, locale } = useLocale();
   const { user, profile } = useAuth();
   const role = profile?.role as Role | undefined;
-  const isTeacher = role === "teacher";
+  const side = useWorkspaceSide(pathname);
+  const learningAsTeacher = role === "teacher" && side === "learn";
+  const isTeacher = role === "teacher" && !learningAsTeacher;
   const isStudent = role === "student" || (!isTeacher && isStudentShellRoute(pathname));
+  const learnerShell = isStudent || learningAsTeacher;
+  const switcher = <WorkspaceSwitch role={role} side={side} />;
+  const lessons = learningAsTeacher ? "/learn" : "/dashboard";
 
   // Keep peer conversations separate. Only the existing nav badge totals
   // the two inboxes. A different account must never inherit the old count.
@@ -126,7 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     | { href: string; label: string }
   > = [
     { href: "/student/search", labelKey: "studentTabFind" },
-    { href: "/dashboard", labelKey: "studentTabLessons" },
+    { href: lessons, labelKey: "studentTabLessons" },
     { href: "/student/progress", labelKey: "studentTabProgress" },
     { href: yoLanguageHome(locale), label: "YoPratiqo" },
     { href: "/cafe", label: "Café des langues" },
@@ -177,6 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           data-testid="teacher-main-shell"
         >
           <TeacherTopNav unreadMessages={unreadMessages} />
+          {switcher}
           <main
             className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-clip px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-6 md:pb-8"
             data-testid="teacher-main-content"
@@ -274,7 +282,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
     >
       {/* Default top bar (non-student, non-teacher: logged-out or unknown role) */}
-      {!isStudent ? (
+      {!learnerShell ? (
         <header className="sticky top-0 z-40 min-h-14 shrink-0 border-b border-[var(--p-border-light)] bg-white flex flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-5">
           <Link href={logoHref} className="flex items-center gap-2 min-w-0" aria-label={t("ariaHome")}>
             <span className="sm:hidden"><PratiqoLogo variant="icon" size="sm" /></span>
@@ -290,7 +298,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
       ) : null}
 
-      {isStudent ? (
+      {learnerShell ? (
         <>
           {/* Student desktop: sticky header + horizontal tabs */}
           <header
@@ -344,7 +352,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div
-              className="hidden md:flex"
+              className="hidden overflow-x-auto md:flex"
               style={{
                 padding: "0 24px",
                 borderTop: "0.5px solid #F1EFE8",
@@ -398,9 +406,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/student/search" className="shrink-0" aria-label={t("ariaHome")}>
               <PratiqoLogo variant="icon" size="sm" />
             </Link>
-            <YoNavButton variant="mobile" className="mx-2" />
+            <YoNavButton variant="mobile" />
             <CafeNavLink />
-            <div className="flex w-full items-center justify-end gap-2.5 min-[420px]:w-auto">
+            <div className="flex items-center justify-end gap-1">
               <Link
                 href="/messages"
                 className={cn(
@@ -418,7 +426,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </span>
                 ) : null}
               </Link>
-              <div className="w-[140px] shrink-0 origin-right sm:scale-100 scale-[0.94]">
+              <div className="shrink-0">
                 <LocaleSwitcher variant="light" compact />
               </div>
             </div>
@@ -426,15 +434,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </>
       ) : null}
 
+      {switcher}
       <div className="flex min-h-0 flex-1">
         <main
           className={cn(
             "min-w-0 flex-1",
-            isStudent && "w-full overflow-y-auto px-4 sm:px-5 pt-4 sm:pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0",
-            !isStudent && "overflow-y-auto px-4 sm:px-5 py-6 pb-8",
+            learnerShell && "w-full overflow-y-auto px-4 sm:px-5 pt-4 sm:pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0",
+            !learnerShell && "overflow-y-auto px-4 sm:px-5 py-6 pb-8",
           )}
           style={
-            isStudent
+            learnerShell
               ? {
                   flex: 1,
                   width: "100%",
@@ -442,7 +451,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               : undefined
           }
         >
-          {isStudent ? (
+          {learnerShell ? (
             <div className="w-full">{children}</div>
           ) : (
             <div className="mx-auto w-full min-w-0 max-w-[960px]">{children}</div>
@@ -451,7 +460,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Student bottom tabs (mobile only) */}
-      {isStudent ? (
+      {learnerShell ? (
         <>
           <style>{`
             .student-bottom-nav {
@@ -476,15 +485,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             paddingBottom: "env(safe-area-inset-bottom)",
           }}
         >
-          {(
-            STUDENT_MOBILE_BOTTOM_NAV
-          ).map((tab) => {
-            const active = isStudentNavActive(pathname, tab.href);
+          {STUDENT_MOBILE_BOTTOM_NAV.map((tab) => {
+            const href = tab.href === "/dashboard" ? lessons : tab.href;
+            const active = isStudentNavActive(pathname, href);
             const text = t(tab.labelKey);
             return (
               <Link
-                key={tab.href}
-                href={tab.href}
+                key={href}
+                href={href}
                 style={{
                   flex: 1,
                   position: "relative",

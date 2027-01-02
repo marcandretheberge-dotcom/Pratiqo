@@ -98,7 +98,7 @@ export default function StudentSearchPage() {
   const { t, locale } = useLocale();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCat, setActiveCat] = useState<string>("All");
-  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [listings, setTeachers] = useState<Teacher[]>([]);
   const [loadingTeachers, setLoadingTeachers] = useState(true);
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
   const [geoLoading, setGeoLoading] = useState(false);
@@ -115,7 +115,9 @@ export default function StudentSearchPage() {
   const [landingLocQuery, setLandingLocQuery] = useState("");
   const [requestedCity, setRequestedCity] = useState<City | null>(null);
   const searchParams = useSearchParams();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const teachers = useMemo(() => user?.id
+    ? listings.filter(teacher => teacher.userId !== user.id) : listings, [listings, user?.id]);
   const [studentPrefs, setStudentPrefs] = useState<StudentLocationPrefs | null>(null);
   const [studentLocation, setStudentLocation] = useState<StudentSavedLocation | null>(null);
   const [locationEditing, setLocationEditing] = useState(false);

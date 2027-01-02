@@ -8,6 +8,7 @@ async function main() {
   process.env.ENABLE_PLANNED_PACKAGE_TEMPORARY_HOLDS = "false";
   process.env.NEXT_PUBLIC_ENABLE_PLANNED_PACKAGE_TEMPORARY_HOLDS = "false";
   const id = "11111111-1111-4111-8111-111111111111";
+  const learner = "22222222-2222-4222-8222-222222222222";
   const teacher = { id, user_id: id, price_per_lesson: 45, teaching_mode: "both", timezone: "America/Toronto", availability: ["Lun Matin"], schedule_mode: "legacy_blocks" };
   const rows: Record<string, unknown[]> = { teachers_public: [teacher], teachers: [teacher] };
   let failure = "";
@@ -22,8 +23,9 @@ async function main() {
   } } as unknown as SupabaseClient;
   const request: ParsedCreateBookingRequest = { teacherId: id, date: "2026-11-02", slotDate: "2026-11-02", time: "9h00", timeSlot: "9h00",
     price: 45, durationMinutes: 60, teachingMode: "person", lessonType: "regular", studentLevel: null, studentAddress: null, learnerProfileId: null, teacherOfferId: null };
-  const check = (patch: Partial<ParsedCreateBookingRequest> = {}) => validateBookingSubmission(admin, id, { ...request, ...patch }, new Date("2026-10-28T12:00:00Z"));
+  const check = (patch: Partial<ParsedCreateBookingRequest> = {}) => validateBookingSubmission(admin, learner, { ...request, ...patch }, new Date("2026-10-28T12:00:00Z"));
   assert.equal((await check()).ok, true); // No Stripe flag required to validate a deferred request.
+  assert.deepEqual(await validateBookingSubmission(admin, id, request, new Date("2026-10-28T12:00:00Z")), { ok: false, status: 400, error: "invalid_teacher" }, "nobody books their own lesson");
   process.env.NEXT_PUBLIC_ENABLE_BOOKING_OFFER_SELECTION = "true";
   rows.teacher_offers = [{ id, teacher_id: id, title: "Lesson", status: "published", published_at: "2026-10-01",
     offer_type: "private_lesson", format: "in_person", price_cents: 6000, currency: "CAD", duration_minutes: 45 }];

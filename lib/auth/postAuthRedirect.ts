@@ -10,6 +10,7 @@ import {
 import { hasTeacherOnboardingIntent } from "@/lib/auth/teacherOnboardingIntent";
 import type { PreAuthOnboardingIntent } from "@/lib/auth/preAuthOnboardingIntent";
 import { hasStudentOnboardingConsent } from "@/lib/auth/studentOnboardingConsent";
+import { learnerReturn } from "@/lib/auth/workspaces";
 
 export type ProfileRole = "student" | "teacher" | "admin";
 
@@ -35,6 +36,11 @@ export function resolvePostAuthRedirect(
   if (role === "admin") {
     return sanitizeAdminRedirectPath(safeNext) ?? "/admin";
   }
+
+  // Teaching never closes the learning side: their lessons, payments and
+  // learner profiles open directly, even while a teaching profile is unfinished.
+  const learning = role === "teacher" ? learnerReturn(profile, safeNext) : null;
+  if (learning) return learning;
 
   if (options?.preAuthIntentConsumed) {
     if (role === "teacher") {

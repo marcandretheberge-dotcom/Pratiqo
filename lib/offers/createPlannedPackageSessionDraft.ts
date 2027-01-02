@@ -135,6 +135,14 @@ export async function createPlannedPackageSessionDraft(args: {
     return { ok: false, status: 409, error: "offer_not_available_for_package_draft" };
   }
 
+  // One account can learn and teach, but never buy its own package.
+  const { data: owner, error: ownerErr } = await admin
+    .from("teachers").select("user_id").eq("id", offer.teacher_id).maybeSingle();
+  if (ownerErr || !owner) return { ok: false, status: 500, error: "draft_creation_failed" };
+  if (owner.user_id === args.studentId) {
+    return { ok: false, status: 400, error: "offer_not_available_for_package_draft" };
+  }
+
   // Drafts can target teacher-owned package offers even while public purchase is blocked.
   // Prefer published packages in controlled preview; also allow draft/paused for teacher testing is out of scope — require published for learner drafts.
   if (offer.status !== "published" || !offer.published_at) {

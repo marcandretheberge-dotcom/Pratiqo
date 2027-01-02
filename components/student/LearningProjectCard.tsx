@@ -44,6 +44,8 @@ const requestProject: LearningProjectTransport = async (
     ...(payload ? { body: JSON.stringify(payload) } : {}),
   });
   if (response.status === 429) throw new Error("rate_limited");
+  // Not open to this account: show nothing, rather than an error or an empty project.
+  if (!payload && response.status === 403) return { project: null, searchHref: null, closed: true };
   if (!response.ok) throw new Error("project_unavailable");
   const result = (await response.json()) as LearningProjectResponse;
   if (!Object.prototype.hasOwnProperty.call(result, "project"))
@@ -210,7 +212,7 @@ export function LearningProjectCard({
     void persist("save");
   }
 
-  if (!data && !loadFailed) return null;
+  if ((!data && !loadFailed) || data?.closed) return null;
   if (loadFailed)
     return (
       <aside

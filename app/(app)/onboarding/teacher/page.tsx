@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, ShieldCheck, UserRound } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { MarketWaitlistCard } from "@/components/MarketWaitlistCard";
@@ -11,6 +11,7 @@ import { isTeacherProfileComplete } from "@/lib/teacherOnboarding";
 import { hasTeacherSetupProgress, resumeTeacherSetupHref } from "@/lib/teachers/guidedSetup";
 import { buildTeacherSignupLoginHref } from "@/lib/auth/teacherOnboardingIntent";
 import { isTeacherMarketSupported } from "@/lib/config/markets";
+import { learnerReady } from "@/lib/auth/workspaces";
 import {
   buildOnboardingRoleChoicePath,
   needsOnboardingRoleChoice,
@@ -21,7 +22,13 @@ const SETUP_DESTINATION = "/teacher/verification?setup=1";
 
 export default function TeacherOnboardingPage() {
   const { user, loading, profile } = useAuth();
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const addingTeaching = usePathname() === "/teach" && profile?.role === "student";
+  const setup = locale === "fr"
+    ? { label: "Espace Enseigner", detail: "Tu gardes le même compte et tes réservations. Ta fiche professionnelle reste privée pendant la configuration. Ton profil Café ne change pas.", submit: "Ajouter mon profil enseignant" }
+    : locale === "es"
+    ? { label: "Espacio docente", detail: "Conservas tu cuenta y tus reservas. Tu perfil docente sigue siendo privado durante la configuración. Tu perfil del Café no cambia.", submit: "Añadir mi perfil docente" }
+    : { label: "Teach workspace", detail: "Keep your account and your bookings. Your teaching profile stays private during setup. Your Café profile won’t change.", submit: "Add my teaching profile" };
   const router = useRouter();
 
   const [displayName, setDisplayName] = useState("");
@@ -153,6 +160,12 @@ export default function TeacherOnboardingPage() {
       const accessToken = session?.access_token;
       if (!accessToken) throw new Error(t("anErrorOccurred"));
 
+      // Only an explicit registration with all six acknowledgements may
+      // enter the existing teacher enrollment flow. Switching never does.
+      if (addingTeaching && (!learnerReady(profile) || session.user.id !== user.id)) {
+        throw new Error(t("anErrorOccurred"));
+      }
+
       const completeRes = await fetch("/api/teacher/onboarding/complete", {
         method: "POST",
         headers: {
@@ -161,6 +174,11 @@ export default function TeacherOnboardingPage() {
         },
         body: JSON.stringify({
           name,
+          ...(addingTeaching ? {
+            addTeaching: true,
+            independentStatusAccepted, taxResponsibilityAccepted,
+            profileAccuracyAccepted, privateProfileAccepted,
+          } : {}),
           tax_status_acknowledged: independentStatusAccepted && taxResponsibilityAccepted,
           no_exclusivity_acknowledged: noExclusivityAccepted,
           no_income_guarantee_acknowledged: noIncomeGuaranteeAccepted,
@@ -188,6 +206,11 @@ export default function TeacherOnboardingPage() {
         throw new Error(code || t("anErrorOccurred"));
       }
 
+      if (addingTeaching) {
+        // Load the authoritative teacher profile, not an optimistic client role.
+        window.location.replace(SETUP_DESTINATION);
+        return;
+      }
       router.replace(SETUP_DESTINATION);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("anErrorOccurred"));
@@ -234,13 +257,13 @@ export default function TeacherOnboardingPage() {
         <div className="border-b border-[rgba(0,0,0,0.06)] bg-[#F3FAF6] px-5 py-5 sm:px-8">
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-teal-700/80">
             <ShieldCheck size={16} aria-hidden />
-            {t("teacherMinimalSetupEyebrow")}
+            {addingTeaching ? setup.label : t("teacherMinimalSetupEyebrow")}
           </p>
           <h1 className="mt-3 text-2xl font-bold text-[var(--p-text)] sm:text-3xl">
             {t("teacherMinimalSetupTitle")}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--p-text-muted)]">
-            {t("teacherMinimalSetupSubtitle")}
+            {addingTeaching ? setup.detail : t("teacherMinimalSetupSubtitle")}
           </p>
         </div>
 
@@ -338,7 +361,7 @@ export default function TeacherOnboardingPage() {
             data-testid="teacher-minimal-submit"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-            {t("teacherMinimalSetupSubmit")}
+            {addingTeaching ? setup.submit : t("teacherMinimalSetupSubmit")}
           </button>
         </div>
       </div>

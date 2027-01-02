@@ -1,5 +1,7 @@
 "use client";
 
+import { learnerReady } from "@/lib/auth/workspaces";
+
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -155,10 +157,10 @@ export default function StudentPaymentsPage() {
   const [nowAtMount] = useState(() => Date.now());
 
   useEffect(() => {
-    if (profile?.role === "teacher") {
+    if (profile?.role === "teacher" && !learnerReady(profile)) {
       router.replace("/dashboard");
     }
-  }, [profile?.role, router]);
+  }, [profile, router]);
 
   useEffect(() => {
     if (!user?.id) {
@@ -349,7 +351,7 @@ export default function StudentPaymentsPage() {
     <main className="min-h-[70dvh] bg-[#F3FAF6] px-4 py-8">
       <div className="mx-auto max-w-4xl space-y-6 pb-10">
         <Link
-          href="/dashboard"
+          href={profile?.role === "teacher" ? "/learn" : "/dashboard"}
           aria-label={t("back")}
           className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#DCEAE3] bg-white px-4 text-sm font-semibold text-[#1D9E75] shadow-sm transition hover:border-[#1D9E75]/35 hover:bg-[#F3FAF6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D9E75] focus-visible:ring-offset-2"
         >
