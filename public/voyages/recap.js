@@ -103,11 +103,14 @@
     const enabled=w=>w?.week===1 && db.week===1 && !w.project &&
       window.yoJourney.validTicket(data,1) && (!data.tickets?.[1] || !!db.log["1-0"]);
     const daySteps=j=>data.semester ? data.semester[0]?.[j] : data.sessions?.[j];
-    // Keep scheduled prompts from older devices on their original answer.
-    // The replacement vocabulary is scheduled separately by introducePhrase.
-    const originalSteps=(n,j)=>n===1 ? daySteps(j)?.map(step=>
-      step.legacyReview ? {kind:"type",keys:[step.legacyReview]} : step) : null;
-    const history=j=>collect(city,daySteps(j),db.log["1-"+j]);
+    const originalSteps=(n,j)=>n===1 ? daySteps(j) : null;
+    const history=j=>{
+      const record=db.log["1-"+j], steps=daySteps(j);
+      // Only the new short and extended lessons used the vocabulary variant.
+      // Scheduled reminders from the original edition still use originalSteps.
+      return collect(city,typeof record?.extended==="boolean"
+        ? steps?.map(step=>step.vocabularyTask || step) : steps,record);
+    };
     const tally=n=>n===1?"1 réponse à revoir":n+" réponses à revoir";
     const french=new Set(["Sous les portiques","Bien, merci.","Montréal","Musée Morandi","De répéter.",
       "Au musée Morandi","Piste 2","À la porte du palais","Musée Torres García","dernière"]);

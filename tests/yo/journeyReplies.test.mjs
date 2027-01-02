@@ -301,6 +301,24 @@ test("first exchanges in both journeys", async t => {
       assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).seals, key), {});
     });
 
+    if (es) await t.test("a missed door exercise replays the word and never schedules the old two-part prompt", async t => {
+      const { page, act, tile } = await open(t, 8);
+      await act("hint");
+      await tile("la");
+      await tile("puerta");
+      await act("check");
+      await act("next");
+      const answer = page.locator(".recap-item strong");
+      assert.equal(await answer.innerText(), "la puerta");
+      const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+      assert.equal(saved.cards["la puerta"].box, 0);
+      assert.equal(saved.reminders?.["1-0-8"], undefined);
+      await page.reload();
+      await act("book");
+      await act("recap:0");
+      assert.equal(await answer.innerText(), "la puerta");
+    });
+
     if (es) await t.test("an imported position lets Leo resume the extended route without losing the draft", async t => {
       const { page, act } = await open(t, 8);
       await act("exit");
@@ -323,7 +341,7 @@ test("first exchanges in both journeys", async t => {
     await t.test(city + " can finish with taps, including the two messages", async t => {
       const { page, tile, act } = await open(t, 0);
       if (es) await act("leo-extended");
-      const steps = await page.evaluate(() => window.weekData.sessions[0]);
+      const steps = await page.evaluate(() => window.weekData.sessions[0].map(s => s.vocabularyTask || s));
       for (const step of steps) {
         assert.equal(await page.locator(".stage .q").innerText().then(x => x.replaceAll("\u00a0", " ")), step.q);
         assert.equal(await page.locator("textarea:visible").count(), 0);

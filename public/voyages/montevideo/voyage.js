@@ -46,7 +46,9 @@ function solution(s,a){
 function session(data,week,day){
   const steps=data.semester ? data.semester[week-1]?.[day] : week===1 && data.sessions[day];
   if(!Array.isArray(steps)||!steps.length)throw Error('Séance indisponible');
-  return steps;
+  // Keep the original keys in weekData for older app review IDs. The lesson
+  // practices the new word and schedules it under its own vocabulary ID.
+  return steps.map(step=>step.vocabularyTask || step);
 }
 function printWeek(){return group('À imprimer',journey.docs(w))}
 function languageLink(){
