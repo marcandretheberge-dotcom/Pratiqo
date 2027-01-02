@@ -319,7 +319,8 @@ export function BookingModal({
       typeof lat !== "number" ||
       typeof lng !== "number" ||
       !Number.isFinite(lat) ||
-      !Number.isFinite(lng)
+      !Number.isFinite(lng) ||
+      (lat === 0 && lng === 0)
     ) {
       return null;
     }

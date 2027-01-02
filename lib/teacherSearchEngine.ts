@@ -1,6 +1,6 @@
 import type { Teacher } from "@/types";
 import { haversineDistance } from "@/lib/geo";
-import { getBestMatchingTeachingZone } from "@/lib/teacherTeachingZones";
+import { getBestMatchingTeachingZone, getTeacherMapCoords } from "@/lib/teacherTeachingZones";
 import { teacherMatchesExploreCategory, teacherMatchesExploreSearch } from "@/lib/teacherDisciplines";
 import type { TeacherSearchCriteria, TeacherSearchFormat } from "@/lib/teacherSearchCriteria";
 import { teacherStudentPrefScore } from "@/lib/studentLocationSearch";
@@ -121,10 +121,9 @@ export function buildTeacherSearchRows(
   const { geo, locationText = null } = opts;
   return teachers.map((tt) => {
     const match = getBestMatchingTeachingZone(tt, { geo, locationText });
-    const fallbackDistanceKm =
-      geo && typeof tt.location?.lat === "number" && typeof tt.location?.lng === "number"
-        ? haversineDistance(geo.lat, geo.lng, tt.location.lat, tt.location.lng)
-        : null;
+    // Teachers without a map point carry 0,0; getTeacherMapCoords returns null for them.
+    const coords = getTeacherMapCoords(tt);
+    const fallbackDistanceKm = geo && coords ? haversineDistance(geo.lat, geo.lng, coords.lat, coords.lng) : null;
     const distanceKm = match.distanceKm ?? fallbackDistanceKm;
     const teacher = match.zone ? { ...tt, matchedTeachingZone: match.zone, distance: distanceKm ?? tt.distance } : tt;
     return {
@@ -200,8 +199,9 @@ export function sortRows(
     const bookability = compareTeacherBookability(a.teacher, b.teacher);
     if (bookability !== 0) return bookability;
     if (mode === "nearest") {
-      if (!onlineSearch && a.distanceKm != null && b.distanceKm != null && a.distanceKm !== b.distanceKm) {
-        return a.distanceKm - b.distanceKm;
+      if (!onlineSearch && a.distanceKm !== b.distanceKm) {
+        // Unknown distances stay after known ones.
+        return (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity);
       }
       // Distance ties (or missing): fall through to weighted trust/quality.
       const quality = weightedCompare(a, b);

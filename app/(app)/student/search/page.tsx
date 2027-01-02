@@ -40,6 +40,7 @@ import {
 } from "@/lib/studentLocation";
 import { applyRadiusFilter, buildTeacherSearchRows, filterTeacherPool, sortRows } from "../../../../lib/teacherSearchEngine";
 import { attachPublicTeachingZones, getTeacherMapCoords } from "@/lib/teacherTeachingZones";
+import { withCityCentre } from "@/lib/teachers/cityLocation";
 import { parseGooglePlace } from "../../../../lib/googleAddressParser";
 import { TeacherSearchAdvancedPanel, type AdvancedFilterValues } from "../../../../components/TeacherSearchAdvancedPanel";
 import type { TeacherSearchFormat } from "../../../../lib/teacherSearchCriteria";
@@ -329,7 +330,7 @@ export default function StudentSearchPage() {
       const mapped = data
         .filter((r) => isLaunchEligibleTeacherRow(r as TeacherRow))
         .map((r) => teacherRowToTeacher(r as TeacherRow));
-      const mappedWithZones = await attachPublicTeachingZones(supabase, mapped);
+      const mappedWithZones = (await attachPublicTeachingZones(supabase, mapped)).map(withCityCentre);
       const discMap = await fetchTeacherDisciplinesMap(
         supabase,
         mappedWithZones.map((x) => x.id),

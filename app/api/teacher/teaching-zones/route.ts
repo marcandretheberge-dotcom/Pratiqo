@@ -3,6 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { mapTeacherTeachingZoneRow, TEACHING_ZONE_KINDS, type TeacherTeachingZonePublicRow } from "@/lib/teacherTeachingZones";
+import { blurCoordinates } from "@/lib/maps";
+import { cityCentre } from "@/lib/teachers/cityLocation";
 
 export const runtime = "nodejs";
 
@@ -98,13 +100,19 @@ function normalizeZones(zones: z.infer<typeof zoneSchema>[]) {
     return { error: "multiple_primary_zones" as const, zones: [] };
   }
   const firstActiveIndex = zones.findIndex((zone) => zone.isActive !== false);
+  // The zone form only asks for a town, so pin it within 1 km of the town's centre.
+  const points = zones.map((zone) => {
+    if (typeof zone.lat === "number" && typeof zone.lng === "number") return { lat: zone.lat, lng: zone.lng };
+    const centre = zone.countryCode === "CA" ? cityCentre(zone.city, zone.region) : null;
+    return centre && blurCoordinates(centre.lat, centre.lng, 1);
+  });
   const normalized = zones.map((zone, index) => ({
     label_public: zone.labelPublic,
     city: zone.city,
     region: zone.region?.trim() || null,
     country_code: zone.countryCode,
-    lat_public: zone.lat ?? null,
-    lng_public: zone.lng ?? null,
+    lat_public: points[index]?.lat ?? null,
+    lng_public: points[index]?.lng ?? null,
     radius_km: zone.radiusKm,
     zone_kind: zone.zoneKind,
     is_primary: zone.isActive !== false && (zone.isPrimary || (primaryCount === 0 && index === firstActiveIndex)),
