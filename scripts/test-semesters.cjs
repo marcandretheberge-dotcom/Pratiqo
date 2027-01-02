@@ -51,7 +51,10 @@ async function complete(n) {
       for(let k=0;k<60&&!find(".stage");k++)await new Promise(resolve=>setTimeout(resolve,10));
     }
     if(n===1&&!j)act('mute');
-    for(const [index,s] of a.entries()){
+    // Cover every authored item, including the optional extended path.
+    if(find('[data-act="leo-extended"]'))act('leo-extended');
+    for(const [index,original] of a.entries()){
+      const s=original.vocabularyTask || original;
       if(document.documentElement.scrollWidth>innerWidth+1)fail("overflow "+index);
       if(s.scene&&!find('.voices span'))fail('scene '+s.scene);
       if(s.learn)act('hide');

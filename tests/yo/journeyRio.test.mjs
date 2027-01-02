@@ -41,14 +41,28 @@ test("Río de la Plata opens from Montevideo and free practice leaves the visit 
     });
   }, hash);
   await page.locator('a[data-week="1"]').click();
+  const role = /Tu joues Leo.*Mexique/;
+  assert.match(await page.locator("main [data-role]").innerText(), role);
+  const intro = page.locator(".session").first();
+  assert.deepEqual(await intro.locator("dt, dd").allTextContents(),
+    ["Hola", "Bonjour", "me llamo", "je m’appelle", "soy de", "je viens de"]);
+  assert.ok(await intro.evaluate(el => el.querySelector("dl").getBoundingClientRect().bottom <=
+    el.querySelector("button").getBoundingClientRect().top));
   await page.locator('[data-play="0"]').click();
   const dialog = page.locator("dialog[open]");
   assert.equal(await dialog.locator("input,textarea").count(), 0);
-  for (const text of ["Hola,", "me llamo", "Ana.", "¿Y vos?"]) {
+  assert.match(await dialog.locator("[data-role]").innerText(), role);
+  for (const text of ["Hola,", "me llamo", "Leo.", "Soy de", "México."]) {
     await dialog.getByText(text, { exact: true }).click();
   }
   await dialog.locator("[data-check]").click();
-  assert.match(await dialog.locator("[data-result]").innerText(), /Hola, me llamo Ana\. ¿Y vos\?/);
+  assert.equal(await dialog.locator("[data-result]").innerText(), "Hola, me llamo Leo. Soy de México.");
+  await dialog.locator("[data-next]").click();
+  assert.match(await dialog.locator("[data-role]").innerText(), role);
+  await dialog.locator("[data-close]").click();
+  await page.locator('[data-play="3"]').click();
+  assert.match(await dialog.locator("[data-role]").innerText(), role);
+  assert.match(await dialog.locator("#prompt").innerText(), /Je viens du Mexique/);
   await dialog.locator("[data-close]").click();
 
   for (let i = 1; i <= 16; i++) {
@@ -79,6 +93,11 @@ test("16 weeks cover 80 prompts, 36 existing lessons and all 500 word IDs exactl
   }
   const words = window.yoPracticeData.topics.flatMap(t => t.pairs);
   const { weeks, grammar } = window.rioProgramme;
+  const { scene } = window.yoPracticeData;
+  assert.match(scene.goal, /Tu joues Leo.*Mexique/);
+  assert.ok(scene.turns.some(t => t.other === "Me llamo Ana. Soy de Canadá."));
+  assert.ok(scene.turns.every(t => !/Ana|Canadá/.test(t.you)));
+  assert.equal(new Set(scene.turns.map(t => t.you)).size, scene.turns.length);
   assert.equal(weeks.length, 16);
   assert.equal(words.length, 500);
   const ids = [];

@@ -148,6 +148,18 @@ button,input,textarea{touch-action:manipulation}
 @media(max-width:360px){.half{gap:6px}.second{padding-inline:6px;font-size:15px}.tag{font-size:14px}.stage{gap:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+.leo-card,.leo-role{display:flex;align-items:center;gap:10px;color:var(--deep);background:var(--sea);border-radius:12px}
+.leo-card{padding:14px}.leo-card>span{font-size:32px}
+.leo-role{align-self:flex-start;padding:5px 12px;font-size:15px;font-weight:700}
+.leo-start h2{font-size:24px;line-height:1.12}
+.leo-words>*{display:grid;grid-template-columns:1fr 1fr 24px;align-items:center;gap:6px;width:100%;padding-block:10px;border-bottom:1px solid var(--line);text-align:left;min-height:48px}
+.leo-words [lang]{font-weight:750;color:var(--deep)}
+.leo-words span+span{font-weight:450}
+.leo-words svg{color:var(--deep)}
+.leo-start #audioHint:empty{display:none}
+.leo-scene .k{font-size:12px}
+.leo-scene .q{font-size:clamp(24px,6.8vw,30px)}
+@media(max-height:740px){.leo-start,.leo-scene{gap:10px;padding-block:12px}.leo-card{padding:10px}.leo-words>*{font-size:15px;padding-block:6px}.leo-scene .postcard{height:92px}.leo-scene .choice{min-height:46px;padding-block:9px}}
 </style>
 <link rel="stylesheet" href="../journey.css">
 <link rel="stylesheet" href="../visit.css">

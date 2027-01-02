@@ -213,6 +213,21 @@ for (const [city, destination] of Object.entries(cities)) {
   });
 }
 
+test("the earlier Leo review stays separate from the new door vocabulary", async () => {
+  const server = endpoint(), deck = server.deck(alice, "uy");
+  const id = "p1-0-8-0", seed = fresh();
+  deck.set(id, [1, 1, NOW]);
+  seed.cards["la puerta"] = { box: 0, fr: "la porte", due: NOW + DAY };
+  const web = await open(server, "montevideo", { seed });
+  web.click("review");
+  assert.ok(!web.html().includes('class="voice"'));
+  web.pick("Me llamo Leo. Estoy en la puerta.");
+  await web.flush();
+  assert.deepEqual(deck.get(id), [2, 2, NOW + 7 * DAY]);
+  assert.deepEqual(web.state().cards["la puerta"], seed.cards["la puerta"]);
+  assert.deepEqual(web.state().log, {});
+});
+
 test("server revisions settle a stale offline edit and a lost acknowledgement without a duplicate advance", async () => {
   const server = endpoint(), deck = server.deck(alice, "it");
   deck.set("v1", [4, 1, NOW]);

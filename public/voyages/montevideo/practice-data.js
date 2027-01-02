@@ -542,32 +542,32 @@ window.yoPracticeData={
     ]}
   ],
   "scene":{
-    "goal": "Tu joues Ana. Présente-toi au groupe et aide une personne à comprendre ton nom et ton pays.",
+    "goal": "Tu joues Leo. Tu viens du Mexique. Tu fais connaissance avec Ana, du Canada.",
     "turns": [
       {
         "other": "Hola, buen día.",
         "you": "Hola, buen día.",
-        "hint": "Salue le groupe de la même façon."
+        "hint": "Salue Ana à ton tour."
       },
       {
-        "other": "¿Y vos, cómo te llamás?",
-        "you": "Me llamo Ana. Soy de Canadá.",
-        "hint": "Tu t’appelles Ana et tu viens du Canada."
+        "other": "Me llamo Ana. Soy de Canadá.",
+        "you": "¿Y vos, dónde vivís?",
+        "hint": "Ana te dit d’où elle vient. Demande-lui où elle habite."
       },
       {
-        "other": "¿Podés hablar un poco más despacio?",
-        "you": "Me llamo Ana. Soy de Canadá.",
-        "hint": "Redis ton prénom et ton pays plus lentement."
+        "other": "En el centro",
+        "you": "¿Tenés tiempo mañana?",
+        "hint": "Ana habite au centre-ville. Demande-lui si elle a du temps demain."
       }
     ],
     "checks": [
       [
         {
           "meaning": "J’habite à Montevideo.",
-          "cue": "À la radio étudiante, on te demande où tu habites. Tu viens du Canada et tu vis maintenant à Montevideo.",
+          "cue": "Tu joues Leo. Tu viens du Mexique et tu vis à Montevideo. À la radio étudiante, on te demande où tu habites.",
           "options": [
             "Vivo en Montevideo.",
-            "Soy de Canadá.",
+            "Soy de México.",
             "Estoy en la puerta del Palacio Salvo."
           ],
           "why": "« Vivo en » indique où tu habites. « Soy de » donne ton origine et « estoy en » ta position actuelle."

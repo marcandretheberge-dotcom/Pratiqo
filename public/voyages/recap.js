@@ -44,8 +44,9 @@
       "Hola, me llamo Leo.": ["Saluer et se présenter", "Tu joues Leo. Salue Ana et donne ton prénom.", "Hola, te llamás Leo.", "Hola, se llama Leo."],
       "2": ["Repérer une position", "Écoute les trois pistes. Laquelle indique où la personne attend ?", "Piste 1", "Piste 3", "Piste 2"],
       "Ana, ¿sos de Canadá?": ["Vérifier une origine", "Tu parles à Ana avec « vos ». Demande-lui si elle vient du Canada.", "Ana, ¿estás en Canadá?", "Ana, ¿vivís en Canadá?"],
-      "Me llamo Leo.": ["Redonner son prénom", "Ana te demande de ralentir. Tu joues Leo. Redonne ton prénom.", "Te llamás Leo.", "Se llama Leo."],
+      "Me llamo Leo.": ["Donner son prénom", "Tu joues Leo. Ana te demande ton prénom.", "Te llamás Leo.", "Se llama Leo."],
       "Soy de México.": ["Dire d’où l’on vient", "Ton pays d’origine est le Mexique. Comment le dis-tu ?", "Estoy en México.", "Voy a México."],
+      "la puerta": ["Repérer le lieu", "Écoute Yoppo. Quel lieu donne-t-il pour le rendez-vous ?", "la plaza", "la torre"],
       "Me llamo Leo. Estoy en la puerta.": ["Donner deux renseignements", "Tu joues Leo. Donne ton prénom et précise que tu es à la porte.", "Me llamo Leo. Estoy en la plaza.", "Me llamo Leo. Voy a la puerta."],
       "À la porte du palais": ["Trouver le rendez-vous", "On te dit « Estoy en la puerta del palacio ». Où est le rendez-vous ?", "Au centre de la place", "À la porte du musée"],
       "¿Dónde estás?": ["Demander une position", "Tu cherches Ana. Demande-lui où elle est en ce moment.", "¿Dónde vivís?", "¿De dónde sos?"],
@@ -103,7 +104,13 @@
       window.yoJourney.validTicket(data,1) && (!data.tickets?.[1] || !!db.log["1-0"]);
     const daySteps=j=>data.semester ? data.semester[0]?.[j] : data.sessions?.[j];
     const originalSteps=(n,j)=>n===1 ? daySteps(j) : null;
-    const history=j=>collect(city,daySteps(j),db.log["1-"+j]);
+    const history=j=>{
+      const record=db.log["1-"+j], steps=daySteps(j);
+      // Only the new short and extended lessons used the vocabulary variant.
+      // Scheduled reminders from the original edition still use originalSteps.
+      return collect(city,typeof record?.extended==="boolean"
+        ? steps?.map(step=>step.vocabularyTask || step) : steps,record);
+    };
     const tally=n=>n===1?"1 réponse à revoir":n+" réponses à revoir";
     const french=new Set(["Sous les portiques","Bien, merci.","Montréal","Musée Morandi","De répéter.",
       "Au musée Morandi","Piste 2","À la porte du palais","Musée Torres García","dernière"]);

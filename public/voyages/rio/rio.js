@@ -73,21 +73,26 @@
   function itinerary(n) {
     const w = weeks[n-1];
     const city = cities[Math.floor((n-1)/4)];
+    const rows = w.sessions.map(sessionRow);
+    const warmup = n === 1 ? rows.shift() : "";
     const review = w.reviews.map((text,i) =>
       `<p><b>J${[7,14,30][i]} · </b>${escape(text)}</p>`).join("");
     main.innerHTML = `<a class="crumb" href="#parcours">‹ Toutes les semaines</a>
       <div class="k">${city} · Semaine ${n} sur 16</div>
-      <h1>${escape(w.place)}</h1><h2>${escape(w.title)}</h2><p>${escape(w.goal)}</p>
+      <h1>${escape(w.place)}</h1><h2>${escape(w.title)}</h2>
+      ${w.role ? `<p><strong data-role>${escape(w.role)}</strong></p>` : ""}
+      <p>${escape(w.goal)}</p>
+      ${warmup}
       ${n === 1 ? '<a class="primary" href="'+trip+'">Accéder aux séances avec audio →</a>' : ""}
       <aside><strong>${w.extra ? "Grammaire" : "À réutiliser"}</strong><p>${escape(w.rule)}</p></aside>
       <div class="line"><h2>Pratique libre</h2>${w.extra ? `<a href="#lexique-${n}">Mots de l’escale</a>` : ""}</div>
       <p class="sub">Ces jeux ne modifient pas ton passeport.${w.extra ? " Les liens de leçon suivent ta progression dans Espagnol du quotidien." : ""}</p>
-      ${w.sessions.map(sessionRow).join("")}
+      ${rows.join("")}
       <details><summary>Objectif et idées de révision</summary><p>${escape(w.mission)}</p>${review}</details>
       <div class="line"><a href="${n===1?"#parcours":"#s"+(n-1)}">‹ ${n===1?"Parcours":"Semaine "+(n-1)}</a>
         <a href="${n===16?"#parcours":"#s"+(n+1)}">${n===16?"Parcours":"Semaine "+(n+1)} ›</a></div>`;
     for (const button of main.querySelectorAll("[data-play]")) {
-      button.onclick = () => play(w.sessions, Number(button.dataset.play));
+      button.onclick = () => play(w, Number(button.dataset.play));
     }
   }
 
@@ -101,15 +106,18 @@
     return order;
   }
 
-  function play(sessions, index) {
-    const { tiles, fr } = sessions[index];
+  function play(week, index) {
+    const { tiles, fr } = week.sessions[index];
+    const role = week.role ? `<p id="speaker" data-role><strong>${escape(week.role)}</strong></p>` : "";
+    if (role) dialog.setAttribute("aria-describedby", "speaker");
+    else dialog.removeAttribute("aria-describedby");
     const bank = shuffled(tiles);
     // Choose by position, not spelling. Some sentences repeat a word.
     const chosen = [];
     const model = tiles.join(" ");
     dialog.innerHTML = `<div class="line"><p class="k">Phrase ${index+1} sur 5</p>
       <button data-close aria-label="Fermer">×</button></div>
-      <h2 id="prompt">${escape(fr)}</h2>
+      ${role}<h2 id="prompt">${escape(fr)}</h2>
       <p class="sub">Retrouve la phrase modèle en touchant les mots dans l’ordre.</p>
       <div class="answer" lang="es" aria-live="polite"></div>
       <div class="bank" lang="es">${bank.map((word,i) => `<button data-tile="${i}">${escape(word)}</button>`).join("")}</div>
@@ -141,12 +149,12 @@
         result.textContent = mismatch > 0 ? "Bon début ! Reprends à partir d’ici." : "Essaie un autre début.";
         return;
       }
-      dialog.innerHTML = `<p class="k">¡Muy bien!</p><h2 id="prompt" data-result lang="es">${escape(model)}</h2>
+      dialog.innerHTML = `<p class="k">¡Muy bien!</p>${role}<h2 id="prompt" data-result lang="es">${escape(model)}</h2>
         <p>${escape(fr)}</p>
         ${index < 4 ? '<button class="primary" data-next>Phrase suivante →</button>' : ""}
         <button data-close>Retour à la semaine</button>`;
       $("[data-close]").onclick = () => dialog.close();
-      if ($("[data-next]")) $("[data-next]").onclick = () => play(sessions, index+1);
+      if ($("[data-next]")) $("[data-next]").onclick = () => play(week, index+1);
       dialog.querySelector("button").focus();
     };
     draw();
