@@ -51,6 +51,8 @@ async function complete(n) {
       for(let k=0;k<60&&!find(".stage");k++)await new Promise(resolve=>setTimeout(resolve,10));
     }
     if(n===1&&!j)act('mute');
+    // Cover every authored item, including the optional extended path.
+    if(find('[data-act="leo-extended"]'))act('leo-extended');
     for(const [index,s] of a.entries()){
       if(document.documentElement.scrollWidth>innerWidth+1)fail("overflow "+index);
       if(s.scene&&!find('.voices span'))fail('scene '+s.scene);

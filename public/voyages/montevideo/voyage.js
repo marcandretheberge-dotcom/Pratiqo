@@ -367,11 +367,41 @@ function sources(s,open=false){
 function shuffle(arr){
   const v=arr.slice();for(let n=v.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[v[n],v[j]]=[v[j],v[n]]}return v;
 }
-function begin(j){
+// The role comes before any autoplay or graded choice. These expressions
+// are a reference, so opening or replaying them records no hint or result.
+let route=null;
+function welcomeLeo(){
+  mode='welcome';
+  const expressions=[
+    ["Hola, buen día.","Bonjour"],
+    ["Me llamo…","Je m’appelle…"],
+    ["Soy de…","Je viens de…"],
+    ["la puerta","la porte"]
+  ];
+  const cards=expressions.map(([es,fr])=>{
+    const n=track(es);
+    const words='<span lang="es-UY">'+esc(es)+'</span><span>'+esc(fr)+'</span>';
+    return n<0?'<div>'+words+'</div>':B("play:"+n,words+I("Volume2"),"","Écouter "+es+" · "+fr);
+  }).join("");
+  frame('<header class="focus">'+B("exit",I("X"),"","Retour au voyage")+
+    '<b>Palacio Salvo · Séance 1</b>'+B("mute",I(db.muted?"Play":"Volume2"),"chip",db.muted?"Activer la lecture automatique":"Désactiver la lecture automatique")+'</header>'+
+    '<main class="stage leo-start">'+p("Ton rôle pour toute la séance","k")+
+    '<div class="leo-card"><span aria-hidden="true">🇲🇽</span><div><h1>Tu joues Leo.</h1>'+p("Tu viens du Mexique.")+'</div></div>'+
+    '<h2>4 expressions pour commencer</h2><div class="leo-words">'+cards+'</div>'+
+    '<span id="audioHint" role="status"></span>'+lead("leo-start","Jouer les 5 échanges")+
+    B("leo-extended","Entraînement complet · 11 activités","link")+'</main>');
+}
+function begin(j,extended=false){
   day=j;mode='lesson';steps=session(D,w.week,j);
   const id=dayKey(w.week,j);replay=!!db.log[id]?.done;
   log=replay?empty():(db.log[id]??=empty());save();
-  if(log.i===steps.length)endDay();else show();
+  if(extended && steps[0].core && log.i)log.extended=true;
+  route=journey.coreRoute?.(steps,log);
+  if(log.i===steps.length)return endDay();
+  if(day===0 && w.week===1 && !log.i && steps[0].core)return welcomeLeo();
+  // A learner already in one of the optional exercises keeps that route.
+  if(steps[0].core){log.extended=!route;save()}
+  show();
 }
 function reviewList(tasks,type='review'){
   if(!tasks.length){home();return}
@@ -388,6 +418,7 @@ function exit(){
   save();home();
 }
 function header(i,n){
+  if(mode==='lesson' && route){i=route.indexOf(i-1)+1;n=route.length}
   return '<header class="focus">'+B('exit',I('X'),'','Retour au voyage')+
     '<div class="meter"><div class="line"><span class="small">'+esc(mode==='lesson'?w.endonym+' · Séance '+(day+1):mode==='quiz'?'Défi culturel':'Révision')+'</span><small>'+i+' / '+n+'</small></div><progress max="'+n+'" value="'+i+'"></progress></div>'+
     B('mute',I(db.muted?'Play':'Volume2'),'chip',db.muted?'Activer la lecture automatique':'Désactiver la lecture automatique')+'</header>';
@@ -424,7 +455,9 @@ function show(){
   if(studyFirst){
     middle=p(s.lesson,'muted')+it(s.keys[0])+player(s.keys[0])+'<h1 class="q">'+esc(s.q)+'</h1>'+p('Dis-le à voix haute. Essaie ensuite de le retrouver sans le texte.');bottom=lead('hide','À moi de le dire');
   }
-  frame(header(ix+1,steps.length)+'<main class="stage"><span class="k">'+esc(s.label)+'</span>'+middle+'<span id="audioHint" role="status" class="small"></span></main><footer>'+bottom+'</footer>');
+  const leo=mode==="lesson" && w.week===1 && (day===0 || day===1);
+  const who=leo?'<div class="leo-role"><span aria-hidden="true">🇲🇽</span> Tu joues Leo · Mexique</div>':"";
+  frame(header(ix+1,steps.length)+'<main class="stage'+(leo?' leo-scene':'')+'">'+who+'<span class="k">'+esc(s.label)+'</span>'+middle+'<span id="audioHint" role="status" class="small"></span></main><footer>'+bottom+'</footer>');
 
   if(mode==='lesson')document.querySelectorAll('main details:not([open])').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&d.isConnected&&!auto&&!s.identify&&s.kind!=='note'){log.help[ix]=true;save()}}));
   const area=$('textarea');
@@ -504,7 +537,12 @@ function answer(val,el){
   else if(ok)timer=setTimeout(nextStep,s.feedback?2500:1150);
 }
 function nextStep(){
-  stop();auto=false;hold=false;log.i++;save();
+  stop();auto=false;hold=false;
+  if(mode==="lesson" && route) {
+    // Advance only the cursor. No synthetic answers, notes or review credit.
+    log.i=route[route.indexOf(log.i)+1] ?? steps.length;
+  } else log.i++;
+  save();
   if(log.i<steps.length)show();
   else if(mode==='lesson')endDay();
   else if(mode==='repair')finishPage();
@@ -531,7 +569,7 @@ function finishPage(){
   if(last&&w.project&&!db.seals[w.week])return seal();
   const d=w.days[day],k=d.facts?.[0],culture=w.culture?.[k];
   frame('<main class="stack pad">'+p(w.city+' · '+done(w)+'/5 séances','k')+'<h1>'+esc(d.name||d.title)+'</h1>'+
-    p(replay?'Révision terminée. Tes messages d’origine sont conservés.':'Séance terminée. Tes messages sont dans le Carnet.')+(culture?photo(w)+fact(w,k):'')+
+    p(replay?'Révision terminée. Ta progression est conservée.':Object.keys(log.notes).length?'Séance terminée. Tes messages sont dans le Carnet.':'Séance terminée !')+(culture?photo(w)+fact(w,k):'')+
     (w.sound&&(w.soundDay??0)===day?group('À prononcer',p(w.sound[0])+w.sound.slice(1).map(id=>player(clips[id].text,clips[id].text)).join(''),true):'')+
     (last?line('duo','MessageCircle','Une rencontre en duo','Pour deux personnes, sans note automatique'):'')+B('home','Retour au voyage','link')+'</main><footer>'+
     lead(last?(w.project?'home':'culture'):'start:'+next(w),last?(w.project?'Voir le projet':'La visite et le défi'):'Séance suivante')+'</footer>');
@@ -575,6 +613,12 @@ document.addEventListener('click',event=>{
   }
   if(cmd==='exit'){exit();return}
   if(cmd==='home'){home();return}
+  if(mode==='welcome'){
+    if(cmd!=='leo-start' && cmd!=='leo-extended')return;
+    if(cmd==='leo-extended'){log.extended=true;route=null}
+    else {log.extended=false;route=journey.coreRoute?.(steps,log)}
+    mode='lesson';save();show();return;
+  }
 
 
   if(cmd==='writing'&&weeks[n-1]&&done(weeks[n-1])){db.week=n;save();home();notes();return}

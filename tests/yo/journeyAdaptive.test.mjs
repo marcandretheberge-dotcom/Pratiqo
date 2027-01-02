@@ -143,6 +143,7 @@ for (const city of ["bologne", "montevideo"]) {
   test(city + " an unfinished attempt saves a mistake without starting the review clock", () => {
     const a = open(city, { ...pending(city), log: {} });
     a.click("start:0");
+    if (city === "montevideo") a.click("leo-start");
     const firstStep = a.data.sessions[0][0];
     a.click("pick:" + firstStep.choices.findIndex(c => !firstStep.keys.includes(c)));
     a.click("exit");

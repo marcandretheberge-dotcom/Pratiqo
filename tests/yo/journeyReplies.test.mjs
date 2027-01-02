@@ -130,7 +130,7 @@ test("first exchanges in both journeys", async t => {
       await act("vocabulary");
       await step("challenge");
       await step("start");
-      await page.locator(".practice .choice").getByText(es ? "Soy de Canadá." : "Come stai?", {exact:true}).click();
+      await page.locator(".practice .choice").getByText(es ? "Soy de México." : "Come stai?", {exact:true}).click();
       await page.reload();
       await act("vocabulary");
       await step("challenge");
@@ -148,6 +148,7 @@ test("first exchanges in both journeys", async t => {
     await t.test(city + " postcard, audio and passport resume the same activity", async t => {
       const { page, act } = await open(t, 0, 320);
       await page.setViewportSize({ width: 320, height: 568 });
+      if (es) await act("leo-start");
       await page.locator(".options").getByText(es ? "Ana" : "Nina", { exact: true }).click();
       await act("next");
       const question = await page.locator(".stage .q").innerText();
@@ -248,8 +249,80 @@ test("first exchanges in both journeys", async t => {
       assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).seals, key), {});
     });
 
+    if (es) await t.test("Leo learns words first, answers one question at a time and resumes at the right exchange", async t => {
+      const { page, tile, act, enter } = await open(t, 0, 320);
+      const text = () => page.locator("main").innerText();
+      const row = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)).log["1-0"], key);
+      assert.match(await text(), /Tu joues Leo/);
+      assert.match(await text(), /Tu viens du Mexique/);
+      assert.match(await text(), /Je m’appelle/);
+      assert.match(await text(), /Je viens de/);
+      assert.match(await text(), /la porte/);
+      assert.equal(await page.locator(".options, .bank, textarea").count(), 0);
+      assert.equal(await page.locator("audio").getAttribute("src"), null);
+      const track = async phrase => {
+        const expected = await page.evaluate(q => window.weekData.audio[q], phrase);
+        assert.equal(await page.locator("main .voice").getAttribute("data-track"), String(expected));
+      };
+      await act("leo-start");
+      await track("Me llamo Ana. Soy de Canadá.");
+      await page.locator(".options").getByText("Ana", { exact: true }).click();
+      await act("next");
+      await track("Hola, buen día.");
+      for (const word of ["Hola,", "buen", "día."]) await tile(word);
+      await act("next");
+      await act("exit");
+      assert.match(await page.locator(".briefing .primary").innerText(), /activité 3 sur 5/);
+      await enter();
+      await track("¿Y vos, cómo te llamás?");
+      assert.match(await text(), /Tu joues Leo/);
+      assert.doesNotMatch(await page.locator(".bank").innerText(), /Canadá|México|puerta/);
+      for (const word of ["Me", "llamo", "Leo."]) await tile(word);
+      assert.ok(await page.locator("footer.good").isVisible());
+      await act("next");
+      assert.match(await text(), /¿De dónde sos/);
+      assert.equal(await page.locator("main .voice").count(), 0);
+      for (const word of ["Soy", "de", "México."]) await tile(word);
+      await act("next");
+      await track("Estoy en la puerta del Palacio Salvo.");
+      assert.doesNotMatch(await page.locator(".bank").innerText(), /Leo|llamo/);
+      for (const word of ["la", "puerta"]) await tile(word);
+      await act("check");
+      await act("next");
+      const state = await row();
+      assert.equal(state.i, 11);
+      assert.equal(state.done, true);
+      assert.deepEqual(state.notes, {});
+      assert.deepEqual(state.missed, []);
+      assert.deepEqual(Object.keys(state.evidence), ["1", "6", "7", "8"]);
+      const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+      assert.equal(saved.cards["la puerta"].fr, "la porte");
+      assert.equal(saved.reminders?.["1-0-8"], undefined);
+      assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).seals, key), {});
+    });
+
+    if (es) await t.test("an imported position lets Leo resume the extended route without losing the draft", async t => {
+      const { page, act } = await open(t, 8);
+      await act("exit");
+      await page.evaluate(k => {
+        const saved = JSON.parse(localStorage.getItem(k));
+        const row = saved.log["1-0"];
+        delete row.extended;
+        row.text[8] = "Estoy en la puerta.";
+        localStorage.setItem(k, JSON.stringify(saved));
+      }, key);
+      await page.reload();
+      await act("resume-extended:0");
+      assert.match(await page.locator(".meter small").innerText(), /9 \/ 11/);
+      assert.equal(await page.locator("textarea").inputValue(), "Estoy en la puerta.");
+      await act("check");
+      await act("next");
+      assert.match(await page.locator(".meter small").innerText(), /10 \/ 11/);
+    });
+
     await t.test(city + " can finish with taps, including the two messages", async t => {
       const { page, tile, act } = await open(t, 0);
+      if (es) await act("leo-extended");
       const steps = await page.evaluate(() => window.weekData.sessions[0]);
       for (const step of steps) {
         assert.equal(await page.locator(".stage .q").innerText().then(x => x.replaceAll("\u00a0", " ")), step.q);
@@ -261,10 +334,10 @@ test("first exchanges in both journeys", async t => {
           await act("spot:" + step.keys[0]);
         } else {
           const words = step.kind === "note" ? (es
-            ? step.previous ? ["Estoy en", "la Plaza Independencia,", "en la puerta", "del Palacio Salvo."] : ["¡Hola!", "Me llamo", "Sol.", "Soy de", "Canadá."]
+            ? step.previous ? ["Estoy en", "la Plaza Independencia,", "en la puerta", "del Palacio Salvo."] : ["¡Hola!", "Me llamo", "Leo.", "Soy de", "México."]
             : step.previous ? ["Ciao!", "Come", "ti", "chiami?"] : ["Ciao Nina!", "Mi chiamo", "Lina.", "Sono", "sotto i portici."])
             : step.words && step.voice === "Come ti chiami?" ? ["Mi", "chiamo", "Alex.", "Sono", "sotto", "i portici."]
-            : step.words && es ? ["Me", "llamo", "Leo.", "Estoy", "en", "la puerta."]
+            : step.words && es ? ["la", "puerta"]
             : step.keys[0].split(" ");
           for (const word of words) await tile(word);
           if (step.words) await act("check");
@@ -279,7 +352,7 @@ test("first exchanges in both journeys", async t => {
 
     await t.test(city + " question, undo, keyboard, saved draft and hint", async t => {
       const { page, tile, act, enter } = await open(t, es ? 8 : 6, 320);
-      const q = es ? "¿Y vos, cómo te llamás?" : "Come ti chiami?";
+      const q = es ? "Estoy en la puerta del Palacio Salvo." : "Come ti chiami?";
       const track = await page.evaluate(q => window.weekData.audio[q], q);
       assert.ok(Number.isInteger(track));
       await act("play:" + track);
@@ -289,7 +362,7 @@ test("first exchanges in both journeys", async t => {
         const a = document.querySelector("audio");
         return a.playbackRate < 1 && a.currentTime > 0;
       });
-      const first = es ? "Me" : "Mi";
+      const first = es ? "la" : "Mi";
       await tile(first);
       await act("undo");
       assert.equal(await page.locator(".answer span").innerText(), "");

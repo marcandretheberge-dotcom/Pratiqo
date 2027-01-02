@@ -149,6 +149,7 @@ test("Yoppo reacts on postcards and in practice", async t => {
     const { page, act, mood } = await open(t);
     await page.waitForSelector(".postcard.live");
     await act("start:0");
+    await act("leo-start");
     await mood("listening");
     await mood("thinking");
     await choice(page, "Luz");
@@ -162,7 +163,7 @@ test("Yoppo reacts on postcards and in practice", async t => {
     // The lesson also moves on by itself, so the button may already be gone.
     await page.evaluate(() => document.querySelector('[data-act="next"]')?.click());
     assert.equal(await page.locator(".postcard").count(), 0);
-    assert.match(await page.locator("header.focus").innerText(), /2 \/ 11/);
+    assert.match(await page.locator("header.focus").innerText(), /2 \/ 5/);
     await act("exit");
     await mood("idle");
     assert.equal(await page.evaluate(() => window.contexts.size), 1);
@@ -178,6 +179,7 @@ test("Yoppo reacts on postcards and in practice", async t => {
     } });
     await page.waitForSelector(".postcard.live");
     await act("start:0");
+    await act("leo-start");
     await mood("thinking");
     assert.ok(!(await moods()).includes("listening"));
     await page.evaluate(() => { window.ahead = 31000; });
@@ -294,6 +296,7 @@ test("Yoppo reacts on postcards and in practice", async t => {
     await page.waitForTimeout(400);
     await isStill(page);
     await act("start:0");
+    await act("leo-start");
     await page.waitForTimeout(300);
     await isStill(page);
   });

@@ -5,15 +5,16 @@ window.rioProgramme = {
     {
       place: "Palacio Salvo",
       title: "Se présenter et retrouver Ana",
-      goal: "Tu viens de rejoindre un groupe. Retiens un prénom, présente-toi, puis vérifie où la personne t’attend.",
+      role: "Tu joues Leo. Tu viens du Mexique.",
+      goal: "Garde ce rôle pour les cinq jeux avec Ana, qui vient du Canada.",
       rule: "Me llamo donne un prénom. Soy de indique l’origine, vivo en le lieu de vie. Garde estoy en comme formule pour dire où tu es maintenant.",
       mission: "Une nouvelle voix donne son nom, son origine et sa position. Retrouve la bonne personne, choisis la bonne porte et forme une demande de répétition.",
       reviews: ["Un autre prénom à la porte du café.", "Une amie vit ailleurs que dans sa ville natale.", "Un nouveau camarade attend devant une bibliothèque."],
       sessions: [
-        {"title": "Une première rencontre", "fr": "Salut, je m’appelle Ana. Et toi ?", "tiles": ["Hola,", "me llamo", "Ana.", "¿Y vos?"], "words": [1, 2, 3], "lesson": "esf-u01-l01", "name": "Retrouver le groupe"},
+        {"title": "Tes trois premières expressions", "fr": "Bonjour, je m’appelle Leo. Je viens du Mexique.", "tiles": ["Hola,", "me llamo", "Leo.", "Soy de", "México."], "words": [1, 2, 4], "lesson": "esf-u01-l01", "name": "Retrouver le groupe"},
         {"title": "Un nom à vérifier", "fr": "Comment ça s’écrit, ton prénom ?", "tiles": ["¿Cómo", "se escribe", "tu nombre?"], "words": [14, 29, 58], "lesson": "esf-u01-l02", "name": "Échanger un contact"},
         {"title": "Quand on perd le fil", "fr": "Je ne comprends pas. Tu peux répéter ?", "tiles": ["No", "entiendo.", "¿Podés", "repetir?"], "words": [6, 478, 479], "lesson": "esf-u01-l03", "name": "Faire ralentir l’échange"},
-        {"title": "D’où viens-tu ?", "fr": "Je viens de Salto. J’habite à Montevideo.", "tiles": ["Soy de", "Salto.", "Vivo en", "Montevideo."], "words": [4, 16, 28]},
+        {"title": "Où habites-tu ?", "fr": "Je viens du Mexique. Et toi, où habites-tu ?", "tiles": ["Soy de", "México.", "¿Y vos,", "dónde", "vivís?"], "words": [3, 16, 28]},
         {"title": "La bonne porte", "fr": "Je suis à la porte. Et toi ?", "tiles": ["Estoy", "en", "la puerta.", "¿Y vos?"]},
       ],
       extra: [7, 8, 9, 10, 11, 12, 13, 17, 18, 19, 20, 21, 23, 24, 25, 26, 35, 36, 38, 40, 45, 51, 68, 85, 86, 126, 150, 176, 217, 319, 415, 428, 436, 439, 481, 482, 483, 489],
@@ -58,7 +59,7 @@ window.rioProgramme = {
       mission: "Au nouveau tour, identifie le groupe, rectifie une commande et envoie le bon lieu. Une erreur déclenche une reprise ciblée avant une autre version de la sortie.",
       reviews: ["Une voix rejoint le groupe.", "Une boisson change de destinataire.", "Un billet indique un lieu différent de l’affiche."],
       sessions: [
-        {"title": "Le bon groupe", "fr": "Je viens de Salto. Je suis sur la place.", "tiles": ["Soy", "de Salto.", "Estoy", "en la plaza."]},
+        {"title": "Le bon groupe", "fr": "Je viens du Mexique. Je suis sur la place.", "tiles": ["Soy", "de México.", "Estoy", "en la plaza."]},
         {"title": "Un détail à reprendre", "fr": "Pouvez-vous répéter, s’il vous plaît ?", "tiles": ["¿Puede", "repetir,", "por favor?"]},
         {"title": "La pause", "fr": "Deux cafés et un thé sans sucre, s’il vous plaît.", "tiles": ["Dos cafés", "y", "un té", "sin azúcar,", "por favor."]},
         {"title": "Le nom sur les billets", "fr": "On est trois et j’ai deux billets.", "tiles": ["Somos", "tres", "y tengo", "dos entradas."]},
@@ -256,7 +257,7 @@ window.rioProgramme = {
     },
   ],
   grammar: [
-    ["Présent et lieu", [1, "Soy de Salto. Le personnage indique son origine."], [1, "Distinguer vivo en et estoy en sur deux images."], [4, "Donner son origine et sa position actuelle."]],
+    ["Présent et lieu", [1, "Soy de México. Leo indique son origine."], [1, "Distinguer vivo en et estoy en sur deux images."], [4, "Donner son origine et sa position actuelle."]],
     ["Adresse", [1, "Entendre ¿Y vos? et ¿Podés repetir? entre amis."], [9, "Inviter un proche avec ¿Querés venir?"], [13, "Demander un service avec ¿Puede…?"]],
     ["Genre et nombre", [2, "Associer un café et una taza à leurs images."], [2, "Passer de un café à dos cafés selon la commande."], [9, "Accorder zapatos negros pour identifier un proche."]],
     ["Existence et position", [2, "Repérer un ajout dans hay un café de más."], [3, "Choisir hay pour chercher un lieu puis está pour le situer."], [13, "Trouver un service et préciser où il se trouve."]],

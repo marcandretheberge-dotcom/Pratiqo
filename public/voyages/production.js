@@ -36,7 +36,7 @@
       ["¿Tenés tiempo mañana?", "Après la visite", "Tu veux revoir ton ami. Demande-lui s’il a du temps demain."],
       ["¿Podés hablar un poco más despacio?", "Dans la rue", "Tu perds le fil. Demande à ton amie de parler un peu plus lentement."],
       ["Hola, buen día.", "Dans le taxi", "Salue le chauffeur et souhaite-lui une bonne journée."],
-      ["Me llamo Ana. Soy de Canadá.", "À l’auberge", "Tu joues Ana. Donne ton prénom, puis dis que tu viens du Canada."],
+      ["Me llamo Ana. Soy de Canadá.", "Le message d’Ana", "Reconstitue les mots d’Ana. Elle dit son prénom, puis qu’elle vient du Canada."],
       ["Estoy en la puerta del Palacio Salvo.", "Au téléphone", "Ton guide te cherche. Dis-lui que tu es à la porte du Palacio Salvo."],
       ["En el centro", "Plaza Independencia", "Où se trouve le monument sur la place ? Réponds brièvement « Au centre »."],
       ["En la esquina", "À la sortie de l’hôtel", "Ton amie te demande où l’attendre. Réponds en trois mots « Au coin »."],

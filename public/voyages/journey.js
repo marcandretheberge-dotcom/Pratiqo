@@ -114,17 +114,30 @@
         '<figcaption>'+esc(place)+'</figcaption></figure>';
     }
     // One source of truth for the first stop, including older out-of-order saves.
+    // The short route is a view of the original coordinates. The review
+    // history, existing drafts and cross-device milestones keep their IDs.
+    function coreRoute(steps, record) {
+      if (!es || record?.extended) return null;
+      const route = steps.flatMap((step,i) => step.core ? [i] : []);
+      return route.includes(record?.i ?? 0) ? route : null;
+    }
     function mission(w) {
       const j=next(w);
       if(j>=0){
         const d=w.days[j], r=db.log[w.week+"-"+j];
-        const total=(data.semester ? data.semester[w.week-1] : data.sessions)[j].length;
+        const steps=(data.semester ? data.semester[w.week-1] : data.sessions)[j];
+        const route=coreRoute(steps,r);
+        const total=route?.length ?? steps.length;
+        const index=route ? route.indexOf(r?.i ?? 0) : r?.i;
         const action="start:"+j;
-        const cta=!r ? "Commencer la séance" : r.i===total ? "Terminer la séance" :
-          "Reprendre · activité "+(r.i+1)+" sur "+total;
-        const intro=es?"Présente-toi et dis à Yoppo où te rejoindre sur la place.":
+        const cta=!r ? "Commencer la séance" : r.i===steps.length ? "Terminer la séance" :
+          "Reprendre · activité "+(index+1)+" sur "+total;
+        const intro=es?"Tu joues Leo, du Mexique. Rencontre une voyageuse et retrouve Yoppo.":
           "Il pleut ! Présente-toi et fixe un rendez-vous à l’abri.";
-        return {j, action, cta, title:d.name||d.title, aim:j===0?intro:d.aim||d.context};
+        // A synced cursor doesn't include the other device's practice preference.
+        const alternate=route && r?.i>0 && r.extended===undefined
+          ? B("resume-extended:"+j,"Reprendre l’entraînement complet · "+(r.i+1)+" sur "+steps.length,"link") : "";
+        return {j, action, cta, alternate, title:d.name||d.title, aim:j===0?intro:d.aim||d.context};
       }
       if(db.seals[w.week]){
         const onward=weeks[w.week];
@@ -145,7 +158,7 @@
         'Programme de 16 semaines'+I("ChevronRight")+'</a>';
     }
     function firstStop(w,lead,player,reviews,practice="") {
-      const {j,action,cta,title,aim}=mission(w);
+      const {j,action,cta,alternate="",title,aim}=mission(w);
       const phrase=phrases[j];
       const listen=phrase && Number.isInteger(data.audio[phrase[0]]) ?
         '<details class="field-note"><summary>'+I("Headphones")+'L’écoute du jour'+I("ChevronDown")+'</summary>'+
@@ -156,7 +169,7 @@
         '<span class="locale">'+I("MapPin")+(es?"Palacio Salvo":"Due Torri")+'</span></div>'+
         '<h1 class="headline">'+esc(title)+'</h1>'+p(aim,"mission")+
         '<div class="flex"><progress aria-label="Séances terminées" max="'+w.days.length+'" value="'+done(w)+'"></progress>'+
-        '<small>'+done(w)+' / '+w.days.length+' séances</small></div>'+lead(action,esc(cta))+
+        '<small>'+done(w)+' / '+w.days.length+' séances</small></div>'+lead(action,esc(cta))+alternate+
         // Keep Yoppo in view during playback, above optional games and review cards.
         listen+
         '<div class="half">'+B("days",I("NotebookPen")+"Séances","second")+B("discover",I("Compass")+"Découvrir","second")+'</div>'+
@@ -275,12 +288,15 @@
 
       const stats=[["guidé","Guidées"],["autonome","Sans indice"],["aidé","Avec aide"]].map(([key,text])=>
         '<div><dt>'+text+'</dt><dd>'+proof.filter(value=>value===key).length+'</dd></div>').join("");
-      const texts=weeks.filter(c=>done(c)).map(c=>{
+      const texts=weeks.filter(c=>c.days.some((_,j)=>{
+        const saved=db.log[c.week+"-"+j];
+        return saved?.done && Object.keys(saved.notes).length;
+      })).map(c=>{
         const n=done(c);
         return line("writing:"+c.week,c.project?"GraduationCap":"NotebookPen",esc(c.title),
           esc(c.city)+" · "+n+(n===1?" séance":" séances"));
       }).join("");
-      const empty='<div class="passport-note">'+I("NotebookPen")+p("Mes textes apparaîtront ici après ma première séance.")+'</div>';
+      const empty='<div class="passport-note">'+I("NotebookPen")+p("Tes messages apparaîtront ici quand tu en auras écrit un.")+'</div>';
       const duo=pairs.length
         ? '<div class="passport-note">'+I("CheckCheck")+p("Accord trouvé en duo : "+pairs.join(", ")+".")+'</div>'
         : line("duo","MessageCircle","Ma mission en duo","Je note notre accord.");
@@ -316,7 +332,7 @@
     }
     // Inspecting a map, a lesson description or a document is always free.
     // The first exercise at an unvisited place is the only ticket boundary.
-    async function enter(j) {
+    async function enter(j,extended=false) {
       if (pending) return;
       const w=current(), n=w.week;
       if (!Number.isInteger(j) || !w.days[j] || !available(n)) return;
@@ -341,19 +357,20 @@
           return message("Solde à vérifier. Ta progression est conservée.");
         } finally { pending=false; }
       }
-      begin(j);
+      begin(j,extended);
     }
     function handle(cmd,arg) {
       if(cmd==="itinerary") overview();
       else if(cmd==="week") select(Number(arg));
       else if(cmd==="start") enter(Number(arg));
+      else if(cmd==="resume-extended" && es) enter(Number(arg),true);
       else if(cmd==="flight") native?.send({type:"flightReplay"});
       else if(cmd==="languages") native?.send({type:"semesterExit"});
       else if(cmd==="pdf") native?.send({type:"semesterDocument",file:arg});
       else return false;
       return true;
     }
-    return {handle,map,docs,title,full,passport,composer,firstStop,postcard,sessions,artwork};
+    return {handle,map,docs,title,full,passport,composer,firstStop,postcard,sessions,artwork,coreRoute};
   }
   // Guided vocabulary games are practice only, not independent assessment.
   function vocabularyPairs(w) {
